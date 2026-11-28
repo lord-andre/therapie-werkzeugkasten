@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kleinschritt- & Experiment-Planner</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .badge {
+      font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem;
+      border-radius: 999px; background: var(--bg-subtle); color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+
+    .back-link {
+      text-decoration: none; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); padding: 0.42rem 0.75rem; border-radius: 0.5rem;
+      font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+    .back-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    select, button, input[type="text"], input[type="number"] {
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+      padding: 0.42rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; font-family: inherit;
+      outline: none; transition: all 0.15s ease;
+    }
+    button { font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; }
+    select:hover, button:hover, input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-hover); }
+
+    main {
+      flex: 1; display: grid; grid-template-columns: 1fr 395px; gap: 1.5rem;
+      padding: 1.25rem 1.5rem; max-width: 1640px; width: 100%; margin: 0 auto; align-items: start;
+    }
+    @media (max-width: 1120px) { main { grid-template-columns: 1fr; } }
+
+    .workspace { display: flex; flex-direction: column; gap: 1.2rem; min-width: 0; }
+    .sidebar { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
+      padding: 1.2rem; box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); margin-bottom: 0.85rem; display: flex;
+      align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    textarea {
+      width: 100%; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); border-radius: 0.5rem; padding: 0.6rem;
+      font-family: inherit; font-size: 0.86rem; resize: vertical; min-height: 68px; outline: none;
+    }
+    .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .empty-state { font-size: 0.84rem; color: var(--text-muted); text-align: center; padding: 0.85rem 0.5rem; }
+
+    .journal-list {
+      display: flex; flex-direction: column; gap: 0.6rem; max-height: 270px;
+      overflow-y: auto; padding-right: 0.2rem;
+    }
+    .journal-item {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 0.6rem; padding: 0.65rem 0.8rem; font-size: 0.83rem;
+    }
+    .journal-item-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.25rem; gap: 0.5rem;
+    }
+    .journal-title { font-weight: 700; }
+    .journal-meta { font-size: 0.74rem; color: var(--text-muted); }
+    .journal-note { color: var(--text-main); line-height: 1.38; margin-top: 0.25rem; white-space: pre-wrap; }
+    .delete-entry { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.3rem; font-size: 0.85rem; }
+    .delete-entry:hover { color: #ef4444; }
+
+    .status-box {
+      background: var(--bg-subtle); border-left: 3px solid var(--accent); border-radius: 0.6rem;
+      padding: 0.75rem 0.85rem; font-size: 0.87rem; line-height: 1.48; margin-bottom: 0.8rem;
+    }
+
+    .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+    @media (max-width: 680px) { .metric-grid { grid-template-columns: 1fr; } }
+
+    .slider-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 0.75rem;
+      padding: 0.75rem 0.85rem; display: flex; flex-direction: column; gap: 0.4rem;
+    }
+    .slider-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-weight: 600; }
+    .val-pill {
+      font-weight: 700; font-size: 0.8rem; padding: 0.12rem 0.5rem; border-radius: 999px;
+      background: var(--bg-panel); border: 1px solid var(--border); color: var(--accent);
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .chip {
+      font-size: 0.78rem; padding: 0.3rem 0.65rem; border-radius: 999px;
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .item-card {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 0.7rem;
+      padding: 0.65rem 0.8rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.84rem;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-weight: 700; }
+    .tag {
+      font-size: 0.72rem; font-weight: 700; padding: 0.14rem 0.48rem; border-radius: 0.35rem;
+      background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .step-check { display: flex; align-items: flex-start; gap: 0.55rem; }
+    .step-check input { margin-top: 0.2rem; accent-color: var(--accent); cursor: pointer; }
+    .done-text { text-decoration: line-through; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
+      <h1>Kleinschritt- & Experiment-Planner</h1>
+      <span class="badge">Mikroschritte · Test-Experimente</span>
+    </div>
+    <div class="controls">
+      <button id="resetExpBtn" title="Beispiel-Schritte laden">⟲ Standard</button>
+      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="workspace">
+      <div class="card">
+        <h2>
+          <span>Experiment-Rahmen</span>
+          <span class="badge" id="feasibilityBadge">Machbar</span>
+        </h2>
+        <div style="margin-bottom:0.85rem;">
+          <label for="expGoal" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;">
+            Vorhaben / gewünschte Veränderung
+          </label>
+          <input type="text" id="expGoal" style="width:100%;" value="Abends früher abschalten und einen klaren Übergang schaffen" />
+        </div>
+        <div class="metric-grid">
+          <div class="slider-box">
+            <div class="slider-top"><span>Reibung / Einstiegshürde (1=leicht)</span><span class="val-pill" id="vFriction">3</span></div>
+            <input type="range" id="sFriction" min="1" max="10" value="3" />
+          </div>
+          <div class="slider-box">
+            <div class="slider-top"><span>Zeitfenster (Minuten)</span><span class="val-pill" id="vMins">10 Min.</span></div>
+            <input type="range" id="sMins" min="2" max="60" step="2" value="10" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Kleinschritte & Testschleifen</span>
+          <span class="badge" id="stepProgressBadge">0 / 0 erledigt</span>
+        </h2>
+        <div id="stepsContainer" style="display:flex; flex-direction:column; gap:0.55rem; margin-bottom:0.85rem;"></div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+          <input type="text" id="newStepText" style="flex:1; min-width:180px;" placeholder="Kleinster nächster Schritt (z. B. Timer auf 10 Min. stellen)…" />
+          <input type="text" id="newStepFallback" style="flex:1; min-width:160px;" placeholder="Ausweichplan bei Störung…" />
+          <button class="primary" id="addStepBtn">+ Schritt</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>
+          <span>Experiment-Einschätzung</span>
+          <span class="badge">Umsetzung</span>
+        </h2>
+        <div class="status-box" id="expAdviceBox"></div>
+        <div style="margin-bottom:0.8rem;">
+          <label for="expNote" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;">
+            Beobachtung / Ergebnis nach dem Test
+          </label>
+          <textarea id="expNote" placeholder="Was hat funktioniert, was war zu groß, was wird als Nächstes getestet?"></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="primary" id="saveExpBtn" style="flex:1; justify-content:center;">✓ Experiment sichern</button>
+          <button id="copyExpBtn">📋 Kopieren</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Gespeicherte Tests (<span id="entryCount">0</span>)</span>
+          <div style="display:flex; gap:0.35rem;">
+            <button id="exportCsvBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
+            <button id="clearEntriesBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">Leeren</button>
+          </div>
+        </h2>
+        <div class="journal-list" id="journalList">
+          <div class="empty-state">Noch keine Experimente gespeichert.</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    let steps = [
+      { text: "5 Minuten vor Ende einen kurzen Abschluss-Satz notieren", fallback: "Falls knapp: nur offene Punkte stichwortartig sichern", done: false },
+      { text: "Benachrichtigungen für 30 Minuten stummschalten", fallback: "Nur dringende Kanäle offen lassen", done: false }
+    ];
+
+    function renderSteps() {
+      const wrap = document.getElementById('stepsContainer');
+      wrap.innerHTML = '';
+      let doneCount = 0;
+      steps.forEach((st, idx) => {
+        if (st.done) doneCount++;
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <div class="item-head">
+            <label class="step-check" style="flex:1; cursor:pointer;">
+              <input type="checkbox" ${st.done ? 'checked' : ''} />
+              <span class="step-label ${st.done ? 'done-text' : ''}"></span>
+            </label>
+            <button class="delete-entry" title="Entfernen">✕</button>
+          </div>
+          <div class="journal-meta">Ausweichplan: ${st.fallback || '–'}</div>
+        `;
+        card.querySelector('.step-label').textContent = st.text;
+        card.querySelector('input[type="checkbox"]').onchange = (e) => {
+          steps[idx].done = e.target.checked;
+          renderSteps();
+          updateExp();
+        };
+        card.querySelector('.delete-entry').onclick = () => {
+          steps.splice(idx, 1);
+          renderSteps();
+          updateExp();
+        };
+        wrap.appendChild(card);
+      });
+      document.getElementById('stepProgressBadge').textContent = `${doneCount} / ${steps.length} erledigt`;
+    }
+
+    function updateExp() {
+      const friction = Number(document.getElementById('sFriction').value);
+      const mins = Number(document.getElementById('sMins').value);
+      document.getElementById('vFriction').textContent = friction;
+      document.getElementById('vMins').textContent = `${mins} Min.`;
+
+      const badge = document.getElementById('feasibilityBadge');
+      const box = document.getElementById('expAdviceBox');
+      if (friction <= 4 && mins <= 20) {
+        badge.textContent = 'Gut startbar';
+        box.textContent = `Geringer Einstiegswiderstand (${friction}/10) bei ${mins} Min. – ideal als reversibler Test ohne großen Anspruch an Perfektion.`;
+      } else if (friction <= 7 && mins <= 40) {
+        badge.textContent = 'Moderater Schritt';
+        box.textContent = `Mittlere Hürde (${friction}/10, ${mins} Min.). Prüfe, ob du den allerersten Schritt noch weiter halbieren kannst, falls die Energie schwankt.`;
+      } else {
+        badge.textContent = 'Ziemlich groß';
+        box.textContent = `Hohe Hürde (${friction}/10) oder langes Zeitfenster (${mins} Min.). Zerlege den Schritt in einen 2-bis-5-Minuten-Startpunkt.`;
+      }
+    }
+
+    document.getElementById('addStepBtn').onclick = () => {
+      const text = document.getElementById('newStepText').value.trim();
+      const fallback = document.getElementById('newStepFallback').value.trim();
+      if (!text) return;
+      steps.push({ text, fallback, done: false });
+      document.getElementById('newStepText').value = '';
+      document.getElementById('newStepFallback').value = '';
+      renderSteps();
+      updateExp();
+    };
+
+    document.getElementById('sFriction').oninput = updateExp;
+    document.getElementById('sMins').oninput = updateExp;
+
+    document.getElementById('resetExpBtn').onclick = () => {
+      document.getElementById('expGoal').value = 'Abends früher abschalten und einen klaren Übergang schaffen';
+      document.getElementById('sFriction').value = 3;
+      document.getElementById('sMins').value = 10;
+      steps = [
+        { text: "5 Minuten vor Ende einen kurzen Abschluss-Satz notieren", fallback: "Falls knapp: nur offene Punkte stichwortartig sichern", done: false },
+        { text: "Benachrichtigungen für 30 Minuten stummschalten", fallback: "Nur dringende Kanäle offen lassen", done: false }
+      ];
+      renderSteps();
+      updateExp();
+    };
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.onclick = () => {
+      document.body.classList.toggle('dark-mode');
+      themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+    };
+
+    const STORAGE_KEY = 'kleinschritt_experiment_v1';
+    function loadEntries() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
+    function saveEntries(entries) { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); renderEntries(); }
+
+    function renderEntries() {
+      const list = document.getElementById('journalList');
+      const entries = loadEntries();
+      document.getElementById('entryCount').textContent = entries.length;
+      if (!entries.length) {
+        list.innerHTML = '<div class="empty-state">Noch keine Experimente gespeichert.</div>';
+        return;
+      }
+      list.innerHTML = '';
+      entries.forEach((e, idx) => {
+        const div = document.createElement('div');
+        div.className = 'journal-item';
+        div.innerHTML = `
+          <div class="journal-item-header">
+            <span class="journal-title">${e.summary}</span>
+            <div style="display:flex;align-items:center;gap:0.35rem;">
+              <span class="journal-meta">${e.date}</span>
+              <button class="delete-entry" title="Löschen">✕</button>
+            </div>
+          </div>
+          <div class="journal-meta">${e.stepsInfo}</div>
+          ${e.note ? '<div class="journal-note"></div>' : ''}
+        `;
+        if (e.note) div.querySelector('.journal-note').textContent = e.note;
+        div.querySelector('.delete-entry').onclick = () => {
+          const u = loadEntries(); u.splice(idx, 1); saveEntries(u);
+        };
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById('saveExpBtn').onclick = () => {
+      const goal = document.getElementById('expGoal').value.trim() || 'Experiment';
+      const summary = `${goal} (${document.getElementById('vMins').textContent})`;
+      const stepsInfo = document.getElementById('stepProgressBadge').textContent;
+      const note = document.getElementById('expNote').value.trim();
+      const date = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const entries = loadEntries();
+      entries.unshift({ summary, stepsInfo, note, date });
+      saveEntries(entries);
+      document.getElementById('expNote').value = '';
+    };
+
+    document.getElementById('copyExpBtn').onclick = () => {
+      const txt = `${document.getElementById('expGoal').value.trim()} (${document.getElementById('vMins').textContent}) – ${document.getElementById('expAdviceBox').textContent}\nNotiz: ${document.getElementById('expNote').value.trim()}`;
+      navigator.clipboard?.writeText(txt);
+      const btn = document.getElementById('copyExpBtn');
+      const old = btn.textContent; btn.textContent = '✓ Kopiert';
+      setTimeout(() => (btn.textContent = old), 1400);
+    };
+
+    document.getElementById('clearEntriesBtn').onclick = () => {
+      if (confirm('Alle gespeicherten Experimente wirklich löschen?')) saveEntries([]);
+    };
+
+    document.getElementById('exportCsvBtn').onclick = () => {
+      const entries = loadEntries();
+      if (!entries.length) { alert('Keine Einträge vorhanden.'); return; }
+      const rows = [['Datum', 'Experiment', 'Schritte', 'Notiz']];
+      entries.forEach(e => rows.push([e.date, e.summary, e.stepsInfo, (e.note || '').replace(/"/g, '""')]));
+      const csv = rows.map(r => r.map(v => `"${v}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'kleinschritt-experimente.csv'; a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    renderSteps();
+    updateExp();
+    renderEntries();
+  </script>
+</body>
+</html>

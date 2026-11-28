@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grenzen-, Rollen- & Energiebudget-Rechner</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .badge {
+      font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem;
+      border-radius: 999px; background: var(--bg-subtle); color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+
+    .back-link {
+      text-decoration: none; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); padding: 0.42rem 0.75rem; border-radius: 0.5rem;
+      font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+    .back-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    select, button, input[type="text"], input[type="number"] {
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+      padding: 0.42rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; font-family: inherit;
+      outline: none; transition: all 0.15s ease;
+    }
+    button { font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; }
+    select:hover, button:hover, input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-hover); }
+
+    main {
+      flex: 1; display: grid; grid-template-columns: 1fr 395px; gap: 1.5rem;
+      padding: 1.25rem 1.5rem; max-width: 1640px; width: 100%; margin: 0 auto; align-items: start;
+    }
+    @media (max-width: 1120px) { main { grid-template-columns: 1fr; } }
+
+    .workspace { display: flex; flex-direction: column; gap: 1.2rem; min-width: 0; }
+    .sidebar { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
+      padding: 1.2rem; box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); margin-bottom: 0.85rem; display: flex;
+      align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    textarea {
+      width: 100%; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); border-radius: 0.5rem; padding: 0.6rem;
+      font-family: inherit; font-size: 0.86rem; resize: vertical; min-height: 68px; outline: none;
+    }
+    .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .empty-state { font-size: 0.84rem; color: var(--text-muted); text-align: center; padding: 0.85rem 0.5rem; }
+
+    .journal-list {
+      display: flex; flex-direction: column; gap: 0.6rem; max-height: 270px;
+      overflow-y: auto; padding-right: 0.2rem;
+    }
+    .journal-item {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 0.6rem; padding: 0.65rem 0.8rem; font-size: 0.83rem;
+    }
+    .journal-item-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.25rem; gap: 0.5rem;
+    }
+    .journal-title { font-weight: 700; }
+    .journal-meta { font-size: 0.74rem; color: var(--text-muted); }
+    .journal-note { color: var(--text-main); line-height: 1.38; margin-top: 0.25rem; white-space: pre-wrap; }
+    .delete-entry { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.3rem; font-size: 0.85rem; }
+    .delete-entry:hover { color: #ef4444; }
+
+
+    .budget-hero {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 0.9rem;
+      padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 1rem;
+    }
+    .budget-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; }
+    .budget-num { font-size: 1.65rem; font-weight: 800; }
+    .meter-track {
+      height: 18px; border-radius: 999px; background: var(--bg-panel); border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .meter-fill { height: 100%; transition: width 0.25s ease, background-color 0.25s ease; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 780px) { .two-col { grid-template-columns: 1fr; } }
+
+    .pool-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 0.85rem;
+      padding: 0.9rem; display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .pool-title { font-size: 0.92rem; font-weight: 700; display: flex; justify-content: space-between; }
+
+    .entry-row {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 0.55rem;
+      padding: 0.48rem 0.65rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      font-size: 0.83rem;
+    }
+    .role-tag {
+      font-size: 0.72rem; font-weight: 700; padding: 0.14rem 0.45rem; border-radius: 0.35rem;
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .delta-pos { color: #10b981; font-weight: 700; white-space: nowrap; }
+    .delta-neg { color: #ef4444; font-weight: 700; white-space: nowrap; }
+    .mini-del { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.25rem; }
+    .mini-del:hover { color: #ef4444; }
+
+    .add-strip { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.25rem; }
+    .add-strip input[type="text"] { flex: 1; min-width: 130px; padding: 0.36rem 0.55rem; font-size: 0.82rem; }
+    .add-strip input[type="number"] { width: 66px; padding: 0.36rem 0.45rem; font-size: 0.82rem; text-align: center; }
+    .add-strip select { padding: 0.36rem 0.45rem; font-size: 0.8rem; }
+    .add-strip button { padding: 0.36rem 0.65rem; font-size: 0.82rem; }
+
+    .boundary-item {
+      display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.5rem 0.6rem;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 0.55rem;
+      font-size: 0.83rem; cursor: pointer;
+    }
+    .boundary-item input { margin-top: 0.15rem; accent-color: var(--accent); }
+
+    .status-box {
+      background: var(--bg-subtle); border-left: 3px solid var(--accent); border-radius: 0.6rem;
+      padding: 0.75rem 0.85rem; font-size: 0.87rem; line-height: 1.48; margin-bottom: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
+      <h1>Grenzen-, Rollen- & Energiebudget-Rechner</h1>
+      <span class="badge">Energie-Bilanz · Rollen & Grenzen</span>
+    </div>
+
+    <div class="controls">
+      <label style="font-size:0.82rem; color:var(--text-muted); display:flex; align-items:center; gap:0.35rem;">
+        Start-Energie:
+        <input type="number" id="startEnergyInput" min="0" max="200" value="70" style="width:70px; text-align:center;" />
+      </label>
+      <button id="resetBudgetBtn" title="Standardwerte wiederherstellen">⟲ Standard</button>
+      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="workspace">
+      <div class="card">
+        <h2>
+          <span>Energiebudget & Rollen-Verteilung</span>
+          <span class="badge" id="ampelBadge">Im grünen Bereich</span>
+        </h2>
+
+        <div class="budget-hero">
+          <div class="budget-top">
+            <div>
+              <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Verbleibendes Energiebudget</div>
+              <div class="budget-num" id="remainingEnergy">70 / 100</div>
+            </div>
+            <div style="text-align:right; font-size:0.82rem; color:var(--text-muted);">
+              <div>Auflader: <strong style="color:#10b981;" id="totalRecharge">+0</strong></div>
+              <div>Verbrauch: <strong style="color:#ef4444;" id="totalDrain">-0</strong></div>
+            </div>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" id="energyMeter" style="width: 70%; background: #10b981;"></div>
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-muted);" id="roleBreakdown">Rollen-Verbrauch: –</div>
+        </div>
+
+        <div class="two-col">
+          <div class="pool-box">
+            <div class="pool-title">
+              <span>⚡ Energie-Verbraucher & Rollen</span>
+              <span class="delta-neg" id="drainSumBadge">-0</span>
+            </div>
+            <div id="drainList" style="display:flex; flex-direction:column; gap:0.45rem;"></div>
+            <div class="add-strip">
+              <input type="text" id="drainName" placeholder="Aufgabe / Anforderung…" />
+              <select id="drainRole">
+                <option value="Arbeit/Pflicht">Arbeit/Pflicht</option>
+                <option value="Beziehung/Fürsorge">Beziehung/Fürsorge</option>
+                <option value="Alltag/Orga">Alltag/Orga</option>
+                <option value="Selbst/Projekte">Selbst/Projekte</option>
+              </select>
+              <input type="number" id="drainCost" min="1" max="100" value="15" title="Kosten" />
+              <button class="primary" onclick="addBudgetItem('drain')">+ Minus</button>
+            </div>
+          </div>
+
+          <div class="pool-box">
+            <div class="pool-title">
+              <span>🔋 Kraftquellen & Pausen</span>
+              <span class="delta-pos" id="rechargeSumBadge">+0</span>
+            </div>
+            <div id="rechargeList" style="display:flex; flex-direction:column; gap:0.45rem;"></div>
+            <div class="add-strip">
+              <input type="text" id="rechargeName" placeholder="Pause / Kraftquelle…" />
+              <select id="rechargeRole">
+                <option value="Erholung/Schlaf">Erholung/Schlaf</option>
+                <option value="Bewegung/Natur">Bewegung/Natur</option>
+                <option value="Soziales/Halt">Soziales/Halt</option>
+                <option value="Freude/Flow">Freude/Flow</option>
+              </select>
+              <input type="number" id="rechargeGain" min="1" max="100" value="20" title="Gewinn" />
+              <button class="primary" onclick="addBudgetItem('recharge')">+ Plus</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Grenz-Check für heute</span>
+          <span class="badge" id="boundaryCountBadge">0 / 5 aktiv</span>
+        </h2>
+        <div id="boundaryChecks" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>
+          <span>Grenz- & Budget-Fazit</span>
+          <span class="badge">Steuerung</span>
+        </h2>
+        <div class="status-box" id="budgetAdvice">
+          Dein Budget wird live berechnet. Bei negativem Saldo hilft es, einen Verbraucher zu kürzen, zu verschieben oder bewusst abzugrenzen.
+        </div>
+
+        <div style="margin-bottom:0.8rem;">
+          <label for="boundaryNote" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;">
+            Konkrete Grenze / Entlastungs-Schritt
+          </label>
+          <textarea id="boundaryNote" placeholder="z. B. Heute nach 19 Uhr keine Nachrichten mehr beantworten und 20 Min. an die Luft gehen…"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" id="saveBudgetBtn" style="flex:1; justify-content:center;">✓ Budget sichern</button>
+          <button id="copyBudgetBtn">📋 Kopieren</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Budget-Verlauf (<span id="entryCount">0</span>)</span>
+          <div style="display:flex; gap:0.35rem;">
+            <button id="exportCsvBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
+            <button id="clearEntriesBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">Leeren</button>
+          </div>
+        </h2>
+        <div class="journal-list" id="journalList">
+          <div class="empty-state">Noch keine Einträge gespeichert.</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const BOUNDARIES = [
+      "Ich habe heute mindestens eine bewusste Pause ohne Bildschirm eingeplant.",
+      "Ich übernehme heute keine Aufgabe, die für mich nicht dran oder nicht nötig ist.",
+      "Ich trenne den Zustand einer anderen Person von meiner eigenen Verantwortung.",
+      "Ich erlaube mir bei mindestens einer Sache ‚gut genug‘ statt perfekt.",
+      "Ich habe einen konkreten Feierabend- oder Abschalt-Anker für heute."
+    ];
+
+    let drains = [
+      { name: "Konzentrierte Pflichtaufgaben", role: "Arbeit/Pflicht", pts: 30 },
+      { name: "Alltagsorganisation & Termine", role: "Alltag/Orga", pts: 15 },
+      { name: "Emotionale Abstimmung / Rückfragen", role: "Beziehung/Fürsorge", pts: 15 }
+    ];
+
+    let recharges = [
+      { name: "Spaziergang / frische Luft", role: "Bewegung/Natur", pts: 20 },
+      { name: "Ruhige Pause / Lieblingsmusik", role: "Erholung/Schlaf", pts: 15 }
+    ];
+
+    let checkedBoundaries = [false, false, false, false, false];
+
+    function renderBoundaries() {
+      const wrap = document.getElementById('boundaryChecks');
+      wrap.innerHTML = '';
+      let active = 0;
+      BOUNDARIES.forEach((txt, idx) => {
+        if (checkedBoundaries[idx]) active++;
+        const lbl = document.createElement('label');
+        lbl.className = 'boundary-item';
+        lbl.innerHTML = `<input type="checkbox" ${checkedBoundaries[idx] ? 'checked' : ''} /><span>${txt}</span>`;
+        lbl.querySelector('input').onchange = (e) => {
+          checkedBoundaries[idx] = e.target.checked;
+          renderBoundaries();
+        };
+        wrap.appendChild(lbl);
+      });
+      document.getElementById('boundaryCountBadge').textContent = `${active} / ${BOUNDARIES.length} aktiv`;
+    }
+
+    function renderBudget() {
+      const startVal = Math.max(0, Number(document.getElementById('startEnergyInput').value) || 0);
+      const drainList = document.getElementById('drainList');
+      const rechargeList = document.getElementById('rechargeList');
+      drainList.innerHTML = '';
+      rechargeList.innerHTML = '';
+
+      let drainSum = 0;
+      const roleTotals = {};
+      drains.forEach((d, idx) => {
+        drainSum += Number(d.pts);
+        roleTotals[d.role] = (roleTotals[d.role] || 0) + Number(d.pts);
+        const row = document.createElement('div');
+        row.className = 'entry-row';
+        row.innerHTML = `
+          <span style="flex:1;" class="d-name"></span>
+          <span class="role-tag">${d.role}</span>
+          <span class="delta-neg">-${d.pts}</span>
+          <button class="mini-del" title="Entfernen">✕</button>
+        `;
+        row.querySelector('.d-name').textContent = d.name;
+        row.querySelector('.mini-del').onclick = () => { drains.splice(idx, 1); renderBudget(); };
+        drainList.appendChild(row);
+      });
+
+      let rechargeSum = 0;
+      recharges.forEach((r, idx) => {
+        rechargeSum += Number(r.pts);
+        const row = document.createElement('div');
+        row.className = 'entry-row';
+        row.innerHTML = `
+          <span style="flex:1;" class="r-name"></span>
+          <span class="role-tag">${r.role}</span>
+          <span class="delta-pos">+${r.pts}</span>
+          <button class="mini-del" title="Entfernen">✕</button>
+        `;
+        row.querySelector('.r-name').textContent = r.name;
+        row.querySelector('.mini-del').onclick = () => { recharges.splice(idx, 1); renderBudget(); };
+        rechargeList.appendChild(row);
+      });
+
+      const remaining = startVal + rechargeSum - drainSum;
+      document.getElementById('drainSumBadge').textContent = `-${drainSum}`;
+      document.getElementById('rechargeSumBadge').textContent = `+${rechargeSum}`;
+      document.getElementById('totalDrain').textContent = `-${drainSum}`;
+      document.getElementById('totalRecharge').textContent = `+${rechargeSum}`;
+      document.getElementById('remainingEnergy').textContent = `${remaining} / 100`;
+
+      const clampedPct = Math.max(0, Math.min(100, remaining));
+      const meter = document.getElementById('energyMeter');
+      const badge = document.getElementById('ampelBadge');
+      const advice = document.getElementById('budgetAdvice');
+      meter.style.width = clampedPct + '%';
+
+      if (remaining >= 35) {
+        meter.style.background = '#10b981';
+        badge.textContent = 'Im grünen Bereich';
+        advice.textContent = `Guter Puffer (${remaining} Punkte). Achte darauf, die Kraftquellen auch wirklich im Kalender zu halten und nicht durch Zusatzaufgaben aufzufressen.`;
+      } else if (remaining >= 10) {
+        meter.style.background = '#f59e0b';
+        badge.textContent = 'Knapper Puffer (Gelb)';
+        advice.textContent = `Es bleibt nur wenig Reserve (${remaining} Punkte). Prüfe, ob du heute ein ‚Nein‘ aussprechen oder eine Aufgabe auf morgen schieben kannst.`;
+      } else {
+        meter.style.background = '#ef4444';
+        badge.textContent = 'Überzogen (Rot)';
+        advice.textContent = `Das Energiebudget ist überzogen (${remaining} Punkte). Priorisiere radikal: Nur das Nötigste erledigen und zuerst eine kleine Wiederherstellungs-Einheit einbauen.`;
+      }
+
+      const roleParts = Object.entries(roleTotals).map(([k, v]) => `${k}: -${v}`);
+      document.getElementById('roleBreakdown').textContent = roleParts.length ? `Rollen-Verbrauch: ${roleParts.join(' · ')}` : 'Rollen-Verbrauch: –';
+    }
+
+    function addBudgetItem(type) {
+      if (type === 'drain') {
+        const name = document.getElementById('drainName').value.trim();
+        const role = document.getElementById('drainRole').value;
+        const pts = Math.max(1, Number(document.getElementById('drainCost').value) || 10);
+        if (!name) return;
+        drains.push({ name, role, pts });
+        document.getElementById('drainName').value = '';
+      } else {
+        const name = document.getElementById('rechargeName').value.trim();
+        const role = document.getElementById('rechargeRole').value;
+        const pts = Math.max(1, Number(document.getElementById('rechargeGain').value) || 10);
+        if (!name) return;
+        recharges.push({ name, role, pts });
+        document.getElementById('rechargeName').value = '';
+      }
+      renderBudget();
+    }
+
+    document.getElementById('startEnergyInput').oninput = renderBudget;
+    document.getElementById('resetBudgetBtn').onclick = () => {
+      document.getElementById('startEnergyInput').value = 70;
+      drains = [
+        { name: "Konzentrierte Pflichtaufgaben", role: "Arbeit/Pflicht", pts: 30 },
+        { name: "Alltagsorganisation & Termine", role: "Alltag/Orga", pts: 15 },
+        { name: "Emotionale Abstimmung / Rückfragen", role: "Beziehung/Fürsorge", pts: 15 }
+      ];
+      recharges = [
+        { name: "Spaziergang / frische Luft", role: "Bewegung/Natur", pts: 20 },
+        { name: "Ruhige Pause / Lieblingsmusik", role: "Erholung/Schlaf", pts: 15 }
+      ];
+      checkedBoundaries = [false, false, false, false, false];
+      renderBoundaries();
+      renderBudget();
+    };
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.onclick = () => {
+      document.body.classList.toggle('dark-mode');
+      themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+    };
+
+    const STORAGE_KEY = 'grenzen_energiebudget_log_v1';
+    function loadEntries() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
+    function saveEntries(entries) { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); renderEntries(); }
+
+    function renderEntries() {
+      const list = document.getElementById('journalList');
+      const entries = loadEntries();
+      document.getElementById('entryCount').textContent = entries.length;
+      if (!entries.length) {
+        list.innerHTML = '<div class="empty-state">Noch keine Einträge gespeichert.</div>';
+        return;
+      }
+      list.innerHTML = '';
+      entries.forEach((e, idx) => {
+        const div = document.createElement('div');
+        div.className = 'journal-item';
+        div.innerHTML = `
+          <div class="journal-item-header">
+            <span class="journal-title">${e.summary}</span>
+            <div style="display:flex;align-items:center;gap:0.35rem;">
+              <span class="journal-meta">${e.date}</span>
+              <button class="delete-entry" title="Löschen">✕</button>
+            </div>
+          </div>
+          <div class="journal-meta">Grenzen aktiv: ${e.boundaries}</div>
+          ${e.note ? '<div class="journal-note"></div>' : ''}
+        `;
+        if (e.note) div.querySelector('.journal-note').textContent = e.note;
+        div.querySelector('.delete-entry').onclick = () => {
+          const u = loadEntries(); u.splice(idx, 1); saveEntries(u);
+        };
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById('saveBudgetBtn').onclick = () => {
+      const summary = document.getElementById('remainingEnergy').textContent + ' (' + document.getElementById('ampelBadge').textContent + ')';
+      const boundaries = document.getElementById('boundaryCountBadge').textContent;
+      const note = document.getElementById('boundaryNote').value.trim();
+      const date = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const entries = loadEntries();
+      entries.unshift({ summary, boundaries, note, date });
+      saveEntries(entries);
+      document.getElementById('boundaryNote').value = '';
+    };
+
+    document.getElementById('copyBudgetBtn').onclick = () => {
+      const txt = `${document.getElementById('remainingEnergy').textContent} – ${document.getElementById('budgetAdvice').textContent}
+Notiz: ${document.getElementById('boundaryNote').value.trim()}`;
+      navigator.clipboard?.writeText(txt);
+      const btn = document.getElementById('copyBudgetBtn');
+      const old = btn.textContent; btn.textContent = '✓ Kopiert';
+      setTimeout(() => (btn.textContent = old), 1400);
+    };
+
+    document.getElementById('clearEntriesBtn').onclick = () => {
+      if (confirm('Alle gespeicherten Einträge wirklich löschen?')) saveEntries([]);
+    };
+
+    document.getElementById('exportCsvBtn').onclick = () => {
+      const entries = loadEntries();
+      if (!entries.length) { alert('Keine Einträge vorhanden.'); return; }
+      const rows = [['Datum', 'Budget-Stand', 'Grenzen', 'Notiz']];
+      entries.forEach(e => rows.push([e.date, e.summary, e.boundaries, (e.note || '').replace(/"/g, '""')]));
+      const csv = rows.map(r => r.map(v => `"${v}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'energiebudget-verlauf.csv'; a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    renderBoundaries();
+    renderBudget();
+    renderEntries();
+  </script>
+</body>
+</html>

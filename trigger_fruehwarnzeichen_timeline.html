@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trigger-, Frühwarnzeichen- & Ablauf-Timeline</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #fbbf24;
+      --accent-hover: #f59e0b;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .badge {
+      font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem;
+      border-radius: 999px; background: var(--bg-subtle); color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+
+    .back-link {
+      text-decoration: none; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); padding: 0.42rem 0.75rem; border-radius: 0.5rem;
+      font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+    .back-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    select, button, input[type="text"], input[type="number"] {
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+      padding: 0.42rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; font-family: inherit;
+      outline: none; transition: all 0.15s ease;
+    }
+    button { font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; }
+    select:hover, button:hover, input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-hover); }
+
+    main {
+      flex: 1; display: grid; grid-template-columns: 1fr 395px; gap: 1.5rem;
+      padding: 1.25rem 1.5rem; max-width: 1640px; width: 100%; margin: 0 auto; align-items: start;
+    }
+    @media (max-width: 1120px) { main { grid-template-columns: 1fr; } }
+
+    .workspace { display: flex; flex-direction: column; gap: 1.2rem; min-width: 0; }
+    .sidebar { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
+      padding: 1.2rem; box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); margin-bottom: 0.85rem; display: flex;
+      align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    textarea {
+      width: 100%; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); border-radius: 0.5rem; padding: 0.6rem;
+      font-family: inherit; font-size: 0.86rem; resize: vertical; min-height: 68px; outline: none;
+    }
+    .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .empty-state { font-size: 0.84rem; color: var(--text-muted); text-align: center; padding: 0.85rem 0.5rem; }
+
+    .journal-list {
+      display: flex; flex-direction: column; gap: 0.6rem; max-height: 270px;
+      overflow-y: auto; padding-right: 0.2rem;
+    }
+    .journal-item {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 0.6rem; padding: 0.65rem 0.8rem; font-size: 0.83rem;
+    }
+    .journal-item-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.25rem; gap: 0.5rem;
+    }
+    .journal-title { font-weight: 700; }
+    .journal-meta { font-size: 0.74rem; color: var(--text-muted); }
+    .journal-note { color: var(--text-main); line-height: 1.38; margin-top: 0.25rem; white-space: pre-wrap; }
+    .delete-entry { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.3rem; font-size: 0.85rem; }
+    .delete-entry:hover { color: #ef4444; }
+
+
+    .timeline-strip {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.65rem; margin-bottom: 1.1rem;
+    }
+    @media (max-width: 900px) { .timeline-strip { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .timeline-strip { grid-template-columns: 1fr; } }
+
+    .phase-card {
+      background: var(--bg-subtle); border: 2px solid var(--border); border-radius: 0.85rem;
+      padding: 0.75rem; cursor: pointer; transition: all 0.15s ease; display: flex; flex-direction: column; gap: 0.35rem;
+    }
+    .phase-card:hover { border-color: var(--accent); }
+    .phase-card.active { border-color: var(--accent); background: var(--bg-panel); box-shadow: var(--shadow); }
+    .phase-num { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--accent); }
+    .phase-name { font-size: 0.9rem; font-weight: 700; }
+    .phase-sub { font-size: 0.75rem; color: var(--text-muted); line-height: 1.3; }
+
+    .step-list { display: flex; flex-direction: column; gap: 0.65rem; }
+    .step-card {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 0.75rem;
+      padding: 0.8rem 0.95rem; display: flex; flex-direction: column; gap: 0.35rem;
+    }
+    .step-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .step-title { font-weight: 700; font-size: 0.92rem; }
+    .step-desc { font-size: 0.85rem; line-height: 1.45; }
+    .step-action {
+      font-size: 0.82rem; padding: 0.45rem 0.65rem; border-radius: 0.5rem;
+      background: var(--bg-panel); border-left: 3px solid var(--accent); margin-top: 0.15rem;
+    }
+    .mini-del { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.25rem; }
+    .mini-del:hover { color: #ef4444; }
+
+    .add-step-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 0.8rem;
+      padding: 0.85rem; margin-top: 0.9rem; display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .add-step-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .add-step-row input { flex: 1; min-width: 170px; background: var(--bg-panel); }
+
+    .chain-box {
+      background: var(--bg-subtle); border-left: 3px solid var(--accent); border-radius: 0.6rem;
+      padding: 0.75rem 0.85rem; font-size: 0.87rem; line-height: 1.5; margin-bottom: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
+      <h1>Trigger-, Frühwarnzeichen- & Ablauf-Timeline</h1>
+      <span class="badge">5-Phasen-Kettenanalyse · Frühwarn- & Skill-Plan</span>
+    </div>
+
+    <div class="controls">
+      <select id="scenarioSelect" title="Szenario-Vorlage laden">
+        <option value="overload">Szenario: Überlastung & Reizflut</option>
+        <option value="conflict">Szenario: Konflikt & Rückzugsimpuls</option>
+        <option value="rumination">Szenario: Grübeln & Nacht-Karussell</option>
+      </select>
+      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="workspace">
+      <div class="card">
+        <h2>
+          <span>5-Phasen-Ablauf-Timeline</span>
+          <span class="badge" id="activePhaseBadge">Phase 1 von 5</span>
+        </h2>
+
+        <div class="timeline-strip" id="timelineStrip"></div>
+
+        <div id="phaseSteps" class="step-list"></div>
+
+        <div class="add-step-box">
+          <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">
+            Eigenen Punkt in dieser Phase ergänzen
+          </div>
+          <div class="add-step-row">
+            <input type="text" id="newStepTitle" placeholder="Kurzbezeichnung (z. B. Kiefer presst, Müdigkeit)…" />
+            <input type="text" id="newStepAction" placeholder="Konkreter Gegen-Impuls / Skill…" />
+            <button class="primary" onclick="addPhaseStep()">+ Hinzufügen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>
+          <span>Kettenreaktions-Check</span>
+          <span class="badge" id="levelStatusBadge">Frühwarn-Fenster</span>
+        </h2>
+
+        <div class="chain-box" id="chainSummary">
+          Wähle eine Phase links oder schiebe den Anspannungs-Regler, um den passenden Reaktionsschritt zu sehen.
+        </div>
+
+        <div style="margin-bottom:0.8rem;">
+          <label for="stressLevelRange" style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;">
+            <span>Aktuelle Anspannung / Eskalation</span>
+            <span id="stressLevelVal">4 / 10</span>
+          </label>
+          <input type="range" id="stressLevelRange" min="0" max="10" value="4" />
+        </div>
+
+        <div style="margin-bottom:0.8rem;">
+          <label for="timelineNote" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;">
+            Beobachtung / Auslöser / Nächster Schritt
+          </label>
+          <textarea id="timelineNote" placeholder="z. B. Bei Stufe 4 Schultern gesenkt und 5 Min. Pause gemacht, bevor es eskalierte…"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" id="saveTimelineBtn" style="flex:1; justify-content:center;">✓ Moment festhalten</button>
+          <button id="copyTimelineBtn">📋 Kopieren</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Ablauf-Protokoll (<span id="entryCount">0</span>)</span>
+          <div style="display:flex; gap:0.35rem;">
+            <button id="exportCsvBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
+            <button id="clearEntriesBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">Leeren</button>
+          </div>
+        </h2>
+        <div class="journal-list" id="journalList">
+          <div class="empty-state">Noch keine Einträge gespeichert.</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const PHASES = [
+      { id: "trigger", num: "Phase 1", name: "Auslöser / Trigger", sub: "Was stößt die Kette an?" },
+      { id: "early", num: "Phase 2", name: "Frühwarnzeichen", sub: "Erste leise Signale (Stufe 3–5)" },
+      { id: "peak", num: "Phase 3", name: "Spitze / Eskalation", sub: "Hohe Anspannung / Muster-Zug" },
+      { id: "counter", num: "Phase 4", name: "Gegensteuern / Skill", sub: "Bewusste Unterbrechung" },
+      { id: "after", num: "Phase 5", name: "Nachsorge & Lernen", sub: "Stabilisieren & Muster schärfen" }
+    ];
+
+    const SCENARIOS = {
+      overload: {
+        trigger: [
+          { title: "Gleichzeitige Anforderungen & Lärm", desc: "Mehrere Aufgaben, Nachrichten oder Geräusche treffen auf bereits knappen Akku.", action: "Kurz innehalten: Was davon hat jetzt wirklich Priorität 1?" },
+          { title: "Zu wenig Schlaf oder Pausen", desc: "Körperlicher Grundpegel startet schon müde oder gereizt.", action: "Erwartungen an das Tempo für heute bewusst drosseln." }
+        ],
+        early: [
+          { title: "Flache Atmung & Schultern hoch", desc: "Atem wandert nach oben, Kiefer oder Nacken spannen an.", action: "Schultern fallen lassen und 3-mal langsam ausatmen." },
+          { title: "Ungeduld & Gereiztheit", desc: "Kleine Reibungen wirken sofort größer als nötig.", action: "Reizquelle kurz reduzieren (Fenster, Ruheort, Wasser trinken)." }
+        ],
+        peak: [
+          { title: "Tunnelblick / Überforderung", desc: "Alles wirkt gleichzeitig dringend, Entscheidungen fallen schwer.", action: "Auf eine einzige Sache fokussieren oder 10 Min. komplett rausgehen." }
+        ],
+        counter: [
+          { title: "Körper-Reset + Prioritäten-Cut", desc: "Erst Nervensystem beruhigen, dann Aufgaben sortieren.", action: "Kaltes Wasser / Bewegung + genau 1 machbaren nächsten Schritt wählen." }
+        ],
+        after: [
+          { title: "Kurze Auswertung & Puffer einplanen", desc: "Festhalten, was das Frühwarnzeichen war und wie der Puffer morgen aussieht.", action: "Einen konkreten Schutzanker für den nächsten Tag festlegen." }
+        ]
+      },
+      conflict: {
+        trigger: [
+          { title: "Missverständnis, Kritik oder Schweigen", desc: "Eine Äußerung oder ausbleibende Reaktion löst Unsicherheit oder Ärger aus.", action: "Gedankenlesen stoppen: Was ist Fakt, was ist Interpretation?" }
+        ],
+        early: [
+          { title: "Kloß im Hals oder Magenzug", desc: "Körper meldet Schutz- oder Abwehrbereitschaft.", action: "Kurz im Körper ankommen, bevor ich antworte." }
+        ],
+        peak: [
+          { title: "Sofort-Reaktion oder totaler Rückzug", desc: "Impuls, scharf zu kontern oder innerlich komplett dichtzumachen.", action: "Antwort aufschieben (z. B. 20–60 Min.), bis der Puls ruhiger ist." }
+        ],
+        counter: [
+          { title: "Klare Ich-Botschaft oder Grenze", desc: "Ruhig benennen, was ich brauche oder wo meine Grenze liegt.", action: "Sachlich und kurz formulieren, ohne Vorwürfe oder Rechtfertigungslawine." }
+        ],
+        after: [
+          { title: "Nachklang sortieren", desc: "Prüfen, ob noch etwas geklärt werden muss oder ob Ruhe reicht.", action: "Mit einer vertrauten Person oder Notiz kurz sortieren." }
+        ]
+      },
+      rumination: {
+        trigger: [
+          { title: "Ruhe, Abendzeit oder offene Frage", desc: "Wenn äußere Ablenkung wegfällt, starten gedankliche Schleifen.", action: "Erkennen: Grübeln löst gerade nichts, es kostet nur Energie." }
+        ],
+        early: [
+          { title: "‚Was-wäre-wenn‘- oder ‚Hätte-ich‘-Sätze", desc: "Gedanken kreisen um Vergangenheit oder hypothetische Szenarien.", action: "Gedanken auf einen Zettel ‚parken‘ statt im Kopf zu wälzen." }
+        ],
+        peak: [
+          { title: "Gedankenkarussell & innere Unruhe", desc: "Dasselbe Thema läuft in Endlosschleife.", action: "Aufstehen, Licht dimmen, etwas Ruhiges mit den Händen tun oder lesen." }
+        ],
+        counter: [
+          { title: "Realitäts-Check & Fokuswechsel", desc: "Den Gedanken als Hypothese prüfen und auf die Gegenwart lenken.", action: "Gegenfrage stellen + 5 Dinge im Raum benennen." }
+        ],
+        after: [
+          { title: "Parkplatz-Liste prüfen", desc: "Am nächsten Tag bei klarem Kopf entscheiden, was wirklich dran ist.", action: "Nur einen konkreten Punkt von der Liste wählen." }
+        ]
+      }
+    };
+
+    let currentScenario = 'overload';
+    let activePhaseIdx = 1; // Frühwarnzeichen als Startfokus
+    let phaseData = JSON.parse(JSON.stringify(SCENARIOS.overload));
+
+    function renderStrip() {
+      const strip = document.getElementById('timelineStrip');
+      strip.innerHTML = '';
+      PHASES.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'phase-card' + (idx === activePhaseIdx ? ' active' : '');
+        const count = (phaseData[p.id] || []).length;
+        card.innerHTML = `
+          <div class="phase-num">${p.num} · ${count}</div>
+          <div class="phase-name">${p.name}</div>
+          <div class="phase-sub">${p.sub}</div>
+        `;
+        card.onclick = () => { activePhaseIdx = idx; renderAll(); };
+        strip.appendChild(card);
+      });
+    }
+
+    function renderSteps() {
+      const p = PHASES[activePhaseIdx];
+      document.getElementById('activePhaseBadge').textContent = `${p.num} von 5: ${p.name}`;
+      const list = document.getElementById('phaseSteps');
+      const items = phaseData[p.id] || [];
+      list.innerHTML = '';
+
+      if (!items.length) {
+        list.innerHTML = '<div class="empty-state">Noch keine Punkte in dieser Phase. Unten kannst du eigene ergänzen.</div>';
+        return;
+      }
+
+      items.forEach((it, idx) => {
+        const div = document.createElement('div');
+        div.className = 'step-card';
+        div.innerHTML = `
+          <div class="step-top">
+            <span class="step-title"></span>
+            <button class="mini-del" title="Löschen">✕</button>
+          </div>
+          <div class="step-desc"></div>
+          <div class="step-action"><strong>Gegen-Impuls:</strong> <span class="act-txt"></span></div>
+        `;
+        div.querySelector('.step-title').textContent = it.title;
+        div.querySelector('.step-desc').textContent = it.desc;
+        div.querySelector('.act-txt').textContent = it.action;
+        div.querySelector('.mini-del').onclick = () => {
+          phaseData[p.id].splice(idx, 1);
+          renderAll();
+        };
+        list.appendChild(div);
+      });
+    }
+
+    function addPhaseStep() {
+      const titleInp = document.getElementById('newStepTitle');
+      const actInp = document.getElementById('newStepAction');
+      const title = titleInp.value.trim();
+      const action = actInp.value.trim() || 'Kurz innehalten, durchatmen und den nächsten kleinen Schritt wählen.';
+      if (!title) return;
+      const pId = PHASES[activePhaseIdx].id;
+      phaseData[pId].push({ title, desc: 'Eigener Eintrag für diese Phase.', action });
+      titleInp.value = '';
+      actInp.value = '';
+      renderAll();
+    }
+
+    function updateStressChain() {
+      const val = Number(document.getElementById('stressLevelRange').value);
+      document.getElementById('stressLevelVal').textContent = `${val} / 10`;
+      const badge = document.getElementById('levelStatusBadge');
+      const box = document.getElementById('chainSummary');
+
+      if (val <= 3) {
+        badge.textContent = 'Basis / Auslöser-Blick';
+        box.textContent = 'Niedrige Anspannung: Gute Zeit, Auslöser zu erkennen, Puffer zu sichern und kleine Schutzgewohnheiten zu pflegen.';
+      } else if (val <= 6) {
+        badge.textContent = 'Frühwarn-Fenster';
+        box.textContent = 'Mittlere Anspannung: Jetzt ist der beste Hebel! Frühwarnzeichen ernst nehmen und mit einem kurzen Körper- oder Grenz-Impuls gegensteuern.';
+      } else {
+        badge.textContent = 'Spitze / Deeskalation';
+        box.textContent = 'Hohe Anspannung: Erst beruhigen und entlasten, bevor große Entscheidungen oder schwierige Gespräche geführt werden.';
+      }
+    }
+
+    function renderAll() {
+      renderStrip();
+      renderSteps();
+      updateStressChain();
+    }
+
+    document.getElementById('scenarioSelect').onchange = (e) => {
+      currentScenario = e.target.value;
+      phaseData = JSON.parse(JSON.stringify(SCENARIOS[currentScenario]));
+      renderAll();
+    };
+
+    document.getElementById('stressLevelRange').oninput = updateStressChain;
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.onclick = () => {
+      document.body.classList.toggle('dark-mode');
+      themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+    };
+
+    const STORAGE_KEY = 'trigger_timeline_log_v1';
+    function loadEntries() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
+    function saveEntries(entries) { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); renderEntries(); }
+
+    function renderEntries() {
+      const list = document.getElementById('journalList');
+      const entries = loadEntries();
+      document.getElementById('entryCount').textContent = entries.length;
+      if (!entries.length) {
+        list.innerHTML = '<div class="empty-state">Noch keine Einträge gespeichert.</div>';
+        return;
+      }
+      list.innerHTML = '';
+      entries.forEach((e, idx) => {
+        const div = document.createElement('div');
+        div.className = 'journal-item';
+        div.innerHTML = `
+          <div class="journal-item-header">
+            <span class="journal-title">${e.phase}</span>
+            <div style="display:flex;align-items:center;gap:0.35rem;">
+              <span class="journal-meta">${e.date}</span>
+              <button class="delete-entry" title="Löschen">✕</button>
+            </div>
+          </div>
+          <div class="journal-meta">Anspannung: ${e.stress}/10</div>
+          ${e.note ? '<div class="journal-note"></div>' : ''}
+        `;
+        if (e.note) div.querySelector('.journal-note').textContent = e.note;
+        div.querySelector('.delete-entry').onclick = () => {
+          const u = loadEntries(); u.splice(idx, 1); saveEntries(u);
+        };
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById('saveTimelineBtn').onclick = () => {
+      const p = PHASES[activePhaseIdx];
+      const stress = document.getElementById('stressLevelRange').value;
+      const note = document.getElementById('timelineNote').value.trim();
+      const date = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const entries = loadEntries();
+      entries.unshift({ phase: `${p.num}: ${p.name}`, stress, note, date });
+      saveEntries(entries);
+      document.getElementById('timelineNote').value = '';
+    };
+
+    document.getElementById('copyTimelineBtn').onclick = () => {
+      const p = PHASES[activePhaseIdx];
+      const txt = `${p.num} – ${p.name} (Anspannung ${document.getElementById('stressLevelRange').value}/10): ${document.getElementById('chainSummary').textContent}
+Notiz: ${document.getElementById('timelineNote').value.trim()}`;
+      navigator.clipboard?.writeText(txt);
+      const btn = document.getElementById('copyTimelineBtn');
+      const old = btn.textContent; btn.textContent = '✓ Kopiert';
+      setTimeout(() => (btn.textContent = old), 1400);
+    };
+
+    document.getElementById('clearEntriesBtn').onclick = () => {
+      if (confirm('Alle gespeicherten Einträge wirklich löschen?')) saveEntries([]);
+    };
+
+    document.getElementById('exportCsvBtn').onclick = () => {
+      const entries = loadEntries();
+      if (!entries.length) { alert('Keine Einträge vorhanden.'); return; }
+      const rows = [['Datum', 'Phase', 'Anspannung', 'Notiz']];
+      entries.forEach(e => rows.push([e.date, e.phase, e.stress, (e.note || '').replace(/"/g, '""')]));
+      const csv = rows.map(r => r.map(v => `"${v}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'ablauf-timeline-protokoll.csv'; a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    renderAll();
+    renderEntries();
+  </script>
+</body>
+</html>

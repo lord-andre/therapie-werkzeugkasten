@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wochen- & Muster-Kompass</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .badge {
+      font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem;
+      border-radius: 999px; background: var(--bg-subtle); color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+
+    .back-link {
+      text-decoration: none; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); padding: 0.42rem 0.75rem; border-radius: 0.5rem;
+      font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+    .back-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    select, button, input[type="text"], input[type="number"] {
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+      padding: 0.42rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; font-family: inherit;
+      outline: none; transition: all 0.15s ease;
+    }
+    button { font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; }
+    select:hover, button:hover, input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-hover); }
+
+    main {
+      flex: 1; display: grid; grid-template-columns: 1fr 395px; gap: 1.5rem;
+      padding: 1.25rem 1.5rem; max-width: 1640px; width: 100%; margin: 0 auto; align-items: start;
+    }
+    @media (max-width: 1120px) { main { grid-template-columns: 1fr; } }
+
+    .workspace { display: flex; flex-direction: column; gap: 1.2rem; min-width: 0; }
+    .sidebar { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
+      padding: 1.2rem; box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); margin-bottom: 0.85rem; display: flex;
+      align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    textarea {
+      width: 100%; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); border-radius: 0.5rem; padding: 0.6rem;
+      font-family: inherit; font-size: 0.86rem; resize: vertical; min-height: 68px; outline: none;
+    }
+    .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .empty-state { font-size: 0.84rem; color: var(--text-muted); text-align: center; padding: 0.85rem 0.5rem; }
+
+    .journal-list {
+      display: flex; flex-direction: column; gap: 0.6rem; max-height: 270px;
+      overflow-y: auto; padding-right: 0.2rem;
+    }
+    .journal-item {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 0.6rem; padding: 0.65rem 0.8rem; font-size: 0.83rem;
+    }
+    .journal-item-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.25rem; gap: 0.5rem;
+    }
+    .journal-title { font-weight: 700; }
+    .journal-meta { font-size: 0.74rem; color: var(--text-muted); }
+    .journal-note { color: var(--text-main); line-height: 1.38; margin-top: 0.25rem; white-space: pre-wrap; }
+    .delete-entry { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.3rem; font-size: 0.85rem; }
+    .delete-entry:hover { color: #ef4444; }
+
+    .status-box {
+      background: var(--bg-subtle); border-left: 3px solid var(--accent); border-radius: 0.6rem;
+      padding: 0.75rem 0.85rem; font-size: 0.87rem; line-height: 1.48; margin-bottom: 0.8rem;
+    }
+
+    .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+    @media (max-width: 680px) { .metric-grid { grid-template-columns: 1fr; } }
+
+    .slider-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 0.75rem;
+      padding: 0.75rem 0.85rem; display: flex; flex-direction: column; gap: 0.4rem;
+    }
+    .slider-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-weight: 600; }
+    .val-pill {
+      font-weight: 700; font-size: 0.8rem; padding: 0.12rem 0.5rem; border-radius: 999px;
+      background: var(--bg-panel); border: 1px solid var(--border); color: var(--accent);
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .chip {
+      font-size: 0.78rem; padding: 0.3rem 0.65rem; border-radius: 999px;
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .item-card {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 0.7rem;
+      padding: 0.65rem 0.8rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.84rem;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-weight: 700; }
+    .tag {
+      font-size: 0.72rem; font-weight: 700; padding: 0.14rem 0.48rem; border-radius: 0.35rem;
+      background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
+      <h1>Wochen- & Muster-Kompass</h1>
+      <span class="badge">Rückblick · Muster · Kurskorrektur</span>
+    </div>
+    <div class="controls">
+      <button id="resetWeekBtn" title="Regler zurücksetzen">⟲ Standard</button>
+      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="workspace">
+      <div class="card">
+        <h2>
+          <span>Wochenbilanz (0–10)</span>
+          <span class="badge" id="weekScoreBadge">Schnitt: 6.0 / 10</span>
+        </h2>
+        <div class="metric-grid">
+          <div class="slider-box">
+            <div class="slider-top"><span>Grundstabilität & Ruhe</span><span class="val-pill" id="vStab">6</span></div>
+            <input type="range" id="sStab" min="0" max="10" value="6" />
+          </div>
+          <div class="slider-box">
+            <div class="slider-top"><span>Energie-Haushalt</span><span class="val-pill" id="vEnergy">5</span></div>
+            <input type="range" id="sEnergy" min="0" max="10" value="5" />
+          </div>
+          <div class="slider-box">
+            <div class="slider-top"><span>Grenzen gewahrt</span><span class="val-pill" id="vBound">6</span></div>
+            <input type="range" id="sBound" min="0" max="10" value="6" />
+          </div>
+          <div class="slider-box">
+            <div class="slider-top"><span>Wirksamkeit / Fortschritt</span><span class="val-pill" id="vFlow">7</span></div>
+            <input type="range" id="sFlow" min="0" max="10" value="7" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Wiederkehrende Muster diese Woche</span>
+          <span class="badge" id="patternBadge">0 gewählt</span>
+        </h2>
+        <div class="chip-row" id="patternChips"></div>
+        <div style="margin-top:0.85rem;">
+          <label for="patternFocus" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;">
+            Beobachtetes Muster & was geholfen hat
+          </label>
+          <textarea id="patternFocus" placeholder="z. B. Nach späten Terminen sinkt die Geduld am Folgetag; frühes Beenden hat spürbar entlastet…"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>
+          <span>Kurs für die nächste Woche</span>
+          <span class="badge">Auswertung</span>
+        </h2>
+        <div class="status-box" id="weekSummaryBox"></div>
+        <div style="margin-bottom:0.8rem;">
+          <label for="nextWeekAnchor" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;">
+            Ein Fokus-Anker für nächste Woche
+          </label>
+          <input type="text" id="nextWeekAnchor" style="width:100%;" placeholder="z. B. Täglichen 15-Minuten-Puffer schützen" />
+        </div>
+        <div class="btn-row">
+          <button class="primary" id="saveWeekBtn" style="flex:1; justify-content:center;">✓ Review sichern</button>
+          <button id="copyWeekBtn">📋 Kopieren</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Wochen-Verlauf (<span id="entryCount">0</span>)</span>
+          <div style="display:flex; gap:0.35rem;">
+            <button id="exportCsvBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
+            <button id="clearEntriesBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">Leeren</button>
+          </div>
+        </h2>
+        <div class="journal-list" id="journalList">
+          <div class="empty-state">Noch keine Wochen-Reviews gespeichert.</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const PATTERNS = [
+      "Übernahme fremder Aufgaben",
+      "Zu wenig Pausen zwischen Blöcken",
+      "Grübeln am Abend",
+      "Gute Selbstfürsorge / Anker genutzt",
+      "Klare Absagen / Grenzen gesetzt",
+      "Unerwartete Störungen / Sprünge"
+    ];
+    let selectedPatterns = new Set();
+
+    function renderChips() {
+      const wrap = document.getElementById('patternChips');
+      wrap.innerHTML = '';
+      PATTERNS.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip' + (selectedPatterns.has(p) ? ' active' : '');
+        btn.textContent = p;
+        btn.onclick = () => {
+          if (selectedPatterns.has(p)) selectedPatterns.delete(p);
+          else selectedPatterns.add(p);
+          renderChips();
+          updateWeek();
+        };
+        wrap.appendChild(btn);
+      });
+      document.getElementById('patternBadge').textContent = `${selectedPatterns.size} gewählt`;
+    }
+
+    function updateWeek() {
+      const stab = Number(document.getElementById('sStab').value);
+      const energy = Number(document.getElementById('sEnergy').value);
+      const bound = Number(document.getElementById('sBound').value);
+      const flow = Number(document.getElementById('sFlow').value);
+      document.getElementById('vStab').textContent = stab;
+      document.getElementById('vEnergy').textContent = energy;
+      document.getElementById('vBound').textContent = bound;
+      document.getElementById('vFlow').textContent = flow;
+
+      const avg = ((stab + energy + bound + flow) / 4).toFixed(1);
+      document.getElementById('weekScoreBadge').textContent = `Schnitt: ${avg} / 10`;
+
+      const lowest = [
+        ['Grundstabilität', stab],
+        ['Energie-Haushalt', energy],
+        ['Grenzen', bound],
+        ['Wirksamkeit', flow]
+      ].sort((a, b) => a[1] - b[1])[0];
+
+      const box = document.getElementById('weekSummaryBox');
+      if (Number(avg) >= 7) {
+        box.textContent = `Stabile Woche (Schnitt ${avg}/10). Der größte Hebel liegt aktuell bei „${lowest[0]}“ (${lowest[1]}/10) – dort reicht oft schon eine kleine Feinanpassung.`;
+      } else if (Number(avg) >= 4.5) {
+        box.textContent = `Durchmischte Woche (Schnitt ${avg}/10). Besonders „${lowest[0]}“ (${lowest[1]}/10) hat Aufmerksamkeit verdient, bevor sich Erschöpfung aufbaut.`;
+      } else {
+        box.textContent = `Anspruchsvolle Woche (Schnitt ${avg}/10). Fokus sollte auf Entlastung und „${lowest[0]}“ (${lowest[1]}/10) liegen – weniger vornehmen, mehr stabilisieren.`;
+      }
+    }
+
+    ['sStab', 'sEnergy', 'sBound', 'sFlow'].forEach(id => {
+      document.getElementById(id).oninput = updateWeek;
+    });
+
+    document.getElementById('resetWeekBtn').onclick = () => {
+      document.getElementById('sStab').value = 6;
+      document.getElementById('sEnergy').value = 5;
+      document.getElementById('sBound').value = 6;
+      document.getElementById('sFlow').value = 7;
+      selectedPatterns.clear();
+      renderChips();
+      updateWeek();
+    };
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.onclick = () => {
+      document.body.classList.toggle('dark-mode');
+      themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+    };
+
+    const STORAGE_KEY = 'wochen_muster_kompass_v1';
+    function loadEntries() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
+    function saveEntries(entries) { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); renderEntries(); }
+
+    function renderEntries() {
+      const list = document.getElementById('journalList');
+      const entries = loadEntries();
+      document.getElementById('entryCount').textContent = entries.length;
+      if (!entries.length) {
+        list.innerHTML = '<div class="empty-state">Noch keine Wochen-Reviews gespeichert.</div>';
+        return;
+      }
+      list.innerHTML = '';
+      entries.forEach((e, idx) => {
+        const div = document.createElement('div');
+        div.className = 'journal-item';
+        div.innerHTML = `
+          <div class="journal-item-header">
+            <span class="journal-title">${e.summary}</span>
+            <div style="display:flex;align-items:center;gap:0.35rem;">
+              <span class="journal-meta">${e.date}</span>
+              <button class="delete-entry" title="Löschen">✕</button>
+            </div>
+          </div>
+          <div class="journal-meta">${e.patterns || 'Keine Muster markiert'}</div>
+          ${e.note ? '<div class="journal-note"></div>' : ''}
+        `;
+        if (e.note) div.querySelector('.journal-note').textContent = e.note;
+        div.querySelector('.delete-entry').onclick = () => {
+          const u = loadEntries(); u.splice(idx, 1); saveEntries(u);
+        };
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById('saveWeekBtn').onclick = () => {
+      const summary = document.getElementById('weekScoreBadge').textContent;
+      const patterns = Array.from(selectedPatterns).join(', ');
+      const anchor = document.getElementById('nextWeekAnchor').value.trim();
+      const detail = document.getElementById('patternFocus').value.trim();
+      const note = [anchor ? `Anker nächste Woche: ${anchor}` : '', detail].filter(Boolean).join('\n');
+      const date = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const entries = loadEntries();
+      entries.unshift({ summary, patterns, note, date });
+      saveEntries(entries);
+      document.getElementById('nextWeekAnchor').value = '';
+      document.getElementById('patternFocus').value = '';
+    };
+
+    document.getElementById('copyWeekBtn').onclick = () => {
+      const txt = `${document.getElementById('weekScoreBadge').textContent} – ${document.getElementById('weekSummaryBox').textContent}\nAnker: ${document.getElementById('nextWeekAnchor').value.trim()}\nNotiz: ${document.getElementById('patternFocus').value.trim()}`;
+      navigator.clipboard?.writeText(txt);
+      const btn = document.getElementById('copyWeekBtn');
+      const old = btn.textContent; btn.textContent = '✓ Kopiert';
+      setTimeout(() => (btn.textContent = old), 1400);
+    };
+
+    document.getElementById('clearEntriesBtn').onclick = () => {
+      if (confirm('Alle gespeicherten Reviews wirklich löschen?')) saveEntries([]);
+    };
+
+    document.getElementById('exportCsvBtn').onclick = () => {
+      const entries = loadEntries();
+      if (!entries.length) { alert('Keine Einträge vorhanden.'); return; }
+      const rows = [['Datum', 'Wochenstand', 'Muster', 'Notizen']];
+      entries.forEach(e => rows.push([e.date, e.summary, e.patterns || '', (e.note || '').replace(/"/g, '""')]));
+      const csv = rows.map(r => r.map(v => `"${v}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'wochen-muster-kompass.csv'; a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    renderChips();
+    updateWeek();
+    renderEntries();
+  </script>
+</body>
+</html>

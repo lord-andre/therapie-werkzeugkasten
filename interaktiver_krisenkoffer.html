@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Krisen- & Stresstoleranz-Koffer</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #fbbf24;
+      --accent-hover: #f59e0b;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .badge {
+      font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem;
+      border-radius: 999px; background: var(--bg-subtle); color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+
+    .back-link {
+      text-decoration: none; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); padding: 0.42rem 0.75rem; border-radius: 0.5rem;
+      font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+    .back-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    button, select, input[type="text"], input[type="tel"], textarea {
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+      padding: 0.45rem 0.75rem; border-radius: 0.5rem; font-size: 0.86rem; font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    button { font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #0f172a; font-weight: 700; border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-hover); color: #ffffff; }
+
+    /* Stress-Ampel Bar */
+    .ampel-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .ampel-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .ampel-label {
+      font-size: 0.8rem; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em; margin-right: 0.25rem;
+    }
+
+    .zone-btn {
+      padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+      border: 1px solid var(--border); background: var(--bg-subtle); cursor: pointer;
+    }
+    .zone-btn.active[data-zone="ALL"] { background: #334155; color: #fff; border-color: #334155; }
+    .zone-btn.active[data-zone="green"] { background: var(--green); color: #fff; border-color: var(--green); }
+    .zone-btn.active[data-zone="amber"] { background: var(--amber); color: #0f172a; border-color: var(--amber); }
+    .zone-btn.active[data-zone="red"] { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .search-input { width: 220px; outline: none; }
+    .search-input:focus { border-color: var(--accent); }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 410px;
+      gap: 1.5rem;
+      padding: 1.25rem 1.5rem;
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      align-items: start;
+    }
+    @media (max-width: 1120px) { main { grid-template-columns: 1fr; } }
+
+    .left-col { display: flex; flex-direction: column; gap: 1.25rem; }
+    .sidebar { display: flex; flex-direction: column; gap: 1.15rem; }
+
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
+      padding: 1.25rem; box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 0.94rem; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); margin-bottom: 0.85rem; display: flex;
+      align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+
+    /* Stress-Skala Banner */
+    .stress-meter {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .stress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .stress-badge {
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .stress-advice {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.6rem;
+    }
+
+    /* Skill-Bibliothek Grid */
+    .skill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .skill-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.8rem;
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .skill-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .skill-card.in-kit { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+    .skill-top { display: flex; flex-direction: column; gap: 0.4rem; }
+    .skill-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+    .skill-cat { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .zone-dot {
+      font-size: 0.7rem; font-weight: 700; padding: 0.14rem 0.5rem; border-radius: 999px; color: #fff;
+    }
+    .zone-dot.green { background: var(--green); }
+    .zone-dot.amber { background: var(--amber); color: #0f172a; }
+    .zone-dot.red { background: var(--red); }
+
+    .skill-title { font-size: 1.02rem; font-weight: 700; line-height: 1.25; }
+    .skill-desc { font-size: 0.84rem; line-height: 1.45; color: var(--text-muted); }
+
+    .skill-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;
+      padding-top: 0.55rem; border-top: 1px solid var(--border);
+    }
+
+    .pack-btn {
+      width: 100%; justify-content: center; font-size: 0.82rem; font-weight: 600;
+      background: var(--bg-panel);
+    }
+    .pack-btn.packed {
+      background: var(--accent); color: #0f172a; border-color: var(--accent);
+    }
+
+    /* Eigener Skill Formular */
+    .custom-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+    .custom-row input, .custom-row select { flex: 1; min-width: 150px; }
+
+    /* Persönlicher Koffer (Sidebar) */
+    .kit-list {
+      display: flex; flex-direction: column; gap: 0.55rem; max-height: 310px;
+      overflow-y: auto; padding-right: 0.2rem;
+    }
+    .kit-item {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 0.65rem; padding: 0.65rem 0.8rem; font-size: 0.84rem;
+      display: flex; flex-direction: column; gap: 0.25rem;
+    }
+    .kit-item-head { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+    .kit-item-title { font-weight: 700; display: flex; align-items: center; gap: 0.45rem; }
+    .remove-btn {
+      background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.3rem; font-size: 0.85rem;
+    }
+    .remove-btn:hover { color: var(--red); }
+
+    /* Frühwarnzeichen & Notfallkontakte */
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.75rem; }
+    .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    textarea { width: 100%; resize: vertical; min-height: 64px; outline: none; }
+    textarea:focus, input:focus { border-color: var(--accent); }
+
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .empty-state { font-size: 0.84rem; color: var(--text-muted); text-align: center; padding: 0.85rem 0.5rem; }
+
+    /* Druckansicht für den persönlichen Notfallplan */
+    @media print {
+      header, .ampel-bar, .left-col, .no-print { display: none !important; }
+      main { display: block; padding: 0; }
+      .sidebar { width: 100%; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; margin-bottom: 1rem; }
+      .kit-list { max-height: none; overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
+      <h1>Krisen- & Stresstoleranz-Koffer</h1>
+      <span class="badge" id="kitBadge">0 Skills im Koffer</span>
+    </div>
+
+    <div class="controls">
+      <button id="randomSkillBtn" title="Zufälligen Skill passend zur aktuellen Stressstufe ziehen">🎲 Notfall-Impuls</button>
+      <button id="copyPlanBtn" title="Notfallkoffer als Text kopieren">📋 Plan kopieren</button>
+      <button onclick="window.print()" title="Als kompakten Notfallzettel drucken / als PDF speichern">🖨️ Drucken / PDF</button>
+      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+    </div>
+  </header>
+
+  <div class="ampel-bar">
+    <div class="ampel-group">
+      <span class="ampel-label">Belastungs-Zone:</span>
+      <button class="zone-btn active" data-zone="ALL">Alle Skills (24)</button>
+      <button class="zone-btn" data-zone="green">🟢 Stufe 1–3 · Frühwarnung</button>
+      <button class="zone-btn" data-zone="amber">🟡 Stufe 4–6 · Mittlerer Stress</button>
+      <button class="zone-btn" data-zone="red">🔴 Stufe 7–10 · Hochstress / Krise</button>
+    </div>
+    <input type="text" class="search-input" id="searchInput" placeholder="Skill oder Reiz suchen..." autocomplete="off" />
+  </div>
+
+  <main>
+    <div class="left-col">
+      <!-- Aktuelle Stress-Einschätzung -->
+      <section class="card stress-meter">
+        <div class="stress-header">
+          <h2 style="margin-bottom: 0;">Aktuelle innere Anspannung</h2>
+          <span class="stress-badge" id="stressBadge" style="background: #f59e0b; color: #0f172a;">5 / 10 · Mittlere Anspannung</span>
+        </div>
+        <input type="range" id="stressRange" min="1" max="10" value="5" />
+        <div class="stress-advice" id="stressAdvice">
+          <strong>Empfehlung (Stufe 4–6):</strong> Jetzt aktiv gegensteuern, bevor die Anspannung über 7 steigt – z. B. mit Bewegung, klaren Sinnesreizen oder gezielter Ablenkung.
+        </div>
+      </section>
+
+      <!-- Skill-Bibliothek -->
+      <section class="card">
+        <h2>
+          <span>Skill-Auswahl zum Einpacken</span>
+          <span style="font-size: 0.74rem; font-weight: 400; text-transform: none;">Klick auf „Einpacken“, um deinen Koffer zu füllen</span>
+        </h2>
+
+        <div class="skill-grid" id="skillGrid"></div>
+
+        <!-- Eigenen persönlichen Skill hinzufügen -->
+        <div style="margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+          <strong style="font-size: 0.85rem;">+ Eigenen persönlichen Skill ergänzen:</strong>
+          <div class="custom-row">
+            <input type="text" id="customTitle" placeholder="Name (z. B. Lieblingssong hören)" />
+            <select id="customZone">
+              <option value="green">🟢 Stufe 1–3 (Früh)</option>
+              <option value="amber" selected>🟡 Stufe 4–6 (Mittel)</option>
+              <option value="red">🔴 Stufe 7–10 (Hochstress)</option>
+            </select>
+            <input type="text" id="customDesc" placeholder="Kurze Anleitung / Wirkung..." style="flex: 2;" />
+            <button class="primary" id="addCustomBtn">Hinzufügen</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="sidebar">
+      <!-- Mein gepackter Notfallkoffer -->
+      <section class="card">
+        <h2>
+          <span>Mein Notfallkoffer (<span id="packedCount">0</span>)</span>
+          <button class="no-print" id="clearKitBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">Leeren</button>
+        </h2>
+        <div class="kit-list" id="kitList">
+          <div class="empty-state">Dein Koffer ist noch leer. Packe links hilfreiche Skills ein.</div>
+        </div>
+      </section>
+
+      <!-- Frühwarnzeichen & Notfall-Kontakte (lokal gespeichert) -->
+      <section class="card">
+        <h2>
+          <span>Frühwarnzeichen & Anker</span>
+          <span style="font-size: 0.72rem; font-weight: 400; text-transform: none;">Automatisch gespeichert</span>
+        </h2>
+
+        <div class="form-group">
+          <label for="earlySignsInput">Woran merke ich früh, dass Stress steigt?</label>
+          <textarea id="earlySignsInput" placeholder="z. B. Kiefer pressen, flacher Atem, Grübelschleifen, Rückzugswunsch..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="helpfulThoughtInput">Hilfreicher Satz in der Krise</label>
+          <textarea id="helpfulThoughtInput" placeholder="z. B. ‚Dieses Gefühl ist wie eine Welle – es ist gerade heftig, aber es geht wieder vorbei.‘"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label>Wichtige Kontakte / Notfallnummern</label>
+          <div class="contact-grid">
+            <input type="text" id="contact1Name" placeholder="Vertrauensperson 1" />
+            <input type="tel" id="contact1Phone" placeholder="Telefonnummer" />
+            <input type="text" id="contact2Name" placeholder="Praxis / Krisendienst" />
+            <input type="tel" id="contact2Phone" placeholder="Telefonnummer" />
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const DEFAULT_SKILLS = [
+      // Grün: Stufe 1-3 (Frühwarnung & Stabilisierung)
+      { id: 'g1', zone: 'green', cat: 'Achtsamkeit', title: '5-4-3-2-1-Raumcheck', desc: '5 Dinge sehen, 4 hören, 3 spüren, 2 riechen, 1 schmecken – holt sanft ins Hier und Jetzt.' },
+      { id: 'g2', zone: 'green', cat: 'Selbstfürsorge', title: 'Warmes Getränk & Pause', desc: 'Einen Tee oder Wasser langsam trinken und 5 Minuten bewusst nichts erledigen.' },
+      { id: 'g3', zone: 'green', cat: 'Atem', title: 'Verlängertes Ausatmen (4–6)', desc: '4 Sekunden einatmen, 6 Sekunden ruhig ausatmen – beruhigt den Puls frühzeitig.' },
+      { id: 'g4', zone: 'green', cat: 'Körper', title: 'Schultern & Kiefer lösen', desc: 'Schultern hochziehen, fallen lassen, Zunge vom Gaumen lösen und tief gähnen.' },
+      { id: 'g5', zone: 'green', cat: 'Struktur', title: 'Gedanken-Parkplatz', desc: 'Alle offenen Aufgaben und Sorgen ungefiltert auf einen Zettel schreiben, um den Kopf zu leeren.' },
+      { id: 'g6', zone: 'green', cat: 'Reizpause', title: 'Bildschirm & Licht dimmen', desc: 'Handy für 20 Minuten weglegen, Licht dämpfen und Reize reduzieren.' },
+      { id: 'g7', zone: 'green', cat: 'Erdung', title: 'Füße fest auf den Boden', desc: 'Beide Fußsohlen spüren und das Körpergewicht bewusst an Stuhl und Boden abgeben.' },
+      { id: 'g8', zone: 'green', cat: 'Verbindung', title: 'Kurze Nachricht senden', desc: 'Einer vertrauten Person kurz schreiben oder Hallo sagen, um nicht in Isolation zu rutschen.' },
+
+      // Gelb: Stufe 4-6 (Mittlerer Stress & Gegensteuern)
+      { id: 'a1', zone: 'amber', cat: 'Bewegung', title: 'Zügiger Spaziergang (10 Min.)', desc: 'Flottes Gehen an der frischen Luft baut Stresshormone ab und wechselt die Umgebung.' },
+      { id: 'a2', zone: 'amber', cat: 'Geruch', title: 'Ätherisches Öl / Duftanker', desc: 'Kräftig an Pfefferminze, Zitrone, Lavendel oder Kaffeebohnen riechen.' },
+      { id: 'a3', zone: 'amber', cat: 'Ablenkung', title: 'Rückwärts in 7er-Schritten', desc: 'Von 100 in 7er-Schritten rückwärts zählen (100, 93, 86...) – bindet das Arbeitsgedächtnis.' },
+      { id: 'a4', zone: 'amber', cat: 'Körper', title: 'Körper kräftig ausschütteln', desc: 'Arme, Hände, Schultern und Beine 60 Sekunden locker ausschütteln, um Spannung abzubauen.' },
+      { id: 'a5', zone: 'amber', cat: 'Tiefendruck', title: 'Gewichtsdecke / Selbstumarmung', desc: 'Schweres Kissen auf den Schoß legen oder Arme fest um den eigenen Oberkörper schlingen.' },
+      { id: 'a6', zone: 'amber', cat: 'Gehör', title: 'Musik-Stimmungswechsel', desc: 'Ein vertrautes, energiegeladenes oder beruhigendes Lied über Kopfhörer hören.' },
+      { id: 'a7', zone: 'amber', cat: 'Tastsinn', title: 'Igelball oder Strukturstein', desc: 'Einen strukturierten Gegenstand fest in der Hand kneten und die Oberfläche genau beschreiben.' },
+      { id: 'a8', zone: 'amber', cat: 'Grenzen', title: 'Räumlicher Ortswechsel', desc: 'Sofort den Raum oder die Situation verlassen (z. B. kurz ins Bad oder auf den Balkon gehen).' },
+
+      // Rot: Stufe 7-10 (Hochstress-Skills / DBT TIPP)
+      { id: 'r1', zone: 'red', cat: 'Temperatur (TIPP)', title: 'Kaltes Wasser im Gesicht', desc: 'Gesicht in sehr kaltes Wasser tauchen oder Kühlpack an Stirn/Wangen halten – löst den Tauchreflex aus.' },
+      { id: 'r2', zone: 'red', cat: 'Temperatur (TIPP)', title: 'Eiswürfel in der Hand', desc: 'Einen Eiswürfel fest halten oder über die Unterarme streichen – starker, sicherer Kältereiz.' },
+      { id: 'r3', zone: 'red', cat: 'Geschmack', title: 'Sauer / Scharf / Menthol', desc: 'In eine Zitrone beißen, Chilisoße probieren oder ein extra starkes Mentholbonbon lutschen.' },
+      { id: 'r4', zone: 'red', cat: 'Intensiv-Entladung', title: '60 Sek. Power-Bewegung', desc: 'Kniebeugen, Treppensteigen oder auf der Stelle sprinten, bis der Puls spürbar arbeitet.' },
+      { id: 'r5', zone: 'red', cat: 'Kraft-Widerstand', title: 'Mit voller Kraft gegen Wand drücken', desc: 'Beide Hände 15 Sekunden maximal gegen eine stabile Wand pressen und wieder lösen.' },
+      { id: 'r6', zone: 'red', cat: 'Atem-Notbremse', title: 'Physiologischer Seufzer (3×)', desc: 'Zweimal kurz durch die Nase einatmen, einmal lang durch den Mund ausseufzen.' },
+      { id: 'r7', zone: 'red', cat: 'Akut-Fokus', title: 'Gegenstände im Raum zählen', desc: 'Laut alle Ecken, Bücher oder blauen Gegenstände im Raum durchzählen, bis die Welle abflacht.' },
+      { id: 'r8', zone: 'red', cat: 'Ko-Regulation', title: 'Notfallkontakt anrufen', desc: 'Nicht alleine bleiben: Vertrauensperson oder Krisendienst anrufen und nur sagen: ‚Ich brauche gerade Unterstützung.‘' }
+    ];
+
+    const ZONE_LABELS = {
+      green: 'Stufe 1–3 · Frühwarnung',
+      amber: 'Stufe 4–6 · Mittlerer Stress',
+      red:   'Stufe 7–10 · Hochstress'
+    };
+
+    const STORAGE_KIT = 'krisenkoffer_packed_v1';
+    const STORAGE_CUSTOM = 'krisenkoffer_custom_v1';
+    const STORAGE_NOTES = 'krisenkoffer_notes_v1';
+
+    let selectedZone = 'ALL';
+    let searchQuery = '';
+
+    function loadPackedIds() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KIT) || '["r1","r3","a1","g1"]'); } catch { return []; }
+    }
+    function savePackedIds(ids) {
+      localStorage.setItem(STORAGE_KIT, JSON.stringify(ids));
+      renderAll();
+    }
+
+    function loadCustomSkills() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_CUSTOM) || '[]'); } catch { return []; }
+    }
+    function saveCustomSkills(list) {
+      localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(list));
+      renderAll();
+    }
+
+    function getAllSkills() {
+      return [...loadCustomSkills(), ...DEFAULT_SKILLS];
+    }
+
+    function renderAll() {
+      const skills = getAllSkills();
+      const packedIds = loadPackedIds();
+      const grid = document.getElementById('skillGrid');
+      const kitList = document.getElementById('kitList');
+      const q = searchQuery.trim().toLowerCase();
+
+      document.getElementById('kitBadge').textContent = `${packedIds.length} Skills im Koffer`;
+      document.getElementById('packedCount').textContent = packedIds.length;
+
+      // Bibliothek filtern
+      const filtered = skills.filter(s => {
+        const matchZone = selectedZone === 'ALL' || s.zone === selectedZone;
+        const matchQuery = !q || s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q);
+        return matchZone && matchQuery;
+      });
+
+      grid.innerHTML = '';
+      filtered.forEach(skill => {
+        const isPacked = packedIds.includes(skill.id);
+        const card = document.createElement('article');
+        card.className = `skill-card${isPacked ? ' in-kit' : ''}`;
+        card.innerHTML = `
+          <div class="skill-top">
+            <div class="skill-meta-row">
+              <span class="skill-cat">${skill.cat}</span>
+              <span class="zone-dot ${skill.zone}">${ZONE_LABELS[skill.zone]}</span>
+            </div>
+            <div class="skill-title">${skill.title}</div>
+            <p class="skill-desc">${skill.desc}</p>
+          </div>
+          <div class="skill-actions">
+            <button class="pack-btn ${isPacked ? 'packed' : ''}" data-id="${skill.id}">
+              ${isPacked ? '✓ Im Notfallkoffer' : '+ In den Koffer packen'}
+            </button>
+          </div>
+        `;
+        card.querySelector('.pack-btn').onclick = () => {
+          const current = loadPackedIds();
+          if (current.includes(skill.id)) {
+            savePackedIds(current.filter(id => id !== skill.id));
+          } else {
+            savePackedIds([skill.id, ...current]);
+          }
+        };
+        grid.appendChild(card);
+      });
+
+      // Gepackten Koffer rendern (sortiert nach Hochstress -> Mittel -> Früh)
+      const zoneOrder = { red: 0, amber: 1, green: 2 };
+      const packedSkills = packedIds
+        .map(id => skills.find(s => s.id === id))
+        .filter(Boolean)
+        .sort((a, b) => zoneOrder[a.zone] - zoneOrder[b.zone]);
+
+      if (!packedSkills.length) {
+        kitList.innerHTML = '<div class="empty-state">Dein Koffer ist noch leer. Packe links hilfreiche Skills ein.</div>';
+      } else {
+        kitList.innerHTML = '';
+        packedSkills.forEach(s => {
+          const item = document.createElement('div');
+          item.className = 'kit-item';
+          item.innerHTML = `
+            <div class="kit-item-head">
+              <span class="kit-item-title">
+                <span class="zone-dot ${s.zone}" style="padding: 0.1rem 0.42rem;">${s.zone === 'red' ? '7–10' : s.zone === 'amber' ? '4–6' : '1–3'}</span>
+                ${s.title}
+              </span>
+              <button class="remove-btn no-print" title="Aus Koffer entfernen">✕</button>
+            </div>
+            <div style="font-size: 0.79rem; color: var(--text-muted); line-height: 1.38;">${s.desc}</div>
+          `;
+          item.querySelector('.remove-btn').onclick = () => {
+            savePackedIds(loadPackedIds().filter(id => id !== s.id));
+          };
+          kitList.appendChild(item);
+        });
+      }
+    }
+
+    // Stress-Slider Logik
+    const stressRange = document.getElementById('stressRange');
+    const stressBadge = document.getElementById('stressBadge');
+    const stressAdvice = document.getElementById('stressAdvice');
+
+    function updateStressMeter() {
+      const val = Number(stressRange.value);
+      if (val <= 3) {
+        stressBadge.style.background = '#10b981';
+        stressBadge.style.color = '#ffffff';
+        stressBadge.textContent = `${val} / 10 · Ruhig / Frühwarnbereich`;
+        stressAdvice.innerHTML = '<strong>Empfehlung (Stufe 1–3):</strong> Guter Zeitpunkt für Achtsamkeit, kleine Pausen und Ressourcenpflege, um stabil zu bleiben.';
+      } else if (val <= 6) {
+        stressBadge.style.background = '#f59e0b';
+        stressBadge.style.color = '#0f172a';
+        stressBadge.textContent = `${val} / 10 · Mittlere Anspannung`;
+        stressAdvice.innerHTML = '<strong>Empfehlung (Stufe 4–6):</strong> Jetzt aktiv gegensteuern, bevor die Anspannung über 7 steigt – z. B. mit Bewegung, Duftreizen oder Ortswechsel.';
+      } else {
+        stressBadge.style.background = '#ef4444';
+        stressBadge.style.color = '#ffffff';
+        stressBadge.textContent = `${val} / 10 · Hochstress / Akute Krise`;
+        stressAdvice.innerHTML = '<strong>Empfehlung (Stufe 7–10):</strong> Nicht grübeln – jetzt zuerst körperliche Hochstress-Skills nutzen (kaltes Wasser, Eiswürfel, intensiver Geschmack oder Wanddrücken).';
+      }
+    }
+    stressRange.addEventListener('input', updateStressMeter);
+
+    // Filter & Suche
+    document.querySelectorAll('.zone-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.zone-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedZone = btn.dataset.zone;
+        renderAll();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderAll();
+    });
+
+    // Eigenen Skill hinzufügen
+    document.getElementById('addCustomBtn').addEventListener('click', () => {
+      const title = document.getElementById('customTitle').value.trim();
+      const zone = document.getElementById('customZone').value;
+      const desc = document.getElementById('customDesc').value.trim() || 'Persönlicher Skill aus meinem Notfallkoffer.';
+      if (!title) { alert('Bitte gib einen Namen für den Skill ein.'); return; }
+
+      const newSkill = { id: 'custom_' + Date.now(), zone, cat: 'Eigener Skill', title, desc };
+      const customList = loadCustomSkills();
+      saveCustomSkills([newSkill, ...customList]);
+      savePackedIds([newSkill.id, ...loadPackedIds()]);
+
+      document.getElementById('customTitle').value = '';
+      document.getElementById('customDesc').value = '';
+    });
+
+    // Zufallsimpuls passend zur aktuellen Stressstufe
+    document.getElementById('randomSkillBtn').addEventListener('click', () => {
+      const val = Number(stressRange.value);
+      const targetZone = val >= 7 ? 'red' : val >= 4 ? 'amber' : 'green';
+      const pool = getAllSkills().filter(s => s.zone === targetZone);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      alert(`Notfall-Impuls (${ZONE_LABELS[targetZone]}):\n\n${pick.title}\n${pick.desc}`);
+    });
+
+    document.getElementById('clearKitBtn').addEventListener('click', () => {
+      if (confirm('Alle Skills aus dem persönlichen Koffer entfernen?')) {
+        savePackedIds([]);
+      }
+    });
+
+    // Notizen & Kontakte lokal speichern
+    const noteFields = ['earlySignsInput', 'helpfulThoughtInput', 'contact1Name', 'contact1Phone', 'contact2Name', 'contact2Phone'];
+    function loadNotes() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_NOTES) || '{}');
+        noteFields.forEach(id => {
+          if (data[id]) document.getElementById(id).value = data[id];
+        });
+      } catch {}
+    }
+    noteFields.forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        const data = {};
+        noteFields.forEach(fid => data[fid] = document.getElementById(fid).value);
+        localStorage.setItem(STORAGE_NOTES, JSON.stringify(data));
+      });
+    });
+
+    // Plan kopieren
+    document.getElementById('copyPlanBtn').addEventListener('click', () => {
+      const skills = getAllSkills();
+      const packed = loadPackedIds().map(id => skills.find(s => s.id === id)).filter(Boolean);
+      const lines = ['MEIN KRISEN- & STRESSTOLERANZ-KOFFER', '===================================='];
+      packed.forEach(s => lines.push(`• [${ZONE_LABELS[s.zone]}] ${s.title}: ${s.desc}`));
+      const signs = document.getElementById('earlySignsInput').value.trim();
+      const thought = document.getElementById('helpfulThoughtInput').value.trim();
+      if (signs) lines.push(`\nFrühwarnzeichen: ${signs}`);
+      if (thought) lines.push(`Hilfreicher Satz: ${thought}`);
+      navigator.clipboard?.writeText(lines.join('\n'));
+      const btn = document.getElementById('copyPlanBtn');
+      const old = btn.textContent;
+      btn.textContent = '✓ Kopiert';
+      setTimeout(() => (btn.textContent = old), 1400);
+    });
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+    });
+
+    loadNotes();
+    updateStressMeter();
+    renderAll();
+  </script>
+</body>
+</html>

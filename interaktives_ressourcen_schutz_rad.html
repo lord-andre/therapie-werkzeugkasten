@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ressourcen- & Schutzrad</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --wedge-stroke: #ffffff;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #34d399;
+      --accent-hover: #10b981;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      --wedge-stroke: #0b1120;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .badge {
+      font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem;
+      border-radius: 999px; background: var(--bg-subtle); color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+
+    .focus-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.55rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .focus-label {
+      font-size: 0.8rem; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em; margin-right: 0.35rem;
+    }
+
+    .focus-pill {
+      padding: 0.32rem 0.75rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-main);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .focus-pill:hover { border-color: var(--accent); }
+    .focus-pill.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    .search-box { position: relative; display: flex; align-items: center; }
+    .search-box input {
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+      padding: 0.42rem 1.9rem 0.42rem 0.8rem; border-radius: 0.5rem; font-size: 0.86rem;
+      width: 215px; outline: none; transition: border-color 0.2s, width 0.2s;
+    }
+    .search-box input:focus { border-color: var(--accent); width: 255px; }
+    .search-clear {
+      position: absolute; right: 0.5rem; background: none; border: none;
+      color: var(--text-muted); cursor: pointer; font-size: 1rem; display: none;
+    }
+    .search-clear.visible { display: block; }
+
+    .back-link {
+      text-decoration: none; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); padding: 0.42rem 0.75rem; border-radius: 0.5rem;
+      font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+    .back-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    select, button {
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+      padding: 0.42rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 500;
+      cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    select:hover, button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-hover); }
+
+    main {
+      flex: 1; display: grid; grid-template-columns: 1fr 395px; gap: 1.5rem;
+      padding: 1.25rem 1.5rem; max-width: 1640px; width: 100%; margin: 0 auto; align-items: start;
+    }
+    @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+
+    .wheel-stage {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
+      box-shadow: var(--shadow); padding: 1rem; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; position: relative; min-height: 730px;
+      min-width: 0; width: 100%;
+    }
+
+    .breadcrumb-bar {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 0.5rem; padding: 0.35rem 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border); margin-bottom: 0.5rem; font-size: 0.86rem;
+    }
+    .breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
+    .crumb {
+      padding: 0.2rem 0.55rem; border-radius: 0.4rem; background: var(--bg-subtle);
+      font-weight: 600; cursor: pointer;
+    }
+    .crumb:hover { opacity: 0.8; }
+    .crumb-sep { color: var(--text-muted); }
+
+    .svg-wrapper {
+      width: 100%; max-width: 760px; min-width: 280px; aspect-ratio: 1 / 1;
+      display: block; margin: 0 auto; position: relative;
+    }
+    svg#wheel { width: 100%; height: 100%; overflow: visible; user-select: none; }
+
+    .wedge-path { stroke: var(--wedge-stroke); transition: opacity 0.2s ease, filter 0.2s ease; cursor: pointer; }
+    .wedge-label { pointer-events: none; font-weight: 600; transition: opacity 0.2s ease; }
+    .dimmed { opacity: 0.18 !important; }
+    .search-match {
+      stroke: #0f172a !important; stroke-width: 2.8px !important;
+      filter: drop-shadow(0 0 5px rgba(99, 102, 241, 0.7));
+    }
+    body.dark-mode .search-match { stroke: #ffffff !important; }
+    .center-btn { cursor: pointer; }
+    .center-btn:hover circle { stroke: var(--accent); stroke-width: 2.5px; }
+
+    .sidebar { display: flex; flex-direction: column; gap: 1.1rem; }
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
+      padding: 1.2rem; box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); margin-bottom: 0.8rem; display: flex;
+      align-items: center; justify-content: space-between;
+    }
+
+    .selection-display { display: flex; flex-direction: column; gap: 0.55rem; }
+    .path-pill { display: flex; align-items: center; gap: 0.5rem; font-size: 0.83rem; color: var(--text-muted); }
+    .color-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .selected-title { font-size: 1.38rem; font-weight: 700; line-height: 1.22; }
+
+    .focus-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.15rem; }
+    .focus-tag {
+      font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 0.35rem;
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+    }
+
+    .instruction-box {
+      margin-top: 0.25rem; padding: 0.75rem 0.85rem; border-radius: 0.6rem;
+      background: var(--bg-subtle); border-left: 3px solid var(--accent);
+      font-size: 0.9rem; line-height: 1.48; color: var(--text-main);
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.8rem; }
+    .form-group label {
+      font-size: 0.82rem; font-weight: 600; color: var(--text-muted);
+      display: flex; justify-content: space-between;
+    }
+    .tension-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.8rem; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    textarea {
+      width: 100%; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); border-radius: 0.5rem; padding: 0.6rem;
+      font-family: inherit; font-size: 0.86rem; resize: vertical; min-height: 68px; outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .journal-list {
+      display: flex; flex-direction: column; gap: 0.6rem; max-height: 260px;
+      overflow-y: auto; padding-right: 0.2rem;
+    }
+    .journal-item {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 0.6rem; padding: 0.65rem 0.8rem; font-size: 0.83rem;
+    }
+    .journal-item-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.25rem; gap: 0.5rem;
+    }
+    .journal-emotion { font-weight: 700; display: flex; align-items: center; gap: 0.4rem; }
+    .journal-meta { font-size: 0.74rem; color: var(--text-muted); }
+    .journal-note { color: var(--text-main); line-height: 1.38; margin-top: 0.25rem; white-space: pre-wrap; }
+    .delete-entry { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.3rem; font-size: 0.85rem; }
+    .delete-entry:hover { color: #ef4444; }
+    .empty-state { font-size: 0.84rem; color: var(--text-muted); text-align: center; padding: 0.85rem 0.5rem; }
+    .search-results { margin-top: 0.4rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .search-chip {
+      font-size: 0.77rem; padding: 0.22rem 0.55rem; border-radius: 999px;
+      background: var(--bg-subtle); border: 1px solid var(--border); cursor: pointer;
+    }
+    .search-chip:hover { border-color: var(--accent); }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
+      <h1>Ressourcen- & Schutzrad</h1>
+      <span class="badge">7 Kraftquellen · 28 Bereiche · 84 Schutzfaktoren</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Ressource oder Kraftquelle suchen..." autocomplete="off" />
+        <button class="search-clear" id="searchClear" title="Suche löschen">✕</button>
+      </div>
+
+      <select id="paletteSelect" title="Farbschema wählen">
+        <option value="vibrant">Farben: Lebendig</option>
+        <option value="calm">Farben: Sanft & Harmonisch</option>
+        <option value="mono">Farben: Druckfreundlich (Grau)</option>
+      </select>
+
+      <button id="randomBtn" title="Zufälligen Impuls auswählen">🎲 Kraftquellen-Impuls</button>
+      <button id="resetZoomBtn" title="Gesamtansicht wiederherstellen">⟲ Gesamtansicht</button>
+      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+    </div>
+  </header>
+
+  <div class="focus-bar">
+    <span class="focus-label">Einsatzfeld:</span>
+    <button class="focus-pill active" data-focus="ALL">Alle Ressourcen (84)</button>
+    <button class="focus-pill" data-focus="Krise">🛡️ Sofort-Schutz in der Krise</button>
+    <button class="focus-pill" data-focus="Alltag">☀️ Alltags-Anker & Pflege</button>
+    <button class="focus-pill" data-focus="Zukunft">🌱 Aufbau & Zukunftskraft</button>
+  </div>
+
+  <main>
+    <section class="wheel-stage">
+      <div class="breadcrumb-bar">
+        <div class="breadcrumbs" id="breadcrumbs">
+          <span class="crumb">Alle Ressourcen</span>
+        </div>
+        <span style="font-size: 0.79rem; color: var(--text-muted);">Klick auf Segment zum Zoomen · Klick ins Zentrum zum Zurücksetzen</span>
+      </div>
+
+      <div class="svg-wrapper">
+        <svg id="wheel" viewBox="-425 -425 850 850" width="850" height="850" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>
+          <span>Ressource & Aktivierungsfrage</span>
+          <span id="ringLevelBadge" class="badge">Übersicht</span>
+        </h2>
+        <div class="selection-display">
+          <div class="path-pill">
+            <span class="color-dot" id="selColorDot" style="background: #10b981;"></span>
+            <span id="selPath">Fahre über das Rad oder wähle oben einen Fokus</span>
+          </div>
+          <div class="selected-title" id="selTitle">Was gibt dir Halt, Kraft und Schutz?</div>
+          <div class="focus-tags" id="focusTags"></div>
+          <div class="instruction-box" id="selDesc">Ressourcen sind innere und äußere Kraftquellen, die uns stabilisieren. Wähle ein Feld aus, um <strong>Bedeutung und eine Aktivierungsfrage</strong> für deinen Alltag zu entdecken.</div>
+          <div class="search-results" id="searchResults"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Ressourcen-Check-in</span>
+          <span style="font-size: 0.72rem; font-weight: 400; text-transform: none;">Verfügbarkeit & Wirkung</span>
+        </h2>
+
+        <div class="tension-grid">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="slider1Range">
+              <span>Aktuell verfügbar</span>
+              <span id="slider1Val">7 / 10</span>
+            </label>
+            <input type="range" id="slider1Range" min="0" max="10" value="7" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="slider2Range">
+              <span>Stärkende Wirkung</span>
+              <span id="slider2Val">8 / 10</span>
+            </label>
+            <input type="range" id="slider2Range" min="0" max="10" value="8" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="noteInput">Wie nutze ich diese Ressource konkret?</label>
+          <textarea id="noteInput" placeholder="z. B. Abendrunde am Fluss ohne Handy einplanen oder Freund anschreiben..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" id="saveEntryBtn" style="flex: 1; justify-content: center;">✓ Ressource sichern</button>
+          <button id="copyTextBtn" title="Inhalt in Zwischenablage kopieren">📋 Kopieren</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Mein Ressourcen-Schatz (<span id="entryCount">0</span>)</span>
+          <div style="display: flex; gap: 0.35rem;">
+            <button id="exportCsvBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Als CSV exportieren">CSV</button>
+            <button id="clearEntriesBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Verlauf löschen">Leeren</button>
+          </div>
+        </h2>
+        <div class="journal-list" id="journalList">
+          <div class="empty-state">Noch keine Einträge gespeichert.</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const WHEEL_DATA = [{"name": "Innere Stärken", "children": [{"name": "Mut & Durchhaltevermögen", "children": [{"name": "Krisenerfahrung", "focus": ["Alltag", "Krise"], "desc": "Wissen aus früheren Stürmen: ‚Ich habe schon schwierige Zeiten überstanden.‘ Frage: Welche Hürde habe ich in der Vergangenheit bereits gemeistert?"}, {"name": "Beharrlichkeit", "focus": ["Alltag", "Zukunft"], "desc": "In kleinen Schritten dranbleiben, auch wenn Fortschritte langsam wirken. Frage: Was ist heute der kleinste machbare Schritt?"}, {"name": "Mut zur Veränderung", "focus": ["Zukunft"], "desc": "Bereitschaft, alte Muster zu hinterfragen und Neues auszuprobieren. Frage: Welcher mutige Schritt würde mir langfristig gut tun?"}]}, {"name": "Humor & Perspektive", "children": [{"name": "Galgenhumor & Leichtigkeit", "focus": ["Krise", "Alltag"], "desc": "Situationen nicht bis ins Letzte bierernst nehmen müssen. Frage: Worüber konnte ich trotz Stress kürzlich schmunzeln?"}, {"name": "Abstand gewinnen", "focus": ["Krise", "Zukunft"], "desc": "Aus der Vogelperspektive auf das Problem schauen (5-Jahres-Blick). Frage: Wie werde ich in fünf Jahren auf heute zurückblicken?"}, {"name": "Optimismus & Hoffnung", "focus": ["Zukunft", "Krise"], "desc": "Vertrauen darauf, dass sich Lagen wieder wandeln können. Frage: Was lässt mich heute ein kleines Stück Zuversicht spüren?"}]}, {"name": "Fähigkeiten & Kompetenz", "children": [{"name": "Problemlösegeschick", "focus": ["Alltag", "Krise"], "desc": "Analytisch zerlegen, improvisieren und praktische Lösungen finden. Frage: Wie würde ich dieses Problem für einen guten Freund lösen?"}, {"name": "Lernfähigkeit & Neugier", "focus": ["Zukunft", "Alltag"], "desc": "Neue Fertigkeiten, Werkzeuge oder Sichtweisen erschließen. Frage: Was habe ich mir selbst erfolgreich beigebracht?"}, {"name": "Handwerk & Kreativität", "focus": ["Alltag", "Zukunft"], "desc": "Mit den eigenen Händen oder dem Kopf etwas Greifbares erschaffen. Frage: Wobei spüre ich unmittelbar, dass ich etwas bewirken kann?"}]}, {"name": "Selbstmitgefühl", "children": [{"name": "Freundlicher innerer Ton", "focus": ["Krise", "Alltag"], "desc": "Sich selbst bei Fehlern nicht abwerten, sondern ermutigen. Frage: Was würde ein wohlwollender Mentor mir jetzt sagen?"}, {"name": "Eigene Grenzen achten", "focus": ["Alltag", "Krise"], "desc": "Rechtzeitig Stopp sagen, bevor der Akku komplett leer ist. Frage: Wo darf ich mir heute bewusst eine Grenze erlauben?"}, {"name": "Unvollkommenheit erlauben", "focus": ["Alltag"], "desc": "80 % reichen oft völlig aus – Perfektionismus loslassen. Frage: Wo darf es heute ‚gut genug‘ statt perfekt sein?"}]}]}, {"name": "Menschen & Netz", "children": [{"name": "Vertraute Bezugspersonen", "children": [{"name": "Enge Freunde / Familie", "focus": ["Krise", "Alltag"], "desc": "Menschen, bei denen man sich nicht verstellen muss. Frage: Wem kann ich ehrlich sagen, wie es mir gerade geht?"}, {"name": "Zuhörer ohne Urteil", "focus": ["Krise"], "desc": "Jemand, der einfach da ist, ohne sofort alles reparieren zu wollen. Frage: Wer hört mir mit ruhiger Geduld zu?"}, {"name": "Verlässliche Weggefährten", "focus": ["Alltag", "Zukunft"], "desc": "Beziehungen, die auch über Funkstille hinweg stabil bleiben. Frage: Bei wem kann ich genau dort anknüpfen, wo wir aufgehört haben?"}]}, {"name": "Professionelle Stützen", "children": [{"name": "Therapie / Beratung", "focus": ["Krise", "Zukunft"], "desc": "Geschützter Rahmen zum Sortieren, Verstehen und Üben neuer Wege. Frage: Was möchte ich in die nächste Sitzung mitnehmen?"}, {"name": "Ärztliche Begleitung", "focus": ["Krise", "Alltag"], "desc": "Medizinische Sicherheit und kompetente Ansprechpartner. Frage: Welche gesundheitliche Frage sollte ich klären lassen?"}, {"name": "Krisendienste & Anlaufstellen", "focus": ["Krise"], "desc": "Niedrigschwellige Hilfe rund um die Uhr, wenn das eigene Netz nicht reicht. Frage: Habe ich wichtige Nummern griffbereit gespeichert?"}]}, {"name": "Gemeinschaft & Austausch", "children": [{"name": "Gleichgesinnte / Hobby-Kreise", "focus": ["Alltag", "Zukunft"], "desc": "Menschen, die dieselbe Begeisterung oder Erfahrung teilen. Frage: Welche Gruppe oder Community gibt mir Energie?"}, {"name": "Nachbarschaft & Alltagskontakt", "focus": ["Alltag"], "desc": "Kurze freundliche Begegnungen beim Einkaufen oder im Haus. Frage: Welche kleine Alltagsbegegnung tut mir gut?"}, {"name": "Anderen helfen können", "focus": ["Zukunft", "Alltag"], "desc": "Spüren, dass der eigene Rat oder Einsatz für andere wertvoll ist. Frage: Wem konnte ich in letzter Zeit hilfreich zur Seite stehen?"}]}, {"name": "Vorbilder & Anker", "children": [{"name": "Inspirierende Menschen", "focus": ["Zukunft"], "desc": "Vorbilder aus dem echten Leben, Büchern oder Filmen. Frage: Wessen Haltung inspiriert mich in schwierigen Lagen?"}, {"name": "Tiere & Naturverbindung", "focus": ["Alltag", "Krise"], "desc": "Bedingungslose Präsenz von Haustieren oder Wildtieren beobachten. Frage: Wie wirkt die Nähe zu Tieren auf meine Anspannung?"}, {"name": "Gute Erinnerungen an Nähe", "focus": ["Krise"], "desc": "Innere Bilder von Momenten, in denen man sich getragen gefühlt hat. Frage: An welche warme Begegnung erinnere ich mich gern?"}]}]}, {"name": "Orte & Rückzug", "children": [{"name": "Sicherer Innenraum", "children": [{"name": "Mein Lieblingsplatz zu Hause", "focus": ["Alltag", "Krise"], "desc": "Ein Sessel, Sofa oder Winkel, der sofort Ruhe signalisiert. Frage: Was macht meinen Lieblingsplatz so gemütlich?"}, {"name": "Reizarme Ruhezone", "focus": ["Krise", "Alltag"], "desc": "Ein Ort ohne Benachrichtigungen, Lärm und Anforderungen. Frage: Wo kann ich 20 Minuten ungestört abschalten?"}, {"name": "Ordnung & Wohlfühl-Ecke", "focus": ["Alltag"], "desc": "Ein aufgeräumter Bereich, der dem Auge Klarheit schenkt. Frage: Welche kleine Ecke möchte ich mir schön herrichten?"}]}, {"name": "Natur & Weite", "children": [{"name": "Wald & Bäume", "focus": ["Alltag", "Krise"], "desc": "Gedämpftes Licht, frische Luft und ruhige Naturgeräusche. Frage: Welcher Weg im Grünen ist schnell für mich erreichbar?"}, {"name": "Wasser (Fluss, See, Meer)", "focus": ["Alltag", "Zukunft"], "desc": "Fließendes Wasser oder weiter Horizont beruhigt das Nervensystem. Frage: Wo kann ich ans Wasser gehen oder schauen?"}, {"name": "Wetter & Jahreszeiten spüren", "focus": ["Alltag"], "desc": "Sonne auf der Haut, Wind im Gesicht oder Regen prasseln hören. Frage: Welches Naturerlebnis holt mich sofort in die Gegenwart?"}]}, {"name": "Bewegungs- & Kraftorte", "children": [{"name": "Lieblingsroute zum Gehen", "focus": ["Alltag", "Krise"], "desc": "Ein vertrauter Rundweg, bei dem man nicht nachdenken muss. Frage: Welche 15-Minuten-Runde tut mir immer gut?"}, {"name": "Werkstatt / Schreibtisch / Atelier", "focus": ["Alltag", "Zukunft"], "desc": "Ein Ort zum Tüfteln, Bauen, Schreiben oder Spielen. Frage: Wo kann ich mich positiv in eine Aufgabe vertiefen?"}, {"name": "Lieblingscafé / Bibliothek", "focus": ["Alltag"], "desc": "Unter Menschen sein, ohne interagieren zu müssen. Frage: Welcher öffentliche Ort hat für mich eine angenehme Atmosphäre?"}]}, {"name": "Innere Kraftorte", "children": [{"name": "Innerer sicherer Ort", "focus": ["Krise"], "desc": "Ein vorgestellter Ort voller Schutz, Ruhe und Geborgenheit. Frage: Wie sieht mein innerer Wohlfühlort mit allen Sinnen aus?"}, {"name": "Erinnerter Urlaubs- / Glücksort", "focus": ["Alltag", "Zukunft"], "desc": "Ein realer Ort, an dem man sich besonders frei gefühlt hat. Frage: Was habe ich an diesem Ort gesehen, gehört und gerochen?"}, {"name": "Persönliche Schatzkiste", "focus": ["Krise"], "desc": "Fotos, Briefe, Steine oder kleine Erinnerungsstücke als Anker. Frage: Welcher Gegenstand erinnert mich an meine Stärke?"}]}]}, {"name": "Körper & Vitalität", "children": [{"name": "Schlaf & Erholung", "children": [{"name": "Erholsamer Nachtschlaf", "focus": ["Alltag", "Krise"], "desc": "Wichtigste Grundlage für emotionale Belastbarkeit. Frage: Was hilft mir abends beim Runterfahren?"}, {"name": "Kurze Power-Pausen", "focus": ["Alltag"], "desc": "5–10 Minuten Augen schließen oder Dösen ohne Leistungsdruck. Frage: Wann passt heute eine Mini-Pause in meinen Tag?"}, {"name": "Wärme & Entspannung", "focus": ["Krise", "Alltag"], "desc": "Heiße Dusche, Wärmflasche oder warme Decke gegen innere Kälte. Frage: Welche Art von Wärme entspannt meinen Körper am schnellsten?"}]}, {"name": "Bewegung & Kraft", "children": [{"name": "Spazierengehen & Wandern", "focus": ["Alltag", "Krise"], "desc": "Gleichmäßiger Rhythmus baut Stresshormone zuverlässig ab. Frage: Wie kann ich heute 15 Minuten Bewegung einbauen?"}, {"name": "Sport / Training / Auspowern", "focus": ["Alltag", "Zukunft"], "desc": "Körperliche Kraft spüren und den Kopf frei bekommen. Frage: Welche Bewegungsform macht mir nachhaltig Freude?"}, {"name": "Dehnen & Lockern", "focus": ["Alltag"], "desc": "Sanftes Strecken löst festgesetzte Alltagsspannung. Frage: Welche Körperpartie freut sich jetzt über 2 Minuten Dehnung?"}]}, {"name": "Nahrung & Flüssigkeit", "children": [{"name": "Ausreichend Wasser / Tee", "focus": ["Alltag", "Krise"], "desc": "Dehydrierung verstärkt Müdigkeit und Reizbarkeit deutlich. Frage: Steht gerade ein Glas Wasser in Reichweite?"}, {"name": "Regelmäßige Mahlzeiten", "focus": ["Alltag"], "desc": "Stabiler Blutzucker schützt vor Stimmungseinbrüchen. Frage: Was tut meinem Körper heute als nahrhafte Mahlzeit gut?"}, {"name": "Bewusster Genuss", "focus": ["Alltag"], "desc": "Etwas Leckeres ohne Eile und mit allen Sinnen genießen. Frage: Welcher Geschmack schenkt mir heute einen kleinen Lichtblick?"}]}, {"name": "Sinne & Körperanker", "children": [{"name": "Musik & Klänge", "focus": ["Alltag", "Krise"], "desc": "Lieblingsmusik, Naturklänge oder selbst musizieren. Frage: Welches Lied hebt sofort meine Stimmung oder beruhigt mich?"}, {"name": "Wohltuende Düfte", "focus": ["Krise", "Alltag"], "desc": "Kaffee, Zitrus, Kiefernnadeln oder ätherische Öle als Sofortanker. Frage: Welcher Duft löst bei mir ein angenehmes Gefühl aus?"}, {"name": "Körperliche Selbstwirksamkeit", "focus": ["Zukunft", "Alltag"], "desc": "Spüren, was der eigene Körper leisten und regulieren kann. Frage: Wofür bin ich meinem Körper heute dankbar?"}]}]}, {"name": "Struktur & Alltag", "children": [{"name": "Routinen & Rhythmus", "children": [{"name": "Fester Morgen- oder Abendanker", "focus": ["Alltag", "Krise"], "desc": "Kleine verlässliche Abläufe geben Halt, wenn außen Chaos herrscht. Frage: Welches kleine Ritual rahmt meinen Tag gut ein?"}, {"name": "Regelmäßige Essens- & Schlafzeiten", "focus": ["Alltag"], "desc": "Innere Uhr stabilisieren für mehr Grundenergie. Frage: Welche Uhrzeit tut meinem Biorhythmus besonders gut?"}, {"name": "Wochenstruktur mit Luft", "focus": ["Alltag", "Zukunft"], "desc": "Pufferzeiten einplanen statt jeden Termin knirsch zu takten. Frage: Wo brauche ich nächste Woche bewusst einen Puffer?"}]}, {"name": "Prioritäten & Fokus", "children": [{"name": "‚Must-have‘ vs. ‚Nice-to-have‘", "focus": ["Krise", "Alltag"], "desc": "In stressigen Phasen radikal auf das Wesentliche reduzieren. Frage: Was muss heute wirklich sein – und was darf warten?"}, {"name": "Salami-Taktik (Mini-Schritte)", "focus": ["Alltag", "Krise"], "desc": "Große Brocken in 10-Minuten-Häppchen zerlegen. Frage: Was ist der allererste winzige Schritt bei dieser Aufgabe?"}, {"name": "Digital-Hygiene & Fokuszeit", "focus": ["Alltag"], "desc": "Störquellen stummschalten, um in Ruhe bei einer Sache zu bleiben. Frage: Welche Benachrichtigung darf ich heute abschalten?"}]}, {"name": "Finanzen & Rahmen", "children": [{"name": "Übersicht über Fixkosten", "focus": ["Alltag", "Zukunft"], "desc": "Klarheit nimmt diffuse Zukunftssorgen. Frage: Welcher kleine Ordnungs-Schritt schafft finanzielle Ruhe?"}, {"name": "Notgroschen / Reserve", "focus": ["Zukunft"], "desc": "Ein kleines Polster für unerwartete Ausgaben stärkt die Souveränität. Frage: Wie kann ich Schritt für Schritt Rücklagen aufbauen?"}, {"name": "Hilfsmittel & Technik nutzen", "focus": ["Alltag"], "desc": "Checklisten, Kalender, Erinnerungen und Automatisierung entlasten den Kopf. Frage: Welches Werkzeug nimmt mir Routinearbeit ab?"}]}, {"name": "Abgrenzung im Alltag", "children": [{"name": "Feierabend-Ritual", "focus": ["Alltag"], "desc": "Bewusster Übergang zwischen Pflichten und freier Zeit. Frage: Woran merkt mein Kopf, dass jetzt Feierabend ist?"}, {"name": "Rechtzeitiges Nein-Sagen", "focus": ["Alltag", "Krise"], "desc": "Energie für die eigenen Kernprioritäten schützen. Frage: Welche Bitte darf ich heute freundlich ablehnen?"}, {"name": "Erreichbarkeit begrenzen", "focus": ["Alltag"], "desc": "Nicht ständig für alle sofort verfügbar sein müssen. Frage: Wann schalte ich mein Handy bewusst auf ‚Bitte nicht stören‘?"}]}]}, {"name": "Sinn, Werte & Geist", "children": [{"name": "Wertekompass", "children": [{"name": "Ehrlichkeit & Integrität", "focus": ["Zukunft", "Alltag"], "desc": "Nach den eigenen Überzeugungen handeln gibt inneren Frieden. Frage: Welcher Wert ist mir in dieser Situation am wichtigsten?"}, {"name": "Fürsorge & Mitmenschlichkeit", "focus": ["Alltag", "Zukunft"], "desc": "Freundlichkeit und Hilfsbereitschaft verbinden mit der Welt. Frage: Wie kann ich heute Wärme in meinen Alltag bringen?"}, {"name": "Freiheit & Selbstbestimmung", "focus": ["Zukunft", "Alltag"], "desc": "Eigene Entscheidungen treffen und Spielräume nutzen. Frage: Wo habe ich hier mehr Gestaltungsspielraum, als ich dachte?"}]}, {"name": "Sinn & Lebensaufgaben", "children": [{"name": "Sinnvolle Projekte", "focus": ["Zukunft", "Alltag"], "desc": "Aufgaben, hinter denen man mit Überzeugung steht. Frage: Welches Projekt gibt mir das Gefühl, etwas Sinnvolles zu tun?"}, {"name": "Verantwortung für etwas tragen", "focus": ["Alltag", "Zukunft"], "desc": "Für ein Tier, eine Pflanze, ein Projekt oder Menschen sorgen. Frage: Wofür übernehme ich gerne Verantwortung?"}, {"name": "Lebensgeschichte würdigen", "focus": ["Zukunft", "Krise"], "desc": "Anerkennen, welchen Weg man bereits zurückgelegt hat. Frage: Was hat mich zu dem Menschen gemacht, der ich heute bin?"}]}, {"name": "Geistige Nahrung", "children": [{"name": "Bücher, Hörbücher & Wissen", "focus": ["Alltag", "Zukunft"], "desc": "Eintauchen in Geschichten, Sachbücher oder neue Themenfelder. Frage: Welches Thema fesselt meine Neugier gerade?"}, {"name": "Kultur, Kunst & Film", "focus": ["Alltag"], "desc": "Berührende Filme, Musik oder Ausstellungen als Resonanzraum. Frage: Welches Werk hat mich tief bewegt oder inspiriert?"}, {"name": "Reflexion & Tagebuch", "focus": ["Alltag", "Krise"], "desc": "Gedanken durch Schreiben klären und Entwicklung sichtbar machen. Frage: Welche Erkenntnis der letzten Woche möchte ich festhalten?"}]}, {"name": "Glaube & Verbundenheit", "children": [{"name": "Vertrauen ins Leben", "focus": ["Krise", "Zukunft"], "desc": "Das Gefühl, Teil eines größeren Zusammenhangs zu sein. Frage: Was trägt mich, wenn mein Verstand keine Antwort weiß?"}, {"name": "Dankbarkeits-Praxis", "focus": ["Alltag", "Krise"], "desc": "Den Blick bewusst auf drei gute Dinge des Tages lenken. Frage: Welche drei kleinen Dinge liefen heute gut?"}, {"name": "Stille & Kontemplation", "focus": ["Alltag", "Krise"], "desc": "Meditation, Gebet oder stilles Sitzen zur inneren Sammlung. Frage: Wie fühlt sich 5 Minuten absichtslose Stille an?"}]}]}, {"name": "Freude & Zukunft", "children": [{"name": "Spiel & Flow", "children": [{"name": "Flow-Aktivitäten", "focus": ["Alltag", "Zukunft"], "desc": "Tätigkeiten, bei denen man völlig aufgeht und die Zeit vergisst. Frage: Bei welcher Beschäftigung komme ich in den Flow?"}, {"name": "Spielen & Tüfteln", "focus": ["Alltag"], "desc": "Zweckfreies Ausprobieren, Rätseln, Bauen oder Gaming als Ausgleich. Frage: Was macht mir einfach aus Spaß an der Sache Freude?"}, {"name": "Kreatives Gestalten", "focus": ["Alltag", "Zukunft"], "desc": "Zeichnen, Schreiben, Kochen, Reparieren oder Erfinden. Frage: Was möchte ich demnächst einmal ausprobieren?"}]}, {"name": "Vorfreude & Ziele", "children": [{"name": "Kleine Lichtblicke planen", "focus": ["Alltag", "Krise"], "desc": "Etwas Schönes im Kalender eintragen, auf das man sich freuen kann. Frage: Worauf kann ich mich in den nächsten 7 Tagen freuen?"}, {"name": "Mittelfristige Wünsche", "focus": ["Zukunft"], "desc": "Ausflüge, Projekte oder Begegnungen in den kommenden Monaten. Frage: Welchen Wunsch möchte ich dieses Jahr verwirklichen?"}, {"name": "Langfristige Vision", "focus": ["Zukunft"], "desc": "Ein stimmiges Bild davon, wie das eigene Leben aussehen darf. Frage: Was soll in meinem Leben mehr Raum bekommen?"}]}, {"name": "Erfolge & Selbstwirksamkeit", "children": [{"name": "Erfolgs-Logbuch", "focus": ["Alltag", "Krise"], "desc": "Gesammelte Beweise dafür, was man bereits geschafft hat. Frage: Welche 3 Dinge habe ich in den letzten Monaten gut gemeistert?"}, {"name": "Komplimente & Lob annehmen", "focus": ["Alltag"], "desc": "Anerkennung von außen nicht wegwischen, sondern wirken lassen. Frage: Welches positive Feedback habe ich kürzlich bekommen?"}, {"name": "Meilensteine feiern", "focus": ["Zukunft", "Alltag"], "desc": "Auch kleine Etappensiege bewusst würdigen. Frage: Welchen Fortschritt darf ich heute anerkennen?"}]}, {"name": "Neugier & Aufbruch", "children": [{"name": "Neue Wege testen", "focus": ["Zukunft", "Alltag"], "desc": "Einen anderen Spazierweg, ein neues Rezept oder eine neue Gewohnheit. Frage: Welches kleine Experiment bringt frischen Wind?"}, {"name": "Offenheit für Überraschungen", "focus": ["Zukunft"], "desc": "Damit rechnen, dass auch unerwartet Gutes passieren kann. Frage: Wann hat sich eine Lage schon einmal unerwartet positiv entwickelt?"}, {"name": "Lebensfreude im Kleinen", "focus": ["Alltag", "Krise"], "desc": "Ein Sonnenstrahl, guter Kaffee, ein Lachen – Mikromomente sammeln. Frage: Welcher Mikromoment hat meinen Tag heute heller gemacht?"}]}]}];
+
+    const PALETTES = {"vibrant": {"Innere Stärken": "#8B5CF6", "Menschen & Netz": "#EC4899", "Orte & Rückzug": "#10B981", "Körper & Vitalität": "#0EA5E9", "Struktur & Alltag": "#6366F1", "Sinn, Werte & Geist": "#F59E0B", "Freude & Zukunft": "#F97316"}, "calm": {"Innere Stärken": "#A78BFA", "Menschen & Netz": "#F472B6", "Orte & Rückzug": "#34D399", "Körper & Vitalität": "#38BDF8", "Struktur & Alltag": "#818CF8", "Sinn, Werte & Geist": "#FBBF24", "Freude & Zukunft": "#FB923C"}, "mono": {"Innere Stärken": "#52525B", "Menschen & Netz": "#3F3F46", "Orte & Rückzug": "#71717A", "Körper & Vitalität": "#52525B", "Struktur & Alltag": "#3F3F46", "Sinn, Werte & Geist": "#71717A", "Freude & Zukunft": "#52525B"}};
+
+    let currentPalette = 'vibrant';
+    let activeFocus = 'ALL';
+    let zoomFilter = null;
+    let lockedNode = null;
+    let hoveredNode = null;
+    let searchQuery = '';
+    const allNodes = [];
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function mixWithWhite(hex, amount) {
+      const { r, g, b } = hexToRgb(hex);
+      const nr = Math.round(r + (255 - r) * amount);
+      const ng = Math.round(g + (255 - g) * amount);
+      const nb = Math.round(b + (255 - b) * amount);
+      return `rgb(${nr}, ${ng}, ${nb})`;
+    }
+
+    function getContrastColor(rgbOrHex) {
+      let r, g, b;
+      if (rgbOrHex.startsWith('#')) {
+        ({ r, g, b } = hexToRgb(rgbOrHex));
+      } else {
+        const m = rgbOrHex.match(/\d+/g);
+        [r, g, b] = m.map(Number);
+      }
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.62 ? '#0f172a' : '#ffffff';
+    }
+
+    function describeArc(rInner, rOuter, startDeg, endDeg) {
+      const span = endDeg - startDeg;
+      if (span >= 359.99) {
+        return [
+          `M 0 ${-rOuter}`, `A ${rOuter} ${rOuter} 0 1 1 0 ${rOuter}`, `A ${rOuter} ${rOuter} 0 1 1 0 ${-rOuter}`,
+          `M 0 ${-rInner}`, `A ${rInner} ${rInner} 0 1 0 0 ${rInner}`, `A ${rInner} ${rInner} 0 1 0 0 ${-rInner}`, 'Z'
+        ].join(' ');
+      }
+      const startRad = (startDeg * Math.PI) / 180;
+      const endRad = (endDeg * Math.PI) / 180;
+      const largeArc = span > 180 ? 1 : 0;
+
+      const x1 = rOuter * Math.cos(startRad), y1 = rOuter * Math.sin(startRad);
+      const x2 = rOuter * Math.cos(endRad),   y2 = rOuter * Math.sin(endRad);
+      const x3 = rInner * Math.cos(endRad),   y3 = rInner * Math.sin(endRad);
+      const x4 = rInner * Math.cos(startRad), y4 = rInner * Math.sin(startRad);
+
+      return [
+        `M ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+        `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+        `L ${x3.toFixed(2)} ${y3.toFixed(2)}`,
+        `A ${rInner} ${rInner} 0 ${largeArc} 0 ${x4.toFixed(2)} ${y4.toFixed(2)}`, 'Z'
+      ].join(' ');
+    }
+
+    function createSvgElement(tag, attrs) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function getFilteredTree() {
+      if (!zoomFilter) return WHEEL_DATA;
+      if (zoomFilter.level === 1) return WHEEL_DATA.filter(k => k.name === zoomFilter.kern);
+      if (zoomFilter.level === 2) {
+        return WHEEL_DATA.filter(k => k.name === zoomFilter.kern).map(k => ({
+          ...k,
+          children: k.children.filter(u => u.name === zoomFilter.unter)
+        }));
+      }
+      return WHEEL_DATA;
+    }
+
+    function splitSvgLabel(label, maxChars = 14) {
+      if (label.length <= maxChars) return [label];
+      const sepIdx = label.indexOf(' & ');
+      if (sepIdx > 0 && sepIdx < label.length - 3) {
+        return [label.slice(0, sepIdx), label.slice(sepIdx + 1)];
+      }
+      const words = label.split(' ');
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        const next = current ? `${current} ${word}` : word;
+        if (next.length > maxChars && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = next;
+        }
+      }
+      if (current) lines.push(current);
+      return lines.slice(0, 2);
+    }
+
+    function renderWheel() {
+      const svg = document.getElementById('wheel');
+      svg.innerHTML = '';
+      allNodes.length = 0;
+
+      const tree = getFilteredTree();
+      const totalLeaves = tree.reduce((sum, k) => sum + k.children.reduce((s, u) => s + u.children.length, 0), 0);
+      const anglePerLeaf = 360 / totalLeaves;
+      const r0 = 56, r1 = 158, r2 = 272, r3 = 412;
+
+      const palette = PALETTES[currentPalette];
+      let currentAngle = -90;
+
+      tree.forEach(kNode => {
+        const kLeaves = kNode.children.reduce((s, u) => s + u.children.length, 0);
+        const kSpan = kLeaves * anglePerLeaf;
+        const kStart = currentAngle, kEnd = currentAngle + kSpan;
+
+        const baseHex = palette[kNode.name] || '#10b981';
+        const c1 = baseHex;
+        const c2 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.25 : 0.30);
+        const c3 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.50 : 0.55);
+
+        const kFocusSet = new Set();
+        kNode.children.forEach(u => u.children.forEach(f => f.focus.forEach(fc => kFocusSet.add(fc))));
+
+        drawSegment(svg, r0, r1, kStart, kEnd, c1, kNode.name, 12.2, {
+          level: 1, name: kNode.name, kern: kNode.name, unter: null, fein: null,
+          color: c1, count: kLeaves, focus: Array.from(kFocusSet),
+          desc: `Kernbereich „${kNode.name}“ mit ${kLeaves} zugeordneten Einträgen.`
+        });
+
+        let uAngle = kStart;
+        kNode.children.forEach(uNode => {
+          const uLeaves = uNode.children.length;
+          const uSpan = uLeaves * anglePerLeaf;
+          const uStart = uAngle, uEnd = uAngle + uSpan;
+
+          const uFocusSet = new Set();
+          uNode.children.forEach(f => f.focus.forEach(fc => uFocusSet.add(fc)));
+
+          drawSegment(svg, r1, r2, uStart, uEnd, c2, uNode.name, zoomFilter ? 13 : 10.2, {
+            level: 2, name: uNode.name, kern: kNode.name, unter: uNode.name, fein: null,
+            color: c2, count: uLeaves, focus: Array.from(uFocusSet),
+            desc: `Unterbereich „${uNode.name}“ (${kNode.name}) – enthält ${uLeaves} spezifische Punkte.`
+          });
+
+          let fAngle = uStart;
+          uNode.children.forEach(fNode => {
+            const fStart = fAngle, fEnd = fAngle + anglePerLeaf;
+            const fontSize = zoomFilter ? 12.5 : (fNode.name.length > 20 ? 8.1 : 9.1);
+            drawSegment(svg, r2, r3, fStart, fEnd, c3, fNode.name, fontSize, {
+              level: 3, name: fNode.name, kern: kNode.name, unter: uNode.name, fein: fNode.name,
+              color: c3, count: 1, focus: fNode.focus, desc: fNode.desc
+            });
+            fAngle = fEnd;
+          });
+
+          uAngle = uEnd;
+        });
+
+        currentAngle = kEnd;
+      });
+
+      const centerGroup = createSvgElement('g', { class: 'center-btn' });
+      const isDark = document.body.classList.contains('dark-mode');
+      const centerCircle = createSvgElement('circle', {
+        cx: 0, cy: 0, r: r0 - 3,
+        fill: isDark ? '#111827' : '#ffffff',
+        stroke: isDark ? '#334155' : '#cbd5e1',
+        'stroke-width': 1.5
+      });
+      const centerText1 = createSvgElement('text', {
+        x: 0, y: zoomFilter ? -4 : 4, 'text-anchor': 'middle',
+        fill: isDark ? '#f1f5f9' : '#0f172a', 'font-size': '9.5', 'font-weight': '700'
+      });
+      centerText1.textContent = zoomFilter ? '⟲ ZURÜCK' : 'SCHUTZ-RAD';
+
+      centerGroup.appendChild(centerCircle);
+      centerGroup.appendChild(centerText1);
+
+      if (zoomFilter) {
+        const centerText2 = createSvgElement('text', {
+          x: 0, y: 11, 'text-anchor': 'middle',
+          fill: isDark ? '#94a3b8' : '#64748b', 'font-size': '8.5'
+        });
+        centerText2.textContent = 'Alle zeigen';
+        centerGroup.appendChild(centerText2);
+      }
+
+      centerGroup.addEventListener('click', () => {
+        if (zoomFilter) {
+          zoomFilter = zoomFilter.level === 2 ? { level: 1, kern: zoomFilter.kern } : null;
+          updateBreadcrumbs();
+          renderWheel();
+        }
+      });
+
+      svg.appendChild(centerGroup);
+      applyHighlights();
+    }
+
+    function drawSegment(svg, rIn, rOut, startDeg, endDeg, fill, label, fontSize, info) {
+      const path = createSvgElement('path', {
+        d: describeArc(rIn, rOut, startDeg, endDeg),
+        fill: fill,
+        'stroke-width': info.level === 1 ? 2.2 : info.level === 2 ? 1.5 : 1.1,
+        class: 'wedge-path'
+      });
+
+      const midDeg = (startDeg + endDeg) / 2;
+      const midRad = (midDeg * Math.PI) / 180;
+      const rText = (rIn + rOut) / 2;
+      const tx = rText * Math.cos(midRad);
+      const ty = rText * Math.sin(midRad);
+
+      let norm = ((midDeg % 360) + 360) % 360;
+      let rot = norm > 90 && norm < 270 ? norm + 180 : norm;
+      if (endDeg - startDeg >= 359.99) rot = 0;
+
+      const textEl = createSvgElement('text', {
+        x: tx.toFixed(2), y: ty.toFixed(2),
+        fill: getContrastColor(fill), 'font-size': fontSize,
+        'text-anchor': 'middle', 'dominant-baseline': 'central',
+        transform: `rotate(${rot.toFixed(2)} ${tx.toFixed(2)} ${ty.toFixed(2)})`,
+        class: 'wedge-label'
+      });
+
+      const maxChars = info.level === 1 ? 12 : (info.level === 2 ? 15 : 18);
+      const lines = splitSvgLabel(label, maxChars);
+      const lineHeight = fontSize * 1.15;
+      const startDy = -((lines.length - 1) * lineHeight) / 2;
+
+      lines.forEach((line, idx) => {
+        const tspan = createSvgElement('tspan', {
+          x: tx.toFixed(2),
+          dy: idx === 0 ? startDy.toFixed(2) : lineHeight.toFixed(2)
+        });
+        tspan.textContent = line;
+        textEl.appendChild(tspan);
+      });
+
+      info.pathEl = path;
+      info.textEl = textEl;
+      allNodes.push(info);
+
+      path.addEventListener('mouseenter', () => {
+        hoveredNode = info;
+        updateInfoPanel(info);
+        applyHighlights();
+      });
+      path.addEventListener('mouseleave', () => {
+        hoveredNode = null;
+        if (lockedNode) updateInfoPanel(lockedNode);
+        applyHighlights();
+      });
+      path.addEventListener('touchstart', () => {
+        hoveredNode = info;
+        updateInfoPanel(info);
+      }, { passive: true });
+
+      path.addEventListener('click', () => {
+        lockedNode = info;
+        updateInfoPanel(info);
+        if (info.level === 1) {
+          zoomFilter = (zoomFilter && zoomFilter.level === 1 && zoomFilter.kern === info.kern) ? null : { level: 1, kern: info.kern };
+          updateBreadcrumbs();
+          renderWheel();
+        } else if (info.level === 2) {
+          zoomFilter = (zoomFilter && zoomFilter.level === 2 && zoomFilter.unter === info.unter) ? { level: 1, kern: info.kern } : { level: 2, kern: info.kern, unter: info.unter };
+          updateBreadcrumbs();
+          renderWheel();
+        } else {
+          applyHighlights();
+        }
+      });
+
+      svg.appendChild(path);
+      svg.appendChild(textEl);
+    }
+
+    function isRelated(target, active) {
+      if (!active) return true;
+      if (active.level === 1) return target.kern === active.kern;
+      if (active.level === 2) return (target.level === 1 && target.kern === active.kern) || (target.kern === active.kern && target.unter === active.unter);
+      if (active.level === 3) {
+        return (target.level === 1 && target.kern === active.kern) ||
+               (target.level === 2 && target.kern === active.kern && target.unter === active.unter) ||
+               (target.level === 3 && target.kern === active.kern && target.unter === active.unter && target.fein === active.fein);
+      }
+      return true;
+    }
+
+    function applyHighlights() {
+      const active = hoveredNode || lockedNode;
+      const q = searchQuery.trim().toLowerCase();
+
+      allNodes.forEach(node => {
+        const matchesFocus = activeFocus === 'ALL' || (node.focus && node.focus.includes(activeFocus));
+        const matchesSearch = q.length > 0 && (node.name.toLowerCase().includes(q) || (node.desc && node.desc.toLowerCase().includes(q)));
+
+        node.pathEl.classList.toggle('search-match', matchesSearch || (activeFocus !== 'ALL' && node.level === 3 && matchesFocus));
+
+        if (q.length > 0) {
+          node.pathEl.classList.toggle('dimmed', !matchesSearch);
+          node.textEl.classList.toggle('dimmed', !matchesSearch);
+        } else if (active) {
+          const rel = isRelated(node, active) && matchesFocus;
+          node.pathEl.classList.toggle('dimmed', !rel);
+          node.textEl.classList.toggle('dimmed', !rel);
+        } else if (activeFocus !== 'ALL') {
+          node.pathEl.classList.toggle('dimmed', !matchesFocus);
+          node.textEl.classList.toggle('dimmed', !matchesFocus);
+        } else {
+          node.pathEl.classList.remove('dimmed');
+          node.textEl.classList.remove('dimmed');
+        }
+      });
+    }
+
+    function updateInfoPanel(info) {
+      document.getElementById('selColorDot').style.background = info.color;
+      document.getElementById('selTitle').textContent = info.name;
+      document.getElementById('selDesc').textContent = info.desc;
+
+      const badgeEl = document.getElementById('ringLevelBadge');
+      const pathEl = document.getElementById('selPath');
+      if (info.level === 1) {
+        badgeEl.textContent = 'Kraftquelle';
+        pathEl.textContent = info.kern;
+      } else if (info.level === 2) {
+        badgeEl.textContent = 'Bereich';
+        pathEl.textContent = `${info.kern} → ${info.unter}`;
+      } else {
+        badgeEl.textContent = 'Ressource';
+        pathEl.textContent = `${info.kern} → ${info.unter} → ${info.fein}`;
+      }
+
+      const tagsEl = document.getElementById('focusTags');
+      tagsEl.innerHTML = '';
+      (info.focus || []).forEach(f => {
+        const span = document.createElement('span');
+        span.className = 'focus-tag';
+        span.textContent = f;
+        tagsEl.appendChild(span);
+      });
+    }
+
+    function updateBreadcrumbs() {
+      const container = document.getElementById('breadcrumbs');
+      container.innerHTML = '';
+
+      const rootCrumb = document.createElement('span');
+      rootCrumb.className = 'crumb';
+      rootCrumb.textContent = 'Alle Ressourcen';
+      rootCrumb.onclick = () => { zoomFilter = null; updateBreadcrumbs(); renderWheel(); };
+      container.appendChild(rootCrumb);
+
+      if (zoomFilter && zoomFilter.kern) {
+        const sep = document.createElement('span'); sep.className = 'crumb-sep'; sep.textContent = '›';
+        container.appendChild(sep);
+        const kCrumb = document.createElement('span'); kCrumb.className = 'crumb'; kCrumb.textContent = zoomFilter.kern;
+        kCrumb.onclick = () => { zoomFilter = { level: 1, kern: zoomFilter.kern }; updateBreadcrumbs(); renderWheel(); };
+        container.appendChild(kCrumb);
+      }
+      if (zoomFilter && zoomFilter.unter) {
+        const sep2 = document.createElement('span'); sep2.className = 'crumb-sep'; sep2.textContent = '›';
+        container.appendChild(sep2);
+        const uCrumb = document.createElement('span'); uCrumb.className = 'crumb'; uCrumb.textContent = zoomFilter.unter;
+        container.appendChild(uCrumb);
+      }
+    }
+
+    document.querySelectorAll('.focus-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.focus-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFocus = btn.dataset.focus;
+        applyHighlights();
+      });
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    const searchResults = document.getElementById('searchResults');
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      searchClear.classList.toggle('visible', searchQuery.length > 0);
+      renderSearchChips();
+      applyHighlights();
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchQuery = ''; searchInput.value = '';
+      searchClear.classList.remove('visible'); searchResults.innerHTML = '';
+      applyHighlights();
+    });
+
+    function renderSearchChips() {
+      searchResults.innerHTML = '';
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return;
+      const matches = allNodes.filter(n => n.level === 3 && (n.name.toLowerCase().includes(q) || n.desc.toLowerCase().includes(q)));
+      matches.slice(0, 10).forEach(m => {
+        const chip = document.createElement('span');
+        chip.className = 'search-chip';
+        chip.textContent = `${m.name} (${m.kern})`;
+        chip.onclick = () => {
+          lockedNode = m; updateInfoPanel(m);
+          searchQuery = ''; searchInput.value = '';
+          searchClear.classList.remove('visible'); searchResults.innerHTML = '';
+          applyHighlights();
+        };
+        searchResults.appendChild(chip);
+      });
+    }
+
+    document.getElementById('randomBtn').addEventListener('click', () => {
+      const leaves = allNodes.filter(n => n.level === 3 && (activeFocus === 'ALL' || n.focus.includes(activeFocus)));
+      if (!leaves.length) return;
+      const pick = leaves[Math.floor(Math.random() * leaves.length)];
+      lockedNode = pick;
+      updateInfoPanel(pick);
+      applyHighlights();
+    });
+
+    document.getElementById('resetZoomBtn').addEventListener('click', () => {
+      zoomFilter = null; lockedNode = null; hoveredNode = null;
+      searchQuery = ''; searchInput.value = ''; searchClear.classList.remove('visible'); searchResults.innerHTML = '';
+      activeFocus = 'ALL';
+      document.querySelectorAll('.focus-pill').forEach(b => b.classList.toggle('active', b.dataset.focus === 'ALL'));
+      updateBreadcrumbs();
+      renderWheel();
+    });
+
+    document.getElementById('paletteSelect').addEventListener('change', (e) => {
+      currentPalette = e.target.value;
+      renderWheel();
+    });
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+      renderWheel();
+    });
+
+    const slider1Range = document.getElementById('slider1Range');
+    const slider2Range = document.getElementById('slider2Range');
+    slider1Range.addEventListener('input', () => {
+      document.getElementById('slider1Val').textContent = `${slider1Range.value} / 10`;
+    });
+    slider2Range.addEventListener('input', () => {
+      document.getElementById('slider2Val').textContent = `${slider2Range.value} / 10`;
+    });
+
+    document.getElementById('copyTextBtn').addEventListener('click', () => {
+      const current = lockedNode || hoveredNode;
+      if (!current) { alert('Bitte wähle zuerst ein Feld im Rad aus.'); return; }
+      const txt = `${current.name} (${current.kern} → ${current.unter || ''}): ${current.desc}`;
+      navigator.clipboard?.writeText(txt);
+      const btn = document.getElementById('copyTextBtn');
+      const old = btn.textContent;
+      btn.textContent = '✓ Kopiert';
+      setTimeout(() => (btn.textContent = old), 1400);
+    });
+
+    const STORAGE_KEY = 'ressourcen_schutz_log_v1';
+
+    function loadEntries() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+    function saveEntries(entries) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      renderEntries();
+    }
+
+    function renderEntries() {
+      const list = document.getElementById('journalList');
+      const entries = loadEntries();
+      document.getElementById('entryCount').textContent = entries.length;
+
+      if (!entries.length) {
+        list.innerHTML = '<div class="empty-state">Noch keine Einträge gespeichert.</div>';
+        return;
+      }
+
+      list.innerHTML = '';
+      entries.forEach((entry, idx) => {
+        const item = document.createElement('div');
+        item.className = 'journal-item';
+        item.innerHTML = `
+          <div class="journal-item-header">
+            <span class="journal-emotion">
+              <span class="color-dot" style="background:${entry.color}"></span>
+              ${entry.item}
+            </span>
+            <div style="display:flex;align-items:center;gap:0.35rem;">
+              <span class="journal-meta">${entry.date}</span>
+              <button class="delete-entry" title="Löschen" data-idx="${idx}">✕</button>
+            </div>
+          </div>
+          <div class="journal-meta">Aktuell verfügbar: ${entry.v1}/10 · Stärkende Wirkung: ${entry.v2}/10</div>
+          ${entry.note ? `<div class="journal-note"></div>` : ''}
+        `;
+        if (entry.note) item.querySelector('.journal-note').textContent = entry.note;
+        item.querySelector('.delete-entry').onclick = () => {
+          const updated = loadEntries();
+          updated.splice(idx, 1);
+          saveEntries(updated);
+        };
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById('saveEntryBtn').addEventListener('click', () => {
+      const target = lockedNode || hoveredNode;
+      if (!target) { alert('Bitte klicke zuerst ein Segment im Rad an.'); return; }
+      const note = document.getElementById('noteInput').value.trim();
+      const dateStr = new Date().toLocaleDateString('de-DE', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+      const pathStr = target.level === 3 ? `${target.kern} → ${target.unter}` : target.kern;
+      const entries = loadEntries();
+      entries.unshift({
+        item: target.name, path: pathStr, color: target.color,
+        v1: slider1Range.value, v2: slider2Range.value,
+        note, date: dateStr
+      });
+      saveEntries(entries);
+      document.getElementById('noteInput').value = '';
+    });
+
+    document.getElementById('clearEntriesBtn').addEventListener('click', () => {
+      if (confirm('Alle gespeicherten Einträge wirklich löschen?')) saveEntries([]);
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const entries = loadEntries();
+      if (!entries.length) { alert('Keine Einträge zum Exportieren vorhanden.'); return; }
+      const rows = [['Datum', 'Eintrag', 'Bereich', 'Aktuell verfügbar', 'Stärkende Wirkung', 'Notiz']];
+      entries.forEach(e => {
+        rows.push([e.date, e.item, e.path, e.v1, e.v2, (e.note || '').replace(/"/g, '""')]);
+      });
+      const csv = rows.map(r => r.map(v => `"${v}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'ressourcen-schutz-log.csv'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    renderWheel();
+    renderEntries();
+  </script>
+</body>
+</html>

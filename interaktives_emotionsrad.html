@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interaktives Emotionsrad</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --wedge-stroke: #ffffff;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      --wedge-stroke: #0b1120;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.45rem 2rem 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.88rem;
+      width: 220px;
+      outline: none;
+      transition: border-color 0.2s, width 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      width: 260px;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 0.5rem;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    .back-link {
+      text-decoration: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.42rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    select, button {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.45rem 0.8rem;
+      border-radius: 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    select:hover, button:hover {
+      border-color: var(--accent);
+    }
+
+    #langToggle {
+      min-width: 44px;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.5rem;
+      padding: 1.25rem 1.5rem;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .wheel-stage {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      box-shadow: var(--shadow);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 720px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .breadcrumb-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.35rem 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.5rem;
+      font-size: 0.88rem;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .crumb {
+      padding: 0.2rem 0.55rem;
+      border-radius: 0.4rem;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .crumb:hover {
+      opacity: 0.8;
+    }
+
+    .crumb-sep {
+      color: var(--text-muted);
+    }
+
+    .svg-wrapper {
+      width: 100%;
+      max-width: 760px;
+      min-width: 280px;
+      aspect-ratio: 1 / 1;
+      display: block;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    svg#wheel {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      user-select: none;
+    }
+
+    .wedge-path {
+      stroke: var(--wedge-stroke);
+      transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+      cursor: pointer;
+    }
+
+    .wedge-label {
+      pointer-events: none;
+      font-weight: 600;
+      transition: opacity 0.2s ease;
+    }
+
+    .dimmed {
+      opacity: 0.22 !important;
+    }
+
+    .search-match {
+      stroke: #0f172a !important;
+      stroke-width: 3px !important;
+      filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.75));
+    }
+
+    body.dark-mode .search-match {
+      stroke: #ffffff !important;
+    }
+
+    .center-btn {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .center-btn:hover circle {
+      stroke: var(--accent);
+      stroke-width: 2.5px;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .selection-display {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .path-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .selected-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .selected-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .duplicate-note {
+      margin-top: 0.4rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.5rem;
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent);
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .form-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    textarea {
+      width: 100%;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 0.5rem;
+      padding: 0.65rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      resize: vertical;
+      min-height: 76px;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .journal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+
+    .journal-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.85rem;
+      position: relative;
+    }
+
+    .journal-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.3rem;
+      gap: 0.5rem;
+    }
+
+    .journal-emotion {
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .journal-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .journal-note {
+      color: var(--text-main);
+      line-height: 1.4;
+      margin-top: 0.25rem;
+      white-space: pre-wrap;
+    }
+
+    .delete-entry {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.1rem 0.3rem;
+      font-size: 0.85rem;
+    }
+
+    .delete-entry:hover {
+      color: #ef4444;
+    }
+
+    .empty-state {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 1rem 0.5rem;
+    }
+
+    .search-results {
+      margin-top: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .search-chip {
+      font-size: 0.78rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .search-chip:hover {
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" id="backLink" href="./index.html" data-i18n="backLink" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
+      <h1 data-i18n="appTitle">Interaktives Emotionsrad</h1>
+      <span class="badge" id="statsBadge">7 Kernemotionen · 41 Unterkategorien · 82 Nuancen</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Emotion suchen (z. B. Ratlos)..." autocomplete="off" />
+        <button class="search-clear" id="searchClear" data-i18n-title="searchClearTitle" title="Suche löschen">✕</button>
+      </div>
+
+      <select id="paletteSelect" data-i18n-title="paletteTitle" title="Farbschema wählen">
+        <option value="vibrant" data-i18n="paletteVibrant">Farben: Lebendig</option>
+        <option value="pastel" data-i18n="palettePastel">Farben: Sanft / Pastell</option>
+        <option value="earth" data-i18n="paletteEarth">Farben: Natur &amp; Erde</option>
+        <option value="mono" data-i18n="paletteMono">Farben: Druckfreundlich (Grau)</option>
+      </select>
+
+      <button id="randomBtn" data-i18n="randomBtn" data-i18n-title="randomTitle" title="Zufällige Emotion für Reflexion auswählen">🎲 Zufallsimpuls</button>
+      <button id="resetZoomBtn" data-i18n="resetZoomBtn" data-i18n-title="resetZoomTitle" title="Gesamtansicht wiederherstellen">⟲ Gesamtansicht</button>
+      <button id="langToggle" data-i18n-title="langToggleTitle" title="Sprache wechseln (DE / EN)">EN</button>
+      <button id="themeToggle" data-i18n-title="themeToggleTitle" title="Hell / Dunkel umschalten">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="wheel-stage">
+      <div class="breadcrumb-bar">
+        <div class="breadcrumbs" id="breadcrumbs">
+          <span class="crumb" data-zoom="all">Alle Emotionen</span>
+        </div>
+        <span id="wheelHint" style="font-size: 0.8rem; color: var(--text-muted);">Klick auf Segment zum Zoomen · Klick ins Zentrum zum Zurücksetzen</span>
+      </div>
+
+      <div class="svg-wrapper">
+        <svg id="wheel" viewBox="-420 -420 840 840" width="840" height="840" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>
+          <span data-i18n="selectedCardTitle">Ausgewählte Emotion</span>
+          <span id="ringLevelBadge" class="badge">Bereit</span>
+        </h2>
+        <div class="selection-display" id="selectionDisplay">
+          <div class="path-pill">
+            <span class="color-dot" id="selColorDot" style="background: #94a3b8;"></span>
+            <span id="selPath">Fahre über das Rad oder klicke ein Feld an</span>
+          </div>
+          <div class="selected-title" id="selTitle">Emotionsrad erkunden</div>
+          <div class="selected-sub" id="selDesc">
+            Nutze die Suche oben, klicke auf eine Kernemotion zum Hineinzoomen oder halte einen Check-in fest.
+          </div>
+          <div class="duplicate-note" id="duplicateNote" style="display: none;"></div>
+          <div class="search-results" id="searchResults"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span data-i18n="checkinCardTitle">Emotions-Check-in</span>
+          <span data-i18n="localSavedLabel" style="font-size: 0.72rem; font-weight: 400; text-transform: none;">Lokal gespeichert</span>
+        </h2>
+
+        <div class="form-group">
+          <label for="intensityRange">
+            <span data-i18n="intensityLabel">Intensität</span>
+            <span id="intensityVal">5 / 10</span>
+          </label>
+          <input type="range" id="intensityRange" min="1" max="10" value="5" />
+        </div>
+
+        <div class="form-group">
+          <label for="noteInput" data-i18n="noteLabel">Auslöser / Gedanke / Körpergefühl (optional)</label>
+          <textarea id="noteInput" data-i18n-placeholder="notePlaceholder" placeholder="Was hat dieses Gefühl ausgelöst? Wo spürst du es gerade?"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" id="saveEntryBtn" data-i18n="saveEntryBtn" style="flex: 1; justify-content: center;">✓ Check-in festhalten</button>
+          <button id="copyTextBtn" data-i18n="copyBtn" data-i18n-title="copyTitle" title="Pfad in Zwischenablage kopieren">📋 Kopieren</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span><span data-i18n="historyTitle">Verlauf</span> (<span id="entryCount">0</span>)</span>
+          <div style="display: flex; gap: 0.35rem;">
+            <button id="exportCsvBtn" data-i18n="exportCsvBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Als CSV exportieren">CSV</button>
+            <button id="clearEntriesBtn" data-i18n="clearEntriesBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Verlauf löschen">Leeren</button>
+          </div>
+        </h2>
+        <div class="journal-list" id="journalList">
+          <div class="empty-state">Noch keine Check-ins gespeichert.</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+
+    const UI_TEXT = {
+      de: {
+        pageTitle: 'Interaktives Emotionsrad',
+        backLink: '← Übersicht',
+        backTitle: 'Zurück zur Werkzeugkasten-Übersicht',
+        appTitle: 'Interaktives Emotionsrad',
+        statsBadge: '7 Kernemotionen · 41 Unterkategorien · 82 Nuancen',
+        searchPlaceholder: 'Emotion suchen (z. B. Ratlos)...',
+        searchClearTitle: 'Suche löschen',
+        paletteTitle: 'Farbschema wählen',
+        paletteVibrant: 'Farben: Lebendig',
+        palettePastel: 'Farben: Sanft / Pastell',
+        paletteEarth: 'Farben: Natur & Erde',
+        paletteMono: 'Farben: Druckfreundlich (Grau)',
+        randomBtn: '🎲 Zufallsimpuls',
+        randomTitle: 'Zufällige Emotion für Reflexion auswählen',
+        resetZoomBtn: '⟲ Gesamtansicht',
+        resetZoomTitle: 'Gesamtansicht wiederherstellen',
+        langToggleTitle: 'Sprache wechseln (DE / EN)',
+        themeToggleTitle: 'Hell / Dunkel umschalten',
+        allEmotions: 'Alle Emotionen',
+        wheelHint: 'Klick auf Segment zum Zoomen · Klick ins Zentrum zum Zurücksetzen',
+        centerBack: '⟲ ZURÜCK',
+        centerEmotions: 'EMOTIONEN',
+        centerShowAll: 'Alle zeigen',
+        selectedCardTitle: 'Ausgewählte Emotion',
+        readyBadge: 'Bereit',
+        defaultPath: 'Fahre über das Rad oder klicke ein Feld an',
+        defaultTitle: 'Emotionsrad erkunden',
+        defaultDesc: 'Nutze die Suche oben, klicke auf eine Kernemotion zum Hineinzoomen oder halte einen Check-in fest.',
+        levelCore: 'Kernemotion',
+        levelSub: 'Unterkategorie',
+        levelFine: 'Feinabstufung',
+        descCore: 'Umfasst {count} feine Emotionsnuancen. Klicke auf das Segment, um diesen Bereich vergrößert anzuzeigen.',
+        descSub: 'Gehört zur Kernemotion „{kern}“ und unterteilt sich in {count} Nuancen.',
+        descFine: 'Spezifische Ausprägung von „{unter}“ (Kernemotion: {kern}).',
+        duplicateTitle: 'Mehrfach-Einordnung:',
+        duplicateBody: '„{name}“ taucht in deiner Tabelle {count}× auf:',
+        checkinCardTitle: 'Emotions-Check-in',
+        localSavedLabel: 'Lokal gespeichert',
+        intensityLabel: 'Intensität',
+        noteLabel: 'Auslöser / Gedanke / Körpergefühl (optional)',
+        notePlaceholder: 'Was hat dieses Gefühl ausgelöst? Wo spürst du es gerade?',
+        saveEntryBtn: '✓ Check-in festhalten',
+        copyBtn: '📋 Kopieren',
+        copiedBtn: '✓ Kopiert',
+        copyTitle: 'Pfad in Zwischenablage kopieren',
+        historyTitle: 'Verlauf',
+        exportCsvBtn: 'CSV',
+        exportCsvTitle: 'Als CSV exportieren',
+        clearEntriesBtn: 'Leeren',
+        clearEntriesTitle: 'Verlauf löschen',
+        emptyHistory: 'Noch keine Check-ins gespeichert.',
+        deleteEntryTitle: 'Eintrag löschen',
+        alertSelectForCopy: 'Bitte wähle zuerst eine Emotion im Rad aus.',
+        alertSelectForSave: 'Bitte klicke zuerst eine Emotion im Rad an.',
+        confirmClearAll: 'Alle gespeicherten Check-ins wirklich löschen?',
+        alertNoExport: 'Keine Einträge zum Exportieren vorhanden.',
+        csvHeaders: ['Datum', 'Emotion', 'Pfad', 'Intensität', 'Notiz'],
+        csvFilename: 'emotions-checkins.csv'
+      },
+      en: {
+        pageTitle: 'Interactive Emotion Wheel',
+        backLink: '← Overview',
+        backTitle: 'Back to Therapy Toolbox overview',
+        appTitle: 'Interactive Emotion Wheel',
+        statsBadge: '7 Core Emotions · 41 Subcategories · 82 Nuances',
+        searchPlaceholder: 'Search emotion (e.g. Perplexed)...',
+        searchClearTitle: 'Clear search',
+        paletteTitle: 'Choose color scheme',
+        paletteVibrant: 'Colors: Vibrant',
+        palettePastel: 'Colors: Soft / Pastel',
+        paletteEarth: 'Colors: Nature & Earth',
+        paletteMono: 'Colors: Print-Friendly (Gray)',
+        randomBtn: '🎲 Random Prompt',
+        randomTitle: 'Pick a random emotion for reflection',
+        resetZoomBtn: '⟲ Full View',
+        resetZoomTitle: 'Restore full wheel view',
+        langToggleTitle: 'Switch language (DE / EN)',
+        themeToggleTitle: 'Toggle light / dark mode',
+        allEmotions: 'All Emotions',
+        wheelHint: 'Click a segment to zoom · Click the center to zoom out',
+        centerBack: '⟲ BACK',
+        centerEmotions: 'EMOTIONS',
+        centerShowAll: 'Show all',
+        selectedCardTitle: 'Selected Emotion',
+        readyBadge: 'Ready',
+        defaultPath: 'Hover over the wheel or click a segment',
+        defaultTitle: 'Explore the Emotion Wheel',
+        defaultDesc: 'Use the search bar above, click a core emotion to zoom in, or log a check-in.',
+        levelCore: 'Core Emotion',
+        levelSub: 'Subcategory',
+        levelFine: 'Nuance',
+        descCore: 'Includes {count} fine emotion nuances. Click the segment to view this area enlarged.',
+        descSub: 'Belongs to core emotion “{kern}” and divides into {count} nuances.',
+        descFine: 'Specific nuance of “{unter}” (core emotion: {kern}).',
+        duplicateTitle: 'Multiple placement:',
+        duplicateBody: '“{name}” appears {count}× in your table:',
+        checkinCardTitle: 'Emotion Check-In',
+        localSavedLabel: 'Saved locally',
+        intensityLabel: 'Intensity',
+        noteLabel: 'Trigger / Thought / Bodily sensation (optional)',
+        notePlaceholder: 'What triggered this feeling? Where do you notice it right now?',
+        saveEntryBtn: '✓ Save check-in',
+        copyBtn: '📋 Copy',
+        copiedBtn: '✓ Copied',
+        copyTitle: 'Copy path to clipboard',
+        historyTitle: 'History',
+        exportCsvBtn: 'CSV',
+        exportCsvTitle: 'Export as CSV',
+        clearEntriesBtn: 'Clear',
+        clearEntriesTitle: 'Clear history',
+        emptyHistory: 'No check-ins saved yet.',
+        deleteEntryTitle: 'Delete entry',
+        alertSelectForCopy: 'Please select an emotion on the wheel first.',
+        alertSelectForSave: 'Please click an emotion on the wheel first.',
+        confirmClearAll: 'Really delete all saved check-ins?',
+        alertNoExport: 'No entries available to export.',
+        csvHeaders: ['Date', 'Emotion', 'Path', 'Intensity', 'Note'],
+        csvFilename: 'emotion-checkins.csv'
+      }
+    };
+
+    const EMOTION_TRANSLATIONS = {
+      "Ängstlich": "Fearful",
+      "Verängstigt": "Scared",
+      "Hilflos": "Helpless",
+      "Erschrocken": "Frightened",
+      "Besorgt": "Anxious",
+      "Überfordert": "Overwhelmed",
+      "Beunruhigt": "Worried",
+      "Unsicher": "Insecure",
+      "Unzulänglich": "Inadequate",
+      "Minderwertig": "Inferior",
+      "Schwach": "Weak",
+      "Wertlos": "Worthless",
+      "Bedeutungslos": "Insignificant",
+      "Zurückgewiesen": "Rejected",
+      "Ausgeschlossen": "Excluded",
+      "Verfolgt": "Persecuted",
+      "Bedroht": "Threatened",
+      "Nervös": "Nervous",
+      "Schutzlos": "Exposed",
+      "Wütend": "Angry",
+      "Enttäuscht": "Disappointed",
+      "Betrogen": "Betrayed",
+      "Respektlos behandelt": "Disrespected",
+      "Gedemütigt": "Humiliated",
+      "Verspottet": "Ridiculed",
+      "Verbittert": "Bitter",
+      "Empört": "Indignant",
+      "Verletzt": "Hurt",
+      "Sauer": "Mad",
+      "Zornig": "Furious",
+      "Eifersüchtig": "Jealous",
+      "Aggressiv": "Aggressive",
+      "Provoziert": "Provoked",
+      "Feindselig": "Hostile",
+      "Frustriert": "Frustrated",
+      "Aufgebracht": "Infuriated",
+      "Genervt": "Annoyed",
+      "Distanziert": "Withdrawn",
+      "Verschlossen": "Numb",
+      "Gefühllos": "Detached",
+      "Kritisch": "Critical",
+      "Skeptisch": "Skeptical",
+      "Abweisend": "Dismissive",
+      "Angewidert": "Disgusted",
+      "Missbilligend": "Disapproving",
+      "Urteilend": "Judgmental",
+      "Beschämt": "Ashamed",
+      "Entsetzt": "Appalled",
+      "Abgestoßen": "Repelled",
+      "Schrecklich": "Awful",
+      "Übel": "Nauseated",
+      "Widerwärtig": "Reviled",
+      "Zögerlich": "Hesitant",
+      "Traurig": "Sad",
+      "Niedergeschlagen": "Depressed",
+      "Leer": "Empty",
+      "Schuldig": "Guilty",
+      "Reumütig": "Remorseful",
+      "Verzweifelt": "Despair",
+      "Machtlos": "Powerless",
+      "Kummer": "Grief",
+      "Verletzlich": "Vulnerable",
+      "Zerbrechlich": "Fragile",
+      "Zum Opfer gemacht": "Victimized",
+      "Einsam": "Lonely",
+      "Verlassen": "Abandoned",
+      "Isoliert": "Isolated",
+      "Glücklich": "Happy",
+      "Verspielt": "Playful",
+      "Angeregt": "Aroused",
+      "Frech": "Cheeky",
+      "Zufrieden": "Content",
+      "Frei": "Free",
+      "Freudig": "Joyful",
+      "Interessiert": "Interested",
+      "Neugierig": "Curious",
+      "Wissbegierig": "Inquisitive",
+      "Stolz": "Proud",
+      "Erfolgreich": "Successful",
+      "Selbstsicher": "Confident",
+      "Angenommen": "Accepted",
+      "Respektiert": "Respected",
+      "Wertgeschätzt": "Valued",
+      "Kraftvoll": "Powerful",
+      "Mutig": "Courageous",
+      "Kreativ": "Creative",
+      "Friedvoll": "Peaceful",
+      "Liebevoll": "Loving",
+      "Dankbar": "Thankful",
+      "Vertrauensvoll": "Trusting",
+      "Einfühlsam": "Sensitive",
+      "Verbunden": "Intimate",
+      "Optimistisch": "Optimistic",
+      "Hoffnungsvoll": "Hopeful",
+      "Inspiriert": "Inspired",
+      "Überrascht": "Surprised",
+      "Aufgeschreckt": "Startled",
+      "Schockiert": "Shocked",
+      "Bestürzt": "Dismayed",
+      "Verwirrt": "Confused",
+      "Desillusioniert": "Disillusioned",
+      "Ratlos": "Perplexed",
+      "Erstaunt": "Amazed",
+      "Verblüfft": "Astonished",
+      "Ehrfurcht": "Awe",
+      "Aufgeregt": "Excited",
+      "Voller Vorfreude": "Eager",
+      "Energiegeladen": "Energetic",
+      "Unwohl": "Bad",
+      "Gelangweilt": "Bored",
+      "Gleichgültig": "Indifferent",
+      "Apathisch": "Apathetic",
+      "Beschäftigt": "Busy",
+      "Unter Druck": "Pressured",
+      "Gehetzt": "Rushed",
+      "Gestresst": "Stressed",
+      "Außer Kontrolle": "Out of control",
+      "Müde": "Tired",
+      "Schläfrig": "Sleepy",
+      "Unkonzentriert": "Unfocused"
+};
+
+    function getCurrentLang() {
+      return localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+    }
+
+    function setCurrentLang(lang) {
+      localStorage.setItem(LANG_STORAGE_KEY, lang === 'en' ? 'en' : 'de');
+    }
+
+    function tr(key, params = {}) {
+      const lang = getCurrentLang();
+      let str = (UI_TEXT[lang] && UI_TEXT[lang][key]) || UI_TEXT.de[key] || key;
+      Object.entries(params).forEach(([k, v]) => {
+        str = str.replace(`{${k}}`, v);
+      });
+      return str;
+    }
+
+    function emotionLabel(deName, lang = getCurrentLang()) {
+      if (!deName) return '';
+      if (lang === 'en') {
+        return EMOTION_TRANSLATIONS[deName] || deName;
+      }
+      return deName;
+    }
+
+    function formatPath(kern, unter, fein, lang = getCurrentLang()) {
+      const parts = [emotionLabel(kern, lang)];
+      if (unter) parts.push(emotionLabel(unter, lang));
+      if (fein) parts.push(emotionLabel(fein, lang));
+      return parts.join(' → ');
+    }
+
+    const EMOTION_DATA = [{"name": "Ängstlich", "children": [{"name": "Verängstigt", "children": [{"name": "Hilflos"}, {"name": "Erschrocken"}]}, {"name": "Besorgt", "children": [{"name": "Überfordert"}, {"name": "Beunruhigt"}]}, {"name": "Unsicher", "children": [{"name": "Unzulänglich"}, {"name": "Minderwertig"}]}, {"name": "Schwach", "children": [{"name": "Wertlos"}, {"name": "Bedeutungslos"}]}, {"name": "Zurückgewiesen", "children": [{"name": "Ausgeschlossen"}, {"name": "Verfolgt"}]}, {"name": "Bedroht", "children": [{"name": "Nervös"}, {"name": "Schutzlos"}]}]}, {"name": "Wütend", "children": [{"name": "Enttäuscht", "children": [{"name": "Betrogen"}, {"name": "Respektlos behandelt"}]}, {"name": "Gedemütigt", "children": [{"name": "Respektlos behandelt"}, {"name": "Verspottet"}]}, {"name": "Verbittert", "children": [{"name": "Empört"}, {"name": "Verletzt"}]}, {"name": "Sauer", "children": [{"name": "Zornig"}, {"name": "Eifersüchtig"}]}, {"name": "Aggressiv", "children": [{"name": "Provoziert"}, {"name": "Feindselig"}]}, {"name": "Frustriert", "children": [{"name": "Aufgebracht"}, {"name": "Genervt"}]}, {"name": "Distanziert", "children": [{"name": "Verschlossen"}, {"name": "Gefühllos"}]}, {"name": "Kritisch", "children": [{"name": "Skeptisch"}, {"name": "Abweisend"}]}]}, {"name": "Angewidert", "children": [{"name": "Missbilligend", "children": [{"name": "Urteilend"}, {"name": "Beschämt"}]}, {"name": "Enttäuscht", "children": [{"name": "Entsetzt"}, {"name": "Abgestoßen"}]}, {"name": "Schrecklich", "children": [{"name": "Übel"}, {"name": "Widerwärtig"}]}, {"name": "Abgestoßen", "children": [{"name": "Entsetzt"}, {"name": "Zögerlich"}]}]}, {"name": "Traurig", "children": [{"name": "Verletzt", "children": [{"name": "Beschämt"}, {"name": "Enttäuscht"}]}, {"name": "Niedergeschlagen", "children": [{"name": "Minderwertig"}, {"name": "Leer"}]}, {"name": "Schuldig", "children": [{"name": "Reumütig"}, {"name": "Beschämt"}]}, {"name": "Verzweifelt", "children": [{"name": "Machtlos"}, {"name": "Kummer"}]}, {"name": "Verletzlich", "children": [{"name": "Zerbrechlich"}, {"name": "Zum Opfer gemacht"}]}, {"name": "Einsam", "children": [{"name": "Verlassen"}, {"name": "Isoliert"}]}]}, {"name": "Glücklich", "children": [{"name": "Verspielt", "children": [{"name": "Angeregt"}, {"name": "Frech"}]}, {"name": "Zufrieden", "children": [{"name": "Frei"}, {"name": "Freudig"}]}, {"name": "Interessiert", "children": [{"name": "Neugierig"}, {"name": "Wissbegierig"}]}, {"name": "Stolz", "children": [{"name": "Erfolgreich"}, {"name": "Selbstsicher"}]}, {"name": "Angenommen", "children": [{"name": "Respektiert"}, {"name": "Wertgeschätzt"}]}, {"name": "Kraftvoll", "children": [{"name": "Mutig"}, {"name": "Kreativ"}]}, {"name": "Friedvoll", "children": [{"name": "Liebevoll"}, {"name": "Dankbar"}]}, {"name": "Vertrauensvoll", "children": [{"name": "Einfühlsam"}, {"name": "Verbunden"}]}, {"name": "Optimistisch", "children": [{"name": "Hoffnungsvoll"}, {"name": "Inspiriert"}]}]}, {"name": "Überrascht", "children": [{"name": "Aufgeschreckt", "children": [{"name": "Schockiert"}, {"name": "Bestürzt"}]}, {"name": "Verwirrt", "children": [{"name": "Desillusioniert"}, {"name": "Ratlos"}]}, {"name": "Erstaunt", "children": [{"name": "Verblüfft"}, {"name": "Ehrfurcht"}]}, {"name": "Aufgeregt", "children": [{"name": "Voller Vorfreude"}, {"name": "Energiegeladen"}]}]}, {"name": "Unwohl", "children": [{"name": "Gelangweilt", "children": [{"name": "Gleichgültig"}, {"name": "Apathisch"}]}, {"name": "Beschäftigt", "children": [{"name": "Unter Druck"}, {"name": "Gehetzt"}]}, {"name": "Gestresst", "children": [{"name": "Überfordert"}, {"name": "Außer Kontrolle"}]}, {"name": "Müde", "children": [{"name": "Schläfrig"}, {"name": "Unkonzentriert"}]}]}];
+
+    const PALETTES = {
+      vibrant: {
+        'Ängstlich':  '#F59E0B',
+        'Wütend':     '#EF4444',
+        'Angewidert': '#A855F7',
+        'Traurig':    '#3B82F6',
+        'Glücklich':  '#FACC15',
+        'Überrascht': '#14B8A6',
+        'Unwohl':     '#64748B'
+      },
+      pastel: {
+        'Ängstlich':  '#FBBF24',
+        'Wütend':     '#F87171',
+        'Angewidert': '#C084FC',
+        'Traurig':    '#60A5FA',
+        'Glücklich':  '#FDE047',
+        'Überrascht': '#2DD4BF',
+        'Unwohl':     '#94A3B8'
+      },
+      earth: {
+        'Ängstlich':  '#D97706',
+        'Wütend':     '#B91C1C',
+        'Angewidert': '#7E22CE',
+        'Traurig':    '#1D4ED8',
+        'Glücklich':  '#65A30D',
+        'Überrascht': '#0F766E',
+        'Unwohl':     '#57534E'
+      },
+      mono: {
+        'Ängstlich':  '#52525B',
+        'Wütend':     '#3F3F46',
+        'Angewidert': '#71717A',
+        'Traurig':    '#52525B',
+        'Glücklich':  '#A1A1AA',
+        'Überrascht': '#71717A',
+        'Unwohl':     '#3F3F46'
+      }
+    };
+
+    let currentPalette = 'vibrant';
+    let zoomFilter = null;
+    let lockedNode = null;
+    let hoveredNode = null;
+    let searchQuery = '';
+
+    const allNodes = [];
+    const nameOccurrences = {};
+
+    EMOTION_DATA.forEach((kNode, kIdx) => {
+      const kLeaves = kNode.children.reduce((acc, u) => acc + u.children.length, 0);
+      kNode._leafCount = kLeaves;
+      kNode._idx = kIdx;
+
+      kNode.children.forEach((uNode, uIdx) => {
+        uNode._leafCount = uNode.children.length;
+        uNode._kern = kNode.name;
+        uNode._idx = uIdx;
+
+        uNode.children.forEach((fNode, fIdx) => {
+          fNode._kern = kNode.name;
+          fNode._unter = uNode.name;
+          fNode._idx = fIdx;
+          const key = fNode.name;
+          if (!nameOccurrences[key]) nameOccurrences[key] = [];
+          nameOccurrences[key].push({
+            kern: kNode.name,
+            unter: uNode.name,
+            fein: fNode.name
+          });
+        });
+      });
+    });
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    function mixWithWhite(hex, amount) {
+      const { r, g, b } = hexToRgb(hex);
+      const nr = Math.round(r + (255 - r) * amount);
+      const ng = Math.round(g + (255 - g) * amount);
+      const nb = Math.round(b + (255 - b) * amount);
+      return `rgb(${nr}, ${ng}, ${nb})`;
+    }
+
+    function getContrastColor(rgbOrHex) {
+      let r, g, b;
+      if (rgbOrHex.startsWith('#')) {
+        ({ r, g, b } = hexToRgb(rgbOrHex));
+      } else {
+        const m = rgbOrHex.match(/\d+/g);
+        [r, g, b] = m.map(Number);
+      }
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.62 ? '#0f172a' : '#ffffff';
+    }
+
+    function describeArc(rInner, rOuter, startDeg, endDeg) {
+      const span = endDeg - startDeg;
+      if (span >= 359.99) {
+        return [
+          `M 0 ${-rOuter}`,
+          `A ${rOuter} ${rOuter} 0 1 1 0 ${rOuter}`,
+          `A ${rOuter} ${rOuter} 0 1 1 0 ${-rOuter}`,
+          `M 0 ${-rInner}`,
+          `A ${rInner} ${rInner} 0 1 0 0 ${rInner}`,
+          `A ${rInner} ${rInner} 0 1 0 0 ${-rInner}`,
+          'Z'
+        ].join(' ');
+      }
+
+      const startRad = (startDeg * Math.PI) / 180;
+      const endRad = (endDeg * Math.PI) / 180;
+      const largeArc = span > 180 ? 1 : 0;
+
+      const x1 = rOuter * Math.cos(startRad);
+      const y1 = rOuter * Math.sin(startRad);
+      const x2 = rOuter * Math.cos(endRad);
+      const y2 = rOuter * Math.sin(endRad);
+
+      const x3 = rInner * Math.cos(endRad);
+      const y3 = rInner * Math.sin(endRad);
+      const x4 = rInner * Math.cos(startRad);
+      const y4 = rInner * Math.sin(startRad);
+
+      return [
+        `M ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+        `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+        `L ${x3.toFixed(2)} ${y3.toFixed(2)}`,
+        `A ${rInner} ${rInner} 0 ${largeArc} 0 ${x4.toFixed(2)} ${y4.toFixed(2)}`,
+        'Z'
+      ].join(' ');
+    }
+
+    function createSvgElement(tag, attrs) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    function getFilteredTree() {
+      if (!zoomFilter) return EMOTION_DATA;
+      if (zoomFilter.level === 1) {
+        return EMOTION_DATA.filter(k => k.name === zoomFilter.kern);
+      }
+      if (zoomFilter.level === 2) {
+        return EMOTION_DATA
+          .filter(k => k.name === zoomFilter.kern)
+          .map(k => ({
+            ...k,
+            children: k.children.filter(u => u.name === zoomFilter.unter)
+          }));
+      }
+      return EMOTION_DATA;
+    }
+
+    function renderWheel() {
+      const lang = getCurrentLang();
+      const svg = document.getElementById('wheel');
+      if (!svg) return;
+      svg.innerHTML = '';
+      allNodes.length = 0;
+
+      const tree = getFilteredTree();
+      const totalLeaves = tree.reduce(
+        (sum, k) => sum + k.children.reduce((s, u) => s + u.children.length, 0),
+        0
+      );
+
+      const anglePerLeaf = 360 / totalLeaves;
+      const r0 = 54;
+      const r1 = 155;
+      const r2 = 270;
+      const r3 = 405;
+
+      const palette = PALETTES[currentPalette];
+      let currentAngle = -90;
+
+      tree.forEach(kNode => {
+        const kLeaves = kNode.children.reduce((s, u) => s + u.children.length, 0);
+        const kSpan = kLeaves * anglePerLeaf;
+        const kStart = currentAngle;
+        const kEnd = currentAngle + kSpan;
+
+        const baseHex = palette[kNode.name] || '#64748b';
+        const c1 = baseHex;
+        const c2 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.25 : 0.30);
+        const c3 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.50 : 0.55);
+
+        const kInfo = {
+          level: 1,
+          name: kNode.name,
+          kern: kNode.name,
+          unter: null,
+          fein: null,
+          color: c1,
+          count: kLeaves
+        };
+        drawSegment(svg, r0, r1, kStart, kEnd, c1, emotionLabel(kNode.name, lang), 13.5, kInfo);
+
+        let uAngle = kStart;
+        kNode.children.forEach(uNode => {
+          const uLeaves = uNode.children.length;
+          const uSpan = uLeaves * anglePerLeaf;
+          const uStart = uAngle;
+          const uEnd = uAngle + uSpan;
+
+          const uInfo = {
+            level: 2,
+            name: uNode.name,
+            kern: kNode.name,
+            unter: uNode.name,
+            fein: null,
+            color: c2,
+            count: uLeaves
+          };
+          drawSegment(svg, r1, r2, uStart, uEnd, c2, emotionLabel(uNode.name, lang), zoomFilter ? 13 : 10.5, uInfo);
+
+          let fAngle = uStart;
+          uNode.children.forEach(fNode => {
+            const fStart = fAngle;
+            const fEnd = fAngle + anglePerLeaf;
+
+            const fInfo = {
+              level: 3,
+              name: fNode.name,
+              kern: kNode.name,
+              unter: uNode.name,
+              fein: fNode.name,
+              color: c3,
+              count: 1
+            };
+            const dispLabel = emotionLabel(fNode.name, lang);
+            const fontSize = zoomFilter ? 12.5 : (dispLabel.length > 16 ? 8.6 : 9.6);
+            drawSegment(svg, r2, r3, fStart, fEnd, c3, dispLabel, fontSize, fInfo);
+
+            fAngle = fEnd;
+          });
+
+          uAngle = uEnd;
+        });
+
+        currentAngle = kEnd;
+      });
+
+      const centerGroup = createSvgElement('g', { class: 'center-btn' });
+      const centerCircle = createSvgElement('circle', {
+        cx: 0,
+        cy: 0,
+        r: r0 - 3,
+        fill: document.body.classList.contains('dark-mode') ? '#111827' : '#ffffff',
+        stroke: document.body.classList.contains('dark-mode') ? '#334155' : '#cbd5e1',
+        'stroke-width': 1.5
+      });
+      const centerText1 = createSvgElement('text', {
+        x: 0,
+        y: zoomFilter ? -4 : 4,
+        'text-anchor': 'middle',
+        fill: document.body.classList.contains('dark-mode') ? '#f1f5f9' : '#0f172a',
+        'font-size': '10.5',
+        'font-weight': '700'
+      });
+      centerText1.textContent = zoomFilter ? tr('centerBack') : tr('centerEmotions');
+
+      centerGroup.appendChild(centerCircle);
+      centerGroup.appendChild(centerText1);
+
+      if (zoomFilter) {
+        const centerText2 = createSvgElement('text', {
+          x: 0,
+          y: 11,
+          'text-anchor': 'middle',
+          fill: document.body.classList.contains('dark-mode') ? '#94a3b8' : '#64748b',
+          'font-size': '8.5'
+        });
+        centerText2.textContent = tr('centerShowAll');
+        centerGroup.appendChild(centerText2);
+      }
+
+      centerGroup.addEventListener('click', () => {
+        if (zoomFilter) {
+          if (zoomFilter.level === 2) {
+            zoomFilter = { level: 1, kern: zoomFilter.kern };
+          } else {
+            zoomFilter = null;
+          }
+          updateBreadcrumbs();
+          renderWheel();
+        }
+      });
+
+      svg.appendChild(centerGroup);
+      applyHighlights();
+    }
+
+    function drawSegment(svg, rIn, rOut, startDeg, endDeg, fill, label, fontSize, info) {
+      const path = createSvgElement('path', {
+        d: describeArc(rIn, rOut, startDeg, endDeg),
+        fill: fill,
+        'stroke-width': info.level === 1 ? 2.2 : info.level === 2 ? 1.5 : 1.1,
+        class: 'wedge-path'
+      });
+
+      const midDeg = (startDeg + endDeg) / 2;
+      const midRad = (midDeg * Math.PI) / 180;
+      const rText = (rIn + rOut) / 2;
+      const tx = rText * Math.cos(midRad);
+      const ty = rText * Math.sin(midRad);
+
+      let norm = ((midDeg % 360) + 360) % 360;
+      let rot = norm;
+      if (norm > 90 && norm < 270) {
+        rot = norm + 180;
+      }
+
+      if (endDeg - startDeg >= 359.99) {
+        rot = 0;
+      }
+
+      const textEl = createSvgElement('text', {
+        x: tx.toFixed(2),
+        y: ty.toFixed(2),
+        fill: getContrastColor(fill),
+        'font-size': fontSize,
+        'text-anchor': 'middle',
+        'dominant-baseline': 'central',
+        transform: `rotate(${rot.toFixed(2)} ${tx.toFixed(2)} ${ty.toFixed(2)})`,
+        class: 'wedge-label'
+      });
+      textEl.textContent = label;
+
+      info.pathEl = path;
+      info.textEl = textEl;
+      allNodes.push(info);
+
+      path.addEventListener('mouseenter', () => {
+        hoveredNode = info;
+        updateInfoPanel(info);
+        applyHighlights();
+      });
+
+      path.addEventListener('mouseleave', () => {
+        hoveredNode = null;
+        if (lockedNode) {
+          updateInfoPanel(lockedNode);
+        } else {
+          resetInfoPanelToDefault();
+        }
+        applyHighlights();
+      });
+
+      path.addEventListener('touchstart', () => {
+        hoveredNode = info;
+        updateInfoPanel(info);
+      }, { passive: true });
+
+      path.addEventListener('click', () => {
+        lockedNode = info;
+        updateInfoPanel(info);
+
+        if (info.level === 1) {
+          if (zoomFilter && zoomFilter.level === 1 && zoomFilter.kern === info.kern) {
+            zoomFilter = null;
+          } else {
+            zoomFilter = { level: 1, kern: info.kern };
+          }
+          updateBreadcrumbs();
+          renderWheel();
+        } else if (info.level === 2) {
+          if (zoomFilter && zoomFilter.level === 2 && zoomFilter.unter === info.unter) {
+            zoomFilter = { level: 1, kern: info.kern };
+          } else {
+            zoomFilter = { level: 2, kern: info.kern, unter: info.unter };
+          }
+          updateBreadcrumbs();
+          renderWheel();
+        } else {
+          applyHighlights();
+        }
+      });
+
+      svg.appendChild(path);
+      svg.appendChild(textEl);
+    }
+
+    function isRelated(target, active) {
+      if (!active) return true;
+      if (active.level === 1) {
+        return target.kern === active.kern;
+      }
+      if (active.level === 2) {
+        return (
+          (target.level === 1 && target.kern === active.kern) ||
+          (target.kern === active.kern && target.unter === active.unter)
+        );
+      }
+      if (active.level === 3) {
+        return (
+          (target.level === 1 && target.kern === active.kern) ||
+          (target.level === 2 && target.kern === active.kern && target.unter === active.unter) ||
+          (target.level === 3 && target.kern === active.kern && target.unter === active.unter && target.fein === active.fein)
+        );
+      }
+      return true;
+    }
+
+    function nodeMatchesQuery(node, q) {
+      if (!q) return false;
+      const deMatch = node.name.toLowerCase().includes(q);
+      const enMatch = emotionLabel(node.name, 'en').toLowerCase().includes(q);
+      return deMatch || enMatch;
+    }
+
+    function applyHighlights() {
+      const active = hoveredNode || lockedNode;
+      const q = searchQuery.trim().toLowerCase();
+
+      allNodes.forEach(node => {
+        const matchesSearch = q.length > 0 && nodeMatchesQuery(node, q);
+        node.pathEl.classList.toggle('search-match', matchesSearch);
+
+        if (q.length > 0) {
+          node.pathEl.classList.toggle('dimmed', !matchesSearch);
+          node.textEl.classList.toggle('dimmed', !matchesSearch);
+        } else if (active) {
+          const rel = isRelated(node, active);
+          node.pathEl.classList.toggle('dimmed', !rel);
+          node.textEl.classList.toggle('dimmed', !rel);
+        } else {
+          node.pathEl.classList.remove('dimmed');
+          node.textEl.classList.remove('dimmed');
+        }
+      });
+    }
+
+    function resetInfoPanelToDefault() {
+      document.getElementById('selColorDot').style.background = '#94a3b8';
+      document.getElementById('ringLevelBadge').textContent = tr('readyBadge');
+      document.getElementById('selPath').textContent = tr('defaultPath');
+      document.getElementById('selTitle').textContent = tr('defaultTitle');
+      document.getElementById('selDesc').textContent = tr('defaultDesc');
+      document.getElementById('duplicateNote').style.display = 'none';
+    }
+
+    function updateInfoPanel(info) {
+      const lang = getCurrentLang();
+      const dot = document.getElementById('selColorDot');
+      const pathEl = document.getElementById('selPath');
+      const titleEl = document.getElementById('selTitle');
+      const descEl = document.getElementById('selDesc');
+      const badgeEl = document.getElementById('ringLevelBadge');
+      const dupEl = document.getElementById('duplicateNote');
+
+      const displayName = emotionLabel(info.name, lang);
+      const displayKern = emotionLabel(info.kern, lang);
+      const displayUnter = emotionLabel(info.unter, lang);
+
+      dot.style.background = info.color;
+      titleEl.textContent = displayName;
+
+      if (info.level === 1) {
+        badgeEl.textContent = tr('levelCore');
+        pathEl.textContent = displayKern;
+        descEl.textContent = tr('descCore', { count: info.count });
+      } else if (info.level === 2) {
+        badgeEl.textContent = tr('levelSub');
+        pathEl.textContent = formatPath(info.kern, info.unter, null, lang);
+        descEl.textContent = tr('descSub', { kern: displayKern, count: info.count });
+      } else {
+        badgeEl.textContent = tr('levelFine');
+        pathEl.textContent = formatPath(info.kern, info.unter, info.fein, lang);
+        descEl.textContent = tr('descFine', { unter: displayUnter, kern: displayKern });
+      }
+
+      const occ = nameOccurrences[info.name];
+      if (occ && occ.length > 1) {
+        dupEl.style.display = 'block';
+        const formattedOcc = occ.map(o => formatPath(o.kern, o.unter, o.fein, lang));
+        dupEl.innerHTML = `<strong>${tr('duplicateTitle')}</strong> ${tr('duplicateBody', { name: displayName, count: occ.length })}<br>• ${formattedOcc.join('<br>• ')}`;
+      } else {
+        dupEl.style.display = 'none';
+      }
+    }
+
+    function updateBreadcrumbs() {
+      const lang = getCurrentLang();
+      const container = document.getElementById('breadcrumbs');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const rootCrumb = document.createElement('span');
+      rootCrumb.className = 'crumb';
+      rootCrumb.textContent = tr('allEmotions');
+      rootCrumb.onclick = () => {
+        zoomFilter = null;
+        updateBreadcrumbs();
+        renderWheel();
+      };
+      container.appendChild(rootCrumb);
+
+      if (zoomFilter && zoomFilter.kern) {
+        const sep = document.createElement('span');
+        sep.className = 'crumb-sep';
+        sep.textContent = '›';
+        container.appendChild(sep);
+
+        const kCrumb = document.createElement('span');
+        kCrumb.className = 'crumb';
+        kCrumb.textContent = emotionLabel(zoomFilter.kern, lang);
+        kCrumb.onclick = () => {
+          zoomFilter = { level: 1, kern: zoomFilter.kern };
+          updateBreadcrumbs();
+          renderWheel();
+        };
+        container.appendChild(kCrumb);
+      }
+
+      if (zoomFilter && zoomFilter.unter) {
+        const sep2 = document.createElement('span');
+        sep2.className = 'crumb-sep';
+        sep2.textContent = '›';
+        container.appendChild(sep2);
+
+        const uCrumb = document.createElement('span');
+        uCrumb.className = 'crumb';
+        uCrumb.textContent = emotionLabel(zoomFilter.unter, lang);
+        container.appendChild(uCrumb);
+      }
+    }
+
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    const searchResults = document.getElementById('searchResults');
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      searchClear.classList.toggle('visible', searchQuery.length > 0);
+      renderSearchChips();
+      applyHighlights();
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      searchClear.classList.remove('visible');
+      searchResults.innerHTML = '';
+      applyHighlights();
+    });
+
+    function renderSearchChips() {
+      const lang = getCurrentLang();
+      searchResults.innerHTML = '';
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return;
+
+      const matches = allNodes.filter(n => nodeMatchesQuery(n, q));
+      matches.slice(0, 12).forEach(m => {
+        const chip = document.createElement('span');
+        chip.className = 'search-chip';
+        const dispName = emotionLabel(m.name, lang);
+        const dispKern = emotionLabel(m.kern, lang);
+        chip.textContent = m.level === 3 ? `${dispName} (${dispKern})` : dispName;
+        chip.onclick = () => {
+          lockedNode = m;
+          updateInfoPanel(m);
+          searchQuery = '';
+          searchInput.value = '';
+          searchClear.classList.remove('visible');
+          searchResults.innerHTML = '';
+          applyHighlights();
+        };
+        searchResults.appendChild(chip);
+      });
+    }
+
+    document.getElementById('randomBtn').addEventListener('click', () => {
+      const leaves = allNodes.filter(n => n.level === 3);
+      if (!leaves.length) return;
+      const pick = leaves[Math.floor(Math.random() * leaves.length)];
+      lockedNode = pick;
+      updateInfoPanel(pick);
+      applyHighlights();
+    });
+
+    document.getElementById('resetZoomBtn').addEventListener('click', () => {
+      zoomFilter = null;
+      lockedNode = null;
+      hoveredNode = null;
+      searchQuery = '';
+      searchInput.value = '';
+      searchClear.classList.remove('visible');
+      searchResults.innerHTML = '';
+      resetInfoPanelToDefault();
+      updateBreadcrumbs();
+      renderWheel();
+    });
+
+    document.getElementById('paletteSelect').addEventListener('change', (e) => {
+      currentPalette = e.target.value;
+      renderWheel();
+    });
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+      renderWheel();
+    });
+
+    const intensityRange = document.getElementById('intensityRange');
+    const intensityVal = document.getElementById('intensityVal');
+    intensityRange.addEventListener('input', () => {
+      intensityVal.textContent = `${intensityRange.value} / 10`;
+    });
+
+    document.getElementById('copyTextBtn').addEventListener('click', () => {
+      const current = lockedNode || hoveredNode;
+      if (!current) {
+        alert(tr('alertSelectForCopy'));
+        return;
+      }
+      const pathText = formatPath(current.kern, current.unter, current.fein, getCurrentLang());
+      navigator.clipboard?.writeText(pathText);
+      const btn = document.getElementById('copyTextBtn');
+      const old = btn.textContent;
+      btn.textContent = tr('copiedBtn');
+      setTimeout(() => (btn.textContent = old), 1400);
+    });
+
+    const STORAGE_KEY = 'emotionsrad_checkins_v1';
+
+    function loadEntries() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveEntries(entries) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      renderEntries();
+    }
+
+    function renderEntries() {
+      const lang = getCurrentLang();
+      const list = document.getElementById('journalList');
+      const countEl = document.getElementById('entryCount');
+      const entries = loadEntries();
+      countEl.textContent = entries.length;
+
+      if (!entries.length) {
+        list.innerHTML = `<div class="empty-state">${tr('emptyHistory')}</div>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      entries.forEach((entry, idx) => {
+        const item = document.createElement('div');
+        item.className = 'journal-item';
+
+        const displayEmotion = entry.emotionKey
+          ? emotionLabel(entry.emotionKey, lang)
+          : entry.emotion;
+        const displayPath = (entry.kernKey || entry.unterKey || entry.feinKey)
+          ? formatPath(entry.kernKey, entry.unterKey, entry.feinKey, lang)
+          : entry.path;
+
+        item.innerHTML = `
+          <div class="journal-item-header">
+            <span class="journal-emotion">
+              <span class="color-dot" style="background:${entry.color}"></span>
+              ${displayEmotion} (${entry.intensity}/10)
+            </span>
+            <div style="display:flex;align-items:center;gap:0.35rem;">
+              <span class="journal-meta">${entry.date}</span>
+              <button class="delete-entry" title="${tr('deleteEntryTitle')}" data-idx="${idx}">✕</button>
+            </div>
+          </div>
+          <div class="journal-meta">${displayPath}</div>
+          ${entry.note ? `<div class="journal-note"></div>` : ''}
+        `;
+        if (entry.note) {
+          item.querySelector('.journal-note').textContent = entry.note;
+        }
+        item.querySelector('.delete-entry').onclick = () => {
+          const updated = loadEntries();
+          updated.splice(idx, 1);
+          saveEntries(updated);
+        };
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById('saveEntryBtn').addEventListener('click', () => {
+      const target = lockedNode || hoveredNode;
+      if (!target) {
+        alert(tr('alertSelectForSave'));
+        return;
+      }
+      const lang = getCurrentLang();
+      const note = document.getElementById('noteInput').value.trim();
+      const intensity = intensityRange.value;
+      const now = new Date();
+      const locale = lang === 'en' ? 'en-GB' : 'de-DE';
+      const dateStr = now.toLocaleDateString(locale, {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const entries = loadEntries();
+      entries.unshift({
+        emotionKey: target.name,
+        kernKey: target.kern,
+        unterKey: target.unter,
+        feinKey: target.fein,
+        emotion: emotionLabel(target.name, lang),
+        path: formatPath(target.kern, target.unter, target.fein, lang),
+        color: target.color,
+        intensity,
+        note,
+        date: dateStr
+      });
+      saveEntries(entries);
+      document.getElementById('noteInput').value = '';
+    });
+
+    document.getElementById('clearEntriesBtn').addEventListener('click', () => {
+      if (confirm(tr('confirmClearAll'))) {
+        saveEntries([]);
+      }
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const lang = getCurrentLang();
+      const entries = loadEntries();
+      if (!entries.length) {
+        alert(tr('alertNoExport'));
+        return;
+      }
+      const rows = [tr('csvHeaders')];
+      entries.forEach(e => {
+        const displayEmotion = e.emotionKey ? emotionLabel(e.emotionKey, lang) : e.emotion;
+        const displayPath = (e.kernKey || e.unterKey || e.feinKey)
+          ? formatPath(e.kernKey, e.unterKey, e.feinKey, lang)
+          : e.path;
+        rows.push([
+          e.date,
+          displayEmotion,
+          displayPath,
+          e.intensity,
+          (e.note || '').replace(/"/g, '""')
+        ]);
+      });
+      const csv = rows.map(r => r.map(v => `"${v}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = tr('csvFilename');
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function applyLanguageUI() {
+      const lang = getCurrentLang();
+      document.documentElement.lang = lang;
+      document.title = tr('pageTitle');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = tr(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = tr(el.dataset.i18nPlaceholder);
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = tr(el.dataset.i18nTitle);
+      });
+
+      document.getElementById('backLink').title = tr('backTitle');
+      document.getElementById('statsBadge').textContent = tr('statsBadge');
+      document.getElementById('wheelHint').textContent = tr('wheelHint');
+      document.getElementById('exportCsvBtn').title = tr('exportCsvTitle');
+      document.getElementById('clearEntriesBtn').title = tr('clearEntriesTitle');
+      document.getElementById('langToggle').textContent = lang === 'de' ? 'EN' : 'DE';
+
+      updateBreadcrumbs();
+      renderWheel();
+      renderEntries();
+      if (searchQuery.trim()) {
+        renderSearchChips();
+      }
+      const active = hoveredNode || lockedNode;
+      if (active) {
+        updateInfoPanel(active);
+      } else {
+        resetInfoPanelToDefault();
+      }
+    }
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      const nextLang = getCurrentLang() === 'de' ? 'en' : 'de';
+      setCurrentLang(nextLang);
+      applyLanguageUI();
+    });
+
+    function initApp() {
+      applyLanguageUI();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>

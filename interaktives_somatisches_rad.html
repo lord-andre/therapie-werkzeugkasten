@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Somatisches Regulationsrad – Klinik-Edition</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --wedge-stroke: #ffffff;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      --wedge-stroke: #0b1120;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    #langToggle {
+      min-width: 44px;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .focus-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.55rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .focus-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 0.35rem;
+    }
+
+    .focus-pill {
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .focus-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .focus-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.42rem 1.9rem 0.42rem 0.8rem;
+      border-radius: 0.5rem;
+      font-size: 0.86rem;
+      width: 215px;
+      outline: none;
+      transition: border-color 0.2s, width 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      width: 255px;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 0.5rem;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    .back-link {
+      text-decoration: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.42rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    select, button {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.42rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    select:hover, button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 395px;
+      gap: 1.5rem;
+      padding: 1.25rem 1.5rem;
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .wheel-stage {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      box-shadow: var(--shadow);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 730px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .breadcrumb-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.35rem 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.5rem;
+      font-size: 0.86rem;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .crumb {
+      padding: 0.2rem 0.55rem;
+      border-radius: 0.4rem;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .crumb:hover {
+      opacity: 0.8;
+    }
+
+    .crumb-sep {
+      color: var(--text-muted);
+    }
+
+    .svg-wrapper {
+      width: 100%;
+      max-width: 760px;
+      min-width: 280px;
+      aspect-ratio: 1 / 1;
+      display: block;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    svg#wheel {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      user-select: none;
+    }
+
+    .wedge-path {
+      stroke: var(--wedge-stroke);
+      transition: opacity 0.2s ease, filter 0.2s ease;
+      cursor: pointer;
+    }
+
+    .wedge-label {
+      pointer-events: none;
+      font-weight: 600;
+      transition: opacity 0.2s ease;
+    }
+
+    .dimmed {
+      opacity: 0.18 !important;
+    }
+
+    .search-match {
+      stroke: #0f172a !important;
+      stroke-width: 2.8px !important;
+      filter: drop-shadow(0 0 5px rgba(14, 165, 233, 0.7));
+    }
+
+    body.dark-mode .search-match {
+      stroke: #ffffff !important;
+    }
+
+    .center-btn {
+      cursor: pointer;
+    }
+
+    .center-btn:hover circle {
+      stroke: var(--accent);
+      stroke-width: 2.5px;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .selection-display {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .path-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .selected-title {
+      font-size: 1.38rem;
+      font-weight: 700;
+      line-height: 1.22;
+    }
+
+    .focus-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.15rem;
+    }
+
+    .focus-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 0.35rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .focus-tag.Trauma { border-left: 3px solid #10b981; }
+    .focus-tag.Psychosomatik { border-left: 3px solid #6366f1; }
+    .focus-tag.Akutbereich { border-left: 3px solid #ef4444; }
+
+    .instruction-box {
+      margin-top: 0.25rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: 0.6rem;
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent);
+      font-size: 0.9rem;
+      line-height: 1.48;
+      color: var(--text-main);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .tension-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 0.8rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    textarea {
+      width: 100%;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      font-size: 0.86rem;
+      resize: vertical;
+      min-height: 68px;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .journal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+
+    .journal-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.83rem;
+    }
+
+    .journal-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.25rem;
+      gap: 0.5rem;
+    }
+
+    .journal-emotion {
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .journal-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .journal-note {
+      color: var(--text-main);
+      line-height: 1.38;
+      margin-top: 0.25rem;
+      white-space: pre-wrap;
+    }
+
+    .delete-entry {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.1rem 0.3rem;
+      font-size: 0.85rem;
+    }
+
+    .delete-entry:hover {
+      color: #ef4444;
+    }
+
+    .empty-state {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 0.85rem 0.5rem;
+    }
+
+    .search-results {
+      margin-top: 0.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .search-chip {
+      font-size: 0.77rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .search-chip:hover {
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" data-i18n="som_backLink" data-i18n-title="som_backTitle" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
+      <h1 data-i18n="som_appTitle">Somatisches Regulationsrad</h1>
+      <span class="badge" data-i18n="som_badge">7 Kernbereiche · 28 Kategorien · 84 Körper-Übungen</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" data-i18n-placeholder="som_searchPlaceholder" placeholder="Übung / Skill suchen..." autocomplete="off" />
+        <button class="search-clear" id="searchClear" data-i18n-title="som_searchClearTitle" title="Suche löschen">✕</button>
+      </div>
+
+      <select id="paletteSelect" data-i18n-title="som_paletteTitle" title="Farbschema wählen">
+        <option value="vibrant" data-i18n="som_paletteVibrant">Farben: Lebendig</option>
+        <option value="calm" data-i18n="som_paletteCalm">Farben: Sanft &amp; Beruhigend</option>
+        <option value="mono" data-i18n="som_paletteMono">Farben: Druckfreundlich (Grau)</option>
+      </select>
+
+      <button id="randomBtn" data-i18n="som_randomBtn" data-i18n-title="som_randomTitle" title="Zufällige Körperübung vorschlagen">🎲 Übungs-Impuls</button>
+      <button id="resetZoomBtn" data-i18n="som_resetBtn" data-i18n-title="som_resetTitle" title="Gesamtansicht wiederherstellen">⟲ Gesamtansicht</button>
+      <button id="langToggle" data-i18n-title="ui_langTitle" title="Sprache wechseln (DE / EN)">EN</button>
+      <button id="themeToggle" data-i18n-title="ui_themeTitle" title="Hell / Dunkel umschalten">🌙</button>
+    </div>
+  </header>
+
+  <div class="focus-bar">
+    <span class="focus-label" data-i18n="som_focusLabel">Klinischer Schwerpunkt:</span>
+    <button class="focus-pill active" data-focus="ALL" data-i18n="som_focusAll">Alle Bereiche (84)</button>
+    <button class="focus-pill" data-focus="Trauma" data-i18n="som_focusTrauma">🌿 Traumatherapie &amp; Erdung</button>
+    <button class="focus-pill" data-focus="Psychosomatik" data-i18n="som_focusPsychosomatik">🧘 Psychosomatik &amp; Entspannung</button>
+    <button class="focus-pill" data-focus="Akutbereich" data-i18n="som_focusAkutbereich">⚡ Akutbereich &amp; Hochstress-Skills</button>
+  </div>
+
+  <main>
+    <section class="wheel-stage">
+      <div class="breadcrumb-bar">
+        <div class="breadcrumbs" id="breadcrumbs">
+          <span class="crumb" data-i18n="som_crumbRoot">Alle Regulationswege</span>
+        </div>
+        <span id="wheelHint" data-i18n="som_wheelHint" style="font-size: 0.79rem; color: var(--text-muted);">Klick auf Segment zum Zoomen · Klick ins Zentrum zum Zurücksetzen</span>
+      </div>
+
+      <div class="svg-wrapper">
+        <svg id="wheel" viewBox="-425 -425 850 850" width="850" height="850" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>
+          <span data-i18n="som_cardTitle">Körper-Intervention</span>
+          <span id="ringLevelBadge" class="badge" data-i18n="som_readyBadge">Übersicht</span>
+        </h2>
+        <div class="selection-display">
+          <div class="path-pill">
+            <span class="color-dot" id="selColorDot" style="background: #0ea5e9;"></span>
+            <span id="selPath" data-i18n="som_defaultPath">Fahre über das Rad oder wähle oben einen Schwerpunkt</span>
+          </div>
+          <div class="selected-title" id="selTitle" data-i18n="som_defaultTitle">Was hilft mir im Körper?</div>
+          <div class="focus-tags" id="focusTags"></div>
+          <div class="instruction-box" id="selDesc">
+            Wähle eine Übung im äußeren Ring aus, um die <strong>Kurzanleitung und Wirkung</strong> für Patient:innen oder Teamsitzungen anzuzeigen.
+          </div>
+          <div class="search-results" id="searchResults"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span data-i18n="som_checkinTitle">Somatischer Check-in</span>
+          <span data-i18n="som_checkinSub" style="font-size: 0.72rem; font-weight: 400; text-transform: none;">Anspannung Vorher / Nachher</span>
+        </h2>
+
+        <div class="tension-grid">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="beforeRange">
+              <span data-i18n="som_beforeLabel">Vorher</span>
+              <span id="beforeVal">7 / 10</span>
+            </label>
+            <input type="range" id="beforeRange" min="0" max="10" value="7" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="afterRange">
+              <span data-i18n="som_afterLabel">Nachher</span>
+              <span id="afterVal">4 / 10</span>
+            </label>
+            <input type="range" id="afterRange" min="0" max="10" value="4" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="noteInput" data-i18n="som_noteLabel">Körperempfindung / Beobachtung (optional)</label>
+          <textarea id="noteInput" data-i18n-placeholder="som_notePlaceholder" placeholder="z. B. Schultern weicher, Atem tiefer, Füße gut spürbar..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" id="saveEntryBtn" data-i18n="som_saveBtn" style="flex: 1; justify-content: center;">✓ Übung protokollieren</button>
+          <button id="copyTextBtn" data-i18n="som_copyBtn" data-i18n-title="som_copyTitle" title="Übung & Anleitung kopieren">📋 Kopieren</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span><span data-i18n="som_logTitle">Mein Skill-Protokoll</span> (<span id="entryCount">0</span>)</span>
+          <div style="display: flex; gap: 0.35rem;">
+            <button id="exportCsvBtn" data-i18n-title="som_exportTitle" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Als CSV exportieren">CSV</button>
+            <button id="clearEntriesBtn" data-i18n="som_clearBtn" data-i18n-title="som_clearTitle" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Verlauf löschen">Leeren</button>
+          </div>
+        </h2>
+        <div class="journal-list" id="journalList">
+          <div class="empty-state" data-i18n="som_emptyLog">Noch keine Übungen protokolliert.</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="./i18n.js"></script>
+  <script>
+    const SOMATIC_DATA = [
+      {
+        name: "Atem & Stimme",
+        nameEn: "Breath & Voice",
+        children: [
+          {
+            name: "Atemrhythmus",
+            nameEn: "Breath Rhythm",
+            children: [
+              {
+                name: "Verlängertes Ausatmen",
+                nameEn: "Extended Exhalation",
+                focus: ["Akutbereich", "Psychosomatik", "Trauma"],
+                desc: "4 Sekunden einatmen, 6–8 Sekunden ruhig ausatmen. Aktiviert direkt den Parasympathikus (Vagusnerv).",
+                descEn: "Inhale for 4 seconds, exhale calmly for 6–8 seconds. Directly activates the parasympathetic nervous system (vagus nerve)."
+              },
+              {
+                name: "Physiologischer Seufzer",
+                nameEn: "Physiological Sigh",
+                focus: ["Akutbereich", "Psychosomatik"],
+                desc: "Zweimal kurz durch die Nase einatmen, einmal lang durch den Mund ausseufzen. Senkt akute Anspannung sofort.",
+                descEn: "Take two short inhales through the nose, followed by one long sigh out through the mouth. Lowers acute tension right away."
+              },
+              {
+                name: "4-7-8-Atmung",
+                nameEn: "4-7-8 Breathing",
+                focus: ["Psychosomatik"],
+                desc: "4 Sek. einatmen, 7 Sek. halten, 8 Sek. ausatmen. Hilft bei innerer Unruhe und Einschlafproblemen.",
+                descEn: "Inhale 4 sec, hold 7 sec, exhale 8 sec. Helps with inner restlessness and trouble falling asleep."
+              }
+            ]
+          },
+          {
+            name: "Atemraum spüren",
+            nameEn: "Sense Breath Space",
+            children: [
+              {
+                name: "Bauchatmung (Hände)",
+                nameEn: "Belly Breathing (Hands)",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Eine Hand auf den Bauch legen und spüren, wie sich die Bauchdecke beim Einatmen sanft hebt.",
+                descEn: "Place one hand on your belly and notice how your abdomen gently rises as you inhale."
+              },
+              {
+                name: "Flankenatmung",
+                nameEn: "Side-Rib Breathing",
+                focus: ["Psychosomatik"],
+                desc: "Hände seitlich an die unteren Rippen legen und in die Breite atmen, um Enge im Brustkorb zu lösen.",
+                descEn: "Place hands on the sides of your lower ribs and breathe outward to ease tightness in the chest."
+              },
+              {
+                name: "Lippenbremse",
+                nameEn: "Pursed-Lip Breathing",
+                focus: ["Akutbereich", "Psychosomatik"],
+                desc: "Gegen leicht geschlossene Lippen langsam ausatmen – bremst Hyperventilation und Panikgefühle.",
+                descEn: "Exhale slowly through gently pursed lips – slows hyperventilation and panic feelings."
+              }
+            ]
+          },
+          {
+            name: "Vagus-Stimulation",
+            nameEn: "Vagus Stimulation",
+            children: [
+              {
+                name: "Sanftes Summen",
+                nameEn: "Gentle Humming",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Beim Ausatmen einen tiefen, angenehmen Ton summen. Die Vibration im Brustkorb beruhigt das Nervensystem.",
+                descEn: "Hum a low, pleasant tone while exhaling. The vibration in the chest soothes the nervous system."
+              },
+              {
+                name: "Voo-Ton tönen",
+                nameEn: "Voo Toning",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Tiefes ‚Vooo‘ beim Ausatmen in den Bauchraum resonieren lassen (nach Peter Levine).",
+                descEn: "Let a deep 'Vooo' resonate into your belly on the exhale (after Peter Levine)."
+              },
+              {
+                name: "Gähnen & Seufzen",
+                nameEn: "Yawning & Sighing",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Bewusstes Gähnen einladen – entspannt Kiefer, Rachenraum und Zwerchfell.",
+                descEn: "Invite a deliberate yawn – relaxes the jaw, throat, and diaphragm."
+              }
+            ]
+          },
+          {
+            name: "Atem-Fokus",
+            nameEn: "Breath Focus",
+            children: [
+              {
+                name: "Atemzüge zählen",
+                nameEn: "Counting Breaths",
+                focus: ["Akutbereich", "Psychosomatik"],
+                desc: "Jedes Ausatmen von 1 bis 10 zählen und wieder bei 1 beginnen. Gibt dem Geist einen klaren Anker.",
+                descEn: "Count each exhalation from 1 to 10 and start over at 1. Gives the mind a clear anchor."
+              },
+              {
+                name: "Kühle Luft spüren",
+                nameEn: "Notice Cool Air",
+                focus: ["Trauma", "Akutbereich"],
+                desc: "Auf die kühle Einatemluft an den Nasenflügeln und die warme Ausatemluft achten.",
+                descEn: "Notice the cool air coming in at the nostrils and the warm air flowing out."
+              },
+              {
+                name: "Atempause wahrnehmen",
+                nameEn: "Notice Breath Pause",
+                focus: ["Psychosomatik"],
+                desc: "Den kurzen Moment der Stille nach dem Ausatmen beobachten, bevor der nächste Atemzug von selbst kommt.",
+                descEn: "Observe the brief moment of stillness after exhaling before the next breath arrives on its own."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Erdung & Orientierung",
+        nameEn: "Grounding & Orientation",
+        children: [
+          {
+            name: "Bodenkontakt",
+            nameEn: "Ground Contact",
+            children: [
+              {
+                name: "Füße fest spüren",
+                nameEn: "Feel Feet Firmly",
+                focus: ["Trauma", "Akutbereich", "Psychosomatik"],
+                desc: "Beide Fußsohlen bewusst in den Boden drücken und das Gewicht abgeben.",
+                descEn: "Press both soles consciously into the floor and let your weight settle."
+              },
+              {
+                name: "Sitzfläche wahrnehmen",
+                nameEn: "Notice Seat Support",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Spüren, wie Stuhl oder Sessel das Becken und den Rücken zuverlässig tragen.",
+                descEn: "Sense how the chair or armchair reliably supports your pelvis and back."
+              },
+              {
+                name: "An die Wand lehnen",
+                nameEn: "Lean Against a Wall",
+                focus: ["Trauma", "Akutbereich"],
+                desc: "Den Rücken fest an eine stabile Wand lehnen – vermittelt Halt und Rückendeckung.",
+                descEn: "Lean your back firmly against a sturdy wall – provides support and backing."
+              }
+            ]
+          },
+          {
+            name: "Raum-Orientierung",
+            nameEn: "Room Orientation",
+            children: [
+              {
+                name: "5-4-3-2-1-Übung",
+                nameEn: "5-4-3-2-1 Exercise",
+                focus: ["Trauma", "Akutbereich"],
+                desc: "5 Dinge sehen, 4 hören, 3 spüren, 2 riechen, 1 schmecken. Holt sicher ins Hier und Jetzt.",
+                descEn: "Name 5 things you see, 4 you hear, 3 you feel, 2 you smell, 1 you taste. Brings you safely into the here and now."
+              },
+              {
+                name: "Raum langsam scannen",
+                nameEn: "Scan Room Slowly",
+                focus: ["Trauma"],
+                desc: "Kopf langsam drehen und den Raum betrachten, bis der Blick an etwas Angenehmem hängen bleibt.",
+                descEn: "Turn your head slowly and look around the room until your gaze rests on something pleasant."
+              },
+              {
+                name: "Sicheren Ort im Raum",
+                nameEn: "Safe Spot in Room",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Einen Platz wählen, von dem aus Tür und Fenster gut einsehbar sind.",
+                descEn: "Choose a spot where you have a clear view of the door and windows."
+              }
+            ]
+          },
+          {
+            name: "Körpergrenzen",
+            nameEn: "Body Boundaries",
+            children: [
+              {
+                name: "Arme & Beine abstreifen",
+                nameEn: "Stroke Arms & Legs",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Mit den Händen fest über Arme, Schultern und Beine streichen, um die eigenen Körpergrenzen zu spüren.",
+                descEn: "Stroke firmly down your arms, shoulders, and legs with your hands to feel your physical boundaries."
+              },
+              {
+                name: "Hände fest zusammendrücken",
+                nameEn: "Press Palms Together",
+                focus: ["Akutbereich", "Trauma"],
+                desc: "Handflächen 5 Sekunden kräftig gegeneinander pressen und wieder lösen.",
+                descEn: "Press your palms firmly together for 5 seconds, then release."
+              },
+              {
+                name: "Körperumriss nachzeichnen",
+                nameEn: "Trace Body Outline",
+                focus: ["Trauma"],
+                desc: "Mit den Händen entlang der äußeren Konturen des Körpers fahren, um Präsenz zu stärken.",
+                descEn: "Run your hands along the outer contours of your body to strengthen presence."
+              }
+            ]
+          },
+          {
+            name: "Gegenwarts-Anker",
+            nameEn: "Present-Moment Anchors",
+            children: [
+              {
+                name: "Farben im Raum suchen",
+                nameEn: "Spot Colors in Room",
+                focus: ["Akutbereich", "Trauma"],
+                desc: "Alle blauen oder grünen Gegenstände im Zimmer benennen.",
+                descEn: "Name all the blue or green objects you see in the room."
+              },
+              {
+                name: "Datum & Ort nennen",
+                nameEn: "Name Date & Place",
+                focus: ["Trauma", "Akutbereich"],
+                desc: "Leise oder innerlich aussprechen: ‚Heute ist …, ich bin hier in Sicherheit.‘",
+                descEn: "Say quietly or silently: 'Today is …, I am safe here right now.'"
+              },
+              {
+                name: "Schlüssel/Stein halten",
+                nameEn: "Hold Key / Stone",
+                focus: ["Akutbereich", "Trauma"],
+                desc: "Einen kühlen, strukturierten Gegenstand in der Hand drehen und seine Oberfläche beschreiben.",
+                descEn: "Turn a cool, textured object in your hand and describe its surface."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Bewegung & Entladung",
+        nameEn: "Movement & Release",
+        children: [
+          {
+            name: "Spannung lösen",
+            nameEn: "Release Tension",
+            children: [
+              {
+                name: "Körper ausschütteln",
+                nameEn: "Shake Out Body",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Hände, Arme, Schultern und Beine locker ausschütteln, um überschüssiges Adrenalin abzubauen.",
+                descEn: "Loosely shake out hands, arms, shoulders, and legs to release excess adrenaline."
+              },
+              {
+                name: "Schultern kreisen",
+                nameEn: "Roll Shoulders",
+                focus: ["Psychosomatik"],
+                desc: "Schultern langsam hochziehen und nach hinten unten sinken lassen.",
+                descEn: "Slowly lift your shoulders and let them drop back and down."
+              },
+              {
+                name: "Kiefer & Zunge lockern",
+                nameEn: "Loosen Jaw & Tongue",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Zunge vom Gaumen lösen, Unterkiefer sanft von rechts nach links bewegen.",
+                descEn: "Release your tongue from the roof of your mouth and move your lower jaw gently side to side."
+              }
+            ]
+          },
+          {
+            name: "Sanfte Aktivierung",
+            nameEn: "Gentle Activation",
+            children: [
+              {
+                name: "Räkeln & Strecken",
+                nameEn: "Stretch & Reach",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Wie nach dem Aufwachen genüsslich in alle Richtungen strecken.",
+                descEn: "Stretch comfortably in every direction as if just waking up."
+              },
+              {
+                name: "Katze-Kuh-Bewegung",
+                nameEn: "Cat-Cow Motion",
+                focus: ["Psychosomatik"],
+                desc: "Im Sitzen oder Vierfüßlerstand die Wirbelsäule sanft runden und wieder aufrichten.",
+                descEn: "Seated or on hands and knees, gently round and lengthen your spine."
+              },
+              {
+                name: "Nacken sanft dehnen",
+                nameEn: "Gentle Neck Stretch",
+                focus: ["Psychosomatik"],
+                desc: "Ohr behutsam Richtung Schulter neigen und in die Dehnung atmen.",
+                descEn: "Gently tilt one ear toward your shoulder and breathe into the stretch."
+              }
+            ]
+          },
+          {
+            name: "Kraft & Impuls",
+            nameEn: "Strength & Impulse",
+            children: [
+              {
+                name: "Gegen die Wand drücken",
+                nameEn: "Push Against Wall",
+                focus: ["Trauma", "Akutbereich"],
+                desc: "Mit beiden Händen kräftig gegen eine Wand schieben – gibt Wut und Ohnmacht eine sichere Richtung.",
+                descEn: "Push firmly against a wall with both hands – gives anger or helplessness a safe direction."
+              },
+              {
+                name: "Fäuste ballen & öffnen",
+                nameEn: "Clench & Open Fists",
+                focus: ["Akutbereich", "Psychosomatik"],
+                desc: "Fäuste 5 Sekunden fest anspannen und dann die Finger weit spreizen.",
+                descEn: "Clench fists tightly for 5 seconds, then spread fingers wide."
+              },
+              {
+                name: "Auf der Stelle stampfen",
+                nameEn: "Stomp in Place",
+                focus: ["Trauma", "Akutbereich"],
+                desc: "Kräftig und rhythmisch mit den Füßen auftreten, um Energie und Standfestigkeit zu spüren.",
+                descEn: "Step firmly and rhythmically with your feet to feel energy and steadiness."
+              }
+            ]
+          },
+          {
+            name: "Rhythmisches Gehen",
+            nameEn: "Rhythmic Walking",
+            children: [
+              {
+                name: "Achtsames Gehen",
+                nameEn: "Mindful Walking",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Langsam gehen und das Abrollen von Ferse zu Zehenspitze spüren.",
+                descEn: "Walk slowly and feel the roll of each step from heel to toe."
+              },
+              {
+                name: "Flottes Gehen (Flur/Hof)",
+                nameEn: "Brisk Walk (Hall / Yard)",
+                focus: ["Akutbereich", "Psychosomatik"],
+                desc: "Zügig gehen, um hohe innere Erregung (Fight/Flight) abzubauen.",
+                descEn: "Walk briskly to discharge high internal arousal (fight/flight)."
+              },
+              {
+                name: "Überkreuz-Bewegung",
+                nameEn: "Cross-Body Movement",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Im Gehen oder Stehen abwechselnd rechte Hand zum linken Knie führen (bilaterale Stimulation).",
+                descEn: "While walking or standing, alternately bring right hand to left knee (bilateral stimulation)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Berührung & Wärme",
+        nameEn: "Touch & Warmth",
+        children: [
+          {
+            name: "Selbstberührung",
+            nameEn: "Self-Touch",
+            children: [
+              {
+                name: "Butterfly-Hug",
+                nameEn: "Butterfly Hug",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Hände vor der Brust überkreuzen und abwechselnd sanft auf die Oberarme klopfen.",
+                descEn: "Cross hands over your chest and gently tap alternating upper arms."
+              },
+              {
+                name: "Hand auf Herz & Bauch",
+                nameEn: "Hand on Heart & Belly",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Eine Hand aufs Brustbein, eine auf den Bauch legen und die eigene Körperwärme spüren.",
+                descEn: "Place one hand on your breastbone and one on your belly, sensing your own warmth."
+              },
+              {
+                name: "Stirn & Nacken halten",
+                nameEn: "Hold Forehead & Neck",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Eine Hand sanft an die Stirn, die andere an den Hinterkopf legen (‚Hold‘-Griff).",
+                descEn: "Place one hand gently on your forehead and the other at the base of your skull ('hold' position)."
+              }
+            ]
+          },
+          {
+            name: "Wärme & Geborgenheit",
+            nameEn: "Warmth & Comfort",
+            children: [
+              {
+                name: "In Decke einwickeln",
+                nameEn: "Wrap in a Blanket",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Sich fest in eine warme Decke hüllen – vermittelt Schutz und Kokon-Gefühl.",
+                descEn: "Wrap yourself snugly in a warm blanket – offers protection and a cocooning sense of safety."
+              },
+              {
+                name: "Wärmflasche / Kirschkern",
+                nameEn: "Hot Water Bottle / Grain Pack",
+                focus: ["Psychosomatik"],
+                desc: "Wärme auf Bauch, Nacken oder Füße legen, um muskuläre Schutzspannung zu lösen.",
+                descEn: "Place warmth on your belly, neck, or feet to release protective muscle tension."
+              },
+              {
+                name: "Warmes Getränk halten",
+                nameEn: "Hold a Warm Drink",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Eine warme Tasse Tee mit beiden Händen umschließen und schluckweise trinken.",
+                descEn: "Cup a warm mug of tea in both hands and sip slowly."
+              }
+            ]
+          },
+          {
+            name: "Druck & Gewicht",
+            nameEn: "Pressure & Weight",
+            children: [
+              {
+                name: "Gewichtsdecke / Kissen",
+                nameEn: "Weighted Blanket / Pillow",
+                focus: ["Trauma", "Psychosomatik", "Akutbereich"],
+                desc: "Ein schweres Kissen oder eine Therapiedecke auf Schoß oder Brust legen (Tiefendruck).",
+                descEn: "Place a heavy pillow or weighted blanket over your lap or chest (deep pressure)."
+              },
+              {
+                name: "Selbstumarmung",
+                nameEn: "Self-Hug",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Die eigenen Schultern umfassen und einen festen, haltenden Druck ausüben.",
+                descEn: "Wrap your arms around your shoulders and apply firm, supportive pressure."
+              },
+              {
+                name: "Fußsohlen massieren",
+                nameEn: "Massage Soles of Feet",
+                focus: ["Psychosomatik"],
+                desc: "Mit den Daumen oder einem Igelball die Fußsohlen kräftig ausrollen.",
+                descEn: "Firmly roll or massage the soles of your feet with your thumbs or a spiky ball."
+              }
+            ]
+          },
+          {
+            name: "Akupressur-Punkte",
+            nameEn: "Acupressure Points",
+            children: [
+              {
+                name: "Ohrläppchen massieren",
+                nameEn: "Massage Earlobes",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Ohrläppchen und Ohrmuschel sanft kneten – stimuliert Vagus-Äste.",
+                descEn: "Gently knead earlobes and outer ear – stimulates vagal branches."
+              },
+              {
+                name: "Handballen-Punkt drücken",
+                nameEn: "Press Hand-Web Point",
+                focus: ["Akutbereich", "Psychosomatik"],
+                desc: "Den weichen Punkt zwischen Daumen und Zeigefinger (Di4) kreisend massieren.",
+                descEn: "Massage the soft spot between thumb and index finger (LI4) in small circles."
+              },
+              {
+                name: "Schläfen & Augenbrauen",
+                nameEn: "Temples & Eyebrows",
+                focus: ["Psychosomatik"],
+                desc: "Mit den Fingerspitzen sanft über die Augenbrauen nach außen streichen.",
+                descEn: "Gently stroke outward along your eyebrows with your fingertips."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Sinne & Reizregulation",
+        nameEn: "Senses & Sensory Regulation",
+        children: [
+          {
+            name: "Temperatur-Reize",
+            nameEn: "Temperature Cues",
+            children: [
+              {
+                name: "Kaltes Wasser im Gesicht",
+                nameEn: "Cold Water on Face",
+                focus: ["Akutbereich"],
+                desc: "Kaltes Wasser ins Gesicht spritzen oder ein Kühlpack in den Nacken legen (Tauchreflex senkt Puls sofort).",
+                descEn: "Splash cold water on your face or place a cold pack on the back of your neck (dive reflex lowers heart rate quickly)."
+              },
+              {
+                name: "Eiswürfel in der Hand",
+                nameEn: "Ice Cube in Hand",
+                focus: ["Akutbereich", "Trauma"],
+                desc: "Einen Eiswürfel halten oder über die Unterarme streichen (starker Skill bei Hochstress/Dissoziation).",
+                descEn: "Hold an ice cube or glide it along your forearms (strong skill for high stress or dissociation)."
+              },
+              {
+                name: "Kalte Handgelenke",
+                nameEn: "Cold Water on Wrists",
+                focus: ["Akutbereich", "Psychosomatik"],
+                desc: "Kühles Wasser 30 Sekunden über die Innenseiten der Handgelenke laufen lassen.",
+                descEn: "Run cool water over the insides of your wrists for 30 seconds."
+              }
+            ]
+          },
+          {
+            name: "Geruch & Geschmack",
+            nameEn: "Smell & Taste",
+            children: [
+              {
+                name: "Ätherisches Öl riechen",
+                nameEn: "Smell Essential Oil",
+                focus: ["Trauma", "Psychosomatik", "Akutbereich"],
+                desc: "An Lavendel, Orange, Pfefferminze oder Zitrone riechen – wirkt direkt auf das limbische System.",
+                descEn: "Smell lavender, orange, peppermint, or lemon – acts directly on the limbic system."
+              },
+              {
+                name: "Intensiver Geschmack",
+                nameEn: "Strong Taste",
+                focus: ["Akutbereich", "Trauma"],
+                desc: "Auf eine saure Zitrone, scharfen Ingwer oder ein starkes Mentholbonbon beißen.",
+                descEn: "Bite into a sour lemon slice, spicy ginger, or a strong menthol lozenge."
+              },
+              {
+                name: "Frische Luft einatmen",
+                nameEn: "Breathe Fresh Air",
+                focus: ["Psychosomatik", "Akutbereich"],
+                desc: "Fenster öffnen und die kühle, frische Außenluft bewusst einziehen.",
+                descEn: "Open a window and consciously breathe in the cool, fresh outdoor air."
+              }
+            ]
+          },
+          {
+            name: "Sehen & Licht",
+            nameEn: "Sight & Light",
+            children: [
+              {
+                name: "Licht dimmen / Pause",
+                nameEn: "Dim Light / Eye Rest",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Grelles Deckenlicht ausschalten oder Augen für 2 Minuten mit den Handflächen abdecken (Palmieren).",
+                descEn: "Turn off harsh overhead light or cup your palms gently over closed eyes for 2 minutes (palming)."
+              },
+              {
+                name: "Blick in die Ferne",
+                nameEn: "Look Into the Distance",
+                focus: ["Psychosomatik"],
+                desc: "Aus dem Fenster in den Himmel oder ins Grüne schauen – entspannt Augenmuskulatur und Nervensystem.",
+                descEn: "Look out the window at the sky or greenery – relaxes eye muscles and the nervous system."
+              },
+              {
+                name: "Ruhiges Objekt fixieren",
+                nameEn: "Focus on Calm Object",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Eine Pflanze, Kerze oder Holzmaserung detailliert betrachten.",
+                descEn: "Examine a plant, candle, or wood grain in detail."
+              }
+            ]
+          },
+          {
+            name: "Hören & Klang",
+            nameEn: "Hearing & Sound",
+            children: [
+              {
+                name: "Beruhigende Musik / Natur",
+                nameEn: "Calming Music / Nature",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Ruhige Instrumentalmusik, Regen- oder Meeresrauschen über Kopfhörer hören.",
+                descEn: "Listen to calm instrumental music, rain, or ocean waves through headphones."
+              },
+              {
+                name: "Stille & Reizabschirmung",
+                nameEn: "Quiet & Sensory Shield",
+                focus: ["Psychosomatik", "Akutbereich"],
+                desc: "Ohrstöpsel oder Noise-Cancelling nutzen, um Reizüberflutung zu stoppen.",
+                descEn: "Use earplugs or noise cancellation to dial down sensory overload."
+              },
+              {
+                name: "Umgebungsgeräusche sortieren",
+                nameEn: "Sort Ambient Sounds",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Das leiseste und das entfernteste Geräusch im Umfeld heraushören.",
+                descEn: "Pick out the quietest sound and the most distant sound around you."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Ruhe & Regeneration",
+        nameEn: "Rest & Recovery",
+        children: [
+          {
+            name: "Muskelentspannung",
+            nameEn: "Muscle Relaxation",
+            children: [
+              {
+                name: "PMR Kurzform",
+                nameEn: "Brief PMR",
+                focus: ["Psychosomatik"],
+                desc: "Muskelgruppen 5 Sek. anspannen, 10 Sek. bewusst loslassen und dem Nachgefühl nachspüren.",
+                descEn: "Tense muscle groups for 5 sec, release deliberately for 10 sec, and notice the after-sensation."
+              },
+              {
+                name: "Schultern fallen lassen",
+                nameEn: "Drop Shoulders",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Beim Ausatmen alle unnötige Haltespannung in Schultern und Rücken abgeben.",
+                descEn: "Let go of unneeded holding tension in your shoulders and back as you exhale."
+              },
+              {
+                name: "Augen & Stirn glätten",
+                nameEn: "Soften Eyes & Forehead",
+                focus: ["Psychosomatik"],
+                desc: "Die Stirn entspannen und die Augäpfel weich in die Augenhöhlen sinken lassen.",
+                descEn: "Smooth your forehead and let your eyes settle softly back into their sockets."
+              }
+            ]
+          },
+          {
+            name: "Körperwahrnehmung",
+            nameEn: "Body Awareness",
+            children: [
+              {
+                name: "Kurzer Bodyscan",
+                nameEn: "Brief Body Scan",
+                focus: ["Psychosomatik"],
+                desc: "Mit der Aufmerksamkeit von den Füßen bis zum Scheitel wandern – ohne etwas verändern zu müssen.",
+                descEn: "Move your attention from your feet to the crown of your head – without needing to change anything."
+              },
+              {
+                name: "Angenehme Körperstelle",
+                nameEn: "Pleasant Body Spot",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Eine Stelle im Körper suchen, die sich gerade neutral, warm oder ruhig anfühlt (Ressourcen-Insel).",
+                descEn: "Find a spot in your body that feels neutral, warm, or calm right now (resource island)."
+              },
+              {
+                name: "Herzschlag nachspüren",
+                nameEn: "Sense Heartbeat",
+                focus: ["Psychosomatik"],
+                desc: "Ruhig sitzen und wahrnehmen, wie sich der Puls allmählich beruhigt.",
+                descEn: "Sit quietly and notice your heartbeat gradually settling."
+              }
+            ]
+          },
+          {
+            name: "Sanftes Wiegen",
+            nameEn: "Gentle Rocking",
+            children: [
+              {
+                name: "Leichtes Schaukeln",
+                nameEn: "Gentle Swaying",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Im Sitzen den Oberkörper sanft vor und zurück oder von Seite zu Seite wiegen.",
+                descEn: "Seated, gently sway or rock your upper body back and forth or side to side."
+              },
+              {
+                name: "Beine hochlegen",
+                nameEn: "Elevate Legs",
+                focus: ["Psychosomatik"],
+                desc: "Unterschenkel auf einen Stuhl oder an die Wand legen – entlastet Kreislauf und unteren Rücken.",
+                descEn: "Rest lower legs on a chair or up against a wall – eases circulation and lower back."
+              },
+              {
+                name: "Seitenlage mit Kissen",
+                nameEn: "Side-Lying with Pillows",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Ein Kissen zwischen die Knie und eines vor die Brust nehmen.",
+                descEn: "Place one pillow between your knees and hug another in front of your chest."
+              }
+            ]
+          },
+          {
+            name: "Innere Bilder",
+            nameEn: "Inner Imagery",
+            children: [
+              {
+                name: "Innerer sicherer Ort",
+                nameEn: "Inner Safe Place",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Einen realen oder vorgestellten Ort der Geborgenheit mit allen Sinnen vor dem inneren Auge entstehen lassen.",
+                descEn: "Picture a real or imagined place of safety in your mind's eye using all your senses."
+              },
+              {
+                name: "Wurzeln schlagen",
+                nameEn: "Grow Roots",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Vorstellen, wie aus den Fußsohlen kräftige Wurzeln tief in die Erde wachsen.",
+                descEn: "Imagine strong roots growing from the soles of your feet deep into the earth."
+              },
+              {
+                name: "Schutzmantel vorstellen",
+                nameEn: "Imagine Protective Cloak",
+                focus: ["Trauma"],
+                desc: "Einen wärmenden, durchlässigen Schutzmantel um sich legen, der nur Gutes hereinlässt.",
+                descEn: "Picture a warm, selective cloak around you that lets in only what supports you."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Verbindung & Ausdruck",
+        nameEn: "Connection & Expression",
+        children: [
+          {
+            name: "Ko-Regulation",
+            nameEn: "Co-Regulation",
+            children: [
+              {
+                name: "Ruhige Stimme hören",
+                nameEn: "Hear a Calm Voice",
+                focus: ["Trauma", "Akutbereich", "Psychosomatik"],
+                desc: "Mit einer vertrauten Person oder Pflegekraft sprechen – ein ruhiger Stimmklang reguliert mit.",
+                descEn: "Talk with a trusted person or staff member – a calm tone of voice helps regulate your system."
+              },
+              {
+                name: "Blickkontakt dosieren",
+                nameEn: "Dose Eye Contact",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Freundlichen Blickkontakt aufnehmen, aber jederzeit wegsehen dürfen, wenn es zu viel wird.",
+                descEn: "Make friendly eye contact while giving yourself permission to look away whenever it feels like too much."
+              },
+              {
+                name: "Gemeinsam atmen",
+                nameEn: "Breathe Together",
+                focus: ["Akutbereich", "Trauma"],
+                desc: "Sich an den ruhigen Atemrhythmus einer Begleitperson ankoppeln.",
+                descEn: "Sync your breath with the calm breathing rhythm of a supportive person."
+              }
+            ]
+          },
+          {
+            name: "Bedürfnis-Check",
+            nameEn: "Needs Check",
+            children: [
+              {
+                name: "Hunger & Durst prüfen",
+                nameEn: "Check Hunger & Thirst",
+                focus: ["Psychosomatik", "Akutbereich"],
+                desc: "Ein Glas Wasser trinken oder eine Kleinigkeit essen – Unterzuckerung verstärkt Stresssignale.",
+                descEn: "Drink a glass of water or have a small snack – low blood sugar amplifies stress signals."
+              },
+              {
+                name: "Nähe oder Distanz?",
+                nameEn: "Closeness or Space?",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Spüren, ob gerade Gesellschaft oder ein geschützter Rückzugsraum guttut.",
+                descEn: "Notice whether company or a quiet, protected space feels better right now."
+              },
+              {
+                name: "Stopp / Grenze setzen",
+                nameEn: "Set a Stop / Boundary",
+                focus: ["Trauma", "Psychosomatik"],
+                desc: "Innerlich oder laut ‚Stopp‘ oder ‚Ich brauche kurz eine Pause‘ sagen.",
+                descEn: "Say silently or aloud: 'Stop' or 'I need a short break.'"
+              }
+            ]
+          },
+          {
+            name: "Kreativer Ausdruck",
+            nameEn: "Creative Expression",
+            children: [
+              {
+                name: "Körpergefühl zeichnen",
+                nameEn: "Draw Body Sensation",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "In eine Körper-Silhouette einzeichnen, wo gerade Enge, Wärme oder Kraft spürbar ist.",
+                descEn: "Mark on a body outline where tightness, warmth, or strength shows up right now."
+              },
+              {
+                name: "Gedanken aufschreiben",
+                nameEn: "Write Thoughts Down",
+                focus: ["Psychosomatik", "Akutbereich"],
+                desc: "Alles ungefiltert auf ein Blatt Papier schreiben, um den Kopf zu entlasten.",
+                descEn: "Write everything down unfiltered on paper to clear mental space."
+              },
+              {
+                name: "Freies Kritzeln",
+                nameEn: "Free Scribbling",
+                focus: ["Akutbereich", "Trauma"],
+                desc: "Mit kräftigen Strichen und Farben auf Papier drücken, was gerade da ist.",
+                descEn: "Use bold strokes and colors on paper to express what is present right now."
+              }
+            ]
+          },
+          {
+            name: "Selbstmitgefühl",
+            nameEn: "Self-Compassion",
+            children: [
+              {
+                name: "Freundlicher Satz an sich",
+                nameEn: "Kind Phrase to Yourself",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Sich sagen: ‚Es ist verständlich, dass mein Körper gerade so reagiert. Ich darf langsam machen.‘",
+                descEn: "Tell yourself: 'It makes sense my body is reacting this way right now. I can go slow.'"
+              },
+              {
+                name: "Körpersignal würdigen",
+                nameEn: "Honor Body Signal",
+                focus: ["Psychosomatik", "Trauma"],
+                desc: "Anspannung nicht als Feind sehen, sondern als Schutzversuch des Körpers anerkennen.",
+                descEn: "See tension not as an enemy, but as your body's attempt to protect you."
+              },
+              {
+                name: "Kleinen Erfolg feiern",
+                nameEn: "Acknowledge Small Win",
+                focus: ["Psychosomatik"],
+                desc: "Wahrnehmen, dass man gerade aktiv für sich sorgt – auch der kleinste Schritt zählt.",
+                descEn: "Notice that you are actively caring for yourself right now – even the smallest step counts."
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const PALETTES = {
+      vibrant: {
+        'Atem & Stimme':          '#0EA5E9',
+        'Erdung & Orientierung':  '#10B981',
+        'Bewegung & Entladung':   '#F59E0B',
+        'Berührung & Wärme':      '#EC4899',
+        'Sinne & Reizregulation': '#8B5CF6',
+        'Ruhe & Regeneration':    '#6366F1',
+        'Verbindung & Ausdruck':  '#14B8A6'
+      },
+      calm: {
+        'Atem & Stimme':          '#38BDF8',
+        'Erdung & Orientierung':  '#34D399',
+        'Bewegung & Entladung':   '#FBBF24',
+        'Berührung & Wärme':      '#F472B6',
+        'Sinne & Reizregulation': '#A78BFA',
+        'Ruhe & Regeneration':    '#818CF8',
+        'Verbindung & Ausdruck':  '#2DD4BF'
+      },
+      mono: {
+        'Atem & Stimme':          '#52525B',
+        'Erdung & Orientierung':  '#3F3F46',
+        'Bewegung & Entladung':   '#71717A',
+        'Berührung & Wärme':      '#52525B',
+        'Sinne & Reizregulation': '#3F3F46',
+        'Ruhe & Regeneration':    '#71717A',
+        'Verbindung & Ausdruck':  '#52525B'
+      }
+    };
+
+    const FOCUS_LABELS = {
+      de: {
+        Trauma: 'Trauma',
+        Psychosomatik: 'Psychosomatik',
+        Akutbereich: 'Akutbereich'
+      },
+      en: {
+        Trauma: 'Trauma',
+        Psychosomatik: 'Psychosomatics',
+        Akutbereich: 'Acute Care'
+      }
+    };
+
+    let currentPalette = 'vibrant';
+    let activeFocus = 'ALL';
+    let zoomFilter = null;
+    let lockedNode = null;
+    let hoveredNode = null;
+    let searchQuery = '';
+
+    const allNodes = [];
+
+    function nodeName(node, lang = getLang()) {
+      if (!node) return '';
+      if (lang === 'en' && node.nameEn) return node.nameEn;
+      return node.name;
+    }
+
+    function nodeDesc(node, lang = getLang()) {
+      if (!node) return '';
+      if (lang === 'en' && node.descEn) return node.descEn;
+      return node.desc || '';
+    }
+
+    function focusLabel(code, lang = getLang()) {
+      return (FOCUS_LABELS[lang] && FOCUS_LABELS[lang][code]) || code;
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function mixWithWhite(hex, amount) {
+      const { r, g, b } = hexToRgb(hex);
+      const nr = Math.round(r + (255 - r) * amount);
+      const ng = Math.round(g + (255 - g) * amount);
+      const nb = Math.round(b + (255 - b) * amount);
+      return `rgb(${nr}, ${ng}, ${nb})`;
+    }
+
+    function getContrastColor(rgbOrHex) {
+      let r, g, b;
+      if (rgbOrHex.startsWith('#')) {
+        ({ r, g, b } = hexToRgb(rgbOrHex));
+      } else {
+        const m = rgbOrHex.match(/\d+/g);
+        [r, g, b] = m.map(Number);
+      }
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.62 ? '#0f172a' : '#ffffff';
+    }
+
+    function describeArc(rInner, rOuter, startDeg, endDeg) {
+      const span = endDeg - startDeg;
+      if (span >= 359.99) {
+        return [
+          `M 0 ${-rOuter}`,
+          `A ${rOuter} ${rOuter} 0 1 1 0 ${rOuter}`,
+          `A ${rOuter} ${rOuter} 0 1 1 0 ${-rOuter}`,
+          `M 0 ${-rInner}`,
+          `A ${rInner} ${rInner} 0 1 0 0 ${rInner}`,
+          `A ${rInner} ${rInner} 0 1 0 0 ${-rInner}`,
+          'Z'
+        ].join(' ');
+      }
+
+      const startRad = (startDeg * Math.PI) / 180;
+      const endRad = (endDeg * Math.PI) / 180;
+      const largeArc = span > 180 ? 1 : 0;
+
+      const x1 = rOuter * Math.cos(startRad);
+      const y1 = rOuter * Math.sin(startRad);
+      const x2 = rOuter * Math.cos(endRad);
+      const y2 = rOuter * Math.sin(endRad);
+
+      const x3 = rInner * Math.cos(endRad);
+      const y3 = rInner * Math.sin(endRad);
+      const x4 = rInner * Math.cos(startRad);
+      const y4 = rInner * Math.sin(startRad);
+
+      return [
+        `M ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+        `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+        `L ${x3.toFixed(2)} ${y3.toFixed(2)}`,
+        `A ${rInner} ${rInner} 0 ${largeArc} 0 ${x4.toFixed(2)} ${y4.toFixed(2)}`,
+        'Z'
+      ].join(' ');
+    }
+
+    function createSvgElement(tag, attrs) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    function getFilteredTree() {
+      if (!zoomFilter) return SOMATIC_DATA;
+      if (zoomFilter.level === 1) {
+        return SOMATIC_DATA.filter(k => k.name === zoomFilter.kern);
+      }
+      if (zoomFilter.level === 2) {
+        return SOMATIC_DATA
+          .filter(k => k.name === zoomFilter.kern)
+          .map(k => ({
+            ...k,
+            children: k.children.filter(u => u.name === zoomFilter.unter)
+          }));
+      }
+      return SOMATIC_DATA;
+    }
+
+    function renderWheel() {
+      const lang = getLang();
+      const svg = document.getElementById('wheel');
+      if (!svg) return;
+      svg.innerHTML = '';
+      allNodes.length = 0;
+
+      const tree = getFilteredTree();
+      const totalLeaves = tree.reduce(
+        (sum, k) => sum + k.children.reduce((s, u) => s + u.children.length, 0),
+        0
+      );
+
+      const anglePerLeaf = 360 / totalLeaves;
+      const r0 = 56;
+      const r1 = 158;
+      const r2 = 272;
+      const r3 = 412;
+
+      const palette = PALETTES[currentPalette];
+      let currentAngle = -90;
+
+      tree.forEach(kNode => {
+        const kLeaves = kNode.children.reduce((s, u) => s + u.children.length, 0);
+        const kSpan = kLeaves * anglePerLeaf;
+        const kStart = currentAngle;
+        const kEnd = currentAngle + kSpan;
+
+        const baseHex = palette[kNode.name] || '#0ea5e9';
+        const c1 = baseHex;
+        const c2 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.25 : 0.30);
+        const c3 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.50 : 0.55);
+
+        const kFocusSet = new Set();
+        kNode.children.forEach(u => u.children.forEach(f => f.focus.forEach(fc => kFocusSet.add(fc))));
+
+        const kNameDisp = nodeName(kNode, lang);
+        const kInfo = {
+          level: 1,
+          name: kNode.name,
+          nameEn: kNode.nameEn,
+          kern: kNode.name,
+          kernEn: kNode.nameEn,
+          unter: null,
+          unterEn: null,
+          fein: null,
+          color: c1,
+          count: kLeaves,
+          focus: Array.from(kFocusSet),
+          desc: t('som_descCore', { name: kNameDisp, count: kLeaves })
+        };
+        drawSegment(svg, r0, r1, kStart, kEnd, c1, kNameDisp, 12.5, kInfo);
+
+        let uAngle = kStart;
+        kNode.children.forEach(uNode => {
+          const uLeaves = uNode.children.length;
+          const uSpan = uLeaves * anglePerLeaf;
+          const uStart = uAngle;
+          const uEnd = uAngle + uSpan;
+
+          const uFocusSet = new Set();
+          uNode.children.forEach(f => f.focus.forEach(fc => uFocusSet.add(fc)));
+
+          const uNameDisp = nodeName(uNode, lang);
+          const uInfo = {
+            level: 2,
+            name: uNode.name,
+            nameEn: uNode.nameEn,
+            kern: kNode.name,
+            kernEn: kNode.nameEn,
+            unter: uNode.name,
+            unterEn: uNode.nameEn,
+            fein: null,
+            color: c2,
+            count: uLeaves,
+            focus: Array.from(uFocusSet),
+            desc: t('som_descSub', { name: uNameDisp, kern: kNameDisp, count: uLeaves })
+          };
+          drawSegment(svg, r1, r2, uStart, uEnd, c2, uNameDisp, zoomFilter ? 13 : 10.2, uInfo);
+
+          let fAngle = uStart;
+          uNode.children.forEach(fNode => {
+            const fStart = fAngle;
+            const fEnd = fAngle + anglePerLeaf;
+
+            const fNameDisp = nodeName(fNode, lang);
+            const fInfo = {
+              level: 3,
+              name: fNode.name,
+              nameEn: fNode.nameEn,
+              kern: kNode.name,
+              kernEn: kNode.nameEn,
+              unter: uNode.name,
+              unterEn: uNode.nameEn,
+              fein: fNode.name,
+              color: c3,
+              count: 1,
+              focus: fNode.focus,
+              desc: nodeDesc(fNode, lang)
+            };
+            const fontSize = zoomFilter ? 12.5 : (fNameDisp.length > 20 ? 8.1 : 9.1);
+            drawSegment(svg, r2, r3, fStart, fEnd, c3, fNameDisp, fontSize, fInfo);
+
+            fAngle = fEnd;
+          });
+
+          uAngle = uEnd;
+        });
+
+        currentAngle = kEnd;
+      });
+
+      const centerGroup = createSvgElement('g', { class: 'center-btn' });
+      const centerCircle = createSvgElement('circle', {
+        cx: 0,
+        cy: 0,
+        r: r0 - 3,
+        fill: document.body.classList.contains('dark-mode') ? '#111827' : '#ffffff',
+        stroke: document.body.classList.contains('dark-mode') ? '#334155' : '#cbd5e1',
+        'stroke-width': 1.5
+      });
+      const centerText1 = createSvgElement('text', {
+        x: 0,
+        y: zoomFilter ? -4 : 4,
+        'text-anchor': 'middle',
+        fill: document.body.classList.contains('dark-mode') ? '#f1f5f9' : '#0f172a',
+        'font-size': '9.5',
+        'font-weight': '700'
+      });
+      centerText1.textContent = zoomFilter ? t('som_centerBack') : t('som_centerRoot');
+
+      centerGroup.appendChild(centerCircle);
+      centerGroup.appendChild(centerText1);
+
+      if (zoomFilter) {
+        const centerText2 = createSvgElement('text', {
+          x: 0,
+          y: 11,
+          'text-anchor': 'middle',
+          fill: document.body.classList.contains('dark-mode') ? '#94a3b8' : '#64748b',
+          'font-size': '8.5'
+        });
+        centerText2.textContent = t('som_centerShowAll');
+        centerGroup.appendChild(centerText2);
+      }
+
+      centerGroup.addEventListener('click', () => {
+        if (zoomFilter) {
+          if (zoomFilter.level === 2) {
+            zoomFilter = { level: 1, kern: zoomFilter.kern };
+          } else {
+            zoomFilter = null;
+          }
+          updateBreadcrumbs();
+          renderWheel();
+        }
+      });
+
+      svg.appendChild(centerGroup);
+      applyHighlights();
+    }
+
+    function splitSvgLabel(label, maxChars = 14) {
+      if (label.length <= maxChars) return [label];
+
+      const sepIdx = label.indexOf(' & ');
+      if (sepIdx > 0 && sepIdx < label.length - 3) {
+        return [label.slice(0, sepIdx), label.slice(sepIdx + 1)];
+      }
+
+      const words = label.split(' ');
+      const lines = [];
+      let current = '';
+
+      for (const word of words) {
+        const next = current ? `${current} ${word}` : word;
+        if (next.length > maxChars && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = next;
+        }
+      }
+      if (current) lines.push(current);
+      return lines.slice(0, 2);
+    }
+
+    function drawSegment(svg, rIn, rOut, startDeg, endDeg, fill, label, fontSize, info) {
+      const path = createSvgElement('path', {
+        d: describeArc(rIn, rOut, startDeg, endDeg),
+        fill: fill,
+        'stroke-width': info.level === 1 ? 2.2 : info.level === 2 ? 1.5 : 1.1,
+        class: 'wedge-path'
+      });
+
+      const midDeg = (startDeg + endDeg) / 2;
+      const midRad = (midDeg * Math.PI) / 180;
+      const rText = (rIn + rOut) / 2;
+      const tx = rText * Math.cos(midRad);
+      const ty = rText * Math.sin(midRad);
+
+      let norm = ((midDeg % 360) + 360) % 360;
+      let rot = norm;
+      if (norm > 90 && norm < 270) {
+        rot = norm + 180;
+      }
+      if (endDeg - startDeg >= 359.99) {
+        rot = 0;
+      }
+
+      const textEl = createSvgElement('text', {
+        x: tx.toFixed(2),
+        y: ty.toFixed(2),
+        fill: getContrastColor(fill),
+        'font-size': fontSize,
+        'text-anchor': 'middle',
+        'dominant-baseline': 'central',
+        transform: `rotate(${rot.toFixed(2)} ${tx.toFixed(2)} ${ty.toFixed(2)})`,
+        class: 'wedge-label'
+      });
+
+      const maxChars = info.level === 1 ? 12 : (info.level === 2 ? 15 : 18);
+      const lines = splitSvgLabel(label, maxChars);
+      const lineHeight = fontSize * 1.15;
+      const startDy = -((lines.length - 1) * lineHeight) / 2;
+
+      lines.forEach((line, idx) => {
+        const tspan = createSvgElement('tspan', {
+          x: tx.toFixed(2),
+          dy: idx === 0 ? startDy.toFixed(2) : lineHeight.toFixed(2)
+        });
+        tspan.textContent = line;
+        textEl.appendChild(tspan);
+      });
+
+      info.pathEl = path;
+      info.textEl = textEl;
+      allNodes.push(info);
+
+      path.addEventListener('mouseenter', () => {
+        hoveredNode = info;
+        updateInfoPanel(info);
+        applyHighlights();
+      });
+
+      path.addEventListener('mouseleave', () => {
+        hoveredNode = null;
+        if (lockedNode) {
+          updateInfoPanel(lockedNode);
+        } else {
+          resetInfoPanelToDefault();
+        }
+        applyHighlights();
+      });
+
+      path.addEventListener('touchstart', () => {
+        hoveredNode = info;
+        updateInfoPanel(info);
+      }, { passive: true });
+
+      path.addEventListener('click', () => {
+        lockedNode = info;
+        updateInfoPanel(info);
+
+        if (info.level === 1) {
+          if (zoomFilter && zoomFilter.level === 1 && zoomFilter.kern === info.kern) {
+            zoomFilter = null;
+          } else {
+            zoomFilter = { level: 1, kern: info.kern };
+          }
+          updateBreadcrumbs();
+          renderWheel();
+        } else if (info.level === 2) {
+          if (zoomFilter && zoomFilter.level === 2 && zoomFilter.unter === info.unter) {
+            zoomFilter = { level: 1, kern: info.kern };
+          } else {
+            zoomFilter = { level: 2, kern: info.kern, unter: info.unter };
+          }
+          updateBreadcrumbs();
+          renderWheel();
+        } else {
+          applyHighlights();
+        }
+      });
+
+      svg.appendChild(path);
+      svg.appendChild(textEl);
+    }
+
+    function isRelated(target, active) {
+      if (!active) return true;
+      if (active.level === 1) return target.kern === active.kern;
+      if (active.level === 2) {
+        return (
+          (target.level === 1 && target.kern === active.kern) ||
+          (target.kern === active.kern && target.unter === active.unter)
+        );
+      }
+      if (active.level === 3) {
+        return (
+          (target.level === 1 && target.kern === active.kern) ||
+          (target.level === 2 && target.kern === active.kern && target.unter === active.unter) ||
+          (target.level === 3 && target.kern === active.kern && target.unter === active.unter && target.fein === active.fein)
+        );
+      }
+      return true;
+    }
+
+    function nodeMatchesQuery(node, q) {
+      if (!q) return false;
+      const deMatch = node.name.toLowerCase().includes(q) || (node.desc && node.desc.toLowerCase().includes(q));
+      const enMatch = (node.nameEn && node.nameEn.toLowerCase().includes(q)) || (node.descEn && node.descEn.toLowerCase().includes(q));
+      return deMatch || enMatch;
+    }
+
+    function applyHighlights() {
+      const active = hoveredNode || lockedNode;
+      const q = searchQuery.trim().toLowerCase();
+
+      allNodes.forEach(node => {
+        const matchesFocus = activeFocus === 'ALL' || (node.focus && node.focus.includes(activeFocus));
+        const matchesSearch = q.length > 0 && nodeMatchesQuery(node, q);
+
+        node.pathEl.classList.toggle('search-match', matchesSearch || (activeFocus !== 'ALL' && node.level === 3 && matchesFocus));
+
+        if (q.length > 0) {
+          node.pathEl.classList.toggle('dimmed', !matchesSearch);
+          node.textEl.classList.toggle('dimmed', !matchesSearch);
+        } else if (active) {
+          const rel = isRelated(node, active) && matchesFocus;
+          node.pathEl.classList.toggle('dimmed', !rel);
+          node.textEl.classList.toggle('dimmed', !rel);
+        } else if (activeFocus !== 'ALL') {
+          node.pathEl.classList.toggle('dimmed', !matchesFocus);
+          node.textEl.classList.toggle('dimmed', !matchesFocus);
+        } else {
+          node.pathEl.classList.remove('dimmed');
+          node.textEl.classList.remove('dimmed');
+        }
+      });
+    }
+
+    function resetInfoPanelToDefault() {
+      document.getElementById('selColorDot').style.background = '#0ea5e9';
+      document.getElementById('ringLevelBadge').textContent = t('som_readyBadge');
+      document.getElementById('selPath').textContent = t('som_defaultPath');
+      document.getElementById('selTitle').textContent = t('som_defaultTitle');
+      document.getElementById('focusTags').innerHTML = '';
+      document.getElementById('selDesc').innerHTML = t('som_defaultDesc');
+    }
+
+    function updateInfoPanel(info) {
+      const lang = getLang();
+      const dot = document.getElementById('selColorDot');
+      const pathEl = document.getElementById('selPath');
+      const titleEl = document.getElementById('selTitle');
+      const descEl = document.getElementById('selDesc');
+      const badgeEl = document.getElementById('ringLevelBadge');
+      const tagsEl = document.getElementById('focusTags');
+
+      const dispName = nodeName(info, lang);
+      const dispKern = lang === 'en' && info.kernEn ? info.kernEn : info.kern;
+      const dispUnter = lang === 'en' && info.unterEn ? info.unterEn : info.unter;
+
+      dot.style.background = info.color;
+      titleEl.textContent = dispName;
+
+      if (info.level === 1) {
+        badgeEl.textContent = t('som_levelCore');
+        pathEl.textContent = dispKern;
+        descEl.textContent = t('som_descCore', { name: dispName, count: info.count });
+      } else if (info.level === 2) {
+        badgeEl.textContent = t('som_levelSub');
+        pathEl.textContent = `${dispKern} → ${dispUnter}`;
+        descEl.textContent = t('som_descSub', { name: dispName, kern: dispKern, count: info.count });
+      } else {
+        badgeEl.textContent = t('som_levelLeaf');
+        pathEl.textContent = `${dispKern} → ${dispUnter} → ${dispName}`;
+        descEl.textContent = nodeDesc(info, lang);
+      }
+
+      tagsEl.innerHTML = '';
+      (info.focus || []).forEach(f => {
+        const span = document.createElement('span');
+        span.className = `focus-tag ${f}`;
+        span.textContent = focusLabel(f, lang);
+        tagsEl.appendChild(span);
+      });
+    }
+
+    function updateBreadcrumbs() {
+      const lang = getLang();
+      const container = document.getElementById('breadcrumbs');
+      container.innerHTML = '';
+
+      const rootCrumb = document.createElement('span');
+      rootCrumb.className = 'crumb';
+      rootCrumb.textContent = t('som_crumbRoot');
+      rootCrumb.onclick = () => {
+        zoomFilter = null;
+        updateBreadcrumbs();
+        renderWheel();
+      };
+      container.appendChild(rootCrumb);
+
+      if (zoomFilter && zoomFilter.kern) {
+        const kObj = SOMATIC_DATA.find(k => k.name === zoomFilter.kern);
+        const sep = document.createElement('span');
+        sep.className = 'crumb-sep';
+        sep.textContent = '›';
+        container.appendChild(sep);
+
+        const kCrumb = document.createElement('span');
+        kCrumb.className = 'crumb';
+        kCrumb.textContent = kObj ? nodeName(kObj, lang) : zoomFilter.kern;
+        kCrumb.onclick = () => {
+          zoomFilter = { level: 1, kern: zoomFilter.kern };
+          updateBreadcrumbs();
+          renderWheel();
+        };
+        container.appendChild(kCrumb);
+      }
+
+      if (zoomFilter && zoomFilter.unter) {
+        const kObj = SOMATIC_DATA.find(k => k.name === zoomFilter.kern);
+        const uObj = kObj ? kObj.children.find(u => u.name === zoomFilter.unter) : null;
+        const sep2 = document.createElement('span');
+        sep2.className = 'crumb-sep';
+        sep2.textContent = '›';
+        container.appendChild(sep2);
+
+        const uCrumb = document.createElement('span');
+        uCrumb.className = 'crumb';
+        uCrumb.textContent = uObj ? nodeName(uObj, lang) : zoomFilter.unter;
+        container.appendChild(uCrumb);
+      }
+    }
+
+    document.querySelectorAll('.focus-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.focus-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFocus = btn.dataset.focus;
+        applyHighlights();
+      });
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    const searchResults = document.getElementById('searchResults');
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      searchClear.classList.toggle('visible', searchQuery.length > 0);
+      renderSearchChips();
+      applyHighlights();
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      searchClear.classList.remove('visible');
+      searchResults.innerHTML = '';
+      applyHighlights();
+    });
+
+    function renderSearchChips() {
+      const lang = getLang();
+      searchResults.innerHTML = '';
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return;
+
+      const matches = allNodes.filter(n => n.level === 3 && nodeMatchesQuery(n, q));
+      matches.slice(0, 10).forEach(m => {
+        const chip = document.createElement('span');
+        chip.className = 'search-chip';
+        const dispName = nodeName(m, lang);
+        const dispKern = lang === 'en' && m.kernEn ? m.kernEn : m.kern;
+        chip.textContent = `${dispName} (${dispKern})`;
+        chip.onclick = () => {
+          lockedNode = m;
+          updateInfoPanel(m);
+          searchQuery = '';
+          searchInput.value = '';
+          searchClear.classList.remove('visible');
+          searchResults.innerHTML = '';
+          applyHighlights();
+        };
+        searchResults.appendChild(chip);
+      });
+    }
+
+    document.getElementById('randomBtn').addEventListener('click', () => {
+      const leaves = allNodes.filter(n =>
+        n.level === 3 && (activeFocus === 'ALL' || n.focus.includes(activeFocus))
+      );
+      if (!leaves.length) return;
+      const pick = leaves[Math.floor(Math.random() * leaves.length)];
+      lockedNode = pick;
+      updateInfoPanel(pick);
+      applyHighlights();
+    });
+
+    document.getElementById('resetZoomBtn').addEventListener('click', () => {
+      zoomFilter = null;
+      lockedNode = null;
+      hoveredNode = null;
+      searchQuery = '';
+      searchInput.value = '';
+      searchClear.classList.remove('visible');
+      searchResults.innerHTML = '';
+      activeFocus = 'ALL';
+      document.querySelectorAll('.focus-pill').forEach(b => b.classList.toggle('active', b.dataset.focus === 'ALL'));
+      resetInfoPanelToDefault();
+      updateBreadcrumbs();
+      renderWheel();
+    });
+
+    document.getElementById('paletteSelect').addEventListener('change', (e) => {
+      currentPalette = e.target.value;
+      renderWheel();
+    });
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+      renderWheel();
+    });
+
+    const beforeRange = document.getElementById('beforeRange');
+    const afterRange = document.getElementById('afterRange');
+    beforeRange.addEventListener('input', () => {
+      document.getElementById('beforeVal').textContent = `${beforeRange.value} / 10`;
+    });
+    afterRange.addEventListener('input', () => {
+      document.getElementById('afterVal').textContent = `${afterRange.value} / 10`;
+    });
+
+    document.getElementById('copyTextBtn').addEventListener('click', () => {
+      const lang = getLang();
+      const current = lockedNode || hoveredNode;
+      if (!current) {
+        alert(t('som_alertSelectCopy'));
+        return;
+      }
+      const dispName = nodeName(current, lang);
+      const dispKern = lang === 'en' && current.kernEn ? current.kernEn : current.kern;
+      const dispUnter = lang === 'en' && current.unterEn ? current.unterEn : (current.unter || '');
+      const txt = `${dispName} (${dispKern} → ${dispUnter}): ${nodeDesc(current, lang)}`;
+      navigator.clipboard?.writeText(txt);
+      const btn = document.getElementById('copyTextBtn');
+      const old = btn.textContent;
+      btn.textContent = t('som_copiedBtn');
+      setTimeout(() => (btn.textContent = old), 1400);
+    });
+
+    const STORAGE_KEY = 'somatisches_rad_protokoll_v1';
+
+    function findNodeByDeName(deName) {
+      for (const k of SOMATIC_DATA) {
+        if (k.name === deName) return { node: k, kernObj: k, unterObj: null };
+        for (const u of k.children) {
+          if (u.name === deName) return { node: u, kernObj: k, unterObj: u };
+          for (const f of u.children) {
+            if (f.name === deName) return { node: f, kernObj: k, unterObj: u };
+          }
+        }
+      }
+      return null;
+    }
+
+    function formatEntryExercise(entry, lang) {
+      if (entry.exerciseKey) {
+        const found = findNodeByDeName(entry.exerciseKey);
+        if (found) return nodeName(found.node, lang);
+      }
+      return entry.exercise;
+    }
+
+    function formatEntryPath(entry, lang) {
+      if (entry.kernKey) {
+        const kObj = SOMATIC_DATA.find(k => k.name === entry.kernKey);
+        const kDisp = kObj ? nodeName(kObj, lang) : entry.kernKey;
+        if (entry.unterKey) {
+          const uObj = kObj ? kObj.children.find(u => u.name === entry.unterKey) : null;
+          const uDisp = uObj ? nodeName(uObj, lang) : entry.unterKey;
+          return `${kDisp} → ${uDisp}`;
+        }
+        return kDisp;
+      }
+      return entry.path;
+    }
+
+    function loadEntries() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveEntries(entries) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      renderEntries();
+    }
+
+    function renderEntries() {
+      const lang = getLang();
+      const list = document.getElementById('journalList');
+      const countEl = document.getElementById('entryCount');
+      const entries = loadEntries();
+      countEl.textContent = entries.length;
+
+      if (!entries.length) {
+        list.innerHTML = `<div class="empty-state">${t('som_emptyLog')}</div>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      entries.forEach((entry, idx) => {
+        const diff = Number(entry.after) - Number(entry.before);
+        const diffLabel = diff < 0 ? `${diff}` : diff > 0 ? `+${diff}` : '±0';
+        const dispExercise = formatEntryExercise(entry, lang);
+        const dispPath = formatEntryPath(entry, lang);
+        const item = document.createElement('div');
+        item.className = 'journal-item';
+        item.innerHTML = `
+          <div class="journal-item-header">
+            <span class="journal-emotion">
+              <span class="color-dot" style="background:${entry.color}"></span>
+              ${dispExercise}
+            </span>
+            <div style="display:flex;align-items:center;gap:0.35rem;">
+              <span class="journal-meta">${entry.date}</span>
+              <button class="delete-entry" title="${t('som_deleteTitle')}" data-idx="${idx}">✕</button>
+            </div>
+          </div>
+          <div class="journal-meta">${t('som_tensionLine', { before: entry.before, after: entry.after, diff: diffLabel, path: dispPath })}</div>
+          ${entry.note ? `<div class="journal-note"></div>` : ''}
+        `;
+        if (entry.note) {
+          item.querySelector('.journal-note').textContent = entry.note;
+        }
+        item.querySelector('.delete-entry').onclick = () => {
+          const updated = loadEntries();
+          updated.splice(idx, 1);
+          saveEntries(updated);
+        };
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById('saveEntryBtn').addEventListener('click', () => {
+      const target = lockedNode || hoveredNode;
+      if (!target) {
+        alert(t('som_alertSelectSave'));
+        return;
+      }
+      const lang = getLang();
+      const note = document.getElementById('noteInput').value.trim();
+      const before = beforeRange.value;
+      const after = afterRange.value;
+      const now = new Date();
+      const locale = lang === 'en' ? 'en-GB' : 'de-DE';
+      const dateStr = now.toLocaleDateString(locale, {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const pathStr = target.level === 3
+        ? `${target.kern} → ${target.unter}`
+        : target.kern;
+
+      const entries = loadEntries();
+      entries.unshift({
+        exerciseKey: target.name,
+        kernKey: target.kern,
+        unterKey: target.unter,
+        exercise: nodeName(target, lang),
+        path: pathStr,
+        color: target.color,
+        before,
+        after,
+        note,
+        date: dateStr
+      });
+      saveEntries(entries);
+      document.getElementById('noteInput').value = '';
+    });
+
+    document.getElementById('clearEntriesBtn').addEventListener('click', () => {
+      if (confirm(t('som_confirmClear'))) {
+        saveEntries([]);
+      }
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const lang = getLang();
+      const entries = loadEntries();
+      if (!entries.length) {
+        alert(t('som_alertNoExport'));
+        return;
+      }
+      const rows = [t('som_csvHeaders')];
+      entries.forEach(e => {
+        rows.push([
+          e.date,
+          formatEntryExercise(e, lang),
+          formatEntryPath(e, lang),
+          e.before,
+          e.after,
+          (e.note || '').replace(/"/g, '""')
+        ]);
+      });
+      const csv = rows.map(r => r.map(v => `"${v}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = t('som_csvFilename');
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function syncSomLanguage() {
+      applyI18nDOM('som_pageTitle');
+      updateBreadcrumbs();
+      renderWheel();
+      renderEntries();
+      if (searchQuery.trim()) {
+        renderSearchChips();
+      }
+      const active = hoveredNode || lockedNode;
+      if (active) {
+        updateInfoPanel(active);
+      } else {
+        resetInfoPanelToDefault();
+      }
+    }
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      toggleLanguage(() => {
+        syncSomLanguage();
+      });
+    });
+
+    syncSomLanguage();
+  </script>
+</body>
+</html>

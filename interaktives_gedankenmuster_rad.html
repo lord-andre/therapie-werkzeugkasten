@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kognitives Verzerrungs- & Gedankenmuster-Rad</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --wedge-stroke: #ffffff;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #818cf8;
+      --accent-hover: #6366f1;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      --wedge-stroke: #0b1120;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .badge {
+      font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem;
+      border-radius: 999px; background: var(--bg-subtle); color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+
+    .focus-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.55rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .focus-label {
+      font-size: 0.8rem; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em; margin-right: 0.35rem;
+    }
+
+    .focus-pill {
+      padding: 0.32rem 0.75rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-main);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .focus-pill:hover { border-color: var(--accent); }
+    .focus-pill.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    .search-box { position: relative; display: flex; align-items: center; }
+    .search-box input {
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+      padding: 0.42rem 1.9rem 0.42rem 0.8rem; border-radius: 0.5rem; font-size: 0.86rem;
+      width: 215px; outline: none; transition: border-color 0.2s, width 0.2s;
+    }
+    .search-box input:focus { border-color: var(--accent); width: 255px; }
+    .search-clear {
+      position: absolute; right: 0.5rem; background: none; border: none;
+      color: var(--text-muted); cursor: pointer; font-size: 1rem; display: none;
+    }
+    .search-clear.visible { display: block; }
+
+    .back-link {
+      text-decoration: none; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); padding: 0.42rem 0.75rem; border-radius: 0.5rem;
+      font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+    .back-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    select, button {
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+      padding: 0.42rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 500;
+      cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    select:hover, button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-hover); }
+
+    main {
+      flex: 1; display: grid; grid-template-columns: 1fr 395px; gap: 1.5rem;
+      padding: 1.25rem 1.5rem; max-width: 1640px; width: 100%; margin: 0 auto; align-items: start;
+    }
+    @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+
+    .wheel-stage {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
+      box-shadow: var(--shadow); padding: 1rem; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; position: relative; min-height: 730px;
+      min-width: 0; width: 100%;
+    }
+
+    .breadcrumb-bar {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 0.5rem; padding: 0.35rem 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border); margin-bottom: 0.5rem; font-size: 0.86rem;
+    }
+    .breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
+    .crumb {
+      padding: 0.2rem 0.55rem; border-radius: 0.4rem; background: var(--bg-subtle);
+      font-weight: 600; cursor: pointer;
+    }
+    .crumb:hover { opacity: 0.8; }
+    .crumb-sep { color: var(--text-muted); }
+
+    .svg-wrapper {
+      width: 100%; max-width: 760px; min-width: 280px; aspect-ratio: 1 / 1;
+      display: block; margin: 0 auto; position: relative;
+    }
+    svg#wheel { width: 100%; height: 100%; overflow: visible; user-select: none; }
+
+    .wedge-path { stroke: var(--wedge-stroke); transition: opacity 0.2s ease, filter 0.2s ease; cursor: pointer; }
+    .wedge-label { pointer-events: none; font-weight: 600; transition: opacity 0.2s ease; }
+    .dimmed { opacity: 0.18 !important; }
+    .search-match {
+      stroke: #0f172a !important; stroke-width: 2.8px !important;
+      filter: drop-shadow(0 0 5px rgba(99, 102, 241, 0.7));
+    }
+    body.dark-mode .search-match { stroke: #ffffff !important; }
+    .center-btn { cursor: pointer; }
+    .center-btn:hover circle { stroke: var(--accent); stroke-width: 2.5px; }
+
+    .sidebar { display: flex; flex-direction: column; gap: 1.1rem; }
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
+      padding: 1.2rem; box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); margin-bottom: 0.8rem; display: flex;
+      align-items: center; justify-content: space-between;
+    }
+
+    .selection-display { display: flex; flex-direction: column; gap: 0.55rem; }
+    .path-pill { display: flex; align-items: center; gap: 0.5rem; font-size: 0.83rem; color: var(--text-muted); }
+    .color-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .selected-title { font-size: 1.38rem; font-weight: 700; line-height: 1.22; }
+
+    .focus-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.15rem; }
+    .focus-tag {
+      font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 0.35rem;
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+    }
+
+    .instruction-box {
+      margin-top: 0.25rem; padding: 0.75rem 0.85rem; border-radius: 0.6rem;
+      background: var(--bg-subtle); border-left: 3px solid var(--accent);
+      font-size: 0.9rem; line-height: 1.48; color: var(--text-main);
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.8rem; }
+    .form-group label {
+      font-size: 0.82rem; font-weight: 600; color: var(--text-muted);
+      display: flex; justify-content: space-between;
+    }
+    .tension-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.8rem; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    textarea {
+      width: 100%; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); border-radius: 0.5rem; padding: 0.6rem;
+      font-family: inherit; font-size: 0.86rem; resize: vertical; min-height: 68px; outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .journal-list {
+      display: flex; flex-direction: column; gap: 0.6rem; max-height: 260px;
+      overflow-y: auto; padding-right: 0.2rem;
+    }
+    .journal-item {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 0.6rem; padding: 0.65rem 0.8rem; font-size: 0.83rem;
+    }
+    .journal-item-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.25rem; gap: 0.5rem;
+    }
+    .journal-emotion { font-weight: 700; display: flex; align-items: center; gap: 0.4rem; }
+    .journal-meta { font-size: 0.74rem; color: var(--text-muted); }
+    .journal-note { color: var(--text-main); line-height: 1.38; margin-top: 0.25rem; white-space: pre-wrap; }
+    .delete-entry { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.3rem; font-size: 0.85rem; }
+    .delete-entry:hover { color: #ef4444; }
+    .empty-state { font-size: 0.84rem; color: var(--text-muted); text-align: center; padding: 0.85rem 0.5rem; }
+    .search-results { margin-top: 0.4rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .search-chip {
+      font-size: 0.77rem; padding: 0.22rem 0.55rem; border-radius: 999px;
+      background: var(--bg-subtle); border: 1px solid var(--border); cursor: pointer;
+    }
+    .search-chip:hover { border-color: var(--accent); }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
+      <h1>Kognitives Verzerrungs- & Gedankenmuster-Rad</h1>
+      <span class="badge">7 Denkfallen-Familien · 28 Muster · 84 Gedankenfallen</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Denkmuster oder Gegenfrage suchen..." autocomplete="off" />
+        <button class="search-clear" id="searchClear" title="Suche löschen">✕</button>
+      </div>
+
+      <select id="paletteSelect" title="Farbschema wählen">
+        <option value="vibrant">Farben: Lebendig</option>
+        <option value="calm">Farben: Sanft & Harmonisch</option>
+        <option value="mono">Farben: Druckfreundlich (Grau)</option>
+      </select>
+
+      <button id="randomBtn" title="Zufälligen Impuls auswählen">🎲 Realitäts-Check Impuls</button>
+      <button id="resetZoomBtn" title="Gesamtansicht wiederherstellen">⟲ Gesamtansicht</button>
+      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+    </div>
+  </header>
+
+  <div class="focus-bar">
+    <span class="focus-label">Themenfokus:</span>
+    <button class="focus-pill active" data-focus="ALL">Alle Muster (84)</button>
+    <button class="focus-pill" data-focus="Selbstbild">🪞 Selbstbild & Wert</button>
+    <button class="focus-pill" data-focus="Beziehung">💬 Beziehung & Deutung</button>
+    <button class="focus-pill" data-focus="Zukunft">🔮 Zukunft & Sorge</button>
+    <button class="focus-pill" data-focus="Leistung">⚙️ Leistung & Anspruch</button>
+  </div>
+
+  <main>
+    <section class="wheel-stage">
+      <div class="breadcrumb-bar">
+        <div class="breadcrumbs" id="breadcrumbs">
+          <span class="crumb">Alle Gedankenmuster</span>
+        </div>
+        <span style="font-size: 0.79rem; color: var(--text-muted);">Klick auf Segment zum Zoomen · Klick ins Zentrum zum Zurücksetzen</span>
+      </div>
+
+      <div class="svg-wrapper">
+        <svg id="wheel" viewBox="-425 -425 850 850" width="850" height="850" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>
+          <span>Gedankenfalle & Gegenfrage</span>
+          <span id="ringLevelBadge" class="badge">Übersicht</span>
+        </h2>
+        <div class="selection-display">
+          <div class="path-pill">
+            <span class="color-dot" id="selColorDot" style="background: #6366f1;"></span>
+            <span id="selPath">Fahre über das Rad oder wähle oben einen Fokus</span>
+          </div>
+          <div class="selected-title" id="selTitle">Welcher Gedanke macht dir gerade Druck?</div>
+          <div class="focus-tags" id="focusTags"></div>
+          <div class="instruction-box" id="selDesc">Gedanken sind Hypothesen, keine Tatsachen. Wähle ein Muster aus, um die <strong>typische Denkfalle und eine hilfreiche Realitäts-Gegenfrage</strong> anzuzeigen.</div>
+          <div class="search-results" id="searchResults"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Gedanken-Check (KVT)</span>
+          <span style="font-size: 0.72rem; font-weight: 400; text-transform: none;">Glaubwürdigkeit vorher / nachher</span>
+        </h2>
+
+        <div class="tension-grid">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="slider1Range">
+              <span>Glaube daran (vorher)</span>
+              <span id="slider1Val">8 / 10</span>
+            </label>
+            <input type="range" id="slider1Range" min="0" max="10" value="8" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="slider2Range">
+              <span>Nach Realitäts-Check</span>
+              <span id="slider2Val">3 / 10</span>
+            </label>
+            <input type="range" id="slider2Range" min="0" max="10" value="3" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="noteInput">Mein ausgewogener Alternativgedanke</label>
+          <textarea id="noteInput" placeholder="z. B. ‚Nur weil noch keine Antwort kam, heißt das nicht Ablehnung – vielleicht ist gerade viel los.‘"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" id="saveEntryBtn" style="flex: 1; justify-content: center;">✓ Gedanken-Check speichern</button>
+          <button id="copyTextBtn" title="Inhalt in Zwischenablage kopieren">📋 Kopieren</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Gedankenprotokoll (<span id="entryCount">0</span>)</span>
+          <div style="display: flex; gap: 0.35rem;">
+            <button id="exportCsvBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Als CSV exportieren">CSV</button>
+            <button id="clearEntriesBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Verlauf löschen">Leeren</button>
+          </div>
+        </h2>
+        <div class="journal-list" id="journalList">
+          <div class="empty-state">Noch keine Einträge gespeichert.</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const WHEEL_DATA = [{"name": "Schwarz-Weiß & Absolut", "children": [{"name": "Alles-oder-Nichts-Denken", "children": [{"name": "Perfekt oder wertlos", "focus": ["Selbstbild", "Leistung"], "desc": "Entweder etwas gelingt zu 100 % fehlerfrei oder es gilt als komplettes Scheitern. Gegenfrage: Was liegt zwischen 0 % und 100 % – wie sähe ein solides ‚Gut genug‘ aus?"}, {"name": "Ganz oder gar nicht", "focus": ["Leistung"], "desc": "Eine kleine Abweichung vom Plan führt dazu, alles hinzuschmeißen. Gegenfrage: Wenn ein Schritt stolpert, warum nicht beim nächsten einfach weitermachen?"}, {"name": "Freund oder Feind", "focus": ["Beziehung"], "desc": "Menschen werden nach einer Enttäuschung komplett abgewertet. Gegenfrage: Kann ein Mensch sowohl anstrengende als auch wertvolle Seiten haben?"}]}, {"name": "Imperative (Muss-Denken)", "children": [{"name": "Ich muss immer funktionieren", "focus": ["Selbstbild", "Leistung"], "desc": "Starrer innerer Zwang ohne Raum für Müdigkeit, Grenzen oder Lernen. Gegenfrage: Was passiert real, wenn ich aus ‚Ich muss‘ ein ‚Ich wünsche mir‘ mache?"}, {"name": "Andere müssen mich verstehen", "focus": ["Beziehung"], "desc": "Erwartung, dass das Umfeld Wünsche errät und sofort erfüllt. Gegenfrage: Habe ich mein Bedürfnis überhaupt klar und ruhig ausgesprochen?"}, {"name": "Das darf nicht passieren", "focus": ["Zukunft", "Leistung"], "desc": "Widerstand gegen unvermeidbare Rückschläge oder Ungewissheit. Gegenfrage: Es ist passiert – was ist jetzt der klügste Umgang damit?"}]}, {"name": "Übergeneralisierung", "children": [{"name": "Immer / Nie-Schlussfolgerung", "focus": ["Selbstbild", "Beziehung"], "desc": "Aus einem einzelnen Vorfall wird ein ewiges Gesetz gemacht (‚Mir passiert das immer‘). Gegenfrage: Wann gab es konkret eine Ausnahme von diesem ‚Immer‘?"}, {"name": "Ein Fehler = Alles kaputt", "focus": ["Leistung"], "desc": "Ein einzelner Patzer überschattet alle gelungenen Teile. Gegenfrage: Welcher Anteil der Sache ist tatsächlich schiefgegangen – und welcher lief gut?"}, {"name": "Schubladendenken", "focus": ["Beziehung"], "desc": "Nach einer Beobachtung wird sofort ein unveränderliches Urteil gefällt. Gegenfrage: Könnte das Verhalten des anderen heute eine einmalige Ausnahme gewesen sein?"}]}, {"name": "Etikettierung", "children": [{"name": "‚Ich bin ein Versager‘", "focus": ["Selbstbild"], "desc": "Statt eines konkreten Verhaltens wird die gesamte eigene Person abgewertet. Gegenfrage: Was genau hat nicht geklappt – ohne ein Etikett auf mich als Mensch zu kleben?"}, {"name": "‚Ich bin zu schwach / kaputt‘", "focus": ["Selbstbild"], "desc": "Erschöpfung oder Verletzlichkeit wird als dauerhafter Charakterdefekt gedeutet. Gegenfrage: Würde ich einen erschöpften Freund jemals so bezeichnen?"}, {"name": "Pauschalurteil über andere", "focus": ["Beziehung"], "desc": "Ganze Personengruppen oder Einzelne mit einem Stempel versehen (‚typisch...‘). Gegenfrage: Welche konkreten Tatsachen sehe ich jenseits des Stempels?"}]}]}, {"name": "Katastrophisieren & Zukunft", "children": [{"name": "Worst-Case-Szenario", "children": [{"name": "Vom Funken zum Flächenbrand", "focus": ["Zukunft"], "desc": "Ein kleines Problem wird gedanklich zur unaufhaltsamen Katastrophe ausgebaut. Gegenfrage: Was ist der schlimmste, der beste und der realistischste Ausgang?"}, {"name": "‚Das überstehe ich nicht‘", "focus": ["Zukunft", "Selbstbild"], "desc": "Eigene Bewältigungsfähigkeit in der Zukunft wird massiv unterschätzt. Gegenfrage: Welche Hilfe und Fähigkeiten hätte ich selbst im Worst Case zur Verfügung?"}, {"name": "Körpersignal = Gefahrendrama", "focus": ["Zukunft"], "desc": "Herzklopfen oder Schwindel wird sofort als drohender Zusammenbruch gedeutet. Gegenfrage: Könnte dies schlicht eine harmlose Stressreaktion meines Körpers sein?"}]}, {"name": "Wahrsagerei", "children": [{"name": "‚Es wird sicher schiefgehen‘", "focus": ["Zukunft", "Leistung"], "desc": "Negative Zukunftsprognosen werden wie bereits bewiesene Fakten behandelt. Gegenfrage: Welche Beweise sprechen für ein Gelingen – und welche dagegen?"}, {"name": "‚Es lohnt sich gar nicht erst‘", "focus": ["Zukunft", "Leistung"], "desc": "Vorweggenommene Enttäuschung verhindert jeden Versuch. Gegenfrage: Was kostet es mich, einen kleinen Testschritt zu wagen?"}, {"name": "Ewige Dauer-Prognose", "focus": ["Zukunft"], "desc": "Gegenwärtiger Schmerz oder Stress wird als endloser Dauerzustand projiziert. Gegenfrage: Hat sich mein Befinden in der Vergangenheit nicht immer wieder verändert?"}]}, {"name": "Kontroll- & Sicherheitsfalle", "children": [{"name": "100 % Sicherheit verlangen", "focus": ["Zukunft"], "desc": "Handeln wird blockiert, bis jedes Restrisiko ausgeschlossen ist. Gegenfrage: Wie viel Sicherheit ist im echten Leben realistisch – und reicht 70 % zum Starten?"}, {"name": "Endloses ‚Was-wäre-wenn‘", "focus": ["Zukunft"], "desc": "Grübeln über hypothetische Probleme, die noch gar nicht eingetreten sind. Gegenfrage: Ist das ein aktuelles Problem zum Lösen oder eine reine Gedankenschleife?"}, {"name": "Vorsorgliche Resignation", "focus": ["Zukunft", "Selbstbild"], "desc": "Sich innerlich schon verabschieden, um nicht verletzt zu werden. Gegenfrage: Schützt mich dieser Gedanke wirklich – oder nimmt er mir gerade jede Chance?"}]}, {"name": "Vergrößern & Verkleinern", "children": [{"name": "Fehler unter dem Mikroskop", "focus": ["Leistung", "Selbstbild"], "desc": "Eigene Missgeschicke werden riesengroß aufgeblasen. Gegenfrage: Wie wichtig wird dieser Fehler in einer Woche oder einem Monat noch sein?"}, {"name": "Eigene Erfolge kleinreden", "focus": ["Selbstbild", "Leistung"], "desc": "Eigene Leistungen werden als ‚Zufall‘ oder ‚nichts Besonderes‘ abgetan. Gegenfrage: Was musste ich konkret tun und können, damit das gelungen ist?"}, {"name": "Stärken anderer überhöhen", "focus": ["Selbstbild"], "desc": "Andere wirken mühelos überlegen, während man bei sich nur die Mühe sieht. Gegenfrage: Vergleiche ich gerade meine Innensicht mit der glatten Fassade anderer?"}]}]}, {"name": "Gedankenlesen & Beziehung", "children": [{"name": "Gedankenlesen", "children": [{"name": "‚Die denken schlecht über mich‘", "focus": ["Beziehung", "Selbstbild"], "desc": "Ohne Rückmeldung wird negative Ablehnung beim Gegenüber unterstellt. Gegenfrage: Woher weiß ich das sicher – habe ich nachgefragt oder rate ich?"}, {"name": "Stille = Ablehnung", "focus": ["Beziehung"], "desc": "Eine späte Antwort oder ein ernster Blick wird sofort auf sich bezogen. Gegenfrage: Welche drei anderen Gründe könnte das Schweigen haben (Müdigkeit, Stress, Ablenkung)?"}, {"name": "‚Man sieht mir meine Unsicherheit an‘", "focus": ["Beziehung", "Selbstbild"], "desc": "Überschätzung, wie sehr andere auf kleine innere Regungen achten (Spotlight-Effekt). Gegenfrage: Wie sehr sind andere meist mit sich selbst beschäftigt?"}]}, {"name": "Personalisierung", "children": [{"name": "Alles auf sich beziehen", "focus": ["Beziehung"], "desc": "Schlechte Laune anderer wird automatisch als eigene Schuld gedeutet. Gegenfrage: Was hat die Stimmung der anderen Person vielleicht mit ihrem eigenen Tag zu tun?"}, {"name": "Überverantwortung übernehmen", "focus": ["Beziehung", "Selbstbild"], "desc": "Sich für die Gefühle und Probleme erwachsener Mitmenschen zuständig fühlen. Gegenfrage: Welcher Teil gehört wirklich zu mir – und welcher zum anderen?"}, {"name": "Vergleichs-Falle", "focus": ["Selbstbild", "Beziehung"], "desc": "Jede Situation wird als Wettbewerb um Wertigkeit gelesen. Gegenfrage: Was brauche ich selbst, unabhängig davon, wo andere stehen?"}]}, {"name": "Schuld-Zuweisung", "children": [{"name": "Selbstbeschuldigung für alles", "focus": ["Selbstbild"], "desc": "Komplexe Situationen werden einseitig als eigenes Versagen verbucht. Gegenfrage: Welche äußeren Faktoren und Beteiligten spielten hier ebenfalls eine Rolle?"}, {"name": "Reine Außen-Schuld", "focus": ["Beziehung"], "desc": "Verantwortung komplett abgeben führt in Ohnmacht und Dauerärger. Gegenfrage: Unabhängig davon, wer schuld ist – was liegt jetzt in meinem Einflussbereich?"}, {"name": "Nachträgliche Besserwisserei", "focus": ["Selbstbild", "Leistung"], "desc": "Sich mit heutigem Wissen für damalige Entscheidungen verurteilen. Gegenfrage: Welche Informationen hatte ich damals wirklich zur Verfügung?"}]}, {"name": "Harmonie- & Konfliktfalle", "children": [{"name": "‚Ein Nein zerstört die Beziehung‘", "focus": ["Beziehung"], "desc": "Angst, dass ehrliche Grenzen sofort zu Verlassenwerden führen. Gegenfrage: Wie tragfähig ist eine Beziehung, in der ich niemals Nein sagen darf?"}, {"name": "Konflikt = Katastrophe", "focus": ["Beziehung", "Zukunft"], "desc": "Meinungsverschiedenheiten werden als unheilbarer Bruch erlebt. Gegenfrage: Wann hat ein offenes Gespräch schon einmal zu mehr Klarheit geführt?"}, {"name": "‚Ich darf niemandem zur Last fallen‘", "focus": ["Beziehung", "Selbstbild"], "desc": "Hilfe annehmen wird als Schwäche oder Zumutung bewertet. Gegenfrage: Wie fühle ich mich selbst, wenn ein Freund mich um Unterstützung bittet?"}]}]}, {"name": "Filter & Tunnelblick", "children": [{"name": "Mentaler Filter", "children": [{"name": "Nur das Haar in der Suppe sehen", "focus": ["Leistung", "Beziehung"], "desc": "Neun positive Rückmeldungen verblassen neben einer einzigen Kritik. Gegenfrage: Wenn ich das Gesamtbild anschaue – wie ist das echte Verhältnis von Gut und Schwierig?"}, {"name": "Problem-Lupe", "focus": ["Zukunft"], "desc": "Aufmerksamkeit klebt ausschließlich an ungelösten Baustellen. Gegenfrage: Was funktioniert in meinem Leben gerade stabil und selbstverständlich?"}, {"name": "Fehler-Archiv", "focus": ["Selbstbild"], "desc": "Alte Peinlichkeiten und Fehler sind jederzeit abrufbar, Erfolge werden gelöscht. Gegenfrage: Welche drei gelungenen Momente gehören genauso in mein Archiv?"}]}, {"name": "Abwerten des Positiven", "children": [{"name": "‚Das zählt nicht‘", "focus": ["Selbstbild", "Leistung"], "desc": "Positive Erfahrungen werden wegdiskutiert (‚Das war ja leicht‘ / ‚Nur Höflichkeit‘). Gegenfrage: Warum sollte ich Komplimente weniger ernst nehmen als Kritik?"}, {"name": "‚Jeder andere hätte das auch gekonnt‘", "focus": ["Selbstbild"], "desc": "Eigene Anstrengung wird entwertet, sobald das Ziel erreicht ist. Gegenfrage: Hätte ich es vor zwei Jahren schon genauso hinbekommen?"}, {"name": "Misstrauen gegen gute Phasen", "focus": ["Zukunft"], "desc": "Ruhe oder Freude wird nicht genossen aus Angst vor dem nächsten Einbruch. Gegenfrage: Darf ein guter Moment heute einfach ein guter Moment sein?"}]}, {"name": "Selektive Erinnerung", "children": [{"name": "Stimmungskongruentes Erinnern", "focus": ["Selbstbild"], "desc": "In gedrückter Stimmung fallen einem nur traurige oder frustrierende Erlebnisse ein. Gegenfrage: Welche Erinnerungen tauchen auf, wenn ich mein Erfolgs-Logbuch öffne?"}, {"name": "Rosarote / düstere Rückschau", "focus": ["Zukunft", "Beziehung"], "desc": "Vergangenheit wird entweder idealisiert oder komplett geschwärzt. Gegenfrage: Was war damals tatsächlich hilfreich – und was war auch damals schon schwer?"}, {"name": "Ausblenden eigener Ressourcen", "focus": ["Selbstbild"], "desc": "In akuter Anspannung wirken alle bisherigen Skills wie vergessen. Gegenfrage: Was hat mir in ähnlichen Situationen schon einmal geholfen?"}]}, {"name": "Tunnelblick unter Stress", "children": [{"name": "Entweder Option A oder B", "focus": ["Zukunft", "Leistung"], "desc": "Künstliche Einengung auf zwei unbefriedigende Alternativen. Gegenfrage: Was wäre eine kreative Option C, D oder E?"}, {"name": "Sofort-Lösungs-Zwang", "focus": ["Leistung"], "desc": "Das Gefühl, alles müsse in genau dieser Minute geklärt werden. Gegenfrage: Muss das heute Abend gelöst werden – oder darf es bis morgen ruhen?"}, {"name": "Reiz-Überfokussierung", "focus": ["Zukunft"], "desc": "Ein einzelnes Symptom oder Detail besetzt 100 % der Aufmerksamkeit. Gegenfrage: Was passiert, wenn ich meinen Blick bewusst weite und den ganzen Raum wahrnehme?"}]}]}, {"name": "Gefühl als Beweis", "children": [{"name": "Emotionale Beweisführung", "children": [{"name": "‚Ich fühle mich schuldig, also bin ich schuld‘", "focus": ["Selbstbild", "Beziehung"], "desc": "Ein starkes Gefühl wird mit objektiver Wahrheit verwechselt. Gegenfrage: Welche harten Fakten sprechen für meine Schuld – jenseits des bloßen Gefühls?"}, {"name": "‚Ich habe Angst, also droht Gefahr‘", "focus": ["Zukunft"], "desc": "Körperlicher Alarm wird als Beleg für reale Bedrohung gewertet. Gegenfrage: Bin ich gerade in echter Gefahr – oder habe ich nur ein unangenehmes Angstgefühl?"}, {"name": "‚Ich fühle mich wertlos, also bin ich es‘", "focus": ["Selbstbild"], "desc": "Erschöpfung oder Traurigkeit wird als Beweis für mangelnden Wert gelesen. Gegenfrage: Ändert ein vorübergehendes Tief meinen Wert als Mensch?"}]}, {"name": "Impuls-Gleichsetzung", "children": [{"name": "Gedanke = Absicht / Tat", "focus": ["Selbstbild"], "desc": "Ein unangenehmer Blitzgedanke wird moralisch wie eine echte Handlung bewertet. Gegenfrage: Gedanken sind wie Wolken – muss ich jeden Gedanken ernst nehmen?"}, {"name": "Wut = Handlungszwang", "focus": ["Beziehung"], "desc": "Das Gefühl, im Ärger sofort zurückschlagen oder alles klären zu müssen. Gegenfrage: Wie reagiere ich auf diese Nachricht, wenn ich erst einmal 20 Minuten durchatme?"}, {"name": "Unlust = Unmöglichkeit", "focus": ["Leistung"], "desc": "‚Ich fühle mich nicht danach‘ wird gleichgesetzt mit ‚Ich kann es nicht‘. Gegenfrage: Kann ich 5 Minuten anfangen, auch ohne vorherige Motivation?"}]}, {"name": "Scham- & Wert-Spirale", "children": [{"name": "Verstecken aus Scham", "focus": ["Beziehung", "Selbstbild"], "desc": "Der Impuls, sich zurückzuziehen, weil man sich unzulänglich fühlt. Gegenfrage: Was würde passieren, wenn ich mich einem vertrauten Menschen ehrlich zeige?"}, {"name": "Selbstabwertung nach Gefühl", "focus": ["Selbstbild"], "desc": "Sich dafür verurteilen, dass man traurig, wütend oder ängstlich ist. Gegenfrage: Darf dieses Gefühl als menschliche Reaktion gerade da sein?"}, {"name": "Vergleich von Gefühlen", "focus": ["Selbstbild"], "desc": "‚Anderen geht es viel schlechter, ich darf nicht klagen.‘ Gegenfrage: Macht der Schmerz anderer meinen eigenen Schmerz unwirklich?"}]}, {"name": "Überwältigungs-Logik", "children": [{"name": "‚Es hört nie mehr auf‘", "focus": ["Zukunft"], "desc": "Auf dem Gipfel einer Gefühlswelle wirkt das Gefühl endlos. Gegenfrage: Wie lange dauert eine akute emotionale Welle normalerweise, wenn ich sie nicht füttere?"}, {"name": "‚Ich verliere die Kontrolle‘", "focus": ["Zukunft"], "desc": "Intensive innere Erregung wird mit Kontrollverlust verwechselt. Gegenfrage: Habe ich trotz starker Gefühle nicht schon oft sicher gehandelt?"}, {"name": "Alles-fühlt-sich-schwer-an", "focus": ["Leistung"], "desc": "Körperliche Müdigkeit färbt die Bewertung aller Aufgaben dunkel. Gegenfrage: Wie sieht diese Aufgabe nach einer Nacht Schlaf oder einer Pause aus?"}]}]}, {"name": "Leistung & Selbstwert", "children": [{"name": "Leistungs-Bedingung", "children": [{"name": "Wert = Produktivität", "focus": ["Selbstbild", "Leistung"], "desc": "Das Gefühl, nur dann liebenswert oder berechtigt zu sein, wenn man viel leistet. Gegenfrage: Hat ein Mensch im Urlaub oder bei Krankheit weniger Wert?"}, {"name": "Pause = Faulheit", "focus": ["Leistung", "Selbstbild"], "desc": "Erholung wird mit schlechtem Gewissen belegt statt als Regeneration gesehen. Gegenfrage: Wie weit fährt ein Auto ohne Tanken und Wartung?"}, {"name": "Immer mehr leisten müssen", "focus": ["Leistung"], "desc": "Die Messlatte wird nach jedem Erfolg sofort höher gehängt. Gegenfrage: Wann habe ich mir zuletzt erlaubt, mit dem Erreichten zufrieden zu sein?"}]}, {"name": "Hochstapler-Gefühl", "children": [{"name": "‚Bald merken alle, dass ich nichts kann‘", "focus": ["Selbstbild", "Leistung"], "desc": "Kompetenz wird als Tarnung erlebt (Impostor-Phänomen). Gegenfrage: Welche konkreten Erfahrungen und Fähigkeiten belegen meine Kompetenz?"}, {"name": "Hilfe fragen = Inkompetenz", "focus": ["Leistung", "Beziehung"], "desc": "Sich nicht trauen, nachzufragen, aus Angst, dumm zu wirken. Gegenfrage: Wirkt jemand, der gezielt nachfragt, nicht eher souverän und gründlich?"}, {"name": "Lob abwehren", "focus": ["Selbstbild"], "desc": "Anerkennung wird sofort relativiert (‚War ja kein Aufwand‘). Gegenfrage: Wie fühlt es sich an, einfach nur ‚Danke, das freut mich‘ zu sagen?"}]}, {"name": "Perfektionismus-Falle", "children": [{"name": "Aufschieben aus Perfektionsdruck", "focus": ["Leistung"], "desc": "Gar nicht erst anfangen, weil das Ergebnis nicht sofort makellos wäre. Gegenfrage: Wie sieht ein bewusst unperfekter erster Entwurf aus?"}, {"name": "Endloses Nachbessern", "focus": ["Leistung"], "desc": "Unverhältnismäßig viel Energie für die letzten 2 % Detailgrad. Gegenfrage: Steht der zusätzliche Aufwand noch in einem gesunden Verhältnis zum Nutzen?"}, {"name": "Null-Fehler-Toleranz", "focus": ["Selbstbild", "Leistung"], "desc": "Fehler werden nicht als Lerninfo, sondern als Schande bewertet. Gegenfrage: Was genau kann ich aus diesem Fehler für das nächste Mal lernen?"}]}, {"name": "Selbstkritiker-Diktat", "children": [{"name": "Harter innerer Antreiber", "focus": ["Selbstbild", "Leistung"], "desc": "Ständige innere Stimme, die antreibt, hetzt und kritisiert. Gegenfrage: Hat mich harsche Selbstkritik langfristig jemals wirklich entspannter oder besser gemacht?"}, {"name": "Doppelter Standard", "focus": ["Selbstbild", "Beziehung"], "desc": "Für sich selbst gelten viel strengere Regeln als für alle anderen Menschen. Gegenfrage: Warum gestehe ich anderen Menschlichkeit zu, mir selbst aber nicht?"}, {"name": "Vergangenheits-Grübeln", "focus": ["Selbstbild"], "desc": "Immer wieder durchspielen, was man hätte besser sagen oder tun sollen. Gegenfrage: Was brauche ich jetzt im Hier und Jetzt, um dieses Kapitel abzuschließen?"}]}]}, {"name": "Grübeln & Regret", "children": [{"name": "Hätte-ich-doch-Schleife", "children": [{"name": "Endloses Rückspulen", "focus": ["Selbstbild", "Beziehung"], "desc": "Vergangene Gespräche werden wie ein Film immer wieder nachgespielt. Gegenfrage: Ändert ein weiterer Durchlauf im Kopf irgendetwas am vergangenen Gespräch?"}, {"name": "Idealisierte Alternative", "focus": ["Zukunft", "Selbstbild"], "desc": "Die nicht gewählte Option wird als garantiert perfekt ausgemalt. Gegenfrage: Welche Nachteile hätte der andere Weg wahrscheinlich auch gehabt?"}, {"name": "Verpasste-Chancen-Trauer", "focus": ["Zukunft"], "desc": "Blick klebt an dem, was vorbei ist, statt auf heutigen Möglichkeiten. Gegenfrage: Welche Tür steht mir genau heute noch offen?"}]}, {"name": "Warum-Grübeln", "children": [{"name": "‚Warum passiert mir das?‘", "focus": ["Zukunft", "Selbstbild"], "desc": "Abstrakte Warum-Fragen ohne Antwort vertiefen Hilflosigkeit. Gegenfrage: Wie lautet die konstruktive ‚Wie‘- oder ‚Was-jetzt‘-Frage dazu?"}, {"name": "Sinnlosigkeits-Schleife", "focus": ["Zukunft"], "desc": "Grübeln darüber, ob überhaupt irgendetwas Sinn ergibt. Gegenfrage: Was ist eine kleine, konkrete Handlung, die heute für mich stimmig ist?"}, {"name": "Ursachen-Endlossuche", "focus": ["Selbstbild"], "desc": "Handeln wird vertagt, bis jedes psychologische Detail restlos analysiert ist. Gegenfrage: Welches kleine Experiment bringt mir mehr Erkenntnis als weiteres Nachdenken?"}]}, {"name": "Kognitive Überlastung", "children": [{"name": "Grübeln als Schein-Kontrolle", "focus": ["Zukunft"], "desc": "Das Gefühl, man müsse weitergrübeln, um vorbereitet zu sein. Gegenfrage: Hat mir das Grübeln in den letzten 20 Minuten eine neue Lösung gebracht?"}, {"name": "Nacht-Karussell", "focus": ["Zukunft", "Leistung"], "desc": "Schwere Probleme im Bett wälzen, wenn der präfrontale Kortex müde ist. Gegenfrage: Kann ich den Gedanken auf einen Zettel parken und morgen um 10 Uhr prüfen?"}, {"name": "Informations-Overload", "focus": ["Leistung"], "desc": "Endloses Recherchieren und Vergleichen aus Angst vor Fehlentscheidungen. Gegenfrage: Welche 3 Kriterien reichen für eine gute Entscheidung völlig aus?"}]}, {"name": "Gerechtigkeits-Falle", "children": [{"name": "‚Das ist nicht fair!‘", "focus": ["Beziehung", "Zukunft"], "desc": "Verharren im inneren Protest darüber, dass das Leben nicht fair verläuft. Gegenfrage: Ich darf es unfair finden – und wie schütze ich jetzt trotzdem meine Energie?"}, {"name": "Aufrechnung in Beziehungen", "focus": ["Beziehung"], "desc": "Inneres Punktekonto führen, wer mehr gegeben oder gelitten hat. Gegenfrage: Was wünsche ich mir konkret vom anderen, statt innerlich Punkte zu zählen?"}, {"name": "Groll festhalten", "focus": ["Beziehung"], "desc": "Alte Kränkungen warmhalten in der Hoffnung auf nachträgliche Genugtuung. Gegenfrage: Wem schadet dieser Groll im Moment am meisten?"}]}]}];
+
+    const PALETTES = {"vibrant": {"Schwarz-Weiß & Absolut": "#6366F1", "Katastrophisieren & Zukunft": "#EF4444", "Gedankenlesen & Beziehung": "#EC4899", "Filter & Tunnelblick": "#0EA5E9", "Gefühl als Beweis": "#8B5CF6", "Leistung & Selbstwert": "#F59E0B", "Grübeln & Regret": "#10B981"}, "calm": {"Schwarz-Weiß & Absolut": "#818CF8", "Katastrophisieren & Zukunft": "#F87171", "Gedankenlesen & Beziehung": "#F472B6", "Filter & Tunnelblick": "#38BDF8", "Gefühl als Beweis": "#A78BFA", "Leistung & Selbstwert": "#FBBF24", "Grübeln & Regret": "#34D399"}, "mono": {"Schwarz-Weiß & Absolut": "#52525B", "Katastrophisieren & Zukunft": "#3F3F46", "Gedankenlesen & Beziehung": "#71717A", "Filter & Tunnelblick": "#52525B", "Gefühl als Beweis": "#3F3F46", "Leistung & Selbstwert": "#71717A", "Grübeln & Regret": "#52525B"}};
+
+    let currentPalette = 'vibrant';
+    let activeFocus = 'ALL';
+    let zoomFilter = null;
+    let lockedNode = null;
+    let hoveredNode = null;
+    let searchQuery = '';
+    const allNodes = [];
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function mixWithWhite(hex, amount) {
+      const { r, g, b } = hexToRgb(hex);
+      const nr = Math.round(r + (255 - r) * amount);
+      const ng = Math.round(g + (255 - g) * amount);
+      const nb = Math.round(b + (255 - b) * amount);
+      return `rgb(${nr}, ${ng}, ${nb})`;
+    }
+
+    function getContrastColor(rgbOrHex) {
+      let r, g, b;
+      if (rgbOrHex.startsWith('#')) {
+        ({ r, g, b } = hexToRgb(rgbOrHex));
+      } else {
+        const m = rgbOrHex.match(/\d+/g);
+        [r, g, b] = m.map(Number);
+      }
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.62 ? '#0f172a' : '#ffffff';
+    }
+
+    function describeArc(rInner, rOuter, startDeg, endDeg) {
+      const span = endDeg - startDeg;
+      if (span >= 359.99) {
+        return [
+          `M 0 ${-rOuter}`, `A ${rOuter} ${rOuter} 0 1 1 0 ${rOuter}`, `A ${rOuter} ${rOuter} 0 1 1 0 ${-rOuter}`,
+          `M 0 ${-rInner}`, `A ${rInner} ${rInner} 0 1 0 0 ${rInner}`, `A ${rInner} ${rInner} 0 1 0 0 ${-rInner}`, 'Z'
+        ].join(' ');
+      }
+      const startRad = (startDeg * Math.PI) / 180;
+      const endRad = (endDeg * Math.PI) / 180;
+      const largeArc = span > 180 ? 1 : 0;
+
+      const x1 = rOuter * Math.cos(startRad), y1 = rOuter * Math.sin(startRad);
+      const x2 = rOuter * Math.cos(endRad),   y2 = rOuter * Math.sin(endRad);
+      const x3 = rInner * Math.cos(endRad),   y3 = rInner * Math.sin(endRad);
+      const x4 = rInner * Math.cos(startRad), y4 = rInner * Math.sin(startRad);
+
+      return [
+        `M ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+        `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+        `L ${x3.toFixed(2)} ${y3.toFixed(2)}`,
+        `A ${rInner} ${rInner} 0 ${largeArc} 0 ${x4.toFixed(2)} ${y4.toFixed(2)}`, 'Z'
+      ].join(' ');
+    }
+
+    function createSvgElement(tag, attrs) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function getFilteredTree() {
+      if (!zoomFilter) return WHEEL_DATA;
+      if (zoomFilter.level === 1) return WHEEL_DATA.filter(k => k.name === zoomFilter.kern);
+      if (zoomFilter.level === 2) {
+        return WHEEL_DATA.filter(k => k.name === zoomFilter.kern).map(k => ({
+          ...k,
+          children: k.children.filter(u => u.name === zoomFilter.unter)
+        }));
+      }
+      return WHEEL_DATA;
+    }
+
+    function splitSvgLabel(label, maxChars = 14) {
+      if (label.length <= maxChars) return [label];
+      const sepIdx = label.indexOf(' & ');
+      if (sepIdx > 0 && sepIdx < label.length - 3) {
+        return [label.slice(0, sepIdx), label.slice(sepIdx + 1)];
+      }
+      const words = label.split(' ');
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        const next = current ? `${current} ${word}` : word;
+        if (next.length > maxChars && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = next;
+        }
+      }
+      if (current) lines.push(current);
+      return lines.slice(0, 2);
+    }
+
+    function renderWheel() {
+      const svg = document.getElementById('wheel');
+      svg.innerHTML = '';
+      allNodes.length = 0;
+
+      const tree = getFilteredTree();
+      const totalLeaves = tree.reduce((sum, k) => sum + k.children.reduce((s, u) => s + u.children.length, 0), 0);
+      const anglePerLeaf = 360 / totalLeaves;
+      const r0 = 56, r1 = 158, r2 = 272, r3 = 412;
+
+      const palette = PALETTES[currentPalette];
+      let currentAngle = -90;
+
+      tree.forEach(kNode => {
+        const kLeaves = kNode.children.reduce((s, u) => s + u.children.length, 0);
+        const kSpan = kLeaves * anglePerLeaf;
+        const kStart = currentAngle, kEnd = currentAngle + kSpan;
+
+        const baseHex = palette[kNode.name] || '#6366f1';
+        const c1 = baseHex;
+        const c2 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.25 : 0.30);
+        const c3 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.50 : 0.55);
+
+        const kFocusSet = new Set();
+        kNode.children.forEach(u => u.children.forEach(f => f.focus.forEach(fc => kFocusSet.add(fc))));
+
+        drawSegment(svg, r0, r1, kStart, kEnd, c1, kNode.name, 12.2, {
+          level: 1, name: kNode.name, kern: kNode.name, unter: null, fein: null,
+          color: c1, count: kLeaves, focus: Array.from(kFocusSet),
+          desc: `Kernbereich „${kNode.name}“ mit ${kLeaves} zugeordneten Einträgen.`
+        });
+
+        let uAngle = kStart;
+        kNode.children.forEach(uNode => {
+          const uLeaves = uNode.children.length;
+          const uSpan = uLeaves * anglePerLeaf;
+          const uStart = uAngle, uEnd = uAngle + uSpan;
+
+          const uFocusSet = new Set();
+          uNode.children.forEach(f => f.focus.forEach(fc => uFocusSet.add(fc)));
+
+          drawSegment(svg, r1, r2, uStart, uEnd, c2, uNode.name, zoomFilter ? 13 : 10.2, {
+            level: 2, name: uNode.name, kern: kNode.name, unter: uNode.name, fein: null,
+            color: c2, count: uLeaves, focus: Array.from(uFocusSet),
+            desc: `Unterbereich „${uNode.name}“ (${kNode.name}) – enthält ${uLeaves} spezifische Punkte.`
+          });
+
+          let fAngle = uStart;
+          uNode.children.forEach(fNode => {
+            const fStart = fAngle, fEnd = fAngle + anglePerLeaf;
+            const fontSize = zoomFilter ? 12.5 : (fNode.name.length > 20 ? 8.1 : 9.1);
+            drawSegment(svg, r2, r3, fStart, fEnd, c3, fNode.name, fontSize, {
+              level: 3, name: fNode.name, kern: kNode.name, unter: uNode.name, fein: fNode.name,
+              color: c3, count: 1, focus: fNode.focus, desc: fNode.desc
+            });
+            fAngle = fEnd;
+          });
+
+          uAngle = uEnd;
+        });
+
+        currentAngle = kEnd;
+      });
+
+      const centerGroup = createSvgElement('g', { class: 'center-btn' });
+      const isDark = document.body.classList.contains('dark-mode');
+      const centerCircle = createSvgElement('circle', {
+        cx: 0, cy: 0, r: r0 - 3,
+        fill: isDark ? '#111827' : '#ffffff',
+        stroke: isDark ? '#334155' : '#cbd5e1',
+        'stroke-width': 1.5
+      });
+      const centerText1 = createSvgElement('text', {
+        x: 0, y: zoomFilter ? -4 : 4, 'text-anchor': 'middle',
+        fill: isDark ? '#f1f5f9' : '#0f172a', 'font-size': '9.5', 'font-weight': '700'
+      });
+      centerText1.textContent = zoomFilter ? '⟲ ZURÜCK' : 'DENK-RAD';
+
+      centerGroup.appendChild(centerCircle);
+      centerGroup.appendChild(centerText1);
+
+      if (zoomFilter) {
+        const centerText2 = createSvgElement('text', {
+          x: 0, y: 11, 'text-anchor': 'middle',
+          fill: isDark ? '#94a3b8' : '#64748b', 'font-size': '8.5'
+        });
+        centerText2.textContent = 'Alle zeigen';
+        centerGroup.appendChild(centerText2);
+      }
+
+      centerGroup.addEventListener('click', () => {
+        if (zoomFilter) {
+          zoomFilter = zoomFilter.level === 2 ? { level: 1, kern: zoomFilter.kern } : null;
+          updateBreadcrumbs();
+          renderWheel();
+        }
+      });
+
+      svg.appendChild(centerGroup);
+      applyHighlights();
+    }
+
+    function drawSegment(svg, rIn, rOut, startDeg, endDeg, fill, label, fontSize, info) {
+      const path = createSvgElement('path', {
+        d: describeArc(rIn, rOut, startDeg, endDeg),
+        fill: fill,
+        'stroke-width': info.level === 1 ? 2.2 : info.level === 2 ? 1.5 : 1.1,
+        class: 'wedge-path'
+      });
+
+      const midDeg = (startDeg + endDeg) / 2;
+      const midRad = (midDeg * Math.PI) / 180;
+      const rText = (rIn + rOut) / 2;
+      const tx = rText * Math.cos(midRad);
+      const ty = rText * Math.sin(midRad);
+
+      let norm = ((midDeg % 360) + 360) % 360;
+      let rot = norm > 90 && norm < 270 ? norm + 180 : norm;
+      if (endDeg - startDeg >= 359.99) rot = 0;
+
+      const textEl = createSvgElement('text', {
+        x: tx.toFixed(2), y: ty.toFixed(2),
+        fill: getContrastColor(fill), 'font-size': fontSize,
+        'text-anchor': 'middle', 'dominant-baseline': 'central',
+        transform: `rotate(${rot.toFixed(2)} ${tx.toFixed(2)} ${ty.toFixed(2)})`,
+        class: 'wedge-label'
+      });
+
+      const maxChars = info.level === 1 ? 12 : (info.level === 2 ? 15 : 18);
+      const lines = splitSvgLabel(label, maxChars);
+      const lineHeight = fontSize * 1.15;
+      const startDy = -((lines.length - 1) * lineHeight) / 2;
+
+      lines.forEach((line, idx) => {
+        const tspan = createSvgElement('tspan', {
+          x: tx.toFixed(2),
+          dy: idx === 0 ? startDy.toFixed(2) : lineHeight.toFixed(2)
+        });
+        tspan.textContent = line;
+        textEl.appendChild(tspan);
+      });
+
+      info.pathEl = path;
+      info.textEl = textEl;
+      allNodes.push(info);
+
+      path.addEventListener('mouseenter', () => {
+        hoveredNode = info;
+        updateInfoPanel(info);
+        applyHighlights();
+      });
+      path.addEventListener('mouseleave', () => {
+        hoveredNode = null;
+        if (lockedNode) updateInfoPanel(lockedNode);
+        applyHighlights();
+      });
+      path.addEventListener('touchstart', () => {
+        hoveredNode = info;
+        updateInfoPanel(info);
+      }, { passive: true });
+
+      path.addEventListener('click', () => {
+        lockedNode = info;
+        updateInfoPanel(info);
+        if (info.level === 1) {
+          zoomFilter = (zoomFilter && zoomFilter.level === 1 && zoomFilter.kern === info.kern) ? null : { level: 1, kern: info.kern };
+          updateBreadcrumbs();
+          renderWheel();
+        } else if (info.level === 2) {
+          zoomFilter = (zoomFilter && zoomFilter.level === 2 && zoomFilter.unter === info.unter) ? { level: 1, kern: info.kern } : { level: 2, kern: info.kern, unter: info.unter };
+          updateBreadcrumbs();
+          renderWheel();
+        } else {
+          applyHighlights();
+        }
+      });
+
+      svg.appendChild(path);
+      svg.appendChild(textEl);
+    }
+
+    function isRelated(target, active) {
+      if (!active) return true;
+      if (active.level === 1) return target.kern === active.kern;
+      if (active.level === 2) return (target.level === 1 && target.kern === active.kern) || (target.kern === active.kern && target.unter === active.unter);
+      if (active.level === 3) {
+        return (target.level === 1 && target.kern === active.kern) ||
+               (target.level === 2 && target.kern === active.kern && target.unter === active.unter) ||
+               (target.level === 3 && target.kern === active.kern && target.unter === active.unter && target.fein === active.fein);
+      }
+      return true;
+    }
+
+    function applyHighlights() {
+      const active = hoveredNode || lockedNode;
+      const q = searchQuery.trim().toLowerCase();
+
+      allNodes.forEach(node => {
+        const matchesFocus = activeFocus === 'ALL' || (node.focus && node.focus.includes(activeFocus));
+        const matchesSearch = q.length > 0 && (node.name.toLowerCase().includes(q) || (node.desc && node.desc.toLowerCase().includes(q)));
+
+        node.pathEl.classList.toggle('search-match', matchesSearch || (activeFocus !== 'ALL' && node.level === 3 && matchesFocus));
+
+        if (q.length > 0) {
+          node.pathEl.classList.toggle('dimmed', !matchesSearch);
+          node.textEl.classList.toggle('dimmed', !matchesSearch);
+        } else if (active) {
+          const rel = isRelated(node, active) && matchesFocus;
+          node.pathEl.classList.toggle('dimmed', !rel);
+          node.textEl.classList.toggle('dimmed', !rel);
+        } else if (activeFocus !== 'ALL') {
+          node.pathEl.classList.toggle('dimmed', !matchesFocus);
+          node.textEl.classList.toggle('dimmed', !matchesFocus);
+        } else {
+          node.pathEl.classList.remove('dimmed');
+          node.textEl.classList.remove('dimmed');
+        }
+      });
+    }
+
+    function updateInfoPanel(info) {
+      document.getElementById('selColorDot').style.background = info.color;
+      document.getElementById('selTitle').textContent = info.name;
+      document.getElementById('selDesc').textContent = info.desc;
+
+      const badgeEl = document.getElementById('ringLevelBadge');
+      const pathEl = document.getElementById('selPath');
+      if (info.level === 1) {
+        badgeEl.textContent = 'Denkfallen-Familie';
+        pathEl.textContent = info.kern;
+      } else if (info.level === 2) {
+        badgeEl.textContent = 'Gedankenmuster';
+        pathEl.textContent = `${info.kern} → ${info.unter}`;
+      } else {
+        badgeEl.textContent = 'Gedankenfalle';
+        pathEl.textContent = `${info.kern} → ${info.unter} → ${info.fein}`;
+      }
+
+      const tagsEl = document.getElementById('focusTags');
+      tagsEl.innerHTML = '';
+      (info.focus || []).forEach(f => {
+        const span = document.createElement('span');
+        span.className = 'focus-tag';
+        span.textContent = f;
+        tagsEl.appendChild(span);
+      });
+    }
+
+    function updateBreadcrumbs() {
+      const container = document.getElementById('breadcrumbs');
+      container.innerHTML = '';
+
+      const rootCrumb = document.createElement('span');
+      rootCrumb.className = 'crumb';
+      rootCrumb.textContent = 'Alle Gedankenmuster';
+      rootCrumb.onclick = () => { zoomFilter = null; updateBreadcrumbs(); renderWheel(); };
+      container.appendChild(rootCrumb);
+
+      if (zoomFilter && zoomFilter.kern) {
+        const sep = document.createElement('span'); sep.className = 'crumb-sep'; sep.textContent = '›';
+        container.appendChild(sep);
+        const kCrumb = document.createElement('span'); kCrumb.className = 'crumb'; kCrumb.textContent = zoomFilter.kern;
+        kCrumb.onclick = () => { zoomFilter = { level: 1, kern: zoomFilter.kern }; updateBreadcrumbs(); renderWheel(); };
+        container.appendChild(kCrumb);
+      }
+      if (zoomFilter && zoomFilter.unter) {
+        const sep2 = document.createElement('span'); sep2.className = 'crumb-sep'; sep2.textContent = '›';
+        container.appendChild(sep2);
+        const uCrumb = document.createElement('span'); uCrumb.className = 'crumb'; uCrumb.textContent = zoomFilter.unter;
+        container.appendChild(uCrumb);
+      }
+    }
+
+    document.querySelectorAll('.focus-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.focus-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFocus = btn.dataset.focus;
+        applyHighlights();
+      });
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    const searchResults = document.getElementById('searchResults');
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      searchClear.classList.toggle('visible', searchQuery.length > 0);
+      renderSearchChips();
+      applyHighlights();
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchQuery = ''; searchInput.value = '';
+      searchClear.classList.remove('visible'); searchResults.innerHTML = '';
+      applyHighlights();
+    });
+
+    function renderSearchChips() {
+      searchResults.innerHTML = '';
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return;
+      const matches = allNodes.filter(n => n.level === 3 && (n.name.toLowerCase().includes(q) || n.desc.toLowerCase().includes(q)));
+      matches.slice(0, 10).forEach(m => {
+        const chip = document.createElement('span');
+        chip.className = 'search-chip';
+        chip.textContent = `${m.name} (${m.kern})`;
+        chip.onclick = () => {
+          lockedNode = m; updateInfoPanel(m);
+          searchQuery = ''; searchInput.value = '';
+          searchClear.classList.remove('visible'); searchResults.innerHTML = '';
+          applyHighlights();
+        };
+        searchResults.appendChild(chip);
+      });
+    }
+
+    document.getElementById('randomBtn').addEventListener('click', () => {
+      const leaves = allNodes.filter(n => n.level === 3 && (activeFocus === 'ALL' || n.focus.includes(activeFocus)));
+      if (!leaves.length) return;
+      const pick = leaves[Math.floor(Math.random() * leaves.length)];
+      lockedNode = pick;
+      updateInfoPanel(pick);
+      applyHighlights();
+    });
+
+    document.getElementById('resetZoomBtn').addEventListener('click', () => {
+      zoomFilter = null; lockedNode = null; hoveredNode = null;
+      searchQuery = ''; searchInput.value = ''; searchClear.classList.remove('visible'); searchResults.innerHTML = '';
+      activeFocus = 'ALL';
+      document.querySelectorAll('.focus-pill').forEach(b => b.classList.toggle('active', b.dataset.focus === 'ALL'));
+      updateBreadcrumbs();
+      renderWheel();
+    });
+
+    document.getElementById('paletteSelect').addEventListener('change', (e) => {
+      currentPalette = e.target.value;
+      renderWheel();
+    });
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+      renderWheel();
+    });
+
+    const slider1Range = document.getElementById('slider1Range');
+    const slider2Range = document.getElementById('slider2Range');
+    slider1Range.addEventListener('input', () => {
+      document.getElementById('slider1Val').textContent = `${slider1Range.value} / 10`;
+    });
+    slider2Range.addEventListener('input', () => {
+      document.getElementById('slider2Val').textContent = `${slider2Range.value} / 10`;
+    });
+
+    document.getElementById('copyTextBtn').addEventListener('click', () => {
+      const current = lockedNode || hoveredNode;
+      if (!current) { alert('Bitte wähle zuerst ein Feld im Rad aus.'); return; }
+      const txt = `${current.name} (${current.kern} → ${current.unter || ''}): ${current.desc}`;
+      navigator.clipboard?.writeText(txt);
+      const btn = document.getElementById('copyTextBtn');
+      const old = btn.textContent;
+      btn.textContent = '✓ Kopiert';
+      setTimeout(() => (btn.textContent = old), 1400);
+    });
+
+    const STORAGE_KEY = 'gedankenmuster_log_v1';
+
+    function loadEntries() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+    function saveEntries(entries) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      renderEntries();
+    }
+
+    function renderEntries() {
+      const list = document.getElementById('journalList');
+      const entries = loadEntries();
+      document.getElementById('entryCount').textContent = entries.length;
+
+      if (!entries.length) {
+        list.innerHTML = '<div class="empty-state">Noch keine Einträge gespeichert.</div>';
+        return;
+      }
+
+      list.innerHTML = '';
+      entries.forEach((entry, idx) => {
+        const item = document.createElement('div');
+        item.className = 'journal-item';
+        item.innerHTML = `
+          <div class="journal-item-header">
+            <span class="journal-emotion">
+              <span class="color-dot" style="background:${entry.color}"></span>
+              ${entry.item}
+            </span>
+            <div style="display:flex;align-items:center;gap:0.35rem;">
+              <span class="journal-meta">${entry.date}</span>
+              <button class="delete-entry" title="Löschen" data-idx="${idx}">✕</button>
+            </div>
+          </div>
+          <div class="journal-meta">Glaube daran (vorher): ${entry.v1}/10 · Nach Realitäts-Check: ${entry.v2}/10</div>
+          ${entry.note ? `<div class="journal-note"></div>` : ''}
+        `;
+        if (entry.note) item.querySelector('.journal-note').textContent = entry.note;
+        item.querySelector('.delete-entry').onclick = () => {
+          const updated = loadEntries();
+          updated.splice(idx, 1);
+          saveEntries(updated);
+        };
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById('saveEntryBtn').addEventListener('click', () => {
+      const target = lockedNode || hoveredNode;
+      if (!target) { alert('Bitte klicke zuerst ein Segment im Rad an.'); return; }
+      const note = document.getElementById('noteInput').value.trim();
+      const dateStr = new Date().toLocaleDateString('de-DE', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+      const pathStr = target.level === 3 ? `${target.kern} → ${target.unter}` : target.kern;
+      const entries = loadEntries();
+      entries.unshift({
+        item: target.name, path: pathStr, color: target.color,
+        v1: slider1Range.value, v2: slider2Range.value,
+        note, date: dateStr
+      });
+      saveEntries(entries);
+      document.getElementById('noteInput').value = '';
+    });
+
+    document.getElementById('clearEntriesBtn').addEventListener('click', () => {
+      if (confirm('Alle gespeicherten Einträge wirklich löschen?')) saveEntries([]);
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const entries = loadEntries();
+      if (!entries.length) { alert('Keine Einträge zum Exportieren vorhanden.'); return; }
+      const rows = [['Datum', 'Eintrag', 'Bereich', 'Glaube daran (vorher)', 'Nach Realitäts-Check', 'Notiz']];
+      entries.forEach(e => {
+        rows.push([e.date, e.item, e.path, e.v1, e.v2, (e.note || '').replace(/"/g, '""')]);
+      });
+      const csv = rows.map(r => r.map(v => `"${v}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'gedankenmuster-protokoll.csv'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    renderWheel();
+    renderEntries();
+  </script>
+</body>
+</html>

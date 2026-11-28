@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Therapie-Werkzeugkasten – Übersicht</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .download-menu { position: relative; }
+    .download-menu summary {
+      list-style: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.48rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .download-menu summary::-webkit-details-marker { display: none; }
+    .download-menu summary:hover { border-color: var(--accent); }
+    .download-menu[open] summary { border-color: var(--accent); }
+    .download-panel {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 0;
+      z-index: 30;
+      width: min(340px, calc(100vw - 2rem));
+      padding: 1rem;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      box-shadow: var(--shadow);
+    }
+    .download-panel p { color: var(--text-muted); font-size: 0.84rem; line-height: 1.45; }
+    .download-list { list-style: none; margin-top: 0.65rem; }
+    .download-list li + li { margin-top: 0.35rem; }
+    .download-list a { display: block; padding: 0.5rem 0.65rem; border-radius: 0.4rem; color: var(--text-main); }
+    .download-list a:hover { background: var(--bg-subtle); }
+    :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+
+    footer {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .footer-links a { color: var(--text-main); }
+
+    .search-box input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.48rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.88rem;
+      width: 240px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.48rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .intro-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem 1.4rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .intro-box p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      max-width: 72ch;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill {
+      padding: 0.34rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .section-divider {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin: 0.5rem 0 0.15rem;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .section-divider span {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tool-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .tool-top {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .tool-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .tool-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .tool-category {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .tool-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .tool-desc {
+      font-size: 0.89rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .tool-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 0.35rem;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .tool-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .file-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .open-link {
+      text-decoration: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 0.48rem 0.95rem;
+      border-radius: 0.5rem;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .open-link:hover {
+      background: var(--accent-hover);
+    }
+
+    .open-link.disabled {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    .setup-note {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .setup-note code {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <details class="download-menu" id="downloadMenu">
+        <summary aria-label="PDF-Downloads öffnen">⬇ Downloads</summary>
+        <div class="download-panel">
+          <p>Hier findest du bereitgestellte PDF-Dateien.</p>
+          <ul class="download-list" id="downloadList" aria-live="polite">
+            <li>PDF-Liste wird geladen …</li>
+          </ul>
+        </div>
+      </details>
+      <h1>Therapie-Werkzeugkasten</h1>
+      <span class="badge" id="toolCountBadge">15 aktive Tools</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Werkzeug oder Schwerpunkt suchen..." autocomplete="off" />
+      </div>
+      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro-box">
+      <p>
+        Zentrale Startseite für die interaktiven HTML-Arbeitsmittel.
+      </p>
+      <div class="filter-pills" id="categoryPills">
+        <button class="pill active" data-cat="ALL">Alle</button>
+        <button class="pill" data-cat="Emotionen">Emotionen</button>
+        <button class="pill" data-cat="Körper & Skills">Körper &amp; Skills</button>
+        <button class="pill" data-cat="Klärung & Werte">Klärung &amp; Werte</button>
+        <button class="pill" data-cat="Alltag & Struktur">Alltag &amp; Struktur</button>
+        <button class="pill" data-cat="Krise & Notfall">Krise &amp; Notfall</button>
+      </div>
+    </section>
+
+    <section class="grid" id="toolGrid"></section>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>© André Thielen 2026 · Ein persönliches Projekt von André Thielen, entwickelt als ergänzende Arbeitshilfe für Patientinnen und Patienten der Sternbuschklinik im LVR-Verbund. Die Website ist kein offizielles Angebot des Landschaftsverbands Rheinland (LVR) und ersetzt keine Behandlung oder persönliche Beratung.</span>
+      <nav class="footer-links" aria-label="Rechtliche Informationen">
+        <a href="./impressum.html">Impressum</a>
+        <a href="./datenschutz.html">Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const TOOLS = [
+      {
+        title: 'Interaktives Emotionsrad',
+        category: 'Emotionen',
+        icon: '🎯',
+        color: '#3b82f6',
+        file: 'interaktives_emotionsrad.html',
+        status: 'active',
+        description: 'Dreistufiges Rad mit 7 Kernemotionen, 41 Unterkategorien und 82 Feinabstufungen inklusive Suchfunktion, Zoom und lokalem Check-in-Verlauf.',
+        tags: ['7 Kernemotionen', '82 Nuancen', 'Check-in & CSV']
+      },
+      {
+        title: 'Somatisches Regulationsrad',
+        category: 'Körper & Skills',
+        icon: '🌿',
+        color: '#10b981',
+        file: 'interaktives_somatisches_rad.html',
+        status: 'active',
+        description: '84 körperorientierte Interventionen aus 7 Bereichen mit klinischem Schwerpunkt-Filter (Trauma, Psychosomatik, Akutbereich) und Vorher/Nachher-Spannungscheck.',
+        tags: ['84 Körper-Übungen', 'Schwerpunkt-Filter', 'Skill-Protokoll']
+      },
+      {
+        title: 'Bedürfnisse- & Werte-Rad',
+        category: 'Klärung & Werte',
+        icon: '🧭',
+        color: '#8b5cf6',
+        file: 'interaktives_beduerfnisse_werte_rad.html',
+        status: 'active',
+        description: '84 menschliche Grundbedürfnisse und Werte aus 7 Kernfeldern mit Reflexionsfragen, Fokus-Filter (Beziehung, Selbstfürsorge, Wertekompass) und Erfüllungs-Check.',
+        tags: ['84 Bedürfnisse & Werte', 'Reflexionsfragen', 'Klärungs-Log']
+      },
+      {
+        title: 'Krisen- & Stresstoleranz-Koffer',
+        category: 'Körper & Skills',
+        icon: '🧰',
+        color: '#f59e0b',
+        file: 'interaktiver_krisenkoffer.html',
+        status: 'active',
+        description: 'Interaktiver Notfallkoffer mit 3 Belastungszonen (Ampelsystem), 24 sofort nutzbaren Skills, eigenen Skill-Karten, Frühwarnzeichen und Druck-/PDF-Ansicht.',
+        tags: ['Stress-Ampel 1–10', 'Eigene Skills', 'Notfallzettel-Druck']
+      },
+      {
+        title: 'Körper-Landkarte / Symptom- & Spannungsrad',
+        category: 'Körper & Skills',
+        icon: '🫀',
+        color: '#ef4444',
+        file: 'interaktives_koerper_spannungs_rad.html',
+        status: 'active',
+        description: '84 typische Stress- und Spannungssignale aus 7 Körperregionen mit direkten Entlastungsimpulsen, Muster-Filter und Vorher/Nachher-Check-in.',
+        tags: ['7 Körperregionen', '84 Signale', 'Body-Scan-Log']
+      },
+      {
+        title: 'Ressourcen- & Schutzrad',
+        category: 'Klärung & Werte',
+        icon: '🛡️',
+        color: '#10b981',
+        file: 'interaktives_ressourcen_schutz_rad.html',
+        status: 'active',
+        description: '84 innere und äußere Kraftquellen aus 7 Lebensbereichen mit Aktivierungsfragen und Einsatz-Filter für Alltag, Krise und Zukunft.',
+        tags: ['7 Kraftquellen', '84 Schutzfaktoren', 'Ressourcen-Schatz']
+      },
+      {
+        title: 'Kognitives Verzerrungs- & Gedankenmuster-Rad',
+        category: 'Klärung & Werte',
+        icon: '🧠',
+        color: '#6366f1',
+        file: 'interaktives_gedankenmuster_rad.html',
+        status: 'active',
+        description: '84 typische Denkfallen aus 7 Mustern mit konkreten Realitäts-Gegenfragen und KVT-Gedankenprotokoll zur Entlastung von Grübelschleifen.',
+        tags: ['7 Denkfallen-Familien', '84 Muster', 'KVT-Protokoll']
+      },
+      {
+        title: 'Ambivalenz- & Entscheidungs-Waage / -Matrix',
+        category: 'Klärung & Werte',
+        icon: '⚖️',
+        color: '#8b5cf6',
+        file: 'ambivalenz_entscheidungs_matrix.html',
+        status: 'active',
+        description: '4-Felder-Ambivalenz-Matrix mit Gewichtungen und gewichtete Entscheidungs-Waage für Option A vs. B inklusive Vorlagen und Log.',
+        tags: ['Ambivalenz-Matrix', 'Entscheidungs-Waage', 'Gewichtung']
+      },
+      {
+        title: 'Grenzen-, Rollen- & Energiebudget-Rechner',
+        category: 'Alltag & Struktur',
+        icon: '🔋',
+        color: '#0ea5e9',
+        file: 'grenzen_rollen_energiebudget_rechner.html',
+        status: 'active',
+        description: 'Live-Rechner für Energieverbraucher, Kraftquellen und Rollenverteilung mit Ampel-Anzeige, Grenz-Checkliste und Verlauf.',
+        tags: ['Energiebudget', 'Rollen & Grenzen', 'Tages-Ampel']
+      },
+      {
+        title: 'Trigger-, Frühwarnzeichen- & Ablauf-Timeline',
+        category: 'Krise & Notfall',
+        icon: '⏱️',
+        color: '#f59e0b',
+        file: 'trigger_fruehwarnzeichen_timeline.html',
+        status: 'active',
+        description: '5-Phasen-Kettenanalyse von Trigger über Frühwarnzeichen und Eskalation bis Skill und Nachsorge mit eigenen Einträgen.',
+        tags: ['5 Phasen', 'Frühwarnzeichen', 'Kettenanalyse']
+      }
+    ];
+
+    const NEW_TOOLS = [
+      {
+        title: 'Wochen- & Muster-Kompass',
+        category: 'Alltag & Struktur',
+        icon: '🗓️',
+        color: '#0ea5e9',
+        file: 'wochen_muster_kompass.html',
+        status: 'active',
+        description: 'Wochenübersicht zum Erkennen wiederkehrender Stimmungs-, Belastungs- und Verhaltensmuster inklusive lokalem Verlauf und CSV-Export.',
+        tags: ['Wochenmuster', 'Lokaler Verlauf', 'CSV-Export']
+      },
+      {
+        title: 'Kleinschritt- & Experiment-Planner',
+        category: 'Alltag & Struktur',
+        icon: '🧪',
+        color: '#10b981',
+        file: 'kleinschritt_experiment_planner.html',
+        status: 'active',
+        description: 'Plant machbare Zwischenschritte und Verhaltensexperimente mit Hypothese, Durchführungs-Check und Auswertung im lokalen Protokoll.',
+        tags: ['Kleinschritte', 'Experimente', 'Verlauf & CSV']
+      },
+      {
+        title: 'Gedanken- & Realitätscheck',
+        category: 'Klärung & Werte',
+        icon: '🔍',
+        color: '#6366f1',
+        file: 'gedanken_realitaetscheck.html',
+        status: 'active',
+        description: 'Strukturierte Prüfung belastender Gedanken anhand von Belegen, Alternativperspektiven und realistischen Neubewertungen.',
+        tags: ['Realitätscheck', 'Perspektivwechsel', 'Verlauf & CSV']
+      },
+      {
+        title: 'Stärken-, Halt- & Anker-Sammlung',
+        category: 'Krise & Notfall',
+        icon: '⚓',
+        color: '#f59e0b',
+        file: 'staerken_halt_anker_sammlung.html',
+        status: 'active',
+        description: 'Persönliche Sammlung innerer Stärken, äußerer Haltepunkte und stabilisierender Anker für anspruchsvolle Momente.',
+        tags: ['Anker & Halt', 'Stärken-Archiv', 'Verlauf & CSV']
+      },
+      {
+        title: 'Gesprächs- & Grenz-Formulierer',
+        category: 'Klärung & Werte',
+        icon: '💬',
+        color: '#8b5cf6',
+        file: 'gespraechs_grenz_formulierer.html',
+        status: 'active',
+        description: 'Unterstützt beim klaren, wertschätzenden Formulieren von Bitten, Bedürfnissen und Grenzen in Gesprächen.',
+        tags: ['Grenzen setzen', 'Gesprächsleitfaden', 'Verlauf & CSV']
+      }
+    ];
+
+    // PDFs im Ordner "downloads" hier eintragen; statische Seiten können
+    // Ordnerinhalte nicht selbst auflisten.
+    const DOWNLOADS = [
+     //  { title: 'Infoblatt PatientInnen Psychotherapie', file: 'Infoblatt_PatientInnen_Psychotherapie.pdf' },
+     //  { title: 'Psychoedukation und Traumakonfrontation', file: 'PsychoedukationundTraumakonfrontation.pdf' }
+    ];
+
+    let selectedCategory = 'ALL';
+    let searchQuery = '';
+
+    function createToolCard(tool) {
+      const card = document.createElement('article');
+      card.className = 'tool-card';
+
+      const isPlanned = tool.status !== 'active' || !tool.file;
+      const actionButton = isPlanned
+        ? `<span class="open-link disabled">Noch nicht angelegt</span>`
+        : `<a class="open-link" href="./${encodeURI(tool.file)}">Öffnen →</a>`;
+
+      card.innerHTML = `
+        <div class="tool-top">
+          <div class="tool-header">
+            <div class="tool-icon" style="background: ${tool.color};">${tool.icon}</div>
+            <span class="tool-category">${tool.category}</span>
+          </div>
+          <h2 class="tool-title">${tool.title}</h2>
+          <p class="tool-desc">${tool.description}</p>
+          <div class="tool-meta">
+            ${tool.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+          </div>
+        </div>
+        <div class="tool-actions">
+          <span class="file-hint" title="${tool.file || 'Platzhalter'}">${tool.file || 'Platzhalter'}</span>
+          ${actionButton}
+        </div>
+      `;
+      return card;
+    }
+
+    function renderTools() {
+      const grid = document.getElementById('toolGrid');
+      const badge = document.getElementById('toolCountBadge');
+      const q = searchQuery.trim().toLowerCase();
+
+      const allTools = [...TOOLS, ...NEW_TOOLS];
+      const activeCount = allTools.filter(t => t.status === 'active').length;
+      badge.textContent = `${activeCount} aktive Tools`;
+
+      const matchesFilter = (tool) => {
+        const matchesCat = selectedCategory === 'ALL' || tool.category === selectedCategory;
+        const matchesQuery = !q ||
+          tool.title.toLowerCase().includes(q) ||
+          tool.description.toLowerCase().includes(q) ||
+          tool.tags.some(tag => tag.toLowerCase().includes(q));
+        return matchesCat && matchesQuery;
+      };
+
+      const filteredExisting = TOOLS.filter(matchesFilter);
+      const filteredNew = NEW_TOOLS.filter(matchesFilter);
+
+      grid.innerHTML = '';
+
+      filteredExisting.forEach(tool => {
+        grid.appendChild(createToolCard(tool));
+      });
+
+      if (filteredNew.length > 0) {
+        const divider = document.createElement('div');
+        divider.className = 'section-divider';
+        divider.innerHTML = `<span>Neu hinzugefügt (5 Werkzeuge)</span>`;
+        grid.appendChild(divider);
+
+        filteredNew.forEach(tool => {
+          grid.appendChild(createToolCard(tool));
+        });
+      }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderTools();
+    });
+
+    function renderDownloads() {
+      const list = document.getElementById('downloadList');
+      list.replaceChildren();
+      let count = 0;
+      DOWNLOADS.forEach(entry => {
+        const file = entry?.file;
+        const title = entry?.title;
+        if (typeof file !== 'string' || !/\.pdf$/i.test(file) || /[\\/]/.test(file) || file.includes('..')) return;
+
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `./downloads/${encodeURIComponent(file)}`;
+        link.download = file;
+        link.textContent = typeof title === 'string' && title.trim() ? title.trim() : file;
+        item.appendChild(link);
+        list.appendChild(item);
+        count += 1;
+      });
+
+      if (!count) {
+        const item = document.createElement('li');
+        item.textContent = 'Noch keine PDFs eingetragen.';
+        list.appendChild(item);
+      }
+    }
+
+    document.querySelectorAll('.pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        selectedCategory = pill.dataset.cat;
+        renderTools();
+      });
+    });
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const dark = document.body.classList.contains('dark-mode');
+      themeToggle.textContent = dark ? '☀️' : '🌙';
+      themeToggle.setAttribute('aria-label', dark ? 'Helles Farbschema aktivieren' : 'Dunkles Farbschema aktivieren');
+    });
+
+    renderDownloads();
+    renderTools();
+  </script>
+</body>
+</html>
