@@ -187,7 +187,7 @@
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 380px;
+      grid-template-columns: 1fr 390px;
       gap: 1.5rem;
       padding: 1.25rem 1.5rem;
       max-width: 1600px;
@@ -336,7 +336,7 @@
     .selection-display {
       display: flex;
       flex-direction: column;
-      gap: 0.55rem;
+      gap: 0.6rem;
     }
 
     .path-pill {
@@ -363,17 +363,49 @@
 
     .selected-sub {
       font-size: 0.9rem;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .selected-sub.is-muted {
       color: var(--text-muted);
     }
 
+    .reflection-hint {
+      padding: 0.6rem 0.8rem;
+      border-radius: 0.55rem;
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent);
+      font-size: 0.83rem;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+
+    .reflection-hint-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .selected-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
     .duplicate-note {
-      margin-top: 0.4rem;
+      margin-top: 0.15rem;
       padding: 0.55rem 0.75rem;
       border-radius: 0.5rem;
       background: var(--bg-subtle);
-      border-left: 3px solid var(--accent);
-      font-size: 0.82rem;
+      border-left: 3px solid #94a3b8;
+      font-size: 0.81rem;
       line-height: 1.4;
+      color: var(--text-muted);
     }
 
     .form-group {
@@ -486,7 +518,7 @@
     }
 
     .search-results {
-      margin-top: 0.5rem;
+      margin-top: 0.35rem;
       display: flex;
       flex-wrap: wrap;
       gap: 0.35rem;
@@ -560,9 +592,14 @@
             <span id="selPath">Fahre über das Rad oder klicke ein Feld an</span>
           </div>
           <div class="selected-title" id="selTitle">Emotionsrad erkunden</div>
-          <div class="selected-sub" id="selDesc">
+          <div class="selected-sub is-muted" id="selDesc">
             Nutze die Suche oben, klicke auf eine Kernemotion zum Hineinzoomen oder halte einen Check-in fest.
           </div>
+          <div class="reflection-hint" id="selHintBox" style="display: none;">
+            <span class="reflection-hint-label" id="selHintLabel">Reflexionsimpuls</span>
+            <span id="selHintText"></span>
+          </div>
+          <div class="selected-meta" id="selMeta" style="display: none;"></div>
           <div class="duplicate-note" id="duplicateNote" style="display: none;"></div>
           <div class="search-results" id="searchResults"></div>
         </div>
@@ -641,14 +678,15 @@
         defaultPath: 'Fahre über das Rad oder klicke ein Feld an',
         defaultTitle: 'Emotionsrad erkunden',
         defaultDesc: 'Nutze die Suche oben, klicke auf eine Kernemotion zum Hineinzoomen oder halte einen Check-in fest.',
+        reflectionLabel: 'Reflexions- & Körperimpuls',
         levelCore: 'Kernemotion',
         levelSub: 'Unterkategorie',
         levelFine: 'Feinabstufung',
-        descCore: 'Umfasst {count} feine Emotionsnuancen. Klicke auf das Segment, um diesen Bereich vergrößert anzuzeigen.',
-        descSub: 'Gehört zur Kernemotion „{kern}“ und unterteilt sich in {count} Nuancen.',
-        descFine: 'Spezifische Ausprägung von „{unter}“ (Kernemotion: {kern}).',
+        metaCore: 'Einordnung: Kernbereich mit {count} feinen Emotionsnuancen (Klick zum Zoomen).',
+        metaSub: 'Einordnung: Unterkategorie von „{kern}“ ({count} Nuancen).',
+        metaFine: 'Einordnung: {kern} → {unter}.',
         duplicateTitle: 'Mehrfach-Einordnung:',
-        duplicateBody: '„{name}“ taucht in deiner Tabelle {count}× auf:',
+        duplicateBody: '„{name}“ taucht im Rad {count}× auf:',
         checkinCardTitle: 'Emotions-Check-in',
         localSavedLabel: 'Lokal gespeichert',
         intensityLabel: 'Intensität',
@@ -656,7 +694,7 @@
         notePlaceholder: 'Was hat dieses Gefühl ausgelöst? Wo spürst du es gerade?',
         saveEntryBtn: '✓ Check-in festhalten',
         copyBtn: '📋 Kopieren',
-        copiedBtn: '✓ Kopiert',
+        copiedBtn: '✓ Copied',
         copyTitle: 'Pfad in Zwischenablage kopieren',
         historyTitle: 'Verlauf',
         exportCsvBtn: 'CSV',
@@ -701,14 +739,15 @@
         defaultPath: 'Hover over the wheel or click a segment',
         defaultTitle: 'Explore the Emotion Wheel',
         defaultDesc: 'Use the search bar above, click a core emotion to zoom in, or log a check-in.',
+        reflectionLabel: 'Reflection & Body Prompt',
         levelCore: 'Core Emotion',
         levelSub: 'Subcategory',
         levelFine: 'Nuance',
-        descCore: 'Includes {count} fine emotion nuances. Click the segment to view this area enlarged.',
-        descSub: 'Belongs to core emotion “{kern}” and divides into {count} nuances.',
-        descFine: 'Specific nuance of “{unter}” (core emotion: {kern}).',
+        metaCore: 'Category: Core domain with {count} fine nuances (click to zoom in).',
+        metaSub: 'Category: Subcategory of “{kern}” ({count} nuances).',
+        metaFine: 'Category: {kern} → {unter}.',
         duplicateTitle: 'Multiple placement:',
-        duplicateBody: '“{name}” appears {count}× in your table:',
+        duplicateBody: '“{name}” appears {count}× on the wheel:',
         checkinCardTitle: 'Emotion Check-In',
         localSavedLabel: 'Saved locally',
         intensityLabel: 'Intensity',
@@ -855,6 +894,1209 @@
       "Müde": "Tired",
       "Schläfrig": "Sleepy",
       "Unkonzentriert": "Unfocused"
+    };
+
+    const EMOTION_DETAILS = {
+  "Ängstlich": {
+    "de": [
+      "Weist auf wahrgenommene Unsicherheit, Überforderung oder Bedrohung hin und aktiviert oft Vorsicht, Rückzug oder Alarmbereitschaft.",
+      "Wo spürst du die Anspannung im Körper, und was würde dir gerade etwas Sicherheit geben?"
+    ],
+    "en": [
+      "Signals perceived uncertainty, overload, or threat, often activating caution, withdrawal, or heightened alertness.",
+      "Where do you feel this tension in your body, and what would give you a bit more safety right now?"
+    ]
+  },
+  "Verängstigt": {
+    "de": [
+      "Deutliche Angst- oder Schreckreaktion auf eine unmittelbare Gefahr, einen plötzlichen Reiz oder eine unübersichtliche Situation.",
+      "Hilft dir ein kurzer Blick in den Raum, um zu prüfen, ob du im Moment tatsächlich in Sicherheit bist?"
+    ],
+    "en": [
+      "A distinct fear or startle response to an immediate threat, sudden trigger, or overwhelming situation.",
+      "Does looking around the room briefly help you check whether you are actually safe right now?"
+    ]
+  },
+  "Hilflos": {
+    "de": [
+      "Das Gefühl, einer Situation ausgeliefert zu sein und im Moment keinen eigenen Einfluss oder Ausweg zu sehen.",
+      "Was ist der kleinste Schritt, den du trotz allem selbst entscheiden kannst?"
+    ],
+    "en": [
+      "The feeling of being at the mercy of a situation with no immediate influence or way out in sight.",
+      "What is the smallest step you can still choose for yourself right now?"
+    ]
+  },
+  "Erschrocken": {
+    "de": [
+      "Plötzliches Zusammenzucken oder Aufschrecken durch etwas Unerwartetes, das den Körper sofort in Alarm versetzt.",
+      "Dein Nervensystem hat schnell reagiert – ein langsames Ausatmen kann helfen, den Puls wieder zu beruhigen."
+    ],
+    "en": [
+      "A sudden flinch or jolt triggered by something unexpected that puts the body on instant alert.",
+      "Your nervous system reacted fast—a slow exhale can help bring your heart rate back down."
+    ]
+  },
+  "Besorgt": {
+    "de": [
+      "Kreisende Gedanken um mögliche Probleme, Risiken oder darum, ob etwas gut ausgeht.",
+      "Welche Sorge betrifft gerade den heutigen Tag, und was liegt erst in der Zukunft?"
+    ],
+    "en": [
+      "Recurring thoughts about potential problems, risks, or whether things will turn out well.",
+      "Which part of this worry concerns today, and what belongs to the future?"
+    ]
+  },
+  "Überfordert": {
+    "de": [
+      "Entsteht, wenn Anforderungen, Reize oder Gefühle kurzfristig als zu viel oder kaum noch steuerbar erlebt werden.",
+      "Was darfst du für die nächsten 15 Minuten bewusst pausieren oder vereinfachen?"
+    ],
+    "en": [
+      "Arises when demands, stimuli, or emotions feel like too much or hard to manage in the moment.",
+      "What can you deliberately pause or simplify for the next 15 minutes?"
+    ]
+  },
+  "Beunruhigt": {
+    "de": [
+      "Eine innere Unruhe oder ein ungutes Bauchgefühl, wenn etwas unklar bleibt oder sich verändert.",
+      "Welche konkrete Information oder Klärung würde diese Unruhe spürbar verringern?"
+    ],
+    "en": [
+      "An inner restlessness or uneasy gut feeling when something remains unclear or is shifting.",
+      "What concrete information or clarification would noticeably ease this restlessness?"
+    ]
+  },
+  "Unsicher": {
+    "de": [
+      "Zweifel an den eigenen Fähigkeiten, an der richtigen Entscheidung oder daran, wie man auf andere wirkt.",
+      "Musst du das jetzt perfekt lösen, oder reicht ein erster vorsichtiger Versuch?"
+    ],
+    "en": [
+      "Doubt in your own abilities, in making the right decision, or in how you come across to others.",
+      "Do you have to solve this perfectly right now, or is a first tentative step enough?"
+    ]
+  },
+  "Unzulänglich": {
+    "de": [
+      "Der Eindruck, den eigenen oder fremden Erwartungen nicht zu genügen.",
+      "Wessen Maßstab legst du gerade an dich an – und wäre er einem guten Freund gegenüber fair?"
+    ],
+    "en": [
+      "The impression of falling short of your own or others' expectations.",
+      "Whose standard are you applying to yourself right now—and would it be fair to a close friend?"
+    ]
+  },
+  "Minderwertig": {
+    "de": [
+      "Schmerzhafter Vergleich mit anderen, verbunden mit dem Gefühl, weniger wert zu sein oder weniger zu können.",
+      "Ein Vergleich zeigt immer nur einen Ausschnitt – welche eigene Stärke übersiehst du gerade?"
+    ],
+    "en": [
+      "A painful comparison with others, paired with feeling worth less or less capable.",
+      "Comparisons only show a narrow slice—which personal strength are you overlooking right now?"
+    ]
+  },
+  "Schwach": {
+    "de": [
+      "Ein Gefühl geringer Kraft, Belastbarkeit oder Durchsetzungsfähigkeit – körperlich wie seelisch.",
+      "Schwäche darf ein Signal für Erholung sein, kein Urteil über deinen Wert."
+    ],
+    "en": [
+      "A sense of low strength, resilience, or assertiveness—physically or emotionally.",
+      "Feeling weak can be a signal to rest, not a judgment on your worth."
+    ]
+  },
+  "Wertlos": {
+    "de": [
+      "Tiefes Gefühl, nicht zu zählen oder keinen positiven Beitrag zu leisten – häufig verbunden mit Erschöpfung oder Selbstabwertung.",
+      "Das ist ein belastender Gedanke, keine Tatsache. Wer oder was erinnert dich daran, dass du wichtig bist?"
+    ],
+    "en": [
+      "A deep sense of not mattering or contributing—often linked to exhaustion or harsh self-criticism.",
+      "This is a heavy thought, not a fact. Who or what reminds you that you matter?"
+    ]
+  },
+  "Bedeutungslos": {
+    "de": [
+      "Der Eindruck, übersehen zu werden oder keinen spürbaren Platz im eigenen Umfeld zu haben.",
+      "Wo fühlst du dich normalerweise gesehen oder gebraucht, auch im Kleinen?"
+    ],
+    "en": [
+      "The impression of being overlooked or having no noticeable place in your surroundings.",
+      "Where do you usually feel seen or needed, even in small ways?"
+    ]
+  },
+  "Zurückgewiesen": {
+    "de": [
+      "Schmerz nach einer Absage, Abwendung oder fehlenden Resonanz durch andere Menschen.",
+      "Eine Ablehnung betrifft eine Situation oder Passung – nicht deinen gesamten Wert als Mensch."
+    ],
+    "en": [
+      "Pain following a rejection, turning away, or lack of resonance from others.",
+      "A rejection concerns a specific situation or fit—not your overall worth as a person."
+    ]
+  },
+  "Ausgeschlossen": {
+    "de": [
+      "Das Gefühl, außen vor zu stehen und nicht dazuzugehören, während andere verbunden scheinen.",
+      "Gibt es eine Person oder einen Ort, wo du dich willkommen fühlst und Kontakt aufnehmen kannst?"
+    ],
+    "en": [
+      "The feeling of standing on the outside and not belonging while others seem connected.",
+      "Is there a person or place where you feel welcome and can reach out?"
+    ]
+  },
+  "Verfolgt": {
+    "de": [
+      "Starker Eindruck, unfair beobachtet, kritisiert oder gezielt unter Druck gesetzt zu werden.",
+      "Was lässt sich gerade nüchtern prüfen, und wo tut dir innerer Abstand gut?"
+    ],
+    "en": [
+      "A strong impression of being unfairly watched, criticized, or deliberately pressured.",
+      "What can be checked calmly right now, and where would inner distance help?"
+    ]
+  },
+  "Bedroht": {
+    "de": [
+      "Alarmzustand, wenn körperliche Unversehrtheit, Grenzen, Sicherheit oder Selbstwert in Gefahr scheinen.",
+      "Welche Grenze oder Unterstützung brauchst du jetzt, um dich wieder geschützter zu fühlen?"
+    ],
+    "en": [
+      "An alert state when physical safety, boundaries, security, or self-worth seem at risk.",
+      "What boundary or support do you need right now to feel more protected?"
+    ]
+  },
+  "Nervös": {
+    "de": [
+      "Körperliche und innere Unruhe vor etwas Ungewissem, einer Aufgabe oder einer sozialen Situation.",
+      "Spürst du das Kribbeln eher im Bauch, in den Händen oder in der Atmung?"
+    ],
+    "en": [
+      "Physical and inner jitteriness ahead of something uncertain, a task, or a social situation.",
+      "Do you notice the restlessness more in your stomach, your hands, or your breathing?"
+    ]
+  },
+  "Schutzlos": {
+    "de": [
+      "Das Gefühl, ohne Rückhalt oder Puffer direkt Kritik, Reizen oder Belastungen ausgesetzt zu sein.",
+      "Was wirkt für dich gerade wie ein kleiner Schutzraum – Ruhe, Rückzug oder ein vertrautes Gespräch?"
+    ],
+    "en": [
+      "The feeling of being directly exposed to criticism, stimuli, or stress without a buffer.",
+      "What acts like a small shelter for you right now—quiet, stepping back, or a trusted conversation?"
+    ]
+  },
+  "Wütend": {
+    "de": [
+      "Reaktion auf Grenzverletzungen, Ungerechtigkeit oder blockierte Ziele; stellt Energie für Schutz und Klärung bereit.",
+      "Welche Grenze wurde hier berührt, und wie lässt sich die Energie konstruktiv kanalisieren?"
+    ],
+    "en": [
+      "A response to crossed boundaries, unfairness, or blocked goals; mobilizes energy for protection and clarity.",
+      "Which boundary was touched here, and how can this energy be channeled constructively?"
+    ]
+  },
+  "Enttäuscht": {
+    "de": [
+      "Entsteht, wenn eine Hoffnung, Erwartung oder Zusage nicht erfüllt wurde.",
+      "Welche konkrete Erwartung lag dahinter – und war sie ausgesprochen oder still vorausgesetzt?"
+    ],
+    "en": [
+      "Arises when a hope, expectation, or promise goes unfulfilled.",
+      "What specific expectation was behind this—and was it spoken aloud or quietly assumed?"
+    ]
+  },
+  "Betrogen": {
+    "de": [
+      "Tiefer Vertrauensbruch durch Unehrlichkeit, Hintergehen oder gebrochene Absprachen.",
+      "Was brauchst du jetzt an Klarheit oder Abstand, um dich vor weiterem Schaden zu schützen?"
+    ],
+    "en": [
+      "A deep breach of trust caused by dishonesty, deception, or broken agreements.",
+      "What clarity or distance do you need right now to protect yourself from further harm?"
+    ]
+  },
+  "Respektlos behandelt": {
+    "de": [
+      "Das Gefühl, übergangen, abgewertet oder nicht auf Augenhöhe wahrgenommen zu werden.",
+      "Wie kannst du deinen Standpunkt ruhig, aber deutlich vertreten?"
+    ],
+    "en": [
+      "The feeling of being bypassed, devalued, or not treated as an equal.",
+      "How can you state your position calmly yet clearly?"
+    ]
+  },
+  "Gedemütigt": {
+    "de": [
+      "Verletzung der eigenen Würde, oft verbunden mit Bloßstellung oder Ohnmacht vor anderen.",
+      "Nimm dir Raum, um das Geschehene zu sortieren – deine Würde hängt nicht vom Verhalten anderer ab."
+    ],
+    "en": [
+      "A wound to your dignity, often linked to public exposure or powerlessness in front of others.",
+      "Take space to process what happened—your dignity does not depend on how others behave."
+    ]
+  },
+  "Verspottet": {
+    "de": [
+      "Kränkung darüber, belächelt, nicht ernst genommen oder zur Zielscheibe gemacht zu werden.",
+      "Was daran hat dich am meisten getroffen, und mit wem kannst du offen darüber sprechen?"
+    ],
+    "en": [
+      "Hurt at being mocked, not taken seriously, or made the target of jokes.",
+      "What part of it stung the most, and who can you talk to openly about it?"
+    ]
+  },
+  "Verbittert": {
+    "de": [
+      "Länger anhaltender Groll über erlebte Ungerechtigkeit oder Kränkungen, die nicht geklärt wurden.",
+      "Was hält den Groll noch fest – und was bräuchtest du, um inneren Ballast abzugeben?"
+    ],
+    "en": [
+      "Long-lingering resentment over past unfairness or hurts that remained unresolved.",
+      "What is still keeping the resentment alive—and what would help you release some of that weight?"
+    ]
+  },
+  "Empört": {
+    "de": [
+      "Heftige moralische Entrüstung über etwas, das als eindeutig unfair, falsch oder grenzüberschreitend erlebt wird.",
+      "Welcher Wert ist dir hier besonders wichtig geworden?"
+    ],
+    "en": [
+      "Strong moral outrage at something experienced as clearly unfair, wrong, or boundary-crossing.",
+      "Which personal value became especially important to you here?"
+    ]
+  },
+  "Verletzt": {
+    "de": [
+      "Seelischer Schmerz durch Worte, Handlungen oder mangelnde Rücksichtnahme anderer.",
+      "Hinter Verletzung steckt oft ein unerfülltes Bedürfnis nach Wertschätzung, Nähe oder Fairness."
+    ],
+    "en": [
+      "Emotional pain caused by someone's words, actions, or lack of consideration.",
+      "Beneath hurt often lies an unmet need for appreciation, closeness, or fairness."
+    ]
+  },
+  "Sauer": {
+    "de": [
+      "Deutlicher Ärger über ein Verhalten, eine Panne oder eine ungerechte Situation.",
+      "Was genau macht dich gerade sauer – die Sache selbst oder die Art, wie damit umgegangen wurde?"
+    ],
+    "en": [
+      "Clear anger about someone's behavior, a mishap, or an unfair situation.",
+      "What specifically is making you mad—the issue itself or the way it was handled?"
+    ]
+  },
+  "Zornig": {
+    "de": [
+      "Starke, heiße Wut mit hoher körperlicher Anspannung und dem Impuls, sofort einzugreifen.",
+      "Erst kurz durchatmen und Spannung abbauen, bevor du handelst oder antwortest."
+    ],
+    "en": [
+      "Intense, hot anger with high physical tension and an urge to act immediately.",
+      "Pause to breathe and release tension first before acting or replying."
+    ]
+  },
+  "Eifersüchtig": {
+    "de": [
+      "Mischung aus Ärger, Verlustangst und Vergleich, wenn Aufmerksamkeit oder Zuneigung anderen gilt.",
+      "Welche Angst vor Verlust oder Zu-kurz-Kommen versteckt sich hinter dem Ärger?"
+    ],
+    "en": [
+      "A mix of anger, fear of loss, and comparison when attention or affection goes to someone else.",
+      "What fear of losing out or being replaced is hiding behind the anger?"
+    ]
+  },
+  "Aggressiv": {
+    "de": [
+      "Starker Impuls zum Angriff oder zur harten Abwehr, um sich durchzusetzen oder Druck loszuwerden.",
+      "Bewegung, kaltes Wasser oder Abstand helfen, den Impuls zu steuern, ohne Schaden anzurichten."
+    ],
+    "en": [
+      "A strong urge to attack or push back hard in order to assert yourself or discharge pressure.",
+      "Movement, cold water, or stepping away can help regulate the impulse safely."
+    ]
+  },
+  "Provoziert": {
+    "de": [
+      "Das Gefühl, absichtlich gereizt, getestet oder zu einer heftigen Reaktion gedrängt zu werden.",
+      "Du entscheidest, ob du auf den Köder anspringst oder bewusst bei dir bleibst."
+    ],
+    "en": [
+      "The feeling of being deliberately baited, tested, or pushed toward an intense reaction.",
+      "You get to choose whether to take the bait or stay grounded in your own pace."
+    ]
+  },
+  "Feindselig": {
+    "de": [
+      "Scharfe innere Abwehr und Ablehnung gegenüber einer Person oder Gruppe.",
+      "Wovor versucht dich diese harte Haltung gerade zu schützen?"
+    ],
+    "en": [
+      "Sharp inner resistance and rejection toward a person or group.",
+      "What is this hardened stance trying to protect you from right now?"
+    ]
+  },
+  "Frustriert": {
+    "de": [
+      "Anspannung, wenn ein Vorhaben trotz Anstrengung stockt, blockiert ist oder nicht gelingt.",
+      "Hilft gerade ein kurzer Perspektivwechsel, eine Pause oder ein anderer Lösungsweg?"
+    ],
+    "en": [
+      "Tension when an effort stalls, hits a wall, or fails to work despite trying.",
+      "Would a brief change of perspective, a break, or a different approach help right now?"
+    ]
+  },
+  "Aufgebracht": {
+    "de": [
+      "Erregter Ärger, der noch nachwirkt und das Gedankenkreisen über einen Vorfall antreibt.",
+      "Was brauchst du, um innerlich etwas abzukühlen, bevor du das Thema wieder aufgreifst?"
+    ],
+    "en": [
+      "Agitated anger that lingers and keeps thoughts circling around an incident.",
+      "What do you need to cool down internally before revisiting the issue?"
+    ]
+  },
+  "Genervt": {
+    "de": [
+      "Anhaltende Reibung durch wiederkehrende Störungen, Verzögerungen oder kleine Zumutungen, oft mit sinkender Geduld.",
+      "Welche kleine Störquelle lässt sich jetzt abstellen, damit deine Geduld nicht weiter kippt?"
+    ],
+    "en": [
+      "Ongoing friction from repeated interruptions, delays, or minor hassles, often with fading patience.",
+      "Which small source of irritation can you turn off right now to protect your patience?"
+    ]
+  },
+  "Distanziert": {
+    "de": [
+      "Inneres Abrücken, um sich vor Überreizung, Konflikten oder Enttäuschungen zu schützen.",
+      "Ist dieser Abstand gerade eine hilfreiche Pause – oder zieht er dich ungewollt in den Rückzug?"
+    ],
+    "en": [
+      "Stepping back emotionally to protect yourself from overstimulation, conflict, or disappointment.",
+      "Is this distance a helpful breather right now—or is it pulling you into unwanted withdrawal?"
+    ]
+  },
+  "Verschlossen": {
+    "de": [
+      "Zurückhalten von Gefühlen und Gedanken, weil Offenheit sich gerade unsicher oder anstrengend anfühlt.",
+      "Du musst dich nicht sofort öffnen – es reicht zu wissen, dass du dein Tempo selbst bestimmst."
+    ],
+    "en": [
+      "Holding back feelings and thoughts because openness feels unsafe or exhausting right now.",
+      "You don't have to open up immediately—it's enough to know you set your own pace."
+    ]
+  },
+  "Gefühllos": {
+    "de": [
+      "Emotionale Taubheit oder innere Leere als Schutzreaktion bei zu viel Stress oder Schmerz.",
+      "Manchmal schaltet das System auf Sparflamme. Sanfte Sinnesreize (Wärme, Tee, Boden spüren) helfen beim Landen."
+    ],
+    "en": [
+      "Emotional numbness or inner flatness as a protective response to too much stress or pain.",
+      "Sometimes the system switches to low power. Gentle sensory cues (warmth, tea, feeling your feet) help ground you."
+    ]
+  },
+  "Kritisch": {
+    "de": [
+      "Scharfer, prüfender Blick auf Fehler, Schwächen oder Unstimmigkeiten bei anderen oder bei sich selbst.",
+      "Was fällt dir positiv auf, wenn du den Fokus bewusst für einen Moment weitest?"
+    ],
+    "en": [
+      "A sharp, scrutinizing focus on flaws, weaknesses, or inconsistencies in others or yourself.",
+      "What stands out positively if you intentionally widen your focus for a moment?"
+    ]
+  },
+  "Skeptisch": {
+    "de": [
+      "Vorsichtiges Hinterfragen und Zurückhaltung, bevor man einer Aussage oder Situation vertraut.",
+      "Welche Fakten oder Erfahrungen würden dir helfen, zu einer klaren Einschätzung zu kommen?"
+    ],
+    "en": [
+      "Cautious questioning and reserve before trusting a statement or situation.",
+      "What facts or experiences would help you reach a clear assessment?"
+    ]
+  },
+  "Abweisend": {
+    "de": [
+      "Kühle oder abwehrende Haltung, um Nähe, Bitten oder Einmischung auf Abstand zu halten.",
+      "Geht es um ein klares Nein in der Sache – oder steckt Erschöpfung dahinter?"
+    ],
+    "en": [
+      "A cool or defensive stance meant to keep closeness, requests, or interference at arm's length.",
+      "Is this a clear no on the matter itself—or is exhaustion behind it?"
+    ]
+  },
+  "Angewidert": {
+    "de": [
+      "Starke Abwehrreaktion gegen etwas, das körperlich, geschmacklich oder moralisch als abstoßend erlebt wird.",
+      "Wovon möchtest du dich im Moment klar abgrenzen oder entfernen?"
+    ],
+    "en": [
+      "A strong defensive reaction against something experienced as physically, sensorily, or morally repulsive.",
+      "What do you want to clearly distance or separate yourself from right now?"
+    ]
+  },
+  "Missbilligend": {
+    "de": [
+      "Deutliche innere Ablehnung gegenüber einem Verhalten, das den eigenen Werten widerspricht.",
+      "Welcher persönliche Maßstab wird hier verletzt?"
+    ],
+    "en": [
+      "Clear inner disapproval of behavior that clashes with your own values.",
+      "Which personal standard is being crossed here?"
+    ]
+  },
+  "Urteilend": {
+    "de": [
+      "Schnelle Bewertung in Richtig oder Falsch, oft verbunden mit innerer Härte.",
+      "Was könnte hinter dem Verhalten stecken, das auf den ersten Blick nicht sichtbar ist?"
+    ],
+    "en": [
+      "Quickly categorizing things as right or wrong, often with inner harshness.",
+      "What might be behind the behavior that isn't visible at first glance?"
+    ]
+  },
+  "Beschämt": {
+    "de": [
+      "Das schmerzhafte Gefühl, bloßgestellt zu sein oder als Person nicht in Ordnung zu sein.",
+      "Scham wächst im Verborgenen – ein wohlwollender Blick auf dich selbst entschärft sie."
+    ],
+    "en": [
+      "The painful feeling of being exposed or flawed as a person.",
+      "Shame grows in isolation—a compassionate look at yourself helps defuse it."
+    ]
+  },
+  "Entsetzt": {
+    "de": [
+      "Fassungslosigkeit und starke Abwehr angesichts eines schockierenden oder unbegreiflichen Geschehens.",
+      "Nimm dir einen Moment, um den ersten Schock sacken zu lassen und festen Boden unter den Füßen zu spüren."
+    ],
+    "en": [
+      "Shock and strong aversion in the face of something disturbing or incomprehensible.",
+      "Take a moment to let the initial shock settle and feel solid ground beneath your feet."
+    ]
+  },
+  "Abgestoßen": {
+    "de": [
+      "Unmittelbarer Impuls, zurückzuweichen und Kontakt mit etwas Unangenehmem zu vermeiden.",
+      "Was brauchst du, um wieder ein angenehmes, sauberes oder stimmiges Gefühl herzustellen?"
+    ],
+    "en": [
+      "An immediate urge to recoil and avoid contact with something unpleasant.",
+      "What do you need to restore a comfortable, clean, or grounded feeling?"
+    ]
+  },
+  "Schrecklich": {
+    "de": [
+      "Starkes körperliches oder emotionales Unbehagen, bei dem sich alles in einem sträubt.",
+      "Welcher kleine Schritt bringt dir jetzt sofort etwas Erleichterung?"
+    ],
+    "en": [
+      "Intense physical or emotional discomfort where everything inside resists.",
+      "What small step can bring you a bit of relief right away?"
+    ]
+  },
+  "Übel": {
+    "de": [
+      "Körperliches flaues Gefühl im Magen – ausgelöst durch Reize, Stress oder starke emotionale Belastung.",
+      "Frische Luft, ruhiges Atmen oder ein Schluck Wasser können den Körper oft spürbar entlasten."
+    ],
+    "en": [
+      "Physical queasiness in the stomach—triggered by sensory input, stress, or heavy emotional strain.",
+      "Fresh air, slow breathing, or a sip of water can often ease the physical discomfort."
+    ]
+  },
+  "Widerwärtig": {
+    "de": [
+      "Ausgeprägte Abscheu gegenüber etwas, das als zutiefst unangenehm oder unzumutbar erlebt wird.",
+      "Erlaube dir, Abstand zu gewinnen, sofern die Situation es zulässt."
+    ],
+    "en": [
+      "Pronounced revulsion toward something experienced as deeply unpleasant or intolerable.",
+      "Allow yourself to step away if the situation permits."
+    ]
+  },
+  "Zögerlich": {
+    "de": [
+      "Inneres Stocken und Zurückweichen, weil etwas sich nicht stimmig anfühlt oder Zweifel weckt.",
+      "Auf dieses Zögern zu hören kann helfen, vorschnelle Entscheidungen zu vermeiden."
+    ],
+    "en": [
+      "Inner hesitation and holding back because something feels off or raises doubts.",
+      "Listening to this hesitation can help you avoid rushing into a decision."
+    ]
+  },
+  "Traurig": {
+    "de": [
+      "Natürliche Reaktion auf Verlust, Abschied oder Enttäuschung; lädt zum Innehalten und zur Fürsorge ein.",
+      "Trauer braucht selten schnelle Lösungen, sondern eher Raum, Mitgefühl und Ruhe."
+    ],
+    "en": [
+      "A natural response to loss, parting, or disappointment; invites slowing down and self-care.",
+      "Sadness rarely needs quick fixes—it mostly calls for space, compassion, and rest."
+    ]
+  },
+  "Niedergeschlagen": {
+    "de": [
+      "Gedrückte Stimmung mit wenig Antrieb, Schwere und gedämpfter Zuversicht.",
+      "Welche kleine, sanfte Tätigkeit tut dir gut, ohne dich zu überfordern?"
+    ],
+    "en": [
+      "Low mood with little drive, heaviness, and muted optimism.",
+      "What small, gentle activity feels supportive without overwhelming you?"
+    ]
+  },
+  "Leer": {
+    "de": [
+      "Gefühl innerer Stille oder Ausgebranntheit, als wäre gerade kaum Energie oder Resonanz da.",
+      "Leere folgt oft auf lange Anspannung. Druck rausnehmen ist jetzt wichtiger als funktionieren."
+    ],
+    "en": [
+      "A sense of inner hollowness or burnout, as if little energy or resonance is available.",
+      "Emptiness often follows prolonged strain. Taking off pressure matters more right now than performing."
+    ]
+  },
+  "Schuldig": {
+    "de": [
+      "Das Bewusstsein, jemandem geschadet oder gegen eigene Werte verstoßen zu haben.",
+      "Hilfreiche Schuld fragt nach Verantwortung und Wiedergutmachung – nicht nach Selbstbestrafung."
+    ],
+    "en": [
+      "Awareness of having hurt someone or acted against your own values.",
+      "Constructive guilt asks about responsibility and repair—not self-punishment."
+    ]
+  },
+  "Reumütig": {
+    "de": [
+      "Aufrichtiges Bedauern über ein eigenes Verhalten, verbunden mit dem Wunsch, es besser zu machen.",
+      "Lässt sich etwas klären oder ansprechen, oder darfst du aus der Erfahrung lernen und loslassen?"
+    ],
+    "en": [
+      "Sincere regret over past behavior, paired with a wish to do better.",
+      "Can something be clarified or repaired, or can you learn from the experience and let go?"
+    ]
+  },
+  "Verzweifelt": {
+    "de": [
+      "Starke Not, wenn ein Problem ausweglos erscheint und die eigenen Kräfte erschöpft wirken.",
+      "In solchen Momenten musst du das nicht allein tragen – wen kannst du jetzt einbeziehen?"
+    ],
+    "en": [
+      "Acute distress when a problem seems hopeless and your own strength feels depleted.",
+      "You don't have to carry this alone in moments like this—who can you reach out to right now?"
+    ]
+  },
+  "Machtlos": {
+    "de": [
+      "Das Gefühl, nichts ausrichten oder verändern zu können, obwohl einem die Sache wichtig ist.",
+      "Wo endet dein Einflussbereich – und wo kannst du trotzdem gut für dich sorgen?"
+    ],
+    "en": [
+      "The feeling of being unable to influence or change something that matters deeply to you.",
+      "Where does your circle of influence end—and how can you still take good care of yourself?"
+    ]
+  },
+  "Kummer": {
+    "de": [
+      "Tiefer, anhaltender Herzschmerz über einen Verlust, eine Trennung oder etwas Vermisstes.",
+      "Kummer zeigt, was dir wichtig war. Gib dir Zeit und wohlwollende Begleitung."
+    ],
+    "en": [
+      "Deep, lingering heartache over a loss, separation, or something dearly missed.",
+      "Grief reflects what mattered to you. Give yourself time and kind support."
+    ]
+  },
+  "Verletzlich": {
+    "de": [
+      "Offener, ungeschützter Zustand, in dem Worte und Eindrücke besonders tief berühren.",
+      "Verletzlichkeit ist keine Schwäche, braucht aber ein sicheres, achtsames Umfeld."
+    ],
+    "en": [
+      "An open, unguarded state in which words and impressions touch you especially deeply.",
+      "Vulnerability is not weakness, though it benefits from a safe, mindful environment."
+    ]
+  },
+  "Zerbrechlich": {
+    "de": [
+      "Das Gefühl, emotional dünnhäutig zu sein und wenig Belastung abfedern zu können.",
+      "Behandle dich heute besonders behutsam – wie etwas Wertvolles, das Schutz braucht."
+    ],
+    "en": [
+      "Feeling emotionally thin-skinned and unable to absorb much extra strain.",
+      "Treat yourself gently today—like something valuable that needs careful handling."
+    ]
+  },
+  "Zum Opfer gemacht": {
+    "de": [
+      "Erleben, unfair behandelt oder überrollt worden zu sein, ohne sich wehren zu können.",
+      "Es ist wichtig, Unrecht klar zu benennen – und Schritt für Schritt wieder eigene Handlungsräume zurückzugewinnen."
+    ],
+    "en": [
+      "Experiencing being treated unfairly or overrun without being able to defend yourself.",
+      "Naming unfairness clearly matters—alongside gradually reclaiming your own agency."
+    ]
+  },
+  "Einsam": {
+    "de": [
+      "Sehnsucht nach echter Verbindung, Verständnis oder Zugehörigkeit – auch inmitten anderer Menschen.",
+      "Welche kleine Form von Kontakt wäre heute machbar, ohne dich zu überfordern?"
+    ],
+    "en": [
+      "Longing for genuine connection, understanding, or belonging—even when around other people.",
+      "What small form of connection feels doable today without overwhelming you?"
+    ]
+  },
+  "Verlassen": {
+    "de": [
+      "Schmerz darüber, allein gelassen worden zu sein oder wichtigen Rückhalt verloren zu haben.",
+      "Wer oder was gibt dir im Alltag Verlässlichkeit und Halt?"
+    ],
+    "en": [
+      "Pain at having been left alone or having lost important support.",
+      "Who or what offers you reliability and steadiness in daily life?"
+    ]
+  },
+  "Isoliert": {
+    "de": [
+      "Gefühl, vom Austausch und Leben um einen herum abgeschnitten zu sein.",
+      "Schon ein kurzer Ortswechsel oder eine kurze Nachricht kann die innere Abgeschlossenheit etwas öffnen."
+    ],
+    "en": [
+      "Feeling cut off from exchange and life around you.",
+      "Even a brief change of scenery or a short message can gently open up that sense of isolation."
+    ]
+  },
+  "Glücklich": {
+    "de": [
+      "Wohlbefinden, Leichtigkeit und Stimmigkeit, wenn Bedürfnisse erfüllt sind oder etwas gelingt.",
+      "Nimm dir einen kurzen Moment, um dieses Gefühl bewusst wahrzunehmen und zu verankern."
+    ],
+    "en": [
+      "Well-being, ease, and alignment when needs are met or something goes well.",
+      "Take a brief moment to consciously notice and savor this feeling."
+    ]
+  },
+  "Verspielt": {
+    "de": [
+      "Unbeschwerte Lust am Ausprobieren, Humor und spontaner Leichtigkeit ohne Leistungsdruck.",
+      "Was bringt gerade diese Leichtigkeit hervor – und wie kannst du ihr etwas Raum geben?"
+    ],
+    "en": [
+      "Lighthearted delight in experimenting, humor, and spontaneity without pressure to perform.",
+      "What is sparking this lightness right now—and how can you give it a bit more room?"
+    ]
+  },
+  "Angeregt": {
+    "de": [
+      "Lebendige Wachheit und positive Aktivierung durch ein Gespräch, eine Idee oder einen Reiz.",
+      "Wohin möchte diese frische Aufmerksamkeit gerade fließen?"
+    ],
+    "en": [
+      "Lively alertness and positive activation sparked by a conversation, idea, or stimulus.",
+      "Where does this fresh attention want to flow right now?"
+    ]
+  },
+  "Frech": {
+    "de": [
+      "Humorvolle, leicht übermütige Lebendigkeit mit einem Augenzwinkern.",
+      "Ein Zeichen dafür, dass gerade genügend Sicherheit und Spielraum für Humor da sind."
+    ],
+    "en": [
+      "Playful, slightly mischievous liveliness with a wink.",
+      "A sign that there is enough safety and breathing room for humor right now."
+    ]
+  },
+  "Zufrieden": {
+    "de": [
+      "Ruhiges Einverständnis mit dem, was gerade ist – ohne Mangelgefühl oder Hast.",
+      "Was trägt im Moment besonders zu dieser Stimmigkeit bei?"
+    ],
+    "en": [
+      "Calm acceptance of what is right now—without a sense of lack or rush.",
+      "What is contributing most to this sense of alignment at the moment?"
+    ]
+  },
+  "Frei": {
+    "de": [
+      "Gefühl von Spielraum, Selbstbestimmung und Entlastung von Druck oder Einengung.",
+      "Wie fühlt sich diese Weite im Körper an, z. B. in Schultern und Atmung?"
+    ],
+    "en": [
+      "A sense of breathing room, self-determination, and relief from pressure or restriction.",
+      "How does this spaciousness feel in your body, such as in your shoulders and breathing?"
+    ]
+  },
+  "Freudig": {
+    "de": [
+      "Helle, herzliche Freude über einen schönen Moment, eine Begegnung oder ein Erlebnis.",
+      "Mit wem möchtest du diese Freude teilen – oder einfach still genießen?"
+    ],
+    "en": [
+      "Bright, warm joy over a good moment, an encounter, or an experience.",
+      "Who would you like to share this joy with—or simply enjoy quietly?"
+    ]
+  },
+  "Interessiert": {
+    "de": [
+      "Wache Hinwendung zu einem Thema, einer Person oder einer Beobachtung.",
+      "Was genau hat deine Aufmerksamkeit geweckt?"
+    ],
+    "en": [
+      "Alert engagement with a topic, a person, or an observation.",
+      "What specifically caught your attention?"
+    ]
+  },
+  "Neugierig": {
+    "de": [
+      "Offene Entdeckerfreude ohne Vorurteil – bereit, etwas Neues kennenzulernen.",
+      "Neugier ist ein guter Gegenpol zu Angst und Starre. Was möchtest du genauer erkunden?"
+    ],
+    "en": [
+      "Open-minded eagerness to explore without judgment—ready to discover something new.",
+      "Curiosity is a great counterbalance to fear and rigidity. What would you like to explore closer?"
+    ]
+  },
+  "Wissbegierig": {
+    "de": [
+      "Gezieltes Interesse daran, Zusammenhänge zu verstehen und dazuzulernen.",
+      "Welche Frage beschäftigt dich gerade besonders?"
+    ],
+    "en": [
+      "Focused drive to understand how things work and learn more.",
+      "Which question is engaging you most right now?"
+    ]
+  },
+  "Stolz": {
+    "de": [
+      "Anerkennung der eigenen Leistung, Ausdauer oder Haltung.",
+      "Erlaube dir, deinen eigenen Anteil an diesem Schritt klar zu würdigen."
+    ],
+    "en": [
+      "Recognition of your own effort, perseverance, or stance.",
+      "Allow yourself to clearly acknowledge your own part in this step."
+    ]
+  },
+  "Erfolgreich": {
+    "de": [
+      "Befriedigendes Gefühl, ein Ziel erreicht oder eine Hürde gemeistert zu haben.",
+      "Was hat dir geholfen, dranzubleiben und das umzusetzen?"
+    ],
+    "en": [
+      "A rewarding feeling of having reached a goal or overcome a hurdle.",
+      "What helped you stick with it and follow through?"
+    ]
+  },
+  "Selbstsicher": {
+    "de": [
+      "Ruhiges Vertrauen in die eigene Urteilskraft und Fähigkeit, mit Situationen umzugehen.",
+      "Merke dir dieses Gefühl als Anker für Tage, an denen Zweifel lauter sind."
+    ],
+    "en": [
+      "Calm trust in your own judgment and ability to handle situations.",
+      "Keep this feeling in mind as an anchor for days when doubts feel louder."
+    ]
+  },
+  "Angenommen": {
+    "de": [
+      "Wohltuendes Gefühl, so willkommen zu sein, wie man ist – ohne sich verstellen zu müssen.",
+      "Wo erlebst du diese Annahme gerade, und wie wirkt sie auf deine innere Ruhe?"
+    ],
+    "en": [
+      "A comforting sense of being welcome as you are—without having to put on a front.",
+      "Where are you experiencing this acceptance right now, and how does it affect your calm?"
+    ]
+  },
+  "Respektiert": {
+    "de": [
+      "Erleben, dass eigene Grenzen, Meinungen und Würde geachtet werden.",
+      "Respekt auf Augenhöhe stärkt Vertrauen und Sicherheit."
+    ],
+    "en": [
+      "Experiencing that your boundaries, opinions, and dignity are honored.",
+      "Mutual respect strengthens trust and safety."
+    ]
+  },
+  "Wertgeschätzt": {
+    "de": [
+      "Das Gefühl, gesehen zu werden und für das eigene Dasein oder Tun Anerkennung zu erfahren.",
+      "Welche Geste oder Rückmeldung hat dir das gezeigt?"
+    ],
+    "en": [
+      "Feeling seen and appreciated for who you are or what you contribute.",
+      "What gesture or feedback showed you this?"
+    ]
+  },
+  "Kraftvoll": {
+    "de": [
+      "Spürbare innere Stärke, Tatkraft und Handlungsfähigkeit.",
+      "Wofür möchtest du diese Kraft heute sinnvoll einsetzen?"
+    ],
+    "en": [
+      "Noticeable inner strength, drive, and capacity to act.",
+      "How would you like to put this strength to good use today?"
+    ]
+  },
+  "Mutig": {
+    "de": [
+      "Bereitschaft, trotz Unsicherheit oder Angst einen wichtigen Schritt zu gehen.",
+      "Mut heißt nicht, keine Angst zu haben – sondern trotzdem handlungsfähig zu bleiben."
+    ],
+    "en": [
+      "Willingness to take an important step despite uncertainty or fear.",
+      "Courage isn't the absence of fear—it's choosing to act anyway."
+    ]
+  },
+  "Kreativ": {
+    "de": [
+      "Freude am Gestalten, Kombinieren und Finden neuer Ideen oder Ausdrucksformen.",
+      "Welcher Einfall möchte gerade ausprobiert oder festgehalten werden?"
+    ],
+    "en": [
+      "Joy in creating, combining, and finding fresh ideas or ways of expressing yourself.",
+      "Which idea wants to be tested or captured right now?"
+    ]
+  },
+  "Friedvoll": {
+    "de": [
+      "Tiefe innere Ruhe, Ausgeglichenheit und Versöhnlichkeit mit dem Moment.",
+      "Achte auf den ruhigen Atem und die Entspannung im Körper."
+    ],
+    "en": [
+      "Deep inner calm, balance, and ease with the present moment.",
+      "Notice your steady breath and the relaxation in your body."
+    ]
+  },
+  "Liebevoll": {
+    "de": [
+      "Herzliche Wärme, Wohlwollen und Fürsorge gegenüber anderen oder sich selbst.",
+      "Wem oder was gilt diese Wärme gerade?"
+    ],
+    "en": [
+      "Warmth, goodwill, and care toward others or yourself.",
+      "Who or what is receiving this warmth right now?"
+    ]
+  },
+  "Dankbar": {
+    "de": [
+      "Bewusste Wertschätzung für etwas Gutes, Unterstützendes oder Selbstverständliches.",
+      "Dankbarkeit lenkt den Blick auf Ressourcen, die auch in schwierigen Phasen tragen."
+    ],
+    "en": [
+      "Conscious appreciation for something good, supportive, or easily taken for granted.",
+      "Gratitude shifts attention toward resources that sustain you even in tough times."
+    ]
+  },
+  "Vertrauensvoll": {
+    "de": [
+      "Zuversicht und innere Sicherheit im Kontakt mit anderen oder im Lauf der Dinge.",
+      "Was hat dieses Vertrauen wachsen lassen?"
+    ],
+    "en": [
+      "Confidence and inner safety in connection with others or the unfolding of events.",
+      "What helped this trust grow?"
+    ]
+  },
+  "Einfühlsam": {
+    "de": [
+      "Aufmerksames Mitschwingen und Verstehen für die Gefühle und Lage eines anderen Menschen.",
+      "Achte darauf, mitzufühlen, ohne die Last des anderen komplett selbst zu schultern."
+    ],
+    "en": [
+      "Attentive resonance and understanding for another person's feelings and situation.",
+      "Notice how you can empathize without carrying the other person's burden entirely yourself."
+    ]
+  },
+  "Verbunden": {
+    "de": [
+      "Wohltuendes Gefühl von Nähe, Zugehörigkeit und echtem Miteinander.",
+      "Soziale Verbundenheit ist einer der stärksten Schutzfaktoren für seelische Gesundheit."
+    ],
+    "en": [
+      "A comforting sense of closeness, belonging, and genuine togetherness.",
+      "Social connection is one of the strongest protective factors for mental well-being."
+    ]
+  },
+  "Optimistisch": {
+    "de": [
+      "Zuversichtlicher Blick nach vorn, verbunden mit dem Zutrauen, dass sich Lösungen finden.",
+      "Welcher konkrete Lichtblick stärkt diese Zuversicht?"
+    ],
+    "en": [
+      "A hopeful outlook ahead, paired with confidence that solutions can be found.",
+      "What concrete bright spot is strengthening this optimism?"
+    ]
+  },
+  "Hoffnungsvoll": {
+    "de": [
+      "Sanfte Zuversicht, dass Besserung, Unterstützung oder ein positiver Ausgang möglich ist.",
+      "Was hält diese Hoffnung gerade lebendig?"
+    ],
+    "en": [
+      "Gentle confidence that improvement, support, or a positive outcome is possible.",
+      "What is keeping this hope alive right now?"
+    ]
+  },
+  "Inspiriert": {
+    "de": [
+      "Innerer Schwung und Begeisterung durch einen Impuls, der neue Möglichkeiten eröffnet.",
+      "Welchen kleinen ersten Schritt möchtest du aus dieser Inspiration mitnehmen?"
+    ],
+    "en": [
+      "Inner momentum and enthusiasm sparked by an insight that opens new possibilities.",
+      "What small first step would you like to carry forward from this inspiration?"
+    ]
+  },
+  "Überrascht": {
+    "de": [
+      "Kurzes Innehalten, wenn etwas anders eintritt als erwartet – neutral bis es eingeordnet ist.",
+      "Gib dir einen Moment zur Orientierung: Ist das Unerwartete hilfreich, neutral oder belastend?"
+    ],
+    "en": [
+      "A brief pause when something happens differently than expected—neutral until processed.",
+      "Give yourself a moment to orient: is the unexpected event helpful, neutral, or stressful?"
+    ]
+  },
+  "Aufgeschreckt": {
+    "de": [
+      "Plötzliche Unterbrechung der Ruhe durch ein unerwartetes Ereignis oder eine Nachricht.",
+      "Erst einmal ankommen und sortieren, bevor du sofort reagieren musst."
+    ],
+    "en": [
+      "A sudden interruption of calm by an unexpected event or piece of news.",
+      "Take a moment to settle and sort things out before feeling pressured to react."
+    ]
+  },
+  "Schockiert": {
+    "de": [
+      "Starke Erstarrung oder Fassungslosigkeit nach einer heftigen, unvorbereiteten Erfahrung.",
+      "Bei Schock helfen einfache Orientierung, Wärme, Ruhe und ein verlässlicher Ansprechpartner."
+    ],
+    "en": [
+      "Strong freeze or disbelief following an intense, sudden experience.",
+      "When shocked, simple grounding, warmth, calm, and a trusted person help most."
+    ]
+  },
+  "Bestürzt": {
+    "de": [
+      "Betroffenheit und Traurigkeit über eine unerwartete schlechte Nachricht.",
+      "Nimm dir Zeit, die Nachricht zu verarbeiten, statt sofort funktionieren zu müssen."
+    ],
+    "en": [
+      "Dismay and sorrow over unexpected bad news.",
+      "Give yourself time to absorb the news rather than forcing yourself to push through right away."
+    ]
+  },
+  "Verwirrt": {
+    "de": [
+      "Viele Eindrücke oder widersprüchliche Informationen, die sich gerade nicht klar ordnen lassen.",
+      "Hilft es, die Punkte kurz aufzuschreiben oder einen nach dem anderen anzuschauen?"
+    ],
+    "en": [
+      "Too many impressions or conflicting pieces of information that are hard to sort right now.",
+      "Would jotting down the points or looking at them one at a time help?"
+    ]
+  },
+  "Desillusioniert": {
+    "de": [
+      "Ernüchterung, wenn eine Vorstellung oder Hoffnung der Realität nicht standhält.",
+      "Auch wenn es schmerzt: Klarheit schafft eine realistischere Grundlage für die nächsten Schritte."
+    ],
+    "en": [
+      "Sobering realization when an expectation or hope does not hold up against reality.",
+      "Even when it stings, clarity creates a more realistic foundation for next steps."
+    ]
+  },
+  "Ratlos": {
+    "de": [
+      "Beschreibt das Gefühl, vor einer Situation oder Frage zu stehen, für die gerade keine passende Erklärung oder Lösung greifbar ist.",
+      "Nicht sofort eine Lösung zu haben ist normal – wen oder welche Information kannst du hinzuziehen?"
+    ],
+    "en": [
+      "Describes facing a situation or question without an obvious explanation or solution at hand.",
+      "Not having an instant answer is normal—who or what information can you consult?"
+    ]
+  },
+  "Erstaunt": {
+    "de": [
+      "Angenehme oder neugierige Verwunderung über etwas Unerwartetes oder Beeindruckendes.",
+      "Ein Moment des Staunens öffnet den Blick über den Alltag hinaus."
+    ],
+    "en": [
+      "Pleasant or curious wonder at something unexpected or impressive.",
+      "A moment of amazement widens your perspective beyond everyday routine."
+    ]
+  },
+  "Verblüfft": {
+    "de": [
+      "Sprachlose Verwunderung über eine unerwartete Wendung oder Beobachtung.",
+      "Was an dieser Wendung hat dich am meisten überrascht?"
+    ],
+    "en": [
+      "Speechless wonder at an unexpected turn or observation.",
+      "What part of this turn surprised you the most?"
+    ]
+  },
+  "Ehrfurcht": {
+    "de": [
+      "Tiefes Staunen und Respekt angesichts von Größe, Schönheit oder etwas Bewegendem.",
+      "Ehrfurcht erdet oft und rückt eigene Sorgen in einen größeren Zusammenhang."
+    ],
+    "en": [
+      "Deep wonder and respect in the presence of vastness, beauty, or something deeply moving.",
+      "Awe often grounds us and places personal worries into a larger perspective."
+    ]
+  },
+  "Aufgeregt": {
+    "de": [
+      "Hohe innere Spannung und Energie vor etwas Neuem, Wichtigem oder Spannendem.",
+      "Aufregung und Vorfreude liegen körperlich nah beieinander – tiefes Atmen lenkt die Energie."
+    ],
+    "en": [
+      "High inner energy and anticipation ahead of something new, important, or exciting.",
+      "Excitement and nervousness feel physically similar—deep breathing helps channel the energy."
+    ]
+  },
+  "Voller Vorfreude": {
+    "de": [
+      "Lebhafte, positive Erwartung auf ein kommendes Ereignis oder Treffen.",
+      "Worauf freust du dich dabei am meisten?"
+    ],
+    "en": [
+      "Lively, positive anticipation for an upcoming event or meeting.",
+      "What are you looking forward to most about it?"
+    ]
+  },
+  "Energiegeladen": {
+    "de": [
+      "Hohe Wachheit, Schwung und Bewegungs- oder Tatendrang.",
+      "Nutze den Schwung bewusst – und plane danach auch wieder eine ruhige Landung ein."
+    ],
+    "en": [
+      "High alertness, momentum, and drive to move or get things done.",
+      "Use the momentum intentionally—and plan a calm wind-down afterward too."
+    ]
+  },
+  "Unwohl": {
+    "de": [
+      "Diffuses körperliches oder seelisches Missbehagen als frühes Signal für Überlastung, Müdigkeit oder Reizüberflutung.",
+      "Oft ein wichtiger Frühindikator: Was braucht dein Körper oder Kopf gerade am ehesten?"
+    ],
+    "en": [
+      "Diffuse physical or emotional discomfort acting as an early signal of overload, fatigue, or overstimulation.",
+      "Often an important early cue: what does your body or mind need most right now?"
+    ]
+  },
+  "Gelangweilt": {
+    "de": [
+      "Unterforderung oder fehlender Sinn in der aktuellen Tätigkeit, oft begleitet von Unruhe oder Trägheit.",
+      "Brauchst du gerade geistige Anregung, Abwechslung – oder eigentlich eher echte Ruhe?"
+    ],
+    "en": [
+      "Understimulation or lack of meaning in what you're doing, often paired with restlessness or sluggishness.",
+      "Do you need mental stimulation and variety right now—or actually genuine rest?"
+    ]
+  },
+  "Gleichgültig": {
+    "de": [
+      "Geringe innere Beteiligung – Dinge berühren einen im Moment kaum positiv oder negativ.",
+      "Kann ein Zeichen von Müdigkeit oder innerem Abstand sein. Was hat dir sonst Bedeutung gegeben?"
+    ],
+    "en": [
+      "Low inner engagement—things barely register as positive or negative at the moment.",
+      "Can be a sign of fatigue or inner detachment. What usually feels meaningful to you?"
+    ]
+  },
+  "Apathisch": {
+    "de": [
+      "Ausgeprägte Antriebslosigkeit und Teilnahmslosigkeit, oft nach längerer Erschöpfung oder Überforderung.",
+      "Setze dir jetzt nur winzige, reizarme Schritte – und sprich bei längerem Anhalten mit jemandem darüber."
+    ],
+    "en": [
+      "Marked lack of drive and responsiveness, often following prolonged exhaustion or overload.",
+      "Keep steps tiny and low-stimulation right now—and reach out to someone if this persists."
+    ]
+  },
+  "Beschäftigt": {
+    "de": [
+      "Hohe Dichte an Aufgaben oder Reizen, die Aufmerksamkeit binden und wenig Freiraum lassen.",
+      "Was davon ist wirklich wichtig – und was läuft nur aus Gewohnheit mit?"
+    ],
+    "en": [
+      "A high density of tasks or stimuli occupying your attention and leaving little breathing room.",
+      "Which of these tasks truly matters—and what is only running on autopilot?"
+    ]
+  },
+  "Unter Druck": {
+    "de": [
+      "Spürbare Enge durch Zeitvorgaben, Erwartungen oder das Gefühl, keine Fehler machen zu dürfen.",
+      "Wo kannst du kurz den Fuß vom Gas nehmen oder Prioritäten neu sortieren?"
+    ],
+    "en": [
+      "Noticeable tightness from deadlines, expectations, or feeling there is no room for error.",
+      "Where can you briefly ease off the gas or re-sort priorities?"
+    ]
+  },
+  "Gehetzt": {
+    "de": [
+      "Inneres und äußeres Tempo, bei dem kaum noch Pausen zwischen den Schritten bleiben.",
+      "Einmal bewusst anhalten und drei ruhige Atemzüge nehmen unterbricht den Autopiloten."
+    ],
+    "en": [
+      "An inner and outer rush that leaves almost no pause between steps.",
+      "Stopping intentionally for three slow breaths interrupts the autopilot."
+    ]
+  },
+  "Gestresst": {
+    "de": [
+      "Anhaltende Alarm- und Anspannungsreaktion, wenn Anforderungen die aktuellen Kraftreserven übersteigen.",
+      "Welche eine Sache lässt sich heute streichen, verschieben oder abgeben?"
+    ],
+    "en": [
+      "Sustained alert and tension response when demands exceed your current energy reserves.",
+      "What one thing can be dropped, postponed, or delegated today?"
+    ]
+  },
+  "Außer Kontrolle": {
+    "de": [
+      "Das Gefühl, den Überblick oder die Steuerung über Abläufe oder eigene Reaktionen zu verlieren.",
+      "Fokussiere dich auf etwas unmittelbar Steuerbares: deine Atmung, deine Sitzhaltung oder den nächsten kleinen Schritt."
+    ],
+    "en": [
+      "The feeling of losing grip or control over events or your own reactions.",
+      "Focus on something immediately within your control: your breathing, posture, or the next tiny step."
+    ]
+  },
+  "Müde": {
+    "de": [
+      "Körperliches oder geistiges Bedürfnis nach Ruhe, Regeneration und Reizreduktion.",
+      "Müdigkeit ist kein Makel, sondern ein klares biologisches Signal für Erholung."
+    ],
+    "en": [
+      "Physical or mental need for rest, recovery, and lower stimulation.",
+      "Tiredness is not a flaw—it is a clear biological signal for recovery."
+    ]
+  },
+  "Schläfrig": {
+    "de": [
+      "Akutes Schlafbedürfnis mit sinkender Wachheit und schweren Augenlidern.",
+      "Wenn möglich: kurze Ruhepause einlegen statt nur mit Koffein oder Willenskraft gegenzusteuern."
+    ],
+    "en": [
+      "Acute need for sleep with fading alertness and heavy eyelids.",
+      "If possible, take a short rest rather than pushing through on willpower alone."
+    ]
+  },
+  "Unkonzentriert": {
+    "de": [
+      "Die Aufmerksamkeit springt leicht ab – oft ein Hinweis auf Müdigkeit, Stress oder Reizüberflutung.",
+      "Störreize reduzieren, eine kurze Pause machen und danach mit einer einzigen kleinen Aufgabe starten."
+    ],
+    "en": [
+      "Attention drifts easily—often a cue of fatigue, stress, or sensory overload.",
+      "Reduce distractions, take a short break, and restart with a single small task."
+    ]
+  }
 };
 
     function getCurrentLang() {
@@ -880,6 +2122,12 @@
         return EMOTION_TRANSLATIONS[deName] || deName;
       }
       return deName;
+    }
+
+    function getEmotionDetail(deName, lang = getCurrentLang()) {
+      const entry = EMOTION_DETAILS[deName];
+      if (!entry) return null;
+      return entry[lang] || entry.de || null;
     }
 
     function formatPath(kern, unter, fein, lang = getCurrentLang()) {
@@ -1339,7 +2587,11 @@
       document.getElementById('ringLevelBadge').textContent = tr('readyBadge');
       document.getElementById('selPath').textContent = tr('defaultPath');
       document.getElementById('selTitle').textContent = tr('defaultTitle');
-      document.getElementById('selDesc').textContent = tr('defaultDesc');
+      const descEl = document.getElementById('selDesc');
+      descEl.textContent = tr('defaultDesc');
+      descEl.classList.add('is-muted');
+      document.getElementById('selHintBox').style.display = 'none';
+      document.getElementById('selMeta').style.display = 'none';
       document.getElementById('duplicateNote').style.display = 'none';
     }
 
@@ -1349,28 +2601,50 @@
       const pathEl = document.getElementById('selPath');
       const titleEl = document.getElementById('selTitle');
       const descEl = document.getElementById('selDesc');
+      const hintBoxEl = document.getElementById('selHintBox');
+      const hintLabelEl = document.getElementById('selHintLabel');
+      const hintTextEl = document.getElementById('selHintText');
+      const metaEl = document.getElementById('selMeta');
       const badgeEl = document.getElementById('ringLevelBadge');
       const dupEl = document.getElementById('duplicateNote');
 
       const displayName = emotionLabel(info.name, lang);
       const displayKern = emotionLabel(info.kern, lang);
       const displayUnter = emotionLabel(info.unter, lang);
+      const detail = getEmotionDetail(info.name, lang);
 
       dot.style.background = info.color;
       titleEl.textContent = displayName;
+      descEl.classList.remove('is-muted');
 
       if (info.level === 1) {
         badgeEl.textContent = tr('levelCore');
         pathEl.textContent = displayKern;
-        descEl.textContent = tr('descCore', { count: info.count });
+        metaEl.textContent = tr('metaCore', { count: info.count });
       } else if (info.level === 2) {
         badgeEl.textContent = tr('levelSub');
         pathEl.textContent = formatPath(info.kern, info.unter, null, lang);
-        descEl.textContent = tr('descSub', { kern: displayKern, count: info.count });
+        metaEl.textContent = tr('metaSub', { kern: displayKern, count: info.count });
       } else {
         badgeEl.textContent = tr('levelFine');
         pathEl.textContent = formatPath(info.kern, info.unter, info.fein, lang);
-        descEl.textContent = tr('descFine', { unter: displayUnter, kern: displayKern });
+        metaEl.textContent = tr('metaFine', { unter: displayUnter, kern: displayKern });
+      }
+      metaEl.style.display = 'block';
+
+      if (detail) {
+        descEl.textContent = detail[0];
+        if (detail[1]) {
+          hintLabelEl.textContent = tr('reflectionLabel');
+          hintTextEl.textContent = detail[1];
+          hintBoxEl.style.borderLeftColor = info.color;
+          hintBoxEl.style.display = 'block';
+        } else {
+          hintBoxEl.style.display = 'none';
+        }
+      } else {
+        descEl.textContent = metaEl.textContent;
+        hintBoxEl.style.display = 'none';
       }
 
       const occ = nameOccurrences[info.name];
