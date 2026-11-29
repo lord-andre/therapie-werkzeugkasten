@@ -126,12 +126,47 @@
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 0.25rem; gap: 0.5rem;
     }
-    .journal-title { font-weight: 700; }
+    .journal-title { font-weight: 700; word-break: break-word; }
     .journal-meta { font-size: 0.74rem; color: var(--text-muted); }
     .journal-note { color: var(--text-main); line-height: 1.38; margin-top: 0.25rem; white-space: pre-wrap; }
     .delete-entry { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.3rem; font-size: 0.85rem; }
-    .delete-entry:hover { color: #ef4444; }
+    .delete-entry:hover { color: var(--danger); }
 
+    details.guide-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+    }
+    details.guide-box summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    details.guide-box summary::-webkit-details-marker { display: none; }
+    .guide-content {
+      margin-top: 0.65rem;
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: var(--text-muted);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.7rem;
+    }
+    .guide-step {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.6rem 0.75rem;
+    }
+    .guide-step strong { color: var(--text-main); display: block; margin-bottom: 0.2rem; }
 
     .timeline-strip {
       display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.65rem; margin-bottom: 1.1rem;
@@ -162,7 +197,7 @@
       background: var(--bg-panel); border-left: 3px solid var(--accent); margin-top: 0.15rem;
     }
     .mini-del { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.25rem; }
-    .mini-del:hover { color: #ef4444; }
+    .mini-del:hover { color: var(--danger); }
 
     .add-step-box {
       background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 0.8rem;
@@ -175,6 +210,165 @@
       background: var(--bg-subtle); border-left: 3px solid var(--accent); border-radius: 0.6rem;
       padding: 0.75rem 0.85rem; font-size: 0.87rem; line-height: 1.5; margin-bottom: 0.8rem;
     }
+
+    .print-header-meta,
+    .print-all-phases {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 13mm;
+      }
+
+      body, body.dark-mode {
+        --bg-app: #ffffff;
+        --bg-panel: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-main: #0f172a;
+        --text-muted: #475569;
+        --border: #cbd5e1;
+        --accent: #d97706;
+        --shadow: none;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        min-height: auto;
+      }
+
+      header {
+        position: static;
+        padding: 0 0 0.55rem 0;
+        border-bottom: 2px solid #0f172a;
+      }
+
+      .back-link,
+      .controls,
+      details.guide-box,
+      .timeline-strip,
+      #phaseSteps,
+      #activePhaseBadge,
+      .add-step-box,
+      .mini-del,
+      .delete-entry,
+      .btn-row,
+      #logCard,
+      #exportCsvBtn,
+      #clearEntriesBtn {
+        display: none !important;
+      }
+
+      .print-header-meta {
+        display: block;
+        font-size: 0.8rem;
+        color: #475569;
+        text-align: right;
+      }
+
+      main {
+        display: block;
+        padding: 0.75rem 0 0 0;
+        max-width: 100%;
+      }
+
+      .workspace {
+        gap: 0.85rem;
+      }
+
+      .sidebar {
+        margin-top: 0.85rem;
+        break-inside: avoid;
+      }
+
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1;
+        padding: 0.8rem;
+        border-radius: 0.55rem;
+      }
+
+      .print-all-phases {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+
+      .print-phase-block {
+        border: 1px solid #cbd5e1;
+        border-radius: 0.5rem;
+        padding: 0.6rem 0.75rem;
+        background: #ffffff;
+        break-inside: avoid;
+      }
+
+      .print-phase-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 0.3rem;
+        margin-bottom: 0.45rem;
+      }
+
+      .print-phase-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .print-phase-sub {
+        font-size: 0.76rem;
+        color: #475569;
+      }
+
+      .print-phase-items {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      .print-step-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid #d97706;
+        border-radius: 0.35rem;
+        padding: 0.4rem 0.6rem;
+        font-size: 0.8rem;
+        line-height: 1.38;
+      }
+
+      .print-step-item strong {
+        color: #0f172a;
+      }
+
+      .print-step-action {
+        margin-top: 0.18rem;
+        color: #334155;
+      }
+
+      .print-empty {
+        font-size: 0.78rem;
+        color: #64748b;
+        font-style: italic;
+      }
+
+      .chain-box {
+        background: #f8fafc;
+        border-left: 3px solid #d97706;
+        padding: 0.6rem 0.75rem;
+        font-size: 0.82rem;
+        margin-bottom: 0.6rem;
+      }
+
+      textarea {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        min-height: 44px;
+        resize: none;
+        font-size: 0.82rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -185,13 +379,17 @@
       <span class="badge">5-Phasen-Kettenanalyse · Frühwarn- & Skill-Plan</span>
     </div>
 
+    <div class="print-header-meta" id="printHeaderMeta"></div>
+
     <div class="controls">
       <select id="scenarioSelect" title="Szenario-Vorlage laden">
         <option value="overload">Szenario: Überlastung & Reizflut</option>
         <option value="conflict">Szenario: Konflikt & Rückzugsimpuls</option>
         <option value="rumination">Szenario: Grübeln & Nacht-Karussell</option>
       </select>
-      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+      <button type="button" id="resetScenarioBtn" title="Aktuelles Szenario auf Standardwerte zurücksetzen">⟲ Standard</button>
+      <button type="button" id="printBtn" title="Alle 5 Phasen drucken oder als PDF speichern">🖨️ Drucken</button>
+      <button type="button" id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
     </div>
   </header>
 
@@ -203,9 +401,32 @@
           <span class="badge" id="activePhaseBadge">Phase 1 von 5</span>
         </h2>
 
+        <details class="guide-box" open>
+          <summary>
+            <span>Kurzanleitung: So nutzt du die 5-Phasen-Kettenanalyse</span>
+            <span style="font-size: 0.75rem; color: var(--accent);">Ein-/Ausklappen</span>
+          </summary>
+          <div class="guide-content">
+            <div class="guide-step">
+              <strong>1. Szenario wählen oder anpassen</strong>
+              Wähle oben eine typische Vorlage aus. Klicke auf eine der 5 Phasen, um Auslöser, Signale und Gegen-Impulse anzusehen.
+            </div>
+            <div class="guide-step">
+              <strong>2. Frühwarnzeichen nutzen (Phase 2)</strong>
+              Zwischen Auslöser und Spitze liegt das beste Hebelfenster (Anspannung <code>4–6/10</code>). Ergänze unten eigene Körpersignale und Skills.
+            </div>
+            <div class="guide-step">
+              <strong>3. Komplett-Übersicht drucken</strong>
+              Über <code>🖨️ Drucken</code> werden automatisch <strong>alle 5 Phasen</strong> untereinander inklusive deiner Notiz als übersichtlicher Plan ausgegeben.
+            </div>
+          </div>
+        </details>
+
         <div class="timeline-strip" id="timelineStrip"></div>
 
         <div id="phaseSteps" class="step-list"></div>
+
+        <div id="printAllPhases" class="print-all-phases"></div>
 
         <div class="add-step-box">
           <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">
@@ -214,7 +435,7 @@
           <div class="add-step-row">
             <input type="text" id="newStepTitle" placeholder="Kurzbezeichnung (z. B. Kiefer presst, Müdigkeit)…" />
             <input type="text" id="newStepAction" placeholder="Konkreter Gegen-Impuls / Skill…" />
-            <button class="primary" onclick="addPhaseStep()">+ Hinzufügen</button>
+            <button type="button" class="primary" onclick="addPhaseStep()">+ Hinzufügen</button>
           </div>
         </div>
       </div>
@@ -247,17 +468,17 @@
         </div>
 
         <div class="btn-row">
-          <button class="primary" id="saveTimelineBtn" style="flex:1; justify-content:center;">✓ Moment festhalten</button>
-          <button id="copyTimelineBtn">📋 Kopieren</button>
+          <button type="button" class="primary" id="saveTimelineBtn" style="flex:1; justify-content:center;">✓ Moment festhalten</button>
+          <button type="button" id="copyTimelineBtn">📋 Kopieren</button>
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="logCard">
         <h2>
           <span>Ablauf-Protokoll (<span id="entryCount">0</span>)</span>
           <div style="display:flex; gap:0.35rem;">
-            <button id="exportCsvBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
-            <button id="clearEntriesBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">Leeren</button>
+            <button type="button" id="exportCsvBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
+            <button type="button" id="clearEntriesBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">Leeren</button>
           </div>
         </h2>
         <div class="journal-list" id="journalList">
@@ -343,11 +564,20 @@
         const card = document.createElement('div');
         card.className = 'phase-card' + (idx === activePhaseIdx ? ' active' : '');
         const count = (phaseData[p.id] || []).length;
-        card.innerHTML = `
-          <div class="phase-num">${p.num} · ${count}</div>
-          <div class="phase-name">${p.name}</div>
-          <div class="phase-sub">${p.sub}</div>
-        `;
+
+        const numEl = document.createElement('div');
+        numEl.className = 'phase-num';
+        numEl.textContent = `${p.num} · ${count}`;
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'phase-name';
+        nameEl.textContent = p.name;
+
+        const subEl = document.createElement('div');
+        subEl.className = 'phase-sub';
+        subEl.textContent = p.sub;
+
+        card.append(numEl, nameEl, subEl);
         card.onclick = () => { activePhaseIdx = idx; renderAll(); };
         strip.appendChild(card);
       });
@@ -368,22 +598,101 @@
       items.forEach((it, idx) => {
         const div = document.createElement('div');
         div.className = 'step-card';
-        div.innerHTML = `
-          <div class="step-top">
-            <span class="step-title"></span>
-            <button class="mini-del" title="Löschen">✕</button>
-          </div>
-          <div class="step-desc"></div>
-          <div class="step-action"><strong>Gegen-Impuls:</strong> <span class="act-txt"></span></div>
-        `;
-        div.querySelector('.step-title').textContent = it.title;
-        div.querySelector('.step-desc').textContent = it.desc;
-        div.querySelector('.act-txt').textContent = it.action;
-        div.querySelector('.mini-del').onclick = () => {
+
+        const top = document.createElement('div');
+        top.className = 'step-top';
+
+        const titleEl = document.createElement('span');
+        titleEl.className = 'step-title';
+        titleEl.textContent = it.title;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'mini-del';
+        delBtn.title = 'Löschen';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => {
           phaseData[p.id].splice(idx, 1);
           renderAll();
         };
+
+        top.append(titleEl, delBtn);
+
+        const descEl = document.createElement('div');
+        descEl.className = 'step-desc';
+        descEl.textContent = it.desc;
+
+        const actEl = document.createElement('div');
+        actEl.className = 'step-action';
+        const strongEl = document.createElement('strong');
+        strongEl.textContent = 'Gegen-Impuls: ';
+        const actTxt = document.createElement('span');
+        actTxt.textContent = it.action;
+        actEl.append(strongEl, actTxt);
+
+        div.append(top, descEl, actEl);
         list.appendChild(div);
+      });
+    }
+
+    function renderPrintAllPhases() {
+      const container = document.getElementById('printAllPhases');
+      container.innerHTML = '';
+
+      PHASES.forEach((p) => {
+        const block = document.createElement('div');
+        block.className = 'print-phase-block';
+
+        const header = document.createElement('div');
+        header.className = 'print-phase-header';
+
+        const title = document.createElement('span');
+        title.className = 'print-phase-title';
+        title.textContent = `${p.num}: ${p.name}`;
+
+        const sub = document.createElement('span');
+        sub.className = 'print-phase-sub';
+        sub.textContent = p.sub;
+
+        header.append(title, sub);
+        block.appendChild(header);
+
+        const items = phaseData[p.id] || [];
+        if (!items.length) {
+          const empty = document.createElement('div');
+          empty.className = 'print-empty';
+          empty.textContent = 'Keine Einträge in dieser Phase.';
+          block.appendChild(empty);
+        } else {
+          const list = document.createElement('div');
+          list.className = 'print-phase-items';
+
+          items.forEach((it) => {
+            const itemEl = document.createElement('div');
+            itemEl.className = 'print-step-item';
+
+            const line1 = document.createElement('div');
+            const st = document.createElement('strong');
+            st.textContent = it.title;
+            line1.appendChild(st);
+            if (it.desc && it.desc !== 'Eigener Eintrag für diese Phase.') {
+              line1.appendChild(document.createTextNode(' – ' + it.desc));
+            }
+
+            const line2 = document.createElement('div');
+            line2.className = 'print-step-action';
+            const actLabel = document.createElement('strong');
+            actLabel.textContent = 'Gegen-Impuls: ';
+            line2.append(actLabel, document.createTextNode(it.action));
+
+            itemEl.append(line1, line2);
+            list.appendChild(itemEl);
+          });
+
+          block.appendChild(list);
+        }
+
+        container.appendChild(block);
       });
     }
 
@@ -399,6 +708,20 @@
       actInp.value = '';
       renderAll();
     }
+
+    document.getElementById('newStepTitle').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addPhaseStep();
+      }
+    });
+
+    document.getElementById('newStepAction').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addPhaseStep();
+      }
+    });
 
     function updateStressChain() {
       const val = Number(document.getElementById('stressLevelRange').value);
@@ -421,11 +744,17 @@
     function renderAll() {
       renderStrip();
       renderSteps();
+      renderPrintAllPhases();
       updateStressChain();
     }
 
     document.getElementById('scenarioSelect').onchange = (e) => {
       currentScenario = e.target.value;
+      phaseData = JSON.parse(JSON.stringify(SCENARIOS[currentScenario]));
+      renderAll();
+    };
+
+    document.getElementById('resetScenarioBtn').onclick = () => {
       phaseData = JSON.parse(JSON.stringify(SCENARIOS[currentScenario]));
       renderAll();
     };
@@ -436,6 +765,17 @@
     themeToggle.onclick = () => {
       document.body.classList.toggle('dark-mode');
       themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+    };
+
+    document.getElementById('printBtn').onclick = () => {
+      renderPrintAllPhases();
+      const sel = document.getElementById('scenarioSelect');
+      const scenarioLabel = sel.options[sel.selectedIndex]?.text || '';
+      const now = new Date().toLocaleDateString('de-DE', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+      document.getElementById('printHeaderMeta').textContent = `${scenarioLabel} · Ausdruck vom ${now}`;
+      window.print();
     };
 
     const STORAGE_KEY = 'trigger_timeline_log_v1';
@@ -454,21 +794,48 @@
       entries.forEach((e, idx) => {
         const div = document.createElement('div');
         div.className = 'journal-item';
-        div.innerHTML = `
-          <div class="journal-item-header">
-            <span class="journal-title">${e.phase}</span>
-            <div style="display:flex;align-items:center;gap:0.35rem;">
-              <span class="journal-meta">${e.date}</span>
-              <button class="delete-entry" title="Löschen">✕</button>
-            </div>
-          </div>
-          <div class="journal-meta">Anspannung: ${e.stress}/10</div>
-          ${e.note ? '<div class="journal-note"></div>' : ''}
-        `;
-        if (e.note) div.querySelector('.journal-note').textContent = e.note;
-        div.querySelector('.delete-entry').onclick = () => {
-          const u = loadEntries(); u.splice(idx, 1); saveEntries(u);
+
+        const header = document.createElement('div');
+        header.className = 'journal-item-header';
+
+        const title = document.createElement('span');
+        title.className = 'journal-title';
+        title.textContent = e.phase;
+
+        const right = document.createElement('div');
+        right.style.cssText = 'display:flex;align-items:center;gap:0.35rem;';
+
+        const dateEl = document.createElement('span');
+        dateEl.className = 'journal-meta';
+        dateEl.textContent = e.date;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'delete-entry';
+        delBtn.title = 'Löschen';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => {
+          const u = loadEntries();
+          u.splice(idx, 1);
+          saveEntries(u);
         };
+
+        right.append(dateEl, delBtn);
+        header.append(title, right);
+
+        const meta = document.createElement('div');
+        meta.className = 'journal-meta';
+        meta.textContent = `Anspannung: ${e.stress}/10`;
+
+        div.append(header, meta);
+
+        if (e.note) {
+          const noteEl = document.createElement('div');
+          noteEl.className = 'journal-note';
+          noteEl.textContent = e.note;
+          div.appendChild(noteEl);
+        }
+
         list.appendChild(div);
       });
     }
@@ -486,8 +853,8 @@
 
     document.getElementById('copyTimelineBtn').onclick = () => {
       const p = PHASES[activePhaseIdx];
-      const txt = `${p.num} – ${p.name} (Anspannung ${document.getElementById('stressLevelRange').value}/10): ${document.getElementById('chainSummary').textContent}
-Notiz: ${document.getElementById('timelineNote').value.trim()}`;
+      const noteTxt = document.getElementById('timelineNote').value.trim();
+      const txt = `${p.num} – ${p.name} (Anspannung ${document.getElementById('stressLevelRange').value}/10): ${document.getElementById('chainSummary').textContent}` + (noteTxt ? '\nNotiz: ' + noteTxt : '');
       navigator.clipboard?.writeText(txt);
       const btn = document.getElementById('copyTimelineBtn');
       const old = btn.textContent; btn.textContent = '✓ Kopiert';

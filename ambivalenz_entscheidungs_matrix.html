@@ -126,12 +126,11 @@
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 0.25rem; gap: 0.5rem;
     }
-    .journal-title { font-weight: 700; }
+    .journal-title { font-weight: 700; word-break: break-word; }
     .journal-meta { font-size: 0.74rem; color: var(--text-muted); }
     .journal-note { color: var(--text-main); line-height: 1.38; margin-top: 0.25rem; white-space: pre-wrap; }
     .delete-entry { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.3rem; font-size: 0.85rem; }
-    .delete-entry:hover { color: #ef4444; }
-
+    .delete-entry:hover { color: var(--danger); }
 
     .topic-bar {
       background: var(--bg-panel);
@@ -149,6 +148,42 @@
     .topic-bar input[type="text"] {
       flex: 1; min-width: 240px; max-width: 520px; background: var(--bg-subtle);
     }
+
+    details.guide-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+    }
+    details.guide-box summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    details.guide-box summary::-webkit-details-marker { display: none; }
+    .guide-content {
+      margin-top: 0.65rem;
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: var(--text-muted);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.7rem;
+    }
+    .guide-step {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.6rem 0.75rem;
+    }
+    .guide-step strong { color: var(--text-main); display: block; margin-bottom: 0.2rem; }
 
     .mode-tabs { display: flex; gap: 0.45rem; flex-wrap: wrap; }
     .mode-tab {
@@ -180,10 +215,11 @@
       padding: 0.5rem 0.65rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
       font-size: 0.84rem;
     }
-    .point-text { flex: 1; line-height: 1.35; }
+    .point-text { flex: 1; line-height: 1.35; word-break: break-word; }
     .weight-pill {
       font-size: 0.74rem; font-weight: 700; padding: 0.15rem 0.48rem; border-radius: 0.35rem;
       background: var(--bg-subtle); border: 1px solid var(--border); color: var(--accent);
+      white-space: nowrap;
     }
     .mini-del {
       background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.25rem; font-size: 0.85rem;
@@ -197,9 +233,9 @@
 
     .scale-box {
       background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 0.85rem;
-      padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem;
+      padding: 1rem; display: flex; flex-direction: column; gap: 0.7rem;
     }
-    .scale-labels { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; gap: 0.5rem; }
+    .scale-labels { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; gap: 0.5rem; flex-wrap: wrap; }
     .scale-track {
       height: 16px; border-radius: 999px; background: var(--bg-panel); border: 1px solid var(--border);
       overflow: hidden; display: flex;
@@ -216,7 +252,120 @@
 
     .kpi-box {
       background: var(--bg-subtle); border-left: 3px solid var(--accent); border-radius: 0.6rem;
-      padding: 0.75rem 0.85rem; font-size: 0.87rem; line-height: 1.48; margin-bottom: 0.75rem;
+      padding: 0.75rem 0.85rem; font-size: 0.87rem; line-height: 1.5; margin-bottom: 0.75rem;
+    }
+
+    .print-header-meta {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+
+      body, body.dark-mode {
+        --bg-app: #ffffff;
+        --bg-panel: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-main: #0f172a;
+        --text-muted: #475569;
+        --border: #cbd5e1;
+        --shadow: none;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        min-height: auto;
+      }
+
+      header {
+        position: static;
+        padding: 0 0 0.6rem 0;
+        border-bottom: 2px solid #0f172a;
+      }
+
+      .back-link,
+      .controls,
+      details.guide-box,
+      .add-row,
+      .mini-del,
+      .delete-entry,
+      .btn-row,
+      #logCard,
+      .topic-hint,
+      #exportCsvBtn,
+      #clearEntriesBtn {
+        display: none !important;
+      }
+
+      .print-header-meta {
+        display: block;
+        font-size: 0.8rem;
+        color: #475569;
+      }
+
+      .topic-bar {
+        padding: 0.6rem 0;
+        border-bottom: 1px solid #cbd5e1;
+      }
+
+      .topic-bar input[type="text"] {
+        border: none;
+        background: transparent;
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 0;
+        max-width: 100%;
+      }
+
+      main {
+        display: block;
+        padding: 0.8rem 0 0 0;
+        max-width: 100%;
+      }
+
+      .workspace {
+        gap: 0.9rem;
+      }
+
+      .sidebar {
+        margin-top: 0.9rem;
+        page-break-inside: avoid;
+      }
+
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1;
+        padding: 0.85rem;
+        border-radius: 0.6rem;
+      }
+
+      .quadrant-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.7rem;
+      }
+
+      .quadrant, .point-row, .scale-box, .kpi-box {
+        break-inside: avoid;
+      }
+
+      .scale-bar-a, .scale-bar-b {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      textarea {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        min-height: 48px;
+        resize: none;
+      }
+
+      input[type="number"], input[type="text"] {
+        border: none;
+        background: transparent;
+        padding: 0;
+      }
     }
   </style>
 </head>
@@ -228,10 +377,12 @@
       <span class="badge">Ambivalenz-Quadrate · Gewichtete Waage</span>
     </div>
 
+    <div class="print-header-meta" id="printDateMeta"></div>
+
     <div class="controls">
       <div class="mode-tabs">
-        <button class="mode-tab active" data-mode="ambivalence">⚖️ Ambivalenz-Matrix</button>
-        <button class="mode-tab" data-mode="decision">🧭 Entscheidungs-Waage</button>
+        <button type="button" class="mode-tab active" data-mode="ambivalence">⚖️ Ambivalenz-Matrix</button>
+        <button type="button" class="mode-tab" data-mode="decision">🧭 Entscheidungs-Waage</button>
       </div>
       <select id="presetSelect" title="Beispiel-Vorlage laden">
         <option value="">Vorlage wählen…</option>
@@ -239,14 +390,15 @@
         <option value="boundary">Vorlage: Verbindlichkeit / Grenze setzen</option>
         <option value="project">Vorlage: Neues Projekt starten vs. ruhen lassen</option>
       </select>
-      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+      <button type="button" id="printBtn" title="Aktuelle Ansicht drucken oder als PDF speichern">🖨️ Drucken</button>
+      <button type="button" id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
     </div>
   </header>
 
   <div class="topic-bar">
     <label for="topicInput">Entscheidung / Ambivalenz-Frage:</label>
     <input type="text" id="topicInput" placeholder="z. B. Soll ich die Zusage geben oder erst einmal abwarten?" />
-    <span style="font-size: 0.78rem; color: var(--text-muted);">Gewichte: 1 (leicht) bis 5 (sehr wichtig)</span>
+    <span class="topic-hint" style="font-size: 0.78rem; color: var(--text-muted);">G1 (leicht) · G3 (mittel) · G5 (sehr hoch)</span>
   </div>
 
   <main>
@@ -257,17 +409,38 @@
           <span class="badge" id="ambivalenceBalanceBadge">Ausgeglichen</span>
         </h2>
 
+        <details class="guide-box" open>
+          <summary>
+            <span>Kurzanleitung: So nutzt du Matrix, G1–G5 und Netto-Balken</span>
+            <span style="font-size: 0.75rem; color: var(--accent);">Ein-/Ausklappen</span>
+          </summary>
+          <div class="guide-content">
+            <div class="guide-step">
+              <strong>1. G1–G5 = Gewicht (1 bis 5)</strong>
+              Wie stark wiegt der Punkt für dich? <code>G1</code> = kaum/leicht, <code>G3</code> = spürbar/mittel, <code>G5</code> = sehr wichtig/starkes Gewicht.
+            </div>
+            <div class="guide-step">
+              <strong>2. Netto-Werte & Balken</strong>
+              Jede Seite rechnet <em>Vorteile minus Kosten/Hürden</em> (Feld 1 − Feld 2 bzw. Feld 3 − Feld 4). Der Balken vergleicht die positiven Netto-Züge beider Seiten.
+            </div>
+            <div class="guide-step">
+              <strong>3. Entscheidung vs. Testschritt</strong>
+              Wenn beide Seiten stark bleiben, erzwinge kein endgültiges Urteil – formuliere rechts einen kleinen, reversiblen Testschritt.
+            </div>
+          </div>
+        </details>
+
         <div class="scale-box" style="margin-bottom: 1rem;">
           <div class="scale-labels">
-            <span style="color: #10b981;">Behalten / Status Quo (Plus − Minus): <span id="statusQuoNet">0</span></span>
-            <span style="color: #8b5cf6;">Veränderung / Schritt wagen (Plus − Minus): <span id="changeNet">0</span></span>
+            <span style="color: #10b981;">Behalten / Status Quo (1 − 2): <span id="statusQuoNet">0</span></span>
+            <span style="color: #8b5cf6;">Veränderung / Schritt wagen (3 − 4): <span id="changeNet">0</span></span>
           </div>
           <div class="scale-track">
             <div class="scale-bar-a" id="barStatusQuo" style="width: 50%;"></div>
             <div class="scale-bar-b" id="barChange" style="width: 50%;"></div>
           </div>
           <div style="font-size: 0.78rem; color: var(--text-muted);" id="balanceHint">
-            Ambivalenz ist normal, wenn beide Seiten echte Bedürfnisse berühren. Füge Argumente und ihre Gewichtung (1–5) hinzu.
+            Ambivalenz ist normal, wenn beide Seiten echte Bedürfnisse berühren. Füge Argumente und ihre Gewichtung (G1–G5) hinzu.
           </div>
         </div>
 
@@ -275,7 +448,7 @@
           <div class="quadrant" data-q="keep_pro">
             <div class="quadrant-header">
               <div>
-                <div class="quadrant-title">1. Vorteile des Behaltens</div>
+                <div class="quadrant-title">1. Vorteile des Behaltens (Plus)</div>
                 <div class="quadrant-sub">Was spricht dafür, es so zu lassen / zuzusagen?</div>
               </div>
               <span class="quadrant-sum" id="sum_keep_pro">0 Pkt</span>
@@ -283,17 +456,21 @@
             <div class="item-list" id="list_keep_pro"></div>
             <div class="add-row">
               <input type="text" id="input_keep_pro" placeholder="Punkt hinzufügen…" />
-              <select id="weight_keep_pro" title="Gewicht">
-                <option value="1">G1</option><option value="2">G2</option><option value="3" selected>G3</option><option value="4">G4</option><option value="5">G5</option>
+              <select id="weight_keep_pro" title="Gewicht (1 = leicht bis 5 = sehr hoch)">
+                <option value="1">G1 (leicht)</option>
+                <option value="2">G2 (eher leicht)</option>
+                <option value="3" selected>G3 (mittel)</option>
+                <option value="4">G4 (hoch)</option>
+                <option value="5">G5 (sehr hoch)</option>
               </select>
-              <button class="primary" onclick="addAmbPoint('keep_pro')">+ Hinzufügen</button>
+              <button type="button" class="primary" onclick="addAmbPoint('keep_pro')">+ Hinzufügen</button>
             </div>
           </div>
 
           <div class="quadrant" data-q="keep_con">
             <div class="quadrant-header">
               <div>
-                <div class="quadrant-title">2. Kosten / Nachteile des Behaltens</div>
+                <div class="quadrant-title">2. Kosten des Behaltens (Minus)</div>
                 <div class="quadrant-sub">Was kostet dich das Daran-Festhalten?</div>
               </div>
               <span class="quadrant-sum" id="sum_keep_con">0 Pkt</span>
@@ -301,17 +478,21 @@
             <div class="item-list" id="list_keep_con"></div>
             <div class="add-row">
               <input type="text" id="input_keep_con" placeholder="Punkt hinzufügen…" />
-              <select id="weight_keep_con" title="Gewicht">
-                <option value="1">G1</option><option value="2">G2</option><option value="3" selected>G3</option><option value="4">G4</option><option value="5">G5</option>
+              <select id="weight_keep_con" title="Gewicht (1 = leicht bis 5 = sehr hoch)">
+                <option value="1">G1 (leicht)</option>
+                <option value="2">G2 (eher leicht)</option>
+                <option value="3" selected>G3 (mittel)</option>
+                <option value="4">G4 (hoch)</option>
+                <option value="5">G5 (sehr hoch)</option>
               </select>
-              <button class="primary" onclick="addAmbPoint('keep_con')">+ Hinzufügen</button>
+              <button type="button" class="primary" onclick="addAmbPoint('keep_con')">+ Hinzufügen</button>
             </div>
           </div>
 
           <div class="quadrant" data-q="change_pro">
             <div class="quadrant-header">
               <div>
-                <div class="quadrant-title">3. Vorteile der Veränderung</div>
+                <div class="quadrant-title">3. Vorteile der Veränderung (Plus)</div>
                 <div class="quadrant-sub">Was gewinnst du durch den Schritt / das Nein?</div>
               </div>
               <span class="quadrant-sum" id="sum_change_pro">0 Pkt</span>
@@ -319,17 +500,21 @@
             <div class="item-list" id="list_change_pro"></div>
             <div class="add-row">
               <input type="text" id="input_change_pro" placeholder="Punkt hinzufügen…" />
-              <select id="weight_change_pro" title="Gewicht">
-                <option value="1">G1</option><option value="2">G2</option><option value="3" selected>G3</option><option value="4">G4</option><option value="5">G5</option>
+              <select id="weight_change_pro" title="Gewicht (1 = leicht bis 5 = sehr hoch)">
+                <option value="1">G1 (leicht)</option>
+                <option value="2">G2 (eher leicht)</option>
+                <option value="3" selected>G3 (mittel)</option>
+                <option value="4">G4 (hoch)</option>
+                <option value="5">G5 (sehr hoch)</option>
               </select>
-              <button class="primary" onclick="addAmbPoint('change_pro')">+ Hinzufügen</button>
+              <button type="button" class="primary" onclick="addAmbPoint('change_pro')">+ Hinzufügen</button>
             </div>
           </div>
 
           <div class="quadrant" data-q="change_con">
             <div class="quadrant-header">
               <div>
-                <div class="quadrant-title">4. Hürden / Nachteile der Veränderung</div>
+                <div class="quadrant-title">4. Hürden der Veränderung (Minus)</div>
                 <div class="quadrant-sub">Welche Befürchtungen oder Verluste entstehen?</div>
               </div>
               <span class="quadrant-sum" id="sum_change_con">0 Pkt</span>
@@ -337,10 +522,14 @@
             <div class="item-list" id="list_change_con"></div>
             <div class="add-row">
               <input type="text" id="input_change_con" placeholder="Punkt hinzufügen…" />
-              <select id="weight_change_con" title="Gewicht">
-                <option value="1">G1</option><option value="2">G2</option><option value="3" selected>G3</option><option value="4">G4</option><option value="5">G5</option>
+              <select id="weight_change_con" title="Gewicht (1 = leicht bis 5 = sehr hoch)">
+                <option value="1">G1 (leicht)</option>
+                <option value="2">G2 (eher leicht)</option>
+                <option value="3" selected>G3 (mittel)</option>
+                <option value="4">G4 (hoch)</option>
+                <option value="5">G5 (sehr hoch)</option>
               </select>
-              <button class="primary" onclick="addAmbPoint('change_con')">+ Hinzufügen</button>
+              <button type="button" class="primary" onclick="addAmbPoint('change_con')">+ Hinzufügen</button>
             </div>
           </div>
         </div>
@@ -349,8 +538,25 @@
       <div class="card" id="decisionPanel" style="display:none;">
         <h2>
           <span>Gewichtete Entscheidungs-Waage</span>
-          <span class="badge">Kriterien × Gewichtung (1–5) × Passung (0–10)</span>
+          <span class="badge">Gewicht (1–5) × Passung (0–10)</span>
         </h2>
+
+        <details class="guide-box">
+          <summary>
+            <span>Kurzanleitung: Entscheidungs-Waage ausfüllen</span>
+            <span style="font-size: 0.75rem; color: var(--accent);">Ein-/Ausklappen</span>
+          </summary>
+          <div class="guide-content">
+            <div class="guide-step">
+              <strong>Gewicht (1–5)</strong>
+              Wie wichtig ist dir das Kriterium insgesamt? (1 = gering, 5 = entscheidend).
+            </div>
+            <div class="guide-step">
+              <strong>Passung Opt. A & B (0–10)</strong>
+              Wie gut erfüllt Option A bzw. Option B dieses Kriterium? (0 = gar nicht, 10 = sehr gut).
+            </div>
+          </div>
+        </details>
 
         <div class="scale-box" style="margin-bottom: 1rem;">
           <div class="scale-labels">
@@ -376,9 +582,9 @@
             <thead>
               <tr>
                 <th>Kriterium</th>
-                <th title="Gewicht 1–5">Gewicht</th>
-                <th title="Passung Option A (0–10)">Opt. A</th>
-                <th title="Passung Option B (0–10)">Opt. B</th>
+                <th title="Gewicht 1–5">Gewicht (1–5)</th>
+                <th title="Passung Option A (0–10)">Opt. A (0–10)</th>
+                <th title="Passung Option B (0–10)">Opt. B (0–10)</th>
                 <th></th>
               </tr>
             </thead>
@@ -388,10 +594,14 @@
 
         <div class="add-row" style="margin-top:0.85rem;">
           <input type="text" id="newCritName" placeholder="Neues Kriterium (z. B. Energiebedarf, Langfristwirkung)…" />
-          <select id="newCritWeight">
-            <option value="1">G1</option><option value="2">G2</option><option value="3" selected>G3</option><option value="4">G4</option><option value="5">G5</option>
+          <select id="newCritWeight" title="Gewicht (1 = leicht bis 5 = sehr hoch)">
+            <option value="1">G1 (leicht)</option>
+            <option value="2">G2 (eher leicht)</option>
+            <option value="3" selected>G3 (mittel)</option>
+            <option value="4">G4 (hoch)</option>
+            <option value="5">G5 (sehr hoch)</option>
           </select>
-          <button class="primary" onclick="addCriterion()">+ Kriterium</button>
+          <button type="button" class="primary" onclick="addCriterion()">+ Kriterium</button>
         </div>
       </div>
     </section>
@@ -402,9 +612,7 @@
           <span>Bauchgefühl & Klarheit</span>
           <span class="badge" id="clarityBadge">Reflexion</span>
         </h2>
-        <div class="kpi-box" id="summaryBox">
-          Trage links deine Punkte oder Kriterien ein – hier erscheint eine nüchterne Gegenüberstellung, ohne dir die Entscheidung abzunehmen.
-        </div>
+        <div class="kpi-box" id="summaryBox"></div>
 
         <div class="form-group" style="margin-bottom:0.8rem;">
           <label for="gutRange" style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;">
@@ -422,17 +630,17 @@
         </div>
 
         <div class="btn-row">
-          <button class="primary" id="saveEntryBtn" style="flex:1; justify-content:center;">✓ Stand speichern</button>
-          <button id="copyTextBtn">📋 Kopieren</button>
+          <button type="button" class="primary" id="saveEntryBtn" style="flex:1; justify-content:center;">✓ Stand speichern</button>
+          <button type="button" id="copyTextBtn">📋 Kopieren</button>
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="logCard">
         <h2>
           <span>Entscheidungs-Log (<span id="entryCount">0</span>)</span>
           <div style="display:flex; gap:0.35rem;">
-            <button id="exportCsvBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
-            <button id="clearEntriesBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">Leeren</button>
+            <button type="button" id="exportCsvBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
+            <button type="button" id="clearEntriesBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">Leeren</button>
           </div>
         </h2>
         <div class="journal-list" id="journalList">
@@ -473,6 +681,8 @@
       }
     };
 
+    let activeMode = 'ambivalence';
+
     let ambState = {
       keep_pro: [{ text: "Gewohnter Ablauf gibt Sicherheit", w: 3 }],
       keep_con: [{ text: "Kostet mich auf Dauer Energie", w: 4 }],
@@ -490,6 +700,10 @@
       return (ambState[qKey] || []).reduce((acc, item) => acc + Number(item.w), 0);
     }
 
+    function formatSigned(val) {
+      return (val >= 0 ? '+' : '') + val;
+    }
+
     function renderAmbivalence() {
       ['keep_pro', 'keep_con', 'change_pro', 'change_con'].forEach(qKey => {
         const list = document.getElementById('list_' + qKey);
@@ -503,44 +717,56 @@
         items.forEach((it, idx) => {
           const row = document.createElement('div');
           row.className = 'point-row';
-          row.innerHTML = `
-            <span class="point-text"></span>
-            <span class="weight-pill">G${it.w}</span>
-            <button class="mini-del" title="Entfernen">✕</button>
-          `;
-          row.querySelector('.point-text').textContent = it.text;
-          row.querySelector('.mini-del').onclick = () => {
+          const txtEl = document.createElement('span');
+          txtEl.className = 'point-text';
+          txtEl.textContent = it.text;
+
+          const pill = document.createElement('span');
+          pill.className = 'weight-pill';
+          pill.textContent = `G${it.w}`;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'mini-del';
+          delBtn.title = 'Entfernen';
+          delBtn.textContent = '✕';
+          delBtn.onclick = () => {
             ambState[qKey].splice(idx, 1);
             renderAmbivalence();
           };
+
+          row.append(txtEl, pill, delBtn);
           list.appendChild(row);
         });
       });
 
       const sqNet = sumQuad('keep_pro') - sumQuad('keep_con');
       const chNet = sumQuad('change_pro') - sumQuad('change_con');
-      document.getElementById('statusQuoNet').textContent = (sqNet >= 0 ? '+' : '') + sqNet;
-      document.getElementById('changeNet').textContent = (chNet >= 0 ? '+' : '') + chNet;
+      document.getElementById('statusQuoNet').textContent = formatSigned(sqNet);
+      document.getElementById('changeNet').textContent = formatSigned(chNet);
 
-      const posSq = Math.max(0, sumQuad('keep_pro'));
-      const posCh = Math.max(0, sumQuad('change_pro'));
-      const totalPos = posSq + posCh;
-      const pctA = totalPos > 0 ? Math.round((posSq / totalPos) * 100) : 50;
+      const netPullSq = Math.max(0, sqNet);
+      const netPullCh = Math.max(0, chNet);
+      const totalPull = netPullSq + netPullCh;
+      const pctA = totalPull > 0 ? Math.round((netPullSq / totalPull) * 100) : 50;
       document.getElementById('barStatusQuo').style.width = pctA + '%';
       document.getElementById('barChange').style.width = (100 - pctA) + '%';
 
       const diff = chNet - sqNet;
       const badge = document.getElementById('ambivalenceBalanceBadge');
       const hint = document.getElementById('balanceHint');
-      if (Math.abs(diff) <= 2) {
+      if (sqNet <= 0 && chNet <= 0) {
+        badge.textContent = 'Hohe Belastung / Gegenwind';
+        hint.textContent = 'Auf beiden Seiten überwiegen aktuell Kosten oder Hürden. Prüfe, ob ein kleiner Testschritt entlastet oder ob die Frage anders gestellt werden muss.';
+      } else if (Math.abs(diff) <= 2) {
         badge.textContent = 'Hohe Ambivalenz';
-        hint.textContent = 'Beide Seiten ziehen spürbar stark. Ein kleiner, reversibler Testschritt hilft oft mehr als endloses Abwägen.';
+        hint.textContent = 'Beide Seiten ziehen netto etwa gleich stark. Ein kleiner, reversibler Testschritt hilft oft mehr als endloses Abwägen.';
       } else if (diff > 2) {
         badge.textContent = 'Tendenz: Veränderung';
-        hint.textContent = 'Die Netto-Bilanz spricht eher für einen Schritt in Richtung Veränderung – prüfe, wie du Punkt 4 (Hürden) klein hältst.';
+        hint.textContent = `Netto liegt Veränderung vorn (${formatSigned(chNet)} vs. ${formatSigned(sqNet)}) – prüfe, wie du Feld 4 (Hürden) klein hältst.`;
       } else {
         badge.textContent = 'Tendenz: Behalten / Ruhe';
-        hint.textContent = 'Aktuell spricht vieles fürs Bewahren oder Innehalten – prüfe, ob Punkt 2 (Kosten) dennoch im Blick bleibt.';
+        hint.textContent = `Netto liegt Behalten/Ruhe vorn (${formatSigned(sqNet)} vs. ${formatSigned(chNet)}) – behalte Feld 2 (Kosten) trotzdem im Blick.`;
       }
       updateSummaryBox();
     }
@@ -569,7 +795,7 @@
           <td><input type="number" class="num-input c-w" min="1" max="5" value="${c.weight}" /></td>
           <td><input type="number" class="num-input c-a" min="0" max="10" value="${c.a}" /></td>
           <td><input type="number" class="num-input c-b" min="0" max="10" value="${c.b}" /></td>
-          <td><button class="mini-del" title="Löschen">✕</button></td>
+          <td><button type="button" class="mini-del" title="Löschen">✕</button></td>
         `;
         tr.querySelector('.c-name').textContent = c.name;
         tr.querySelector('.c-w').onchange = (e) => { c.weight = Math.max(1, Math.min(5, Number(e.target.value) || 1)); renderCriteria(); };
@@ -604,6 +830,9 @@
     }
 
     function updateSummaryBox() {
+      const box = document.getElementById('summaryBox');
+      box.innerHTML = '';
+
       const topic = document.getElementById('topicInput').value.trim() || 'Aktuelle Frage';
       const sqNet = sumQuad('keep_pro') - sumQuad('keep_con');
       const chNet = sumQuad('change_pro') - sumQuad('change_con');
@@ -612,20 +841,33 @@
       const nameA = document.getElementById('optAInput').value.trim() || 'Option A';
       const nameB = document.getElementById('optBInput').value.trim() || 'Option B';
 
-      document.getElementById('summaryBox').innerHTML = `
-        <strong>Thema:</strong> ${topic.replace(/</g, '&lt;')}<br/>
-        <strong>Ambivalenz-Netto:</strong> Behalten ${sqNet >= 0 ? '+' : ''}${sqNet} · Veränderung ${chNet >= 0 ? '+' : ''}${chNet}<br/>
-        <strong>Waage-Punkte:</strong> ${nameA} ${totalA} · ${nameB} ${totalB}
-      `;
+      const line1 = document.createElement('div');
+      const l1Strong = document.createElement('strong');
+      l1Strong.textContent = 'Thema: ';
+      line1.append(l1Strong, topic);
+
+      const line2 = document.createElement('div');
+      const l2Strong = document.createElement('strong');
+      if (activeMode === 'ambivalence') {
+        l2Strong.textContent = 'Ambivalenz-Netto (Plus − Minus): ';
+        line2.append(l2Strong, `Behalten ${formatSigned(sqNet)} · Veränderung ${formatSigned(chNet)}`);
+      } else {
+        l2Strong.textContent = 'Waage-Punkte: ';
+        line2.append(l2Strong, `${nameA} ${totalA} · ${nameB} ${totalB}`);
+      }
+
+      box.append(line1, line2);
     }
 
     document.querySelectorAll('.mode-tab').forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        const isAmb = btn.dataset.mode === 'ambivalence';
+        activeMode = btn.dataset.mode;
+        const isAmb = activeMode === 'ambivalence';
         document.getElementById('ambivalencePanel').style.display = isAmb ? 'block' : 'none';
         document.getElementById('decisionPanel').style.display = isAmb ? 'none' : 'block';
+        updateSummaryBox();
       };
     });
 
@@ -636,6 +878,22 @@
       ambState = JSON.parse(JSON.stringify(p.amb));
       renderAmbivalence();
     };
+
+    ['keep_pro', 'keep_con', 'change_pro', 'change_con'].forEach(qKey => {
+      document.getElementById('input_' + qKey).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addAmbPoint(qKey);
+        }
+      });
+    });
+
+    document.getElementById('newCritName').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addCriterion();
+      }
+    });
 
     document.getElementById('topicInput').oninput = updateSummaryBox;
     document.getElementById('optAInput').oninput = renderCriteria;
@@ -648,6 +906,14 @@
     themeToggle.onclick = () => {
       document.body.classList.toggle('dark-mode');
       themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+    };
+
+    document.getElementById('printBtn').onclick = () => {
+      const now = new Date().toLocaleDateString('de-DE', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+      document.getElementById('printDateMeta').textContent = `Ausdruck vom ${now}`;
+      window.print();
     };
 
     const STORAGE_KEY = 'ambivalenz_entscheidung_log_v1';
@@ -666,21 +932,48 @@
       entries.forEach((e, idx) => {
         const div = document.createElement('div');
         div.className = 'journal-item';
-        div.innerHTML = `
-          <div class="journal-item-header">
-            <span class="journal-title">${e.topic}</span>
-            <div style="display:flex;align-items:center;gap:0.35rem;">
-              <span class="journal-meta">${e.date}</span>
-              <button class="delete-entry" title="Löschen">✕</button>
-            </div>
-          </div>
-          <div class="journal-meta">${e.metrics} · Stimmigkeit: ${e.gut}/10</div>
-          ${e.note ? '<div class="journal-note"></div>' : ''}
-        `;
-        if (e.note) div.querySelector('.journal-note').textContent = e.note;
-        div.querySelector('.delete-entry').onclick = () => {
-          const u = loadEntries(); u.splice(idx, 1); saveEntries(u);
+
+        const header = document.createElement('div');
+        header.className = 'journal-item-header';
+
+        const title = document.createElement('span');
+        title.className = 'journal-title';
+        title.textContent = e.topic;
+
+        const right = document.createElement('div');
+        right.style.cssText = 'display:flex;align-items:center;gap:0.35rem;';
+
+        const dateEl = document.createElement('span');
+        dateEl.className = 'journal-meta';
+        dateEl.textContent = e.date;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'delete-entry';
+        delBtn.title = 'Löschen';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => {
+          const u = loadEntries();
+          u.splice(idx, 1);
+          saveEntries(u);
         };
+
+        right.append(dateEl, delBtn);
+        header.append(title, right);
+
+        const meta = document.createElement('div');
+        meta.className = 'journal-meta';
+        meta.textContent = `${e.metrics} · Stimmigkeit: ${e.gut}/10`;
+
+        div.append(header, meta);
+
+        if (e.note) {
+          const noteEl = document.createElement('div');
+          noteEl.className = 'journal-note';
+          noteEl.textContent = e.note;
+          div.appendChild(noteEl);
+        }
+
         list.appendChild(div);
       });
     }
@@ -691,7 +984,9 @@
       const chNet = sumQuad('change_pro') - sumQuad('change_con');
       const totalA = criteriaState.reduce((s, c) => s + c.weight * c.a, 0);
       const totalB = criteriaState.reduce((s, c) => s + c.weight * c.b, 0);
-      const metrics = `Ambivalenz (${sqNet}/${chNet}) · Waage (${totalA}/${totalB})`;
+      const metrics = activeMode === 'ambivalence'
+        ? `Ambivalenz-Netto (${formatSigned(sqNet)} / ${formatSigned(chNet)})`
+        : `Waage (${totalA} / ${totalB})`;
       const note = document.getElementById('noteInput').value.trim();
       const date = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
       const entries = loadEntries();
@@ -701,7 +996,8 @@
     };
 
     document.getElementById('copyTextBtn').onclick = () => {
-      const txt = document.getElementById('summaryBox').innerText + '\nNotiz: ' + document.getElementById('noteInput').value.trim();
+      const noteTxt = document.getElementById('noteInput').value.trim();
+      const txt = document.getElementById('summaryBox').innerText + (noteTxt ? '\nTestschritt / Fazit: ' + noteTxt : '');
       navigator.clipboard?.writeText(txt);
       const btn = document.getElementById('copyTextBtn');
       const old = btn.textContent; btn.textContent = '✓ Kopiert';

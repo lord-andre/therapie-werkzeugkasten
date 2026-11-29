@@ -126,12 +126,47 @@
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 0.25rem; gap: 0.5rem;
     }
-    .journal-title { font-weight: 700; }
+    .journal-title { font-weight: 700; word-break: break-word; }
     .journal-meta { font-size: 0.74rem; color: var(--text-muted); }
     .journal-note { color: var(--text-main); line-height: 1.38; margin-top: 0.25rem; white-space: pre-wrap; }
     .delete-entry { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.3rem; font-size: 0.85rem; }
-    .delete-entry:hover { color: #ef4444; }
+    .delete-entry:hover { color: var(--danger); }
 
+    details.guide-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+    }
+    details.guide-box summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    details.guide-box summary::-webkit-details-marker { display: none; }
+    .guide-content {
+      margin-top: 0.65rem;
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: var(--text-muted);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.7rem;
+    }
+    .guide-step {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.6rem 0.75rem;
+    }
+    .guide-step strong { color: var(--text-main); display: block; margin-bottom: 0.2rem; }
 
     .budget-hero {
       background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 0.9rem;
@@ -159,16 +194,18 @@
       padding: 0.48rem 0.65rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
       font-size: 0.83rem;
     }
+    .entry-name { flex: 1; word-break: break-word; }
     .role-tag {
       font-size: 0.72rem; font-weight: 700; padding: 0.14rem 0.45rem; border-radius: 0.35rem;
       background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-muted);
+      white-space: nowrap;
     }
     .delta-pos { color: #10b981; font-weight: 700; white-space: nowrap; }
     .delta-neg { color: #ef4444; font-weight: 700; white-space: nowrap; }
     .mini-del { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.25rem; }
-    .mini-del:hover { color: #ef4444; }
+    .mini-del:hover { color: var(--danger); }
 
-    .add-strip { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.25rem; }
+    .add-strip { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: auto; padding-top: 0.25rem; }
     .add-strip input[type="text"] { flex: 1; min-width: 130px; padding: 0.36rem 0.55rem; font-size: 0.82rem; }
     .add-strip input[type="number"] { width: 66px; padding: 0.36rem 0.45rem; font-size: 0.82rem; text-align: center; }
     .add-strip select { padding: 0.36rem 0.45rem; font-size: 0.8rem; }
@@ -185,6 +222,98 @@
       background: var(--bg-subtle); border-left: 3px solid var(--accent); border-radius: 0.6rem;
       padding: 0.75rem 0.85rem; font-size: 0.87rem; line-height: 1.48; margin-bottom: 0.8rem;
     }
+
+    .print-header-meta {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+
+      body, body.dark-mode {
+        --bg-app: #ffffff;
+        --bg-panel: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-main: #0f172a;
+        --text-muted: #475569;
+        --border: #cbd5e1;
+        --shadow: none;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        min-height: auto;
+      }
+
+      header {
+        position: static;
+        padding: 0 0 0.6rem 0;
+        border-bottom: 2px solid #0f172a;
+      }
+
+      .back-link,
+      .controls,
+      details.guide-box,
+      .add-strip,
+      .mini-del,
+      .delete-entry,
+      .btn-row,
+      #logCard,
+      #exportCsvBtn,
+      #clearEntriesBtn {
+        display: none !important;
+      }
+
+      .print-header-meta {
+        display: block;
+        font-size: 0.8rem;
+        color: #475569;
+      }
+
+      main {
+        display: block;
+        padding: 0.8rem 0 0 0;
+        max-width: 100%;
+      }
+
+      .workspace {
+        gap: 0.9rem;
+      }
+
+      .sidebar {
+        margin-top: 0.9rem;
+        page-break-inside: avoid;
+      }
+
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1;
+        padding: 0.85rem;
+        border-radius: 0.6rem;
+      }
+
+      .two-col {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.7rem;
+      }
+
+      .pool-box, .entry-row, .budget-hero, .status-box, .boundary-item {
+        break-inside: avoid;
+      }
+
+      .meter-fill {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      textarea {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        min-height: 48px;
+        resize: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -195,13 +324,16 @@
       <span class="badge">Energie-Bilanz · Rollen & Grenzen</span>
     </div>
 
+    <div class="print-header-meta" id="printDateMeta"></div>
+
     <div class="controls">
       <label style="font-size:0.82rem; color:var(--text-muted); display:flex; align-items:center; gap:0.35rem;">
         Start-Energie:
         <input type="number" id="startEnergyInput" min="0" max="200" value="70" style="width:70px; text-align:center;" />
       </label>
-      <button id="resetBudgetBtn" title="Standardwerte wiederherstellen">⟲ Standard</button>
-      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+      <button type="button" id="resetBudgetBtn" title="Standardwerte wiederherstellen">⟲ Standard</button>
+      <button type="button" id="printBtn" title="Aktuelle Ansicht drucken oder als PDF speichern">🖨️ Drucken</button>
+      <button type="button" id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
     </div>
   </header>
 
@@ -213,6 +345,27 @@
           <span class="badge" id="ampelBadge">Im grünen Bereich</span>
         </h2>
 
+        <details class="guide-box" open>
+          <summary>
+            <span>Kurzanleitung: So funktioniert das Energiebudget (0–100 Punkte)</span>
+            <span style="font-size: 0.75rem; color: var(--accent);">Ein-/Ausklappen</span>
+          </summary>
+          <div class="guide-content">
+            <div class="guide-step">
+              <strong>1. Start-Energie einschätzen</strong>
+              Mit wie viel Akku startest du heute (<code>0–100</code>)? Nach gutem Schlaf z. B. <code>75–90</code>, an erschöpften Tagen eher <code>40–60</code>.
+            </div>
+            <div class="guide-step">
+              <strong>2. Verbraucher (−) & Kraftquellen (+)</strong>
+              Trage Aufgaben mit ihrer Rolle und den Energiekosten ein (z. B. <code>10</code> = leicht, <code>30</code> = intensiv) und plane bewusste Auflader gegen.
+            </div>
+            <div class="guide-step">
+              <strong>3. Ampel & Grenz-Check</strong>
+              Ab <code>35</code> Pkt bleibt ein guter Puffer (Grün), unter <code>35</code> wird es knapp (Gelb), unter <code>10</code> droht Überlastung (Rot) – nutze dann unten den Grenz-Check.
+            </div>
+          </div>
+        </details>
+
         <div class="budget-hero">
           <div class="budget-top">
             <div>
@@ -220,6 +373,7 @@
               <div class="budget-num" id="remainingEnergy">70 / 100</div>
             </div>
             <div style="text-align:right; font-size:0.82rem; color:var(--text-muted);">
+              <div>Start-Energie: <strong id="startEnergyDisplay">70</strong></div>
               <div>Auflader: <strong style="color:#10b981;" id="totalRecharge">+0</strong></div>
               <div>Verbrauch: <strong style="color:#ef4444;" id="totalDrain">-0</strong></div>
             </div>
@@ -245,8 +399,8 @@
                 <option value="Alltag/Orga">Alltag/Orga</option>
                 <option value="Selbst/Projekte">Selbst/Projekte</option>
               </select>
-              <input type="number" id="drainCost" min="1" max="100" value="15" title="Kosten" />
-              <button class="primary" onclick="addBudgetItem('drain')">+ Minus</button>
+              <input type="number" id="drainCost" min="1" max="100" value="15" title="Energiekosten (Punkte)" />
+              <button type="button" class="primary" onclick="addBudgetItem('drain')">+ Minus</button>
             </div>
           </div>
 
@@ -264,8 +418,8 @@
                 <option value="Soziales/Halt">Soziales/Halt</option>
                 <option value="Freude/Flow">Freude/Flow</option>
               </select>
-              <input type="number" id="rechargeGain" min="1" max="100" value="20" title="Gewinn" />
-              <button class="primary" onclick="addBudgetItem('recharge')">+ Plus</button>
+              <input type="number" id="rechargeGain" min="1" max="100" value="20" title="Energiegewinn (Punkte)" />
+              <button type="button" class="primary" onclick="addBudgetItem('recharge')">+ Plus</button>
             </div>
           </div>
         </div>
@@ -298,17 +452,17 @@
         </div>
 
         <div class="btn-row">
-          <button class="primary" id="saveBudgetBtn" style="flex:1; justify-content:center;">✓ Budget sichern</button>
-          <button id="copyBudgetBtn">📋 Kopieren</button>
+          <button type="button" class="primary" id="saveBudgetBtn" style="flex:1; justify-content:center;">✓ Budget sichern</button>
+          <button type="button" id="copyBudgetBtn">📋 Kopieren</button>
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="logCard">
         <h2>
           <span>Budget-Verlauf (<span id="entryCount">0</span>)</span>
           <div style="display:flex; gap:0.35rem;">
-            <button id="exportCsvBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
-            <button id="clearEntriesBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">Leeren</button>
+            <button type="button" id="exportCsvBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
+            <button type="button" id="clearEntriesBtn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">Leeren</button>
           </div>
         </h2>
         <div class="journal-list" id="journalList">
@@ -348,11 +502,19 @@
         if (checkedBoundaries[idx]) active++;
         const lbl = document.createElement('label');
         lbl.className = 'boundary-item';
-        lbl.innerHTML = `<input type="checkbox" ${checkedBoundaries[idx] ? 'checked' : ''} /><span>${txt}</span>`;
-        lbl.querySelector('input').onchange = (e) => {
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = checkedBoundaries[idx];
+        cb.onchange = (e) => {
           checkedBoundaries[idx] = e.target.checked;
           renderBoundaries();
         };
+
+        const span = document.createElement('span');
+        span.textContent = txt;
+
+        lbl.append(cb, span);
         wrap.appendChild(lbl);
       });
       document.getElementById('boundaryCountBadge').textContent = `${active} / ${BOUNDARIES.length} aktiv`;
@@ -360,6 +522,7 @@
 
     function renderBudget() {
       const startVal = Math.max(0, Number(document.getElementById('startEnergyInput').value) || 0);
+      document.getElementById('startEnergyDisplay').textContent = startVal;
       const drainList = document.getElementById('drainList');
       const rechargeList = document.getElementById('rechargeList');
       drainList.innerHTML = '';
@@ -372,14 +535,27 @@
         roleTotals[d.role] = (roleTotals[d.role] || 0) + Number(d.pts);
         const row = document.createElement('div');
         row.className = 'entry-row';
-        row.innerHTML = `
-          <span style="flex:1;" class="d-name"></span>
-          <span class="role-tag">${d.role}</span>
-          <span class="delta-neg">-${d.pts}</span>
-          <button class="mini-del" title="Entfernen">✕</button>
-        `;
-        row.querySelector('.d-name').textContent = d.name;
-        row.querySelector('.mini-del').onclick = () => { drains.splice(idx, 1); renderBudget(); };
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'entry-name';
+        nameEl.textContent = d.name;
+
+        const roleEl = document.createElement('span');
+        roleEl.className = 'role-tag';
+        roleEl.textContent = d.role;
+
+        const deltaEl = document.createElement('span');
+        deltaEl.className = 'delta-neg';
+        deltaEl.textContent = `-${d.pts}`;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'mini-del';
+        delBtn.title = 'Entfernen';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => { drains.splice(idx, 1); renderBudget(); };
+
+        row.append(nameEl, roleEl, deltaEl, delBtn);
         drainList.appendChild(row);
       });
 
@@ -388,14 +564,27 @@
         rechargeSum += Number(r.pts);
         const row = document.createElement('div');
         row.className = 'entry-row';
-        row.innerHTML = `
-          <span style="flex:1;" class="r-name"></span>
-          <span class="role-tag">${r.role}</span>
-          <span class="delta-pos">+${r.pts}</span>
-          <button class="mini-del" title="Entfernen">✕</button>
-        `;
-        row.querySelector('.r-name').textContent = r.name;
-        row.querySelector('.mini-del').onclick = () => { recharges.splice(idx, 1); renderBudget(); };
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'entry-name';
+        nameEl.textContent = r.name;
+
+        const roleEl = document.createElement('span');
+        roleEl.className = 'role-tag';
+        roleEl.textContent = r.role;
+
+        const deltaEl = document.createElement('span');
+        deltaEl.className = 'delta-pos';
+        deltaEl.textContent = `+${r.pts}`;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'mini-del';
+        delBtn.title = 'Entfernen';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => { recharges.splice(idx, 1); renderBudget(); };
+
+        row.append(nameEl, roleEl, deltaEl, delBtn);
         rechargeList.appendChild(row);
       });
 
@@ -449,6 +638,20 @@
       renderBudget();
     }
 
+    document.getElementById('drainName').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addBudgetItem('drain');
+      }
+    });
+
+    document.getElementById('rechargeName').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addBudgetItem('recharge');
+      }
+    });
+
     document.getElementById('startEnergyInput').oninput = renderBudget;
     document.getElementById('resetBudgetBtn').onclick = () => {
       document.getElementById('startEnergyInput').value = 70;
@@ -472,6 +675,14 @@
       themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
     };
 
+    document.getElementById('printBtn').onclick = () => {
+      const now = new Date().toLocaleDateString('de-DE', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+      document.getElementById('printDateMeta').textContent = `Ausdruck vom ${now}`;
+      window.print();
+    };
+
     const STORAGE_KEY = 'grenzen_energiebudget_log_v1';
     function loadEntries() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
     function saveEntries(entries) { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); renderEntries(); }
@@ -488,21 +699,48 @@
       entries.forEach((e, idx) => {
         const div = document.createElement('div');
         div.className = 'journal-item';
-        div.innerHTML = `
-          <div class="journal-item-header">
-            <span class="journal-title">${e.summary}</span>
-            <div style="display:flex;align-items:center;gap:0.35rem;">
-              <span class="journal-meta">${e.date}</span>
-              <button class="delete-entry" title="Löschen">✕</button>
-            </div>
-          </div>
-          <div class="journal-meta">Grenzen aktiv: ${e.boundaries}</div>
-          ${e.note ? '<div class="journal-note"></div>' : ''}
-        `;
-        if (e.note) div.querySelector('.journal-note').textContent = e.note;
-        div.querySelector('.delete-entry').onclick = () => {
-          const u = loadEntries(); u.splice(idx, 1); saveEntries(u);
+
+        const header = document.createElement('div');
+        header.className = 'journal-item-header';
+
+        const title = document.createElement('span');
+        title.className = 'journal-title';
+        title.textContent = e.summary;
+
+        const right = document.createElement('div');
+        right.style.cssText = 'display:flex;align-items:center;gap:0.35rem;';
+
+        const dateEl = document.createElement('span');
+        dateEl.className = 'journal-meta';
+        dateEl.textContent = e.date;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'delete-entry';
+        delBtn.title = 'Löschen';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => {
+          const u = loadEntries();
+          u.splice(idx, 1);
+          saveEntries(u);
         };
+
+        right.append(dateEl, delBtn);
+        header.append(title, right);
+
+        const meta = document.createElement('div');
+        meta.className = 'journal-meta';
+        meta.textContent = `Grenzen aktiv: ${e.boundaries}`;
+
+        div.append(header, meta);
+
+        if (e.note) {
+          const noteEl = document.createElement('div');
+          noteEl.className = 'journal-note';
+          noteEl.textContent = e.note;
+          div.appendChild(noteEl);
+        }
+
         list.appendChild(div);
       });
     }
@@ -519,8 +757,8 @@
     };
 
     document.getElementById('copyBudgetBtn').onclick = () => {
-      const txt = `${document.getElementById('remainingEnergy').textContent} – ${document.getElementById('budgetAdvice').textContent}
-Notiz: ${document.getElementById('boundaryNote').value.trim()}`;
+      const noteTxt = document.getElementById('boundaryNote').value.trim();
+      const txt = `${document.getElementById('remainingEnergy').textContent} – ${document.getElementById('budgetAdvice').textContent}` + (noteTxt ? '\nNotiz: ' + noteTxt : '');
       navigator.clipboard?.writeText(txt);
       const btn = document.getElementById('copyBudgetBtn');
       const old = btn.textContent; btn.textContent = '✓ Kopiert';
