@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linksammlung – Therapie-Werkzeugkasten</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .back-link {
+      list-style: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.48rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      border-color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .search-box input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.48rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.88rem;
+      width: 240px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.48rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      min-height: 44px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    :focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .intro-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem 1.4rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .intro-box p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill {
+      padding: 0.34rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+      min-height: unset;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .link-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .link-top {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .link-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .link-category {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .link-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .link-desc {
+      font-size: 0.88rem;
+      line-height: 1.48;
+      color: var(--text-muted);
+    }
+
+    .link-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .link-url-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .visit-link {
+      text-decoration: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 0.5rem;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .visit-link:hover {
+      background: var(--accent-hover);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    footer {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-links a {
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html">← Übersicht</a>
+      <h1>Linksammlung</h1>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Link oder Thema suchen..." autocomplete="off" />
+      </div>
+      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro-box">
+      <p>
+        Ausgewählte weiterführende Links rund um psychotherapeutische Themen, Orientierungshilfen und Angebote im LVR-Verbund.
+        <br />
+        Externe Seiten öffnen sich in einem neuen Tab; die Auswahl ersetzt keine individuelle ärztliche oder psychotherapeutische Beratung.
+      </p>
+      <div class="filter-pills" id="categoryPills">
+        <button class="pill active" data-cat="ALL">Alle</button>
+        <button class="pill" data-cat="LVR & Klinik">LVR &amp; Klinik</button>
+        <button class="pill" data-cat="Psychotherapie & Wissen">Psychotherapie &amp; Wissen</button>
+      </div>
+    </section>
+
+    <section class="grid" id="linkGrid"></section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>© André Thielen 2026 · Ein persönliches Projekt von André Thielen, entwickelt als ergänzende Arbeitshilfe für Patientinnen und Patienten der Sternbuschklinik im LVR-Verbund. Die Website ist kein offizielles Angebot des Landschaftsverbands Rheinland (LVR) und ersetzt keine Behandlung oder persönliche Beratung.</span>
+      <nav class="footer-links" aria-label="Rechtliche Informationen">
+        <a href="./impressum.html">Impressum</a>
+        <a href="./datenschutz.html">Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // HIER EINFACH NEUE LINKS EINTRAGEN ODER BESTEHENDE BEARBEITEN:
+    // {
+    //   name: 'Titel des Eintrags',
+    //   url: 'https://...',
+    //   category: 'LVR & Klinik', // z. B. 'LVR & Klinik' oder 'Psychotherapie & Wissen'
+    //   description: 'Kurze Beschreibung, wofür der Link hilfreich ist.'
+    // }
+    // =========================================================================
+    const LINKS = [
+      {
+        name: 'Sternbuschklinik 1 & 2 – LVR-Klinik Bedburg-Hau',
+        url: 'https://klinik-bedburg-hau.lvr.de/de/nav_main/fachgebiete___behandlungsangebote/allgemeine_psychiatrie/stationaeres_angebot/sternbuschklinik_1__depressionsstation_/sternbuschklinik_1__depressionsstation_1.html',
+        category: 'LVR & Klinik',
+        description: 'Informationen zu Indikationen, Behandlungskonzept, Diagnostik sowie den stationären Angeboten der Sternbuschklinik.'
+      },
+      {
+        name: 'Sternbuschklinik Kleve – Institutsambulanz & Opferschutz',
+        url: 'https://klinik-bedburg-hau.lvr.de/de/nav_main/fachgebiete___behandlungsangebote/allgemeine_psychiatrie/ambulanz_2/psychiatrische_institutsambulanz_in_kleve___bedburg_hau__/psychiatrische_institutsambulanz_in_kleve___bedburg_hau__1.html',
+        category: 'LVR & Klinik',
+        description: 'Ambulante Anlaufstelle, Krisenintervention, Sprechzeiten und Kontaktinformationen für den Standort Kleve.'
+      },
+      {
+        name: 'Psychosomatik – LVR-Klinikverbund',
+        url: 'https://klinikverbund.lvr.de/de/nav_main/fachgebiete_und_angebote/fachgebiete/psychosomatik_3/psychosomatik_6.html',
+        category: 'LVR & Klinik',
+        description: 'Überblick über psychosomatische Krankheitsbilder, Therapieansätze und Angebote im LVR-Klinikverbund.'
+      },
+      {
+        name: 'BPtK – Wege zur Psychotherapie',
+        url: 'https://www.bptk.de/ratgeber/wege-zur-psychotherapie/',
+        category: 'Psychotherapie & Wissen',
+        description: 'Patientenratgeber der Bundespsychotherapeutenkammer zu Sprechstunde, Therapieformen, Kostenübernahme und Ablauf.'
+      },
+      {
+        name: 'Neurologen und Psychiater im Netz',
+        url: 'https://www.neurologen-und-psychiater-im-netz.org/psychiatrie-psychosomatik-psychotherapie/psychiatrie/',
+        category: 'Psychotherapie & Wissen',
+        description: 'Sachliche Informationen zu psychischen Erkrankungen, Berufsgruppen und Behandlungsverfahren in Psychiatrie und Psychotherapie.'
+      }
+    ];
+
+    let selectedCategory = 'ALL';
+    let searchQuery = '';
+
+    function isSafeUrl(rawUrl) {
+      try {
+        const parsed = new URL(rawUrl, window.location.href);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    }
+
+    function renderLinks() {
+      const grid = document.getElementById('linkGrid');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = LINKS.filter((item) => {
+        const matchesCat = selectedCategory === 'ALL' || item.category === selectedCategory;
+        const matchesQuery =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q) ||
+          item.url.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      grid.replaceChildren();
+
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'Keine passenden Links gefunden.';
+        grid.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'link-card';
+
+        const top = document.createElement('div');
+        top.className = 'link-top';
+
+        const header = document.createElement('div');
+        header.className = 'link-header';
+
+        const cat = document.createElement('span');
+        cat.className = 'link-category';
+        cat.textContent = item.category || 'Allgemein';
+
+        const title = document.createElement('h2');
+        title.className = 'link-title';
+        title.textContent = item.name;
+
+        const desc = document.createElement('p');
+        desc.className = 'link-desc';
+        desc.textContent = item.description;
+
+        header.appendChild(cat);
+        top.appendChild(header);
+        top.appendChild(title);
+        top.appendChild(desc);
+
+        const footer = document.createElement('div');
+        footer.className = 'link-footer';
+
+        const urlHint = document.createElement('span');
+        urlHint.className = 'link-url-hint';
+        urlHint.title = item.url;
+        urlHint.textContent = item.url;
+
+        footer.appendChild(urlHint);
+
+        if (isSafeUrl(item.url)) {
+          const anchor = document.createElement('a');
+          anchor.className = 'visit-link';
+          anchor.href = item.url;
+          anchor.target = '_blank';
+          anchor.rel = 'noopener noreferrer';
+          anchor.textContent = 'Öffnen ↗';
+          footer.appendChild(anchor);
+        }
+
+        card.appendChild(top);
+        card.appendChild(footer);
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderLinks();
+    });
+
+    document.querySelectorAll('.pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.pill').forEach((p) => p.classList.remove('active'));
+        pill.classList.add('active');
+        selectedCategory = pill.dataset.cat;
+        renderLinks();
+      });
+    });
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const dark = document.body.classList.contains('dark-mode');
+      themeToggle.textContent = dark ? '☀️' : '🌙';
+      themeToggle.setAttribute('aria-label', dark ? 'Helles Farbschema aktivieren' : 'Dunkles Farbschema aktivieren');
+    });
+
+    renderLinks();
+  </script>
+</body>
+</html>

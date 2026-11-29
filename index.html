@@ -90,7 +90,8 @@
     }
 
     .download-menu { position: relative; }
-    .download-menu summary {
+    .download-menu summary,
+    .header-nav-link {
       list-style: none;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
@@ -104,9 +105,12 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
+      text-decoration: none;
+      transition: border-color 0.15s ease;
     }
     .download-menu summary::-webkit-details-marker { display: none; }
-    .download-menu summary:hover { border-color: var(--accent); }
+    .download-menu summary:hover,
+    .header-nav-link:hover { border-color: var(--accent); }
     .download-menu[open] summary { border-color: var(--accent); }
     .download-panel {
       position: absolute;
@@ -425,6 +429,7 @@
           </ul>
         </div>
       </details>
+      <a class="header-nav-link" href="./linkliste.html" aria-label="Linksammlung öffnen">🔗 Linksammlung</a>
       <h1>Therapie-Werkzeugkasten</h1>
       <span class="badge" id="toolCountBadge">15 aktive Tools</span>
     </div>
@@ -441,8 +446,8 @@
     <section class="intro-box">
       <p>
         Zentrale Startseite für die interaktiven HTML-Arbeitsmittel.
-</br></br>
-        Interaktive Arbeitsmittel zur Selbstreflexion, Emotions- und Körperwahrnehmung sowie Krisenvorbereitung.</br>Alle Inhalte laufen lokal in deinem Browser; die Tools ersetzen keine Behandlung oder akute Krisenhilfe.
+        <br /><br />
+        Interaktive Arbeitsmittel zur Selbstreflexion, Emotions- und Körperwahrnehmung sowie Krisenvorbereitung.<br />Alle Inhalte laufen lokal in deinem Browser; die Tools ersetzen keine Behandlung oder akute Krisenhilfe.
       </p>
       <div class="filter-pills" id="categoryPills">
         <button class="pill active" data-cat="ALL">Alle</button>
@@ -715,7 +720,7 @@
       DOWNLOADS.forEach(entry => {
         const file = entry?.file;
         const title = entry?.title;
-        if (typeof file !== 'string' || !/\.pdf$/i.test(file) || /[\\/]/.test(file) || file.includes('..')) return;
+        if (typeof file !== 'string' || !/\.pdf$/i.test(file) || /[\/]/.test(file) || file.includes('..')) return;
 
         const item = document.createElement('li');
         const link = document.createElement('a');
