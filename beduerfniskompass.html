@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bedürfniskompass / Needs Compass</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-subtle: #f0f3f7;
+    --border: #d8dee6;
+    --text: #1e293b;
+    --text-muted: #526071;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --green-bg: #ecfdf5;
+    --green-bg-hover: #d1fae5;
+    --green-active: #16a34a;
+    --green-border: #15803d;
+    --green-text: #14532d;
+    --red-bg: #fef2f2;
+    --red-bg-hover: #fee2e2;
+    --red-active: #dc2626;
+    --red-border: #b91c1c;
+    --red-text: #7f1d1d;
+    --radius: 14px;
+    --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.85rem 1.25rem;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .header-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.42rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-subtle);
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .back-link:hover {
+    background: #e2e8f0;
+    color: var(--text);
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .title-block p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface-subtle);
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    padding: 0.42rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+
+  .lang-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.42rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.15s;
+  }
+
+  .btn:hover {
+    background: var(--surface-subtle);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+
+  main {
+    max-width: 980px;
+    margin: 1.25rem auto 2.5rem;
+    padding: 0 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.35rem;
+  }
+
+  /* Compass Area */
+  .compass-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .compass-svg-box {
+    width: 100%;
+    max-width: 680px;
+    aspect-ratio: 1 / 1;
+    position: relative;
+  }
+
+  svg#compassSvg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .sector-group {
+    cursor: pointer;
+  }
+
+  .sector-group:hover .sector-bg {
+    filter: brightness(0.97);
+  }
+
+  .sector-group.active .sector-bg {
+    stroke-width: 3;
+  }
+
+  .floating-pill {
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  .floating-pill:hover {
+    opacity: 0.88;
+  }
+
+  /* Legend Bar (Screen + Print) */
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 1.1rem;
+    margin-top: 0.65rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 600;
+  }
+
+  .legend-swatch {
+    display: inline-block;
+    width: 18px;
+    height: 12px;
+    border-radius: 999px;
+  }
+
+  .legend-swatch.have {
+    background: var(--green-bg);
+    border: 1.8px solid var(--green-border);
+  }
+
+  .legend-swatch.need {
+    background: var(--red-bg);
+    border: 1.8px solid var(--red-border);
+  }
+
+  /* Family Pills */
+  .family-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+  }
+
+  .family-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 999px;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: all 0.15s;
+  }
+
+  .family-pill.active {
+    background: var(--text);
+    color: #ffffff;
+    border-color: var(--text);
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .family-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 0.95rem;
+    border-radius: 10px;
+    background: var(--surface-subtle);
+    margin-bottom: 0.9rem;
+  }
+
+  .family-detail-title {
+    font-weight: 700;
+    font-size: 1.02rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .axis-badge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.22rem 0.6rem;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  /* Split Chips: Left Green (Have), Right Red (Need) */
+  .split-chips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .split-chip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    background: #ffffff;
+    min-height: 44px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .split-half {
+    border: none;
+    margin: 0;
+    padding: 0.55rem 0.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: background 0.14s, color 0.14s;
+    touch-action: manipulation;
+  }
+
+  .split-half.left-have {
+    background: var(--green-bg);
+    color: var(--green-text);
+    justify-content: flex-start;
+    border-right: 1px dashed rgba(21, 128, 61, 0.35);
+  }
+
+  .split-half.left-have:hover {
+    background: var(--green-bg-hover);
+  }
+
+  .split-half.left-have.active {
+    background: var(--green-active);
+    color: #ffffff;
+  }
+
+  .split-half.right-need {
+    background: var(--red-bg);
+    color: var(--red-text);
+    justify-content: flex-end;
+  }
+
+  .split-half.right-need:hover {
+    background: var(--red-bg-hover);
+  }
+
+  .split-half.right-need.active {
+    background: var(--red-active);
+    color: #ffffff;
+  }
+
+  .split-label-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    padding: 0 1.65rem;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .split-chip.state-have .split-label-overlay,
+  .split-chip.state-need .split-label-overlay {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .split-chip.state-have .split-half.right-need {
+    background: #22c55e;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .split-chip.state-need .split-half.left-have {
+    background: #ef4444;
+    color: rgba(255, 255, 255, 0.85);
+    border-right-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .custom-add-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+  }
+
+  .custom-add-row input {
+    flex: 1;
+    min-width: 200px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.88rem;
+  }
+
+  .btn-have-add {
+    background: var(--green-bg);
+    border-color: #86efac;
+    color: var(--green-text);
+  }
+
+  .btn-have-add:hover {
+    background: var(--green-bg-hover);
+  }
+
+  .btn-need-add {
+    background: var(--red-bg);
+    border-color: #fca5a5;
+    color: var(--red-text);
+  }
+
+  .btn-need-add:hover {
+    background: var(--red-bg-hover);
+  }
+
+  .hint-text {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin: 0 0 0.8rem;
+    text-align: center;
+  }
+
+  .print-header-only {
+    display: none;
+  }
+
+  /* Print Styles (A4 portrait, toner-saving outlines for floating pills) */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    body {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    header,
+    .no-print {
+      display: none !important;
+    }
+
+    .print-header-only {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1.5px solid #1e293b;
+      padding-bottom: 6pt;
+      margin-bottom: 10pt;
+    }
+
+    .print-header-only h1 {
+      font-size: 15pt;
+      margin: 0;
+    }
+
+    .print-header-only span {
+      font-size: 9.5pt;
+      color: #475569;
+    }
+
+    main {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+    }
+
+    .card {
+      box-shadow: none;
+      border: none;
+      padding: 0;
+    }
+
+    .compass-svg-box {
+      max-width: 170mm;
+      margin: 0 auto;
+    }
+
+    /* Toner-saving print rules for SVG */
+    .sector-bg {
+      fill: #ffffff !important;
+    }
+
+    .pill-rect.pill-have {
+      fill: #ffffff !important;
+      stroke: #15803d !important;
+      stroke-width: 1.8 !important;
+    }
+
+    .pill-rect.pill-need {
+      fill: #ffffff !important;
+      stroke: #b91c1c !important;
+      stroke-width: 1.8 !important;
+      stroke-dasharray: 4 2 !important;
+    }
+
+    .pill-text.pill-have {
+      fill: #14532d !important;
+    }
+
+    .pill-text.pill-need {
+      fill: #7f1d1d !important;
+    }
+
+    .legend-swatch.have {
+      background: #ffffff !important;
+      border: 1.8px solid #15803d !important;
+    }
+
+    .legend-swatch.need {
+      background: #ffffff !important;
+      border: 1.8px dashed #b91c1c !important;
+    }
+
+    .legend-bar {
+      margin-top: 8pt;
+      font-size: 9.5pt;
+      color: #1e293b;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="nav-left">
+      <a href="index.html" class="back-link" id="backLink">← Übersicht</a>
+      <div class="title-block">
+        <h1 id="appTitle">Bedürfniskompass</h1>
+        <p id="appSubtitle">Vorhandene Ressourcen (grün) und akute Bedürfnisse (rot) im Kreis verorten</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button type="button" class="lang-btn active" id="btnDe" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" id="btnEn" data-lang="en">EN</button>
+      </div>
+      <button type="button" class="btn" id="resetBtn">Zurücksetzen</button>
+      <button type="button" class="btn btn-primary" id="printBtn">🖨️ Druckansicht</button>
+    </div>
+  </div>
+</header>
+
+<div class="print-header-only">
+  <h1 id="printTitle">Bedürfniskompass</h1>
+  <span id="printDate"></span>
+</div>
+
+<main>
+  <!-- Compass Wheel Card -->
+  <section class="card compass-stage">
+    <div class="compass-svg-box">
+      <svg id="compassSvg" viewBox="0 0 640 640" aria-label="Bedürfniskompass">
+        <!-- Outer Compass Frame -->
+        <circle cx="320" cy="320" r="298" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+        <!-- Sectors Layer -->
+        <g id="sectorsLayer"></g>
+
+        <!-- Center Hub -->
+        <circle cx="320" cy="320" r="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+        <text id="hubTop" x="320" y="317" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">ICH</text>
+        <text id="hubBottom" x="320" y="330" text-anchor="middle" font-size="9" fill="#64748b">Jetzt</text>
+
+        <!-- Floating Need Pills Layer -->
+        <g id="floatingPillsLayer"></g>
+
+        <!-- Cardinal Axis Labels -->
+        <text id="axisNorth" x="320" y="15" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">SELBST / INNEN</text>
+        <text id="axisSouth" x="320" y="633" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">KONTAKT / AUSSEN</text>
+        <text id="axisWest" x="10" y="324" text-anchor="start" font-size="10.5" font-weight="700" fill="#475569">SCHUTZ</text>
+        <text id="axisEast" x="630" y="324" text-anchor="end" font-size="10.5" font-weight="700" fill="#475569">ENTFALTUNG</text>
+      </svg>
+    </div>
+
+    <!-- Legend (Visible on Screen & Print) -->
+    <div class="legend-bar" aria-label="Legende">
+      <span class="legend-item">
+        <span class="legend-swatch have"></span>
+        <span id="legendHaveText">Habe ich / Vorhanden</span>
+      </span>
+      <span class="legend-item">
+        <span class="legend-swatch need"></span>
+        <span id="legendNeedText">Brauche ich / Fehlt</span>
+      </span>
+    </div>
+  </section>
+
+  <!-- Interactive Selection Panel (Hidden in Print) -->
+  <section class="card no-print">
+    <p class="hint-text" id="splitHint">
+      Klicke auf die <strong>linke grüne Hälfte (✓ Habe ich)</strong> oder die <strong>rechte rote Hälfte (! Brauche ich)</strong> eines Begriffs. Ein Klick auf eine Pille im Kreis entfernt sie wieder.
+    </p>
+
+    <div class="family-pills" id="familyPills"></div>
+
+    <div class="family-detail-header">
+      <div class="family-detail-title">
+        <span class="dot" id="activeFamilyDot"></span>
+        <span id="activeFamilyName">Autonomie &amp; Wahlfreiheit</span>
+      </div>
+      <span class="axis-badge" id="activeFamilyAxis">Selbst · Entfaltung</span>
+    </div>
+
+    <div class="split-chips-grid" id="needsGrid"></div>
+
+    <div class="custom-add-row">
+      <input type="text" id="customNeedInput" placeholder="Eigenes Bedürfnis zu dieser Familie hinzufügen …">
+      <button type="button" class="btn btn-have-add" id="addCustomHaveBtn">✓ Habe ich</button>
+      <button type="button" class="btn btn-need-add" id="addCustomNeedBtn">! Brauche ich</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function() {
+  const FAMILIES = [
+    {
+      id: "autonomy",
+      color: "#2563eb",
+      fill: "#eff6ff",
+      axis: { de: "Selbst · Entfaltung", en: "Self · Growth" },
+      name: { de: "Autonomie & Wahlfreiheit", en: "Autonomy & Choice" },
+      needs: {
+        de: ["Selbstbestimmung", "Wahlfreiheit", "Unabhängigkeit", "Eigenverantwortung", "Freiraum", "Selbstwirksamkeit"],
+        en: ["Self-determination", "Freedom of choice", "Independence", "Self-responsibility", "Personal space", "Self-efficacy"]
+      }
+    },
+    {
+      id: "meaning",
+      color: "#4f46e5",
+      fill: "#eef2ff",
+      axis: { de: "Selbst · Entfaltung", en: "Self · Growth" },
+      name: { de: "Sinn & Entwicklung", en: "Meaning & Growth" },
+      needs: {
+        de: ["Sinnhaftigkeit", "Lernen & Neugier", "Kreativität", "Klarheit", "Beitrag leisten", "Integrität"],
+        en: ["Purpose", "Learning & curiosity", "Creativity", "Clarity", "Contribution", "Integrity"]
+      }
+    },
+    {
+      id: "connection",
+      color: "#e11d48",
+      fill: "#fff1f2",
+      axis: { de: "Kontakt · Entfaltung", en: "Connection · Growth" },
+      name: { de: "Verbundenheit & Nähe", en: "Connection & Closeness" },
+      needs: {
+        de: ["Zugehörigkeit", "Empathie", "Gesehen werden", "Wärme & Zuneigung", "Vertrauen", "Austausch"],
+        en: ["Belonging", "Empathy", "Being seen", "Warmth & affection", "Trust", "Mutual sharing"]
+      }
+    },
+    {
+      id: "recognition",
+      color: "#d97706",
+      fill: "#fffbeb",
+      axis: { de: "Kontakt · Schutz", en: "Connection · Protection" },
+      name: { de: "Wertschätzung & Fairness", en: "Appreciation & Fairness" },
+      needs: {
+        de: ["Respekt", "Anerkennung", "Fairness", "Gleichwürdigkeit", "Verlässlichkeit", "Ehrlichkeit"],
+        en: ["Respect", "Recognition", "Fairness", "Equal dignity", "Reliability", "Honesty"]
+      }
+    },
+    {
+      id: "safety",
+      color: "#0d9488",
+      fill: "#f0fdfa",
+      axis: { de: "Selbst · Schutz", en: "Self · Protection" },
+      name: { de: "Sicherheit & Stabilität", en: "Safety & Stability" },
+      needs: {
+        de: ["Schutz", "Berechenbarkeit", "Halt & Struktur", "Finanzielle Sicherheit", "Abgrenzung", "Orientierung"],
+        en: ["Protection", "Predictability", "Structure & support", "Financial security", "Boundaries", "Orientation"]
+      }
+    },
+    {
+      id: "rest",
+      color: "#059669",
+      fill: "#ecfdf5",
+      axis: { de: "Selbst · Schutz", en: "Self · Protection" },
+      name: { de: "Ruhe & Regeneration", en: "Rest & Regeneration" },
+      needs: {
+        de: ["Erholung", "Schlaf", "Entlastung", "Stille", "Leichtigkeit", "Körperliches Wohlbefinden"],
+        en: ["Recovery", "Sleep", "Relief", "Quietness", "Ease", "Physical well-being"]
+      }
+    }
+  ];
+
+  // Organic scatter slots inside each 60° sector (angleOffset from sector center, radius from center 320,320)
+  // Carefully spaced between r=78 and r=222 so pills stay inside their sector without overlapping the outer label ring (r=254)
+  const SECTOR_SLOTS = [
+    { angleOffset: -14, radius: 105 },
+    { angleOffset:  14, radius: 118 },
+    { angleOffset:  -5, radius: 152 },
+    { angleOffset: -18, radius: 185 },
+    { angleOffset:  16, radius: 178 },
+    { angleOffset:   2, radius: 214 },
+    { angleOffset: -16, radius: 222 },
+    { angleOffset:  17, radius: 220 }
+  ];
+
+  const UI = {
+    de: {
+      back: "← Übersicht",
+      title: "Bedürfniskompass",
+      subtitle: "Vorhandene Ressourcen (grün) und akute Bedürfnisse (rot) im Kreis verorten",
+      reset: "Zurücksetzen",
+      print: "🖨️ Druckansicht",
+      printTitle: "Bedürfniskompass",
+      hubTop: "ICH",
+      hubBottom: "Jetzt",
+      axisNorth: "SELBST / INNEN",
+      axisSouth: "KONTAKT / AUSSEN",
+      axisWest: "SCHUTZ",
+      axisEast: "ENTFALTUNG",
+      legendHave: "Habe ich / Vorhanden",
+      legendNeed: "Brauche ich / Fehlt",
+      splitHint: "Klicke auf die <strong>linke grüne Hälfte (✓ Habe ich)</strong> oder die <strong>rechte rote Hälfte (! Brauche ich)</strong> eines Begriffs. Ein Klick auf eine Pille im Kreis entfernt sie wieder.",
+      customPlaceholder: "Eigenes Bedürfnis zu dieser Familie hinzufügen …",
+      addHave: "✓ Habe ich",
+      addNeed: "! Brauche ich",
+      shortSector: {
+        autonomy: "Autonomie",
+        meaning: "Sinn",
+        connection: "Verbindung",
+        recognition: "Fairness",
+        safety: "Sicherheit",
+        rest: "Ruhe"
+      }
+    },
+    en: {
+      back: "← Overview",
+      title: "Needs Compass",
+      subtitle: "Map existing resources (green) and unmet needs (red) directly inside the wheel",
+      reset: "Reset",
+      print: "🖨️ Print View",
+      printTitle: "Needs Compass",
+      hubTop: "ME",
+      hubBottom: "Now",
+      axisNorth: "SELF / INNER",
+      axisSouth: "CONTACT / OUTER",
+      axisWest: "PROTECTION",
+      axisEast: "GROWTH",
+      legendHave: "I have / Present",
+      legendNeed: "I need / Missing",
+      splitHint: "Click the <strong>left green half (✓ Have)</strong> or the <strong>right red half (! Need)</strong> of any item. Click a floating pill inside the wheel to remove it.",
+      customPlaceholder: "Add a custom need to this family …",
+      addHave: "✓ Have",
+      addNeed: "! Need",
+      shortSector: {
+        autonomy: "Autonomy",
+        meaning: "Meaning",
+        connection: "Connection",
+        recognition: "Fairness",
+        safety: "Safety",
+        rest: "Rest"
+      }
+    }
+  };
+
+  let lang = "de";
+  let activeFamilyId = "autonomy";
+  // Array of { id, familyId, labelDe, labelEn, status: 'have' | 'need' }
+  let selectedNeeds = [];
+  let customNeedsByFamily = {
+    autonomy: [],
+    meaning: [],
+    connection: [],
+    recognition: [],
+    safety: [],
+    rest: []
+  };
+
+  const CX = 320;
+  const CY = 320;
+  const R_INNER = 38;
+  const R_OUTER = 282;
+  const R_LABEL_BAND = 246;
+
+  function polarToCartesian(cx, cy, r, angleDeg) {
+    const rad = (angleDeg - 90) * Math.PI / 180.0;
+    return {
+      x: cx + (r * Math.cos(rad)),
+      y: cy + (r * Math.sin(rad))
+    };
+  }
+
+  function describeDonutSlice(cx, cy, rInner, rOuter, startAngle, endAngle) {
+    const startOuter = polarToCartesian(cx, cy, rOuter, endAngle);
+    const endOuter = polarToCartesian(cx, cy, rOuter, startAngle);
+    const startInner = polarToCartesian(cx, cy, rInner, endAngle);
+    const endInner = polarToCartesian(cx, cy, rInner, startAngle);
+    const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+
+    return [
+      "M", startOuter.x.toFixed(2), startOuter.y.toFixed(2),
+      "A", rOuter, rOuter, 0, largeArcFlag, 0, endOuter.x.toFixed(2), endOuter.y.toFixed(2),
+      "L", endInner.x.toFixed(2), endInner.y.toFixed(2),
+      "A", rInner, rInner, 0, largeArcFlag, 1, startInner.x.toFixed(2), startInner.y.toFixed(2),
+      "Z"
+    ].join(" ");
+  }
+
+  function renderCompass() {
+    const sectorsLayer = document.getElementById("sectorsLayer");
+    const pillsLayer = document.getElementById("floatingPillsLayer");
+    sectorsLayer.innerHTML = "";
+    pillsLayer.innerHTML = "";
+
+    const count = FAMILIES.length;
+    const step = 360 / count;
+    const offset = -30;
+
+    FAMILIES.forEach((fam, idx) => {
+      const startAngle = offset + idx * step;
+      const endAngle = startAngle + step;
+      const midAngle = startAngle + step / 2;
+      const isActive = fam.id === activeFamilyId;
+
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", "sector-group" + (isActive ? " active" : ""));
+      g.addEventListener("click", () => {
+        activeFamilyId = fam.id;
+        renderAll();
+      });
+
+      // Main sector background
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("class", "sector-bg");
+      path.setAttribute("d", describeDonutSlice(CX, CY, R_INNER, R_OUTER, startAngle + 1.0, endAngle - 1.0));
+      path.setAttribute("fill", isActive ? fam.fill : "#ffffff");
+      path.setAttribute("stroke", fam.color);
+      path.setAttribute("stroke-width", isActive ? "2.4" : "1.2");
+      g.appendChild(path);
+
+      // Subtle dashed separator line before outer family title ring
+      const innerRing = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      innerRing.setAttribute("d", describeDonutSlice(CX, CY, R_LABEL_BAND, R_OUTER, startAngle + 1.0, endAngle - 1.0));
+      innerRing.setAttribute("fill", isActive ? fam.fill : "#f8fafc");
+      innerRing.setAttribute("stroke", fam.color);
+      innerRing.setAttribute("stroke-width", "1");
+      g.appendChild(innerRing);
+
+      // Colored outer rim accent
+      const rim = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      rim.setAttribute("d", describeDonutSlice(CX, CY, R_OUTER - 8, R_OUTER, startAngle + 1.0, endAngle - 1.0));
+      rim.setAttribute("fill", fam.color);
+      g.appendChild(rim);
+
+      // Family title placed cleanly in the outer ring band
+      const labelPos = polarToCartesian(CX, CY, (R_LABEL_BAND + R_OUTER - 8) / 2, midAngle);
+      const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      text.setAttribute("x", labelPos.x.toFixed(1));
+      text.setAttribute("y", (labelPos.y + 4).toFixed(1));
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("font-size", "11.5");
+      text.setAttribute("font-weight", "700");
+      text.setAttribute("fill", "#0f172a");
+      text.textContent = UI[lang].shortSector[fam.id];
+      g.appendChild(text);
+
+      sectorsLayer.appendChild(g);
+
+      // Render floating pills belonging to this sector (Option 1a)
+      const famSelected = selectedNeeds.filter(n => n.familyId === fam.id);
+      famSelected.forEach((item, sIdx) => {
+        const slot = SECTOR_SLOTS[sIdx % SECTOR_SLOTS.length];
+        // Slight extra ring offset if more than 8 items in one sector
+        const extraRing = Math.floor(sIdx / SECTOR_SLOTS.length) * 16;
+        const pos = polarToCartesian(CX, CY, Math.min(slot.radius + extraRing, 224), midAngle + slot.angleOffset);
+
+        const rawLabel = lang === "de" ? item.labelDe : item.labelEn;
+        const prefix = item.status === "have" ? "✓ " : "! ";
+        const displayLabel = prefix + rawLabel;
+
+        // Estimate pill dimensions based on text length
+        const charWidth = 6.6;
+        const pillWidth = Math.max(66, Math.min(165, displayLabel.length * charWidth + 18));
+        const pillHeight = 23;
+
+        // Keep pill inside outer circle bounds safely
+        const safeX = Math.max(pillWidth / 2 + 8, Math.min(640 - pillWidth / 2 - 8, pos.x));
+        const safeY = Math.max(pillHeight / 2 + 18, Math.min(640 - pillHeight / 2 - 18, pos.y));
+
+        const pillGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        pillGroup.setAttribute("class", "floating-pill");
+        pillGroup.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectedNeeds = selectedNeeds.filter(n => n.id !== item.id);
+          renderAll();
+        });
+
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", (safeX - pillWidth / 2).toFixed(1));
+        rect.setAttribute("y", (safeY - pillHeight / 2).toFixed(1));
+        rect.setAttribute("width", pillWidth.toFixed(1));
+        rect.setAttribute("height", pillHeight);
+        rect.setAttribute("rx", "11.5");
+        rect.setAttribute("ry", "11.5");
+        rect.setAttribute("class", `pill-rect ${item.status === "have" ? "pill-have" : "pill-need"}`);
+        rect.setAttribute("fill", item.status === "have" ? "#dcfce7" : "#fee2e2");
+        rect.setAttribute("stroke", item.status === "have" ? "#15803d" : "#b91c1c");
+        rect.setAttribute("stroke-width", "1.6");
+        pillGroup.appendChild(rect);
+
+        const pText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        pText.setAttribute("x", safeX.toFixed(1));
+        pText.setAttribute("y", (safeY + 4).toFixed(1));
+        pText.setAttribute("text-anchor", "middle");
+        pText.setAttribute("font-size", "11");
+        pText.setAttribute("font-weight", "700");
+        pText.setAttribute("class", `pill-text ${item.status === "have" ? "pill-have" : "pill-need"}`);
+        pText.setAttribute("fill", item.status === "have" ? "#14532d" : "#7f1d1d");
+        pText.textContent = displayLabel;
+        pillGroup.appendChild(pText);
+
+        pillsLayer.appendChild(pillGroup);
+      });
+    });
+  }
+
+  function renderPillsAndNeeds() {
+    const pillsEl = document.getElementById("familyPills");
+    pillsEl.innerHTML = "";
+
+    FAMILIES.forEach(fam => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "family-pill" + (fam.id === activeFamilyId ? " active" : "");
+      btn.innerHTML = `<span class="dot" style="background:${fam.color}"></span>${UI[lang].shortSector[fam.id]}`;
+      btn.addEventListener("click", () => {
+        activeFamilyId = fam.id;
+        renderAll();
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    const activeFam = FAMILIES.find(f => f.id === activeFamilyId);
+    document.getElementById("activeFamilyDot").style.background = activeFam.color;
+    document.getElementById("activeFamilyName").textContent = activeFam.name[lang];
+    document.getElementById("activeFamilyAxis").textContent = activeFam.axis[lang];
+
+    const grid = document.getElementById("needsGrid");
+    grid.innerHTML = "";
+
+    const allItems = [];
+    for (let i = 0; i < activeFam.needs.de.length; i++) {
+      allItems.push({
+        id: `${activeFam.id}_base_${i}`,
+        labelDe: activeFam.needs.de[i],
+        labelEn: activeFam.needs.en[i]
+      });
+    }
+    customNeedsByFamily[activeFam.id].forEach(c => {
+      allItems.push({
+        id: c.id,
+        labelDe: c.label,
+        labelEn: c.label
+      });
+    });
+
+    allItems.forEach(item => {
+      const existing = selectedNeeds.find(n => n.id === item.id);
+      const status = existing ? existing.status : null;
+      const displayLabel = lang === "de" ? item.labelDe : item.labelEn;
+
+      const chip = document.createElement("div");
+      chip.className = "split-chip" + (status ? ` state-${status}` : "");
+
+      const leftBtn = document.createElement("button");
+      leftBtn.type = "button";
+      leftBtn.className = "split-half left-have" + (status === "have" ? " active" : "");
+      leftBtn.setAttribute("aria-label", `${displayLabel} – ${UI[lang].legendHave}`);
+      leftBtn.textContent = "✓";
+      leftBtn.addEventListener("click", () => {
+        setNeedStatus({
+          id: item.id,
+          familyId: activeFam.id,
+          labelDe: item.labelDe,
+          labelEn: item.labelEn
+        }, "have");
+      });
+
+      const rightBtn = document.createElement("button");
+      rightBtn.type = "button";
+      rightBtn.className = "split-half right-need" + (status === "need" ? " active" : "");
+      rightBtn.setAttribute("aria-label", `${displayLabel} – ${UI[lang].legendNeed}`);
+      rightBtn.textContent = "!";
+      rightBtn.addEventListener("click", () => {
+        setNeedStatus({
+          id: item.id,
+          familyId: activeFam.id,
+          labelDe: item.labelDe,
+          labelEn: item.labelEn
+        }, "need");
+      });
+
+      const overlay = document.createElement("span");
+      overlay.className = "split-label-overlay";
+      overlay.textContent = displayLabel;
+
+      chip.appendChild(leftBtn);
+      chip.appendChild(rightBtn);
+      chip.appendChild(overlay);
+      grid.appendChild(chip);
+    });
+  }
+
+  function setNeedStatus(needObj, targetStatus) {
+    const idx = selectedNeeds.findIndex(n => n.id === needObj.id);
+    if (idx >= 0) {
+      if (selectedNeeds[idx].status === targetStatus) {
+        // Clicking the already active half toggles it off
+        selectedNeeds.splice(idx, 1);
+      } else {
+        // Switch between 'have' (green) and 'need' (red)
+        selectedNeeds[idx].status = targetStatus;
+      }
+    } else {
+      selectedNeeds.push({
+        ...needObj,
+        status: targetStatus
+      });
+    }
+    renderAll();
+  }
+
+  function applyStaticTranslations() {
+    const t = UI[lang];
+    document.documentElement.lang = lang;
+    document.getElementById("backLink").textContent = t.back;
+    document.getElementById("appTitle").textContent = t.title;
+    document.getElementById("appSubtitle").textContent = t.subtitle;
+    document.getElementById("resetBtn").textContent = t.reset;
+    document.getElementById("printBtn").textContent = t.print;
+    document.getElementById("printTitle").textContent = t.printTitle;
+    document.getElementById("hubTop").textContent = t.hubTop;
+    document.getElementById("hubBottom").textContent = t.hubBottom;
+    document.getElementById("axisNorth").textContent = t.axisNorth;
+    document.getElementById("axisSouth").textContent = t.axisSouth;
+    document.getElementById("axisWest").textContent = t.axisWest;
+    document.getElementById("axisEast").textContent = t.axisEast;
+    document.getElementById("legendHaveText").textContent = t.legendHave;
+    document.getElementById("legendNeedText").textContent = t.legendNeed;
+    document.getElementById("splitHint").innerHTML = t.splitHint;
+    document.getElementById("customNeedInput").placeholder = t.customPlaceholder;
+    document.getElementById("addCustomHaveBtn").textContent = t.addHave;
+    document.getElementById("addCustomNeedBtn").textContent = t.addNeed;
+
+    document.getElementById("btnDe").classList.toggle("active", lang === "de");
+    document.getElementById("btnEn").classList.toggle("active", lang === "en");
+
+    const now = new Date();
+    document.getElementById("printDate").textContent = now.toLocaleDateString(lang === "de" ? "de-DE" : "en-US");
+  }
+
+  function renderAll() {
+    applyStaticTranslations();
+    renderCompass();
+    renderPillsAndNeeds();
+  }
+
+  document.getElementById("btnDe").addEventListener("click", () => {
+    lang = "de";
+    renderAll();
+  });
+
+  document.getElementById("btnEn").addEventListener("click", () => {
+    lang = "en";
+    renderAll();
+  });
+
+  function addCustomNeed(status) {
+    const input = document.getElementById("customNeedInput");
+    const val = input.value.trim();
+    if (!val) return;
+    const id = `${activeFamilyId}_custom_${Date.now()}`;
+    customNeedsByFamily[activeFamilyId].push({ id, label: val });
+    selectedNeeds.push({
+      id,
+      familyId: activeFamilyId,
+      labelDe: val,
+      labelEn: val,
+      status
+    });
+    input.value = "";
+    renderAll();
+  }
+
+  document.getElementById("addCustomHaveBtn").addEventListener("click", () => addCustomNeed("have"));
+  document.getElementById("addCustomNeedBtn").addEventListener("click", () => addCustomNeed("need"));
+
+  document.getElementById("customNeedInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addCustomNeed("need");
+    }
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    selectedNeeds = [];
+    renderAll();
+  });
+
+  document.getElementById("printBtn").addEventListener("click", () => {
+    window.print();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

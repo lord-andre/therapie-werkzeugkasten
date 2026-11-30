@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nonogramm-Generator &amp; Druckvorlage</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --grid-thin: #9ca3af;
+      --grid-thick: #111827;
+      --clue-bg: #f3f4f6;
+      --fill-color: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .rules-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1.25rem;
+      margin: 1.25rem auto 0 auto;
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+      align-items: center;
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1rem auto 1.25rem auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 145px;
+    }
+
+    .control-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    select,
+    input[type="number"] {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.55rem;
+      cursor: pointer;
+      font-size: 0.92rem;
+      user-select: none;
+    }
+
+    .checkbox-group input {
+      width: 1.1rem;
+      height: 1.1rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.65rem;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f3f4f6;
+    }
+
+    .status-bar {
+      max-width: 1080px;
+      margin: 0 auto 1rem auto;
+      padding: 0 0.25rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Nonogram Grid Cards */
+    .puzzles-grid {
+      max-width: 1080px;
+      margin: 0 auto 2.5rem auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .puzzle-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      overflow-x: auto;
+    }
+
+    .puzzle-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.85rem;
+      font-size: 0.95rem;
+      gap: 0.5rem;
+    }
+
+    .puzzle-title {
+      font-weight: 700;
+    }
+
+    .puzzle-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* Nonogram Table */
+    table.nonogram-board {
+      border-collapse: collapse;
+      background: #fff;
+      user-select: none;
+    }
+
+    table.nonogram-board th.corner-cell {
+      background: transparent;
+      border: none;
+    }
+
+    table.nonogram-board th.col-clue {
+      background: var(--clue-bg);
+      border: 1px solid var(--grid-thin);
+      border-bottom: 2.5px solid var(--grid-thick);
+      vertical-align: bottom;
+      text-align: center;
+      font-weight: 700;
+      color: var(--text);
+      padding: 4px 2px;
+      line-height: 1.15;
+    }
+
+    table.nonogram-board th.col-clue span {
+      display: block;
+    }
+
+    table.nonogram-board th.row-clue {
+      background: var(--clue-bg);
+      border: 1px solid var(--grid-thin);
+      border-right: 2.5px solid var(--grid-thick);
+      text-align: right;
+      vertical-align: middle;
+      font-weight: 700;
+      color: var(--text);
+      padding: 2px 7px;
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+    }
+
+    table.nonogram-board td.grid-cell {
+      border: 1px solid var(--grid-thin);
+      padding: 0;
+      background: #fff;
+    }
+
+    /* 5x5 Thick Guide Lines */
+    table.nonogram-board th.col-clue.block-end,
+    table.nonogram-board td.grid-cell.block-right {
+      border-right: 2px solid var(--grid-thick);
+    }
+
+    table.nonogram-board th.row-clue.block-end,
+    table.nonogram-board td.grid-cell.block-bottom {
+      border-bottom: 2px solid var(--grid-thick);
+    }
+
+    /* Outer border of the playfield */
+    table.nonogram-board tr:first-child th.col-clue {
+      border-top: 2px solid var(--grid-thick);
+    }
+    table.nonogram-board th.col-clue:first-of-type {
+      border-left: 2px solid var(--grid-thick);
+    }
+    table.nonogram-board th.row-clue {
+      border-left: 2px solid var(--grid-thick);
+    }
+    table.nonogram-board tr.first-grid-row th.row-clue {
+      border-top: 2px solid var(--grid-thick);
+    }
+
+    /* Size variations */
+    table.nonogram-board.size-5 td.grid-cell,
+    table.nonogram-board.size-5 th.col-clue {
+      width: 38px;
+      min-width: 38px;
+    }
+    table.nonogram-board.size-5 td.grid-cell,
+    table.nonogram-board.size-5 th.row-clue {
+      height: 38px;
+      font-size: 0.95rem;
+    }
+
+    table.nonogram-board.size-10 td.grid-cell,
+    table.nonogram-board.size-10 th.col-clue {
+      width: 28px;
+      min-width: 28px;
+    }
+    table.nonogram-board.size-10 td.grid-cell,
+    table.nonogram-board.size-10 th.row-clue {
+      height: 28px;
+      font-size: 0.82rem;
+    }
+
+    table.nonogram-board.size-15 td.grid-cell,
+    table.nonogram-board.size-15 th.col-clue {
+      width: 21px;
+      min-width: 21px;
+    }
+    table.nonogram-board.size-15 td.grid-cell,
+    table.nonogram-board.size-15 th.row-clue {
+      height: 21px;
+      font-size: 0.72rem;
+    }
+
+    /* Ink-saving / Eco mode for clues */
+    body.eco-mode table.nonogram-board th.col-clue,
+    body.eco-mode table.nonogram-board th.row-clue {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    /* Solutions Section */
+    .solutions-section {
+      max-width: 1080px;
+      margin: 2rem auto 3rem auto;
+      padding-top: 1.5rem;
+      border-top: 2px dashed var(--border);
+    }
+
+    .solutions-section h2 {
+      font-size: 1.2rem;
+      margin: 0 0 1rem 0;
+    }
+
+    .solutions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+
+    .solution-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .solution-card .puzzle-header {
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+    }
+
+    table.solution-matrix {
+      border-collapse: collapse;
+      border: 2px solid var(--grid-thick);
+      background: #fff;
+    }
+
+    table.solution-matrix td {
+      border: 1px solid #cbd5e1;
+      padding: 0;
+      text-align: center;
+      vertical-align: middle;
+      line-height: 1;
+      font-weight: 700;
+      color: #000;
+    }
+
+    table.solution-matrix td.filled {
+      background-color: var(--fill-color);
+    }
+
+    /* Eco mode for solutions: white cells with crisp black X or inner frame */
+    body.eco-mode table.solution-matrix td.filled {
+      background-color: #ffffff !important;
+    }
+
+    body.eco-mode.eco-x table.solution-matrix td.filled::after {
+      content: "×";
+      display: block;
+      color: #000000;
+    }
+
+    body.eco-mode.eco-frame table.solution-matrix td.filled {
+      box-shadow: inset 0 0 0 2px #000000;
+    }
+
+    table.solution-matrix td.block-right {
+      border-right: 1.5px solid var(--grid-thick);
+    }
+
+    table.solution-matrix td.block-bottom {
+      border-bottom: 1.5px solid var(--grid-thick);
+    }
+
+    table.solution-matrix.size-5 td {
+      width: 24px;
+      height: 24px;
+      font-size: 16px;
+    }
+
+    table.solution-matrix.size-10 td {
+      width: 15px;
+      height: 15px;
+      font-size: 11px;
+    }
+
+    table.solution-matrix.size-15 td {
+      width: 11px;
+      height: 11px;
+      font-size: 9px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Print Styling */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .app-header,
+      .rules-box,
+      .controls-panel,
+      .status-bar {
+        display: none !important;
+      }
+
+      .puzzles-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10mm 8mm;
+        margin: 0;
+        max-width: 100%;
+      }
+
+      .puzzle-card {
+        border: none;
+        box-shadow: none;
+        padding: 1mm;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        overflow: visible;
+      }
+
+      .puzzle-header {
+        margin-bottom: 2.5mm;
+      }
+
+      table.nonogram-board th.col-clue,
+      table.nonogram-board th.row-clue {
+        background: #efefef !important;
+        color: #000 !important;
+        border-color: #666 !important;
+      }
+
+      body.eco-mode table.nonogram-board th.col-clue,
+      body.eco-mode table.nonogram-board th.row-clue {
+        background: #ffffff !important;
+      }
+
+      table.nonogram-board th.col-clue {
+        border-bottom: 2pt solid #000 !important;
+      }
+
+      table.nonogram-board th.row-clue {
+        border-right: 2pt solid #000 !important;
+      }
+
+      table.nonogram-board td.grid-cell {
+        border-color: #777 !important;
+      }
+
+      table.nonogram-board th.col-clue.block-end,
+      table.nonogram-board td.grid-cell.block-right,
+      table.nonogram-board th.row-clue.block-end,
+      table.nonogram-board td.grid-cell.block-bottom {
+        border-color: #000 !important;
+      }
+
+      table.nonogram-board.size-5 td.grid-cell,
+      table.nonogram-board.size-5 th.col-clue {
+        width: 10mm;
+        min-width: 10mm;
+      }
+      table.nonogram-board.size-5 td.grid-cell,
+      table.nonogram-board.size-5 th.row-clue {
+        height: 10mm;
+        font-size: 10pt;
+      }
+
+      table.nonogram-board.size-10 td.grid-cell,
+      table.nonogram-board.size-10 th.col-clue {
+        width: 6.4mm;
+        min-width: 6.4mm;
+      }
+      table.nonogram-board.size-10 td.grid-cell,
+      table.nonogram-board.size-10 th.row-clue {
+        height: 6.4mm;
+        font-size: 8.5pt;
+      }
+
+      table.nonogram-board.size-15 td.grid-cell,
+      table.nonogram-board.size-15 th.col-clue {
+        width: 4.5mm;
+        min-width: 4.5mm;
+      }
+      table.nonogram-board.size-15 td.grid-cell,
+      table.nonogram-board.size-15 th.row-clue {
+        height: 4.5mm;
+        font-size: 7pt;
+      }
+
+      .solutions-section {
+        break-before: page;
+        page-break-before: always;
+        border-top: none;
+        margin-top: 0;
+        padding-top: 0;
+      }
+
+      .solutions-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8mm;
+      }
+
+      .solution-card {
+        border: 1px solid #ccc;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      table.solution-matrix td.filled {
+        background-color: #111 !important;
+      }
+
+      body.eco-mode table.solution-matrix td.filled {
+        background-color: #ffffff !important;
+      }
+
+      body.eco-mode.eco-frame table.solution-matrix td.filled {
+        box-shadow: inset 0 0 0 1.4pt #000000 !important;
+      }
+
+      table.solution-matrix.size-5 td {
+        width: 6mm;
+        height: 6mm;
+        font-size: 11pt;
+      }
+
+      table.solution-matrix.size-10 td {
+        width: 3.8mm;
+        height: 3.8mm;
+        font-size: 7.5pt;
+      }
+
+      table.solution-matrix.size-15 td {
+        width: 2.8mm;
+        height: 2.8mm;
+        font-size: 6pt;
+      }
+    }
+  </style>
+</head>
+<body class="eco-mode eco-x">
+
+  <header class="app-header">
+    <div class="container header-inner">
+      <a href="index.html" class="back-link">&larr; Zurück zur Übersicht</a>
+      <div>
+        <h1>Nonogramm-Generator</h1>
+        <p class="subtitle">Logisch lösbare Nonogramme (Bild-Motive &amp; Zufallsmuster) für DIN A4 erstellen</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 0 1rem;">
+    <div class="rules-box">
+      <strong>Spielregeln:</strong>
+      <span>1. Die Zahlen am Rand zeigen an, wie viele zusammenhängende Felder in dieser Zeile/Spalte ausgemalt werden.</span>
+      <span>2. Zwischen zwei Zahlenblöcken muss mindestens ein Feld frei bleiben.</span>
+      <span>3. Eine <strong>0</strong> bedeutet, dass die gesamte Zeile oder Spalte leer bleibt.</span>
+    </div>
+
+    <section class="controls-panel" aria-label="Einstellungen">
+      <div class="control-group">
+        <label for="mode">Modus</label>
+        <select id="mode">
+          <option value="picture" selected>Bild-Modus (Motive, Tiere, Symbole)</option>
+          <option value="random">Zufallsmuster</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="gridSize">Rastergröße</label>
+        <select id="gridSize">
+          <option value="5">5 &times; 5 (Schnell)</option>
+          <option value="10" selected>10 &times; 10 (Standard)</option>
+          <option value="15">15 &times; 15 (Groß)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="difficulty">Schwierigkeitsgrad</label>
+        <select id="difficulty">
+          <option value="easy">Leicht</option>
+          <option value="medium" selected>Mittel</option>
+          <option value="hard">Schwer</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="printStyle">Druckstil / Lösung</label>
+        <select id="printStyle">
+          <option value="eco-x" selected>Toner-Sparmodus: × (Kreuz)</option>
+          <option value="eco-frame">Toner-Sparmodus: Schwarzer Rahmen</option>
+          <option value="solid">Vollflächig schwarz</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="count">Anzahl Rätsel (1–24)</label>
+        <input type="number" id="count" min="1" max="24" value="4" />
+      </div>
+
+      <label class="checkbox-group" for="allowRotate">
+        <input type="checkbox" id="allowRotate" />
+        <span>Drehen erlauben</span>
+      </label>
+
+      <label class="checkbox-group" for="allowShift">
+        <input type="checkbox" id="allowShift" />
+        <span>Verschieben erlauben</span>
+      </label>
+
+      <label class="checkbox-group" for="includeSolutions">
+        <input type="checkbox" id="includeSolutions" checked />
+        <span>Lösungsblatt anhängen</span>
+      </label>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="generateBtn">Neu generieren</button>
+        <button type="button" class="btn-secondary" id="printBtn">Drucken / Als PDF</button>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <span id="statusText">Bereit.</span>
+      <span id="printTip">Toner-Sparmodus aktiv: Weiße Hinweisfelder und schlanke Markierungen ohne Flächenfüllung.</span>
+    </div>
+
+    <section id="puzzlesContainer" class="puzzles-grid" aria-label="Generierte Nonogramme"></section>
+
+    <section id="solutionsSection" class="solutions-section">
+      <h2>Lösungen</h2>
+      <div id="solutionsContainer" class="solutions-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const DIFFICULTY_CONFIG = {
+      easy:   { label: "Leicht",  fillProb: 0.66, accentChance: 0.06 },
+      medium: { label: "Mittel",  fillProb: 0.52, accentChance: 0.03 },
+      hard:   { label: "Schwer",  fillProb: 0.42, accentChance: 0.01 }
+    };
+
+    const SPRITES_5 = [
+      { name: "Smiley", grid: [[0,1,0,1,0],[0,1,0,1,0],[0,0,0,0,0],[1,0,0,0,1],[0,1,1,1,0]] },
+      { name: "Grinsen", grid: [[0,0,0,0,0],[0,1,0,1,0],[0,0,0,0,0],[1,1,1,1,1],[0,1,1,1,0]] },
+      { name: "Herz", grid: [[0,1,0,1,0],[1,1,1,1,1],[1,1,1,1,1],[0,1,1,1,0],[0,0,1,0,0]] },
+      { name: "Pfeil hoch", grid: [[0,0,1,0,0],[0,1,1,1,0],[1,0,1,0,1],[0,0,1,0,0],[0,0,1,0,0]] },
+      { name: "Plus", grid: [[0,0,1,0,0],[0,0,1,0,0],[1,1,1,1,1],[0,0,1,0,0],[0,0,1,0,0]] },
+      { name: "Tasse", grid: [[0,1,0,1,0],[0,0,0,0,0],[1,1,1,1,1],[1,1,1,1,1],[0,1,1,1,0]] },
+      { name: "Krone", grid: [[1,0,1,0,1],[1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1],[0,0,0,0,0]] },
+      { name: "Haus", grid: [[0,0,1,0,0],[0,1,1,1,0],[1,1,1,1,1],[1,1,0,1,1],[1,1,0,1,1]] },
+      { name: "Sanduhr", grid: [[1,1,1,1,1],[0,1,1,1,0],[0,0,1,0,0],[0,1,1,1,0],[1,1,1,1,1]] },
+      { name: "Diamant", grid: [[0,0,1,0,0],[0,1,1,1,0],[1,1,1,1,1],[0,1,1,1,0],[0,0,1,0,0]] },
+      { name: "Schachbrett", grid: [[1,0,1,0,1],[0,1,0,1,0],[1,0,1,0,1],[0,1,0,1,0],[1,0,1,0,1]] },
+      { name: "Zahl 7", grid: [[1,1,1,1,1],[0,0,0,1,0],[0,0,1,0,0],[0,1,0,0,0],[0,1,0,0,0]] },
+      { name: "Buchstabe A", grid: [[0,1,1,1,0],[1,0,0,0,1],[1,1,1,1,1],[1,0,0,0,1],[1,0,0,0,1]] },
+      { name: "Buchstabe H", grid: [[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,1],[1,0,0,0,1],[1,0,0,0,1]] }
+    ];
+
+    const SPRITES_10 = [
+      {
+        name: "Smiley",
+        grid: [
+          [0,0,1,1,1,1,1,1,0,0],[0,1,0,0,0,0,0,0,1,0],[1,0,1,1,0,0,1,1,0,1],[1,0,1,1,0,0,1,1,0,1],[1,0,0,0,0,0,0,0,0,1],
+          [1,0,1,0,0,0,0,1,0,1],[1,0,0,1,0,0,1,0,0,1],[1,0,0,0,1,1,0,0,0,1],[0,1,0,0,0,0,0,0,1,0],[0,0,1,1,1,1,1,1,0,0]
+        ]
+      },
+      {
+        name: "Zwinkern",
+        grid: [
+          [0,0,1,1,1,1,1,1,0,0],[0,1,0,0,0,0,0,0,1,0],[1,0,1,1,0,0,1,1,0,1],[1,0,1,1,0,0,0,0,0,1],[1,0,0,0,0,0,1,1,0,1],
+          [1,0,1,0,0,0,0,1,0,1],[1,0,0,1,0,0,1,0,0,1],[1,0,0,0,1,1,0,0,0,1],[0,1,0,0,0,0,0,0,1,0],[0,0,1,1,1,1,1,1,0,0]
+        ]
+      },
+      {
+        name: "Herz",
+        grid: [
+          [0,1,1,1,0,0,1,1,1,0],[1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],
+          [0,1,1,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0,0],[0,0,0,1,1,1,1,0,0,0],[0,0,0,0,1,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Tanne",
+        grid: [
+          [0,0,0,0,1,1,0,0,0,0],[0,0,0,1,1,1,1,0,0,0],[0,0,1,1,1,1,1,1,0,0],[0,0,0,1,1,1,1,0,0,0],[0,1,1,1,1,1,1,1,1,0],
+          [1,1,1,1,1,1,1,1,1,1],[0,0,1,1,1,1,1,1,0,0],[0,1,1,1,1,1,1,1,1,0],[0,0,0,0,1,1,0,0,0,0],[0,0,0,0,1,1,0,0,0,0]
+        ]
+      },
+      {
+        name: "Haus",
+        grid: [
+          [0,0,0,0,1,1,0,0,0,0],[0,0,0,1,1,1,1,0,0,0],[0,0,1,1,1,1,1,1,0,0],[0,1,1,1,1,1,1,1,1,0],[1,1,1,1,1,1,1,1,1,1],
+          [0,1,1,1,1,1,1,1,1,0],[0,1,1,0,0,0,0,1,1,0],[0,1,1,0,0,0,0,1,1,0],[0,1,1,1,1,1,1,1,1,0],[0,1,1,1,1,1,1,1,1,0]
+        ]
+      },
+      {
+        name: "Katze",
+        grid: [
+          [0,1,1,0,0,0,0,1,1,0],[0,1,1,1,0,0,1,1,1,0],[0,1,1,1,1,1,1,1,1,0],[0,1,0,1,1,1,1,0,1,0],[0,1,1,1,1,1,1,1,1,0],
+          [1,1,1,1,0,0,1,1,1,1],[0,1,1,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0,0],[0,0,1,1,0,0,1,1,0,0],[0,0,1,1,0,0,1,1,0,0]
+        ]
+      },
+      {
+        name: "Anker",
+        grid: [
+          [0,0,0,1,1,1,1,0,0,0],[0,0,0,1,0,0,1,0,0,0],[0,0,0,1,1,1,1,0,0,0],[0,1,1,1,1,1,1,1,1,0],[0,0,0,0,1,1,0,0,0,0],
+          [1,0,0,0,1,1,0,0,0,1],[1,1,0,0,1,1,0,0,1,1],[0,1,1,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0,0],[0,0,0,0,1,1,0,0,0,0]
+        ]
+      },
+      {
+        name: "Blume",
+        grid: [
+          [0,0,1,1,0,0,1,1,0,0],[0,1,1,1,1,1,1,1,1,0],[0,1,1,0,1,1,0,1,1,0],[0,1,1,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0,0],
+          [0,0,0,0,1,1,0,0,0,0],[0,1,1,0,1,1,0,1,1,0],[0,0,1,1,1,1,1,1,0,0],[0,0,0,0,1,1,0,0,0,0],[0,0,0,1,1,1,1,0,0,0]
+        ]
+      },
+      {
+        name: "Segelboot",
+        grid: [
+          [0,0,0,0,1,0,0,0,0,0],[0,0,0,1,1,0,0,0,0,0],[0,0,1,1,1,0,0,0,0,0],[0,1,1,1,1,0,1,1,0,0],[1,1,1,1,1,0,1,1,1,0],
+          [0,0,0,0,1,0,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],[0,1,1,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0,0],[0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Musiknote",
+        grid: [
+          [0,0,0,1,1,1,1,1,1,0],[0,0,0,1,1,1,1,1,1,0],[0,0,0,1,1,0,0,1,1,0],[0,0,0,1,1,0,0,1,1,0],[0,0,0,1,1,0,0,1,1,0],
+          [0,1,1,1,1,0,1,1,1,0],[1,1,1,1,1,1,1,1,1,0],[1,1,1,1,1,1,1,1,0,0],[0,1,1,1,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Zahl 3",
+        grid: [
+          [0,1,1,1,1,1,1,1,0,0],[0,1,1,0,0,0,1,1,0,0],[0,0,0,0,0,0,1,1,0,0],[0,0,0,0,1,1,1,0,0,0],[0,0,0,0,1,1,1,0,0,0],
+          [0,0,0,0,0,0,1,1,0,0],[0,0,0,0,0,0,1,1,0,0],[0,1,1,0,0,0,1,1,0,0],[0,1,1,1,1,1,1,1,0,0],[0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Zahl 8",
+        grid: [
+          [0,0,1,1,1,1,1,1,0,0],[0,1,1,0,0,0,0,1,1,0],[0,1,1,0,0,0,0,1,1,0],[0,0,1,1,1,1,1,1,0,0],[0,0,1,1,1,1,1,1,0,0],
+          [0,1,1,0,0,0,0,1,1,0],[0,1,1,0,0,0,0,1,1,0],[0,1,1,0,0,0,0,1,1,0],[0,0,1,1,1,1,1,1,0,0],[0,0,0,0,0,0,0,0,0,0]
+        ]
+      }
+    ];
+
+    const SPRITES_15 = [
+      {
+        name: "Smiley",
+        grid: [
+          [0,0,0,0,1,1,1,1,1,1,1,0,0,0,0],
+          [0,0,1,1,0,0,0,0,0,0,0,1,1,0,0],
+          [0,1,0,0,0,0,0,0,0,0,0,0,0,1,0],
+          [0,1,0,0,1,1,1,0,0,1,1,1,0,1,0],
+          [1,0,0,0,1,1,1,0,0,1,1,1,0,0,1],
+          [1,0,0,0,1,1,1,0,0,1,1,1,0,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,0,1,1,0,0,0,0,0,1,1,0,0,1],
+          [1,0,0,0,1,1,0,0,0,1,1,0,0,0,1],
+          [0,1,0,0,0,1,1,1,1,1,0,0,0,1,0],
+          [0,1,0,0,0,0,1,1,1,0,0,0,0,1,0],
+          [0,0,1,1,0,0,0,0,0,0,0,1,1,0,0],
+          [0,0,0,0,1,1,1,1,1,1,1,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Herz",
+        grid: [
+          [0,0,1,1,1,1,0,0,0,1,1,1,1,0,0],
+          [0,1,1,1,1,1,1,0,1,1,1,1,1,1,0],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+          [0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],
+          [0,0,0,1,1,1,1,1,1,1,1,1,0,0,0],
+          [0,0,0,0,1,1,1,1,1,1,1,0,0,0,0],
+          [0,0,0,0,0,1,1,1,1,1,0,0,0,0,0],
+          [0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Diamant",
+        grid: [
+          [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],
+          [0,0,0,0,0,1,1,1,1,1,0,0,0,0,0],
+          [0,0,0,0,1,1,1,1,1,1,1,0,0,0,0],
+          [0,0,0,1,1,1,1,1,1,1,1,1,0,0,0],
+          [0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],
+          [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+          [0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],
+          [0,0,0,1,1,1,1,1,1,1,1,1,0,0,0],
+          [0,0,0,0,1,1,1,1,1,1,1,0,0,0,0],
+          [0,0,0,0,0,1,1,1,1,1,0,0,0,0,0],
+          [0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Stern",
+        grid: [
+          [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],
+          [0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],
+          [0,0,0,0,0,1,1,1,1,1,0,0,0,0,0],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+          [0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],
+          [0,0,0,1,1,1,1,1,1,1,1,1,0,0,0],
+          [0,0,0,1,1,1,1,1,1,1,1,1,0,0,0],
+          [0,0,1,1,1,1,1,0,1,1,1,1,1,0,0],
+          [0,0,1,1,1,1,0,0,0,1,1,1,1,0,0],
+          [0,1,1,1,0,0,0,0,0,0,0,1,1,1,0],
+          [0,1,0,0,0,0,0,0,0,0,0,0,0,1,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Haus mit Baum",
+        grid: [
+          [0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,1,1,1,0,0,0,0,0,1,1,0,0],
+          [0,0,1,1,1,1,1,0,0,0,1,1,1,1,0],
+          [0,1,1,1,1,1,1,1,0,1,1,1,1,1,1],
+          [1,1,1,1,1,1,1,1,1,0,1,1,1,1,0],
+          [0,1,1,1,1,1,1,1,0,0,0,1,1,0,0],
+          [0,1,1,0,0,0,1,1,0,0,0,1,1,0,0],
+          [0,1,1,0,0,0,1,1,0,0,0,1,1,0,0],
+          [0,1,1,1,1,1,1,1,0,0,0,1,1,0,0],
+          [0,1,1,1,1,1,1,1,0,0,0,1,1,0,0],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Eule",
+        grid: [
+          [0,0,1,1,0,0,0,0,0,0,0,1,1,0,0],
+          [0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],
+          [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+          [0,1,1,0,0,1,1,1,1,1,0,0,1,1,0],
+          [0,1,1,0,1,1,1,1,1,1,1,0,1,1,0],
+          [0,1,1,1,1,1,1,0,1,1,1,1,1,1,0],
+          [0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],
+          [0,1,1,1,1,0,1,1,1,0,1,1,1,1,0],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [1,1,1,1,0,1,1,1,1,1,0,1,1,1,1],
+          [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+          [0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],
+          [0,0,0,1,1,0,0,0,0,0,1,1,0,0,0],
+          [0,0,1,1,1,1,0,0,0,1,1,1,1,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Segelschiff",
+        grid: [
+          [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,1,1,0,0,0,0,0,0,0],
+          [0,0,0,0,0,1,1,1,0,1,1,0,0,0,0],
+          [0,0,0,0,1,1,1,1,0,1,1,1,0,0,0],
+          [0,0,0,1,1,1,1,1,0,1,1,1,1,0,0],
+          [0,0,1,1,1,1,1,1,0,1,1,1,1,1,0],
+          [0,1,1,1,1,1,1,1,0,1,1,1,1,1,1],
+          [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+          [0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],
+          [0,0,0,1,1,1,1,1,1,1,1,1,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Tanne",
+        grid: [
+          [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],
+          [0,0,0,0,0,1,1,1,1,1,0,0,0,0,0],
+          [0,0,0,0,1,1,1,1,1,1,1,0,0,0,0],
+          [0,0,0,0,0,1,1,1,1,1,0,0,0,0,0],
+          [0,0,0,0,1,1,1,1,1,1,1,0,0,0,0],
+          [0,0,0,1,1,1,1,1,1,1,1,1,0,0,0],
+          [0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],
+          [0,0,0,0,1,1,1,1,1,1,1,0,0,0,0],
+          [0,0,0,1,1,1,1,1,1,1,1,1,0,0,0],
+          [0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],
+          [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+          [0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],
+          [0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],
+          [0,0,0,0,0,0,1,1,1,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Kaffeetasse",
+        grid: [
+          [0,0,0,0,1,0,0,1,0,0,0,0,0,0,0],
+          [0,0,0,1,0,0,1,0,0,0,0,0,0,0,0],
+          [0,0,0,0,1,0,0,1,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,1,1,1,1,1,1,1,1,1,1,0,0,0,0],
+          [0,1,1,1,1,1,1,1,1,1,1,1,1,0,0],
+          [0,1,1,1,1,1,1,1,1,1,1,0,0,1,0],
+          [0,1,1,1,1,1,1,1,1,1,1,0,0,1,0],
+          [0,1,1,1,1,1,1,1,1,1,1,0,0,1,0],
+          [0,1,1,1,1,1,1,1,1,1,1,1,1,0,0],
+          [0,0,1,1,1,1,1,1,1,1,0,0,0,0,0],
+          [0,0,0,1,1,1,1,1,1,0,0,0,0,0,0],
+          [1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Schlüssel",
+        grid: [
+          [0,0,0,1,1,1,0,0,0,0,0,0,0,0,0],
+          [0,0,1,1,0,1,1,0,0,0,0,0,0,0,0],
+          [0,1,1,0,0,0,1,1,0,0,0,0,0,0,0],
+          [0,1,1,0,0,0,1,1,0,0,0,0,0,0,0],
+          [0,0,1,1,0,1,1,0,0,0,0,0,0,0,0],
+          [0,0,0,1,1,1,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,1,1,1,0,0,0,0,0,0,0,0],
+          [0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,1,1,1,1,0,0,0,0,0,0,0],
+          [0,0,0,0,1,1,1,1,0,0,0,0,0,0,0],
+          [0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Fisch",
+        grid: [
+          [0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],
+          [0,0,0,0,1,1,1,1,1,1,1,0,0,0,0],
+          [0,0,0,1,1,1,1,1,1,1,1,1,0,0,1],
+          [0,0,1,1,0,1,1,1,1,1,1,1,1,1,1],
+          [0,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [0,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [0,0,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [0,0,0,1,1,1,1,1,1,1,1,1,0,0,1],
+          [0,0,0,0,1,1,1,1,1,1,1,0,0,0,0],
+          [0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Zahl 5",
+        grid: [
+          [0,0,1,1,1,1,1,1,1,1,1,1,0,0,0],
+          [0,0,1,1,1,1,1,1,1,1,1,1,0,0,0],
+          [0,0,1,1,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,1,1,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,1,1,1,1,1,1,1,1,0,0,0,0,0],
+          [0,0,1,1,1,1,1,1,1,1,1,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,1,1,1,0,0,0],
+          [0,0,0,0,0,0,0,0,0,1,1,1,0,0,0],
+          [0,0,0,0,0,0,0,0,0,1,1,1,0,0,0],
+          [0,0,1,1,0,0,0,0,0,1,1,1,0,0,0],
+          [0,0,1,1,1,0,0,0,1,1,1,0,0,0,0],
+          [0,0,0,1,1,1,1,1,1,1,0,0,0,0,0],
+          [0,0,0,0,1,1,1,1,1,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ]
+      },
+      {
+        name: "Buchstabe S",
+        grid: [
+          [0,0,0,1,1,1,1,1,1,1,1,0,0,0,0],
+          [0,0,1,1,1,0,0,0,0,1,1,1,0,0,0],
+          [0,0,1,1,0,0,0,0,0,0,1,1,0,0,0],
+          [0,0,1,1,1,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0],
+          [0,0,0,0,1,1,1,1,1,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,1,1,1,1,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,1,1,1,0,0,0],
+          [0,0,1,1,0,0,0,0,0,0,1,1,0,0,0],
+          [0,0,1,1,1,0,0,0,0,1,1,1,0,0,0],
+          [0,0,0,1,1,1,1,1,1,1,1,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ]
+      }
+    ];
+
+    function getSpritesForSize(size) {
+      if (size === 5) return SPRITES_5;
+      if (size === 10) return SPRITES_10;
+      return SPRITES_15;
+    }
+
+    function cloneGrid(grid) {
+      return grid.map(row => [...row]);
+    }
+
+    function mirrorHorizontal(grid) {
+      return grid.map(row => [...row].reverse());
+    }
+
+    function rotate90(grid) {
+      const n = grid.length;
+      const out = Array.from({ length: n }, () => Array(n).fill(0));
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          out[c][n - 1 - r] = grid[r][c];
+        }
+      }
+      return out;
+    }
+
+    function shiftGrid(grid, dr, dc) {
+      const n = grid.length;
+      const out = Array.from({ length: n }, () => Array(n).fill(0));
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < n && nc >= 0 && nc < n) {
+            out[nr][nc] = grid[r][c];
+          }
+        }
+      }
+      return out;
+    }
+
+    function deriveSpriteVariant(baseGrid, options) {
+      let g = cloneGrid(baseGrid);
+      const tags = [];
+
+      if (options.allowRotate) {
+        const turns = Math.floor(Math.random() * 4);
+        for (let t = 0; t < turns; t++) g = rotate90(g);
+        if (turns === 1) tags.push("90°");
+        if (turns === 2) tags.push("180°");
+        if (turns === 3) tags.push("270°");
+      }
+
+      if (Math.random() < 0.35) {
+        g = mirrorHorizontal(g);
+        tags.push("gespiegelt");
+      }
+
+      if (options.allowShift) {
+        const dr = Math.floor(Math.random() * 3) - 1;
+        const dc = Math.floor(Math.random() * 3) - 1;
+        if (dr !== 0 || dc !== 0) {
+          g = shiftGrid(g, dr, dc);
+          tags.push("verschoben");
+        }
+      }
+
+      const n = g.length;
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (Math.random() < options.accentChance) {
+            g[r][c] = g[r][c] === 1 ? 0 : 1;
+          }
+        }
+      }
+
+      return { grid: g, variantLabel: tags.join(", ") };
+    }
+
+    function computeLineClues(line) {
+      const clues = [];
+      let run = 0;
+      for (let i = 0; i < line.length; i++) {
+        if (line[i] === 1) {
+          run++;
+        } else if (run > 0) {
+          clues.push(run);
+          run = 0;
+        }
+      }
+      if (run > 0) clues.push(run);
+      return clues.length > 0 ? clues : [0];
+    }
+
+    function getAllClues(grid, size) {
+      const rowClues = [];
+      const colClues = [];
+      for (let r = 0; r < size; r++) {
+        rowClues.push(computeLineClues(grid[r]));
+      }
+      for (let c = 0; c < size; c++) {
+        const col = [];
+        for (let r = 0; r < size; r++) col.push(grid[r][c]);
+        colClues.push(computeLineClues(col));
+      }
+      return { rowClues, colClues };
+    }
+
+    function generateLinePatterns(length, clues, known) {
+      if (clues.length === 1 && clues[0] === 0) {
+        for (let i = 0; i < length; i++) {
+          if (known[i] === 1) return [];
+        }
+        return [new Array(length).fill(0)];
+      }
+
+      const results = [];
+      const k = clues.length;
+      const minRem = new Array(k + 1).fill(0);
+      for (let i = k - 1; i >= 0; i--) {
+        minRem[i] = clues[i] + (i < k - 1 ? 1 + minRem[i + 1] : 0);
+      }
+
+      const current = new Array(length).fill(0);
+
+      function backtrack(blockIdx, pos) {
+        if (blockIdx === k) {
+          for (let i = pos; i < length; i++) {
+            if (known[i] === 1) return;
+            current[i] = 0;
+          }
+          results.push([...current]);
+          return;
+        }
+
+        const maxStart = length - minRem[blockIdx];
+        const blockLen = clues[blockIdx];
+
+        for (let start = pos; start <= maxStart; start++) {
+          let ok = true;
+          for (let i = pos; i < start; i++) {
+            if (known[i] === 1) { ok = false; break; }
+            current[i] = 0;
+          }
+          if (!ok) break;
+
+          for (let i = start; i < start + blockLen; i++) {
+            if (known[i] === 0) { ok = false; break; }
+            current[i] = 1;
+          }
+          if (!ok) continue;
+
+          let nextPos = start + blockLen;
+          if (blockIdx < k - 1) {
+            if (known[nextPos] === 1) continue;
+            current[nextPos] = 0;
+            nextPos++;
+          }
+
+          backtrack(blockIdx + 1, nextPos);
+        }
+      }
+
+      backtrack(0, 0);
+      return results;
+    }
+
+    function isUniquelyDeduceable(size, rowClues, colClues) {
+      const board = Array.from({ length: size }, () => Array(size).fill(-1));
+      let changed = true;
+      let steps = 0;
+      const maxSteps = size * size * 12;
+
+      while (changed && steps < maxSteps) {
+        changed = false;
+        steps++;
+
+        for (let r = 0; r < size; r++) {
+          if (!board[r].includes(-1)) continue;
+          const patterns = generateLinePatterns(size, rowClues[r], board[r]);
+          if (patterns.length === 0) return false;
+          for (let c = 0; c < size; c++) {
+            if (board[r][c] !== -1) continue;
+            const first = patterns[0][c];
+            let allSame = true;
+            for (let p = 1; p < patterns.length; p++) {
+              if (patterns[p][c] !== first) {
+                allSame = false;
+                break;
+              }
+            }
+            if (allSame) {
+              board[r][c] = first;
+              changed = true;
+            }
+          }
+        }
+
+        for (let c = 0; c < size; c++) {
+          const colKnown = [];
+          let hasUnknown = false;
+          for (let r = 0; r < size; r++) {
+            colKnown.push(board[r][c]);
+            if (board[r][c] === -1) hasUnknown = true;
+          }
+          if (!hasUnknown) continue;
+
+          const patterns = generateLinePatterns(size, colClues[c], colKnown);
+          if (patterns.length === 0) return false;
+          for (let r = 0; r < size; r++) {
+            if (board[r][c] !== -1) continue;
+            const first = patterns[0][r];
+            let allSame = true;
+            for (let p = 1; p < patterns.length; p++) {
+              if (patterns[p][r] !== first) {
+                allSame = false;
+                break;
+              }
+            }
+            if (allSame) {
+              board[r][c] = first;
+              changed = true;
+            }
+          }
+        }
+      }
+
+      for (let r = 0; r < size; r++) {
+        if (board[r].includes(-1)) return false;
+      }
+      return true;
+    }
+
+    function createRandomGrid(size, fillProb) {
+      const grid = Array.from({ length: size }, () => Array(size).fill(0));
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          grid[r][c] = Math.random() < fillProb ? 1 : 0;
+        }
+      }
+      return grid;
+    }
+
+    function generateRandomNonogram(size, fillProb) {
+      const tries = size === 15 ? 45 : 140;
+      for (let attempt = 0; attempt < tries; attempt++) {
+        const grid = createRandomGrid(size, fillProb);
+        const { rowClues, colClues } = getAllClues(grid, size);
+        if (isUniquelyDeduceable(size, rowClues, colClues)) {
+          return { grid, rowClues, colClues, label: "Zufallsmuster" };
+        }
+      }
+      const fallback = createRandomGrid(size, Math.max(fillProb, 0.58));
+      const { rowClues, colClues } = getAllClues(fallback, size);
+      return { grid: fallback, rowClues, colClues, label: "Zufallsmuster" };
+    }
+
+    function generatePictureNonogram(size, config, options, usedNames) {
+      const sprites = getSpritesForSize(size);
+      const unused = sprites.filter(s => !usedNames.has(s.name));
+      const pool = unused.length > 0 ? unused : sprites;
+      if (unused.length === 0) usedNames.clear();
+
+      const ordered = [...pool].sort(() => Math.random() - 0.5);
+      const perSpriteTries = size === 15 ? 10 : 20;
+
+      for (const sprite of ordered) {
+        for (let attempt = 0; attempt < perSpriteTries; attempt++) {
+          const { grid, variantLabel } = deriveSpriteVariant(sprite.grid, {
+            allowRotate: options.allowRotate,
+            allowShift: options.allowShift,
+            accentChance: attempt < 4 ? 0 : config.accentChance
+          });
+          const { rowClues, colClues } = getAllClues(grid, size);
+          if (isUniquelyDeduceable(size, rowClues, colClues)) {
+            usedNames.add(sprite.name);
+            const detail = variantLabel ? `${sprite.name} (${variantLabel})` : sprite.name;
+            return { grid, rowClues, colClues, label: detail };
+          }
+        }
+      }
+
+      const chosen = ordered[0];
+      const { grid, variantLabel } = deriveSpriteVariant(chosen.grid, {
+        allowRotate: options.allowRotate,
+        allowShift: options.allowShift,
+        accentChance: 0
+      });
+      const { rowClues, colClues } = getAllClues(grid, size);
+      usedNames.add(chosen.name);
+      const detail = variantLabel ? `${chosen.name} (${variantLabel})` : chosen.name;
+      return { grid, rowClues, colClues, label: detail };
+    }
+
+    function createNonogramTable(size, rowClues, colClues) {
+      const table = document.createElement("table");
+      table.className = `nonogram-board size-${size}`;
+
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+
+      const corner = document.createElement("th");
+      corner.className = "corner-cell";
+      headerRow.appendChild(corner);
+
+      for (let c = 0; c < size; c++) {
+        const th = document.createElement("th");
+        th.className = "col-clue";
+        if ((c + 1) % 5 === 0 || c === size - 1) {
+          th.classList.add("block-end");
+        }
+        colClues[c].forEach(num => {
+          const span = document.createElement("span");
+          span.textContent = num;
+          th.appendChild(span);
+        });
+        headerRow.appendChild(th);
+      }
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      for (let r = 0; r < size; r++) {
+        const tr = document.createElement("tr");
+        if (r === 0) tr.classList.add("first-grid-row");
+
+        const rowTh = document.createElement("th");
+        rowTh.className = "row-clue";
+        if ((r + 1) % 5 === 0 || r === size - 1) {
+          rowTh.classList.add("block-end");
+        }
+        rowTh.textContent = rowClues[r].join(" ");
+        tr.appendChild(rowTh);
+
+        for (let c = 0; c < size; c++) {
+          const td = document.createElement("td");
+          td.className = "grid-cell";
+          if ((c + 1) % 5 === 0 || c === size - 1) {
+            td.classList.add("block-right");
+          }
+          if ((r + 1) % 5 === 0 || r === size - 1) {
+            td.classList.add("block-bottom");
+          }
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+
+      return table;
+    }
+
+    function createSolutionMatrix(grid, size) {
+      const table = document.createElement("table");
+      table.className = `solution-matrix size-${size}`;
+
+      for (let r = 0; r < size; r++) {
+        const tr = document.createElement("tr");
+        for (let c = 0; c < size; c++) {
+          const td = document.createElement("td");
+          if (grid[r][c] === 1) td.classList.add("filled");
+          if ((c + 1) % 5 === 0 && c < size - 1) td.classList.add("block-right");
+          if ((r + 1) % 5 === 0 && r < size - 1) td.classList.add("block-bottom");
+          tr.appendChild(td);
+        }
+        table.appendChild(tr);
+      }
+      return table;
+    }
+
+    function applyPrintStyle() {
+      const style = document.getElementById("printStyle").value;
+      const tip = document.getElementById("printTip");
+      document.body.classList.remove("eco-mode", "eco-x", "eco-frame");
+
+      if (style === "eco-x") {
+        document.body.classList.add("eco-mode", "eco-x");
+        tip.textContent = "Toner-Sparmodus (×): Weiße Hinweisfelder und Kreuze statt gefüllter Flächen.";
+      } else if (style === "eco-frame") {
+        document.body.classList.add("eco-mode", "eco-frame");
+        tip.textContent = "Toner-Sparmodus (Rahmen): Weiße Hinweisfelder und schwarze Innenrahmen ohne Flächenfüllung.";
+      } else {
+        tip.textContent = "Vollflächiger Druck: Im Druckdialog ggf. „Hintergrundgrafiken“ aktivieren.";
+      }
+    }
+
+    function renderAll() {
+      applyPrintStyle();
+
+      const mode = document.getElementById("mode").value;
+      const size = parseInt(document.getElementById("gridSize").value, 10);
+      const difficultyKey = document.getElementById("difficulty").value;
+      const allowRotate = document.getElementById("allowRotate").checked;
+      const allowShift = document.getElementById("allowShift").checked;
+      const countInput = document.getElementById("count");
+      let count = parseInt(countInput.value, 10);
+      if (isNaN(count) || count < 1) count = 1;
+      if (count > 24) count = 24;
+      countInput.value = count;
+
+      const includeSolutions = document.getElementById("includeSolutions").checked;
+      const config = DIFFICULTY_CONFIG[difficultyKey];
+
+      const puzzlesContainer = document.getElementById("puzzlesContainer");
+      const solutionsContainer = document.getElementById("solutionsContainer");
+      const solutionsSection = document.getElementById("solutionsSection");
+      const statusText = document.getElementById("statusText");
+
+      puzzlesContainer.innerHTML = "";
+      solutionsContainer.innerHTML = "";
+
+      const startTime = performance.now();
+      const usedNames = new Set();
+
+      for (let i = 1; i <= count; i++) {
+        const item = mode === "picture"
+          ? generatePictureNonogram(size, config, { allowRotate, allowShift }, usedNames)
+          : generateRandomNonogram(size, config.fillProb);
+
+        const card = document.createElement("article");
+        card.className = "puzzle-card";
+
+        const header = document.createElement("div");
+        header.className = "puzzle-header";
+        header.innerHTML = `<span class="puzzle-title">Nonogramm #${i}</span><span class="puzzle-meta">${size}&times;${size} &middot; ${config.label}</span>`;
+
+        card.appendChild(header);
+        card.appendChild(createNonogramTable(size, item.rowClues, item.colClues));
+        puzzlesContainer.appendChild(card);
+
+        const solCard = document.createElement("article");
+        solCard.className = "solution-card";
+
+        const solHeader = document.createElement("div");
+        solHeader.className = "puzzle-header";
+        solHeader.innerHTML = `<span class="puzzle-title">Lösung #${i}</span><span class="puzzle-meta">${item.label}</span>`;
+
+        solCard.appendChild(solHeader);
+        solCard.appendChild(createSolutionMatrix(item.grid, size));
+        solutionsContainer.appendChild(solCard);
+      }
+
+      solutionsSection.classList.toggle("hidden", !includeSolutions);
+
+      const elapsed = Math.round(performance.now() - startTime);
+      const modeName = mode === "picture" ? "Bild-Modus" : "Zufallsmuster";
+      statusText.textContent = `${count} ${count === 1 ? "Nonogramm" : "Nonogramme"} (${modeName}, ${size}×${size}, ${config.label}) in ${elapsed} ms erzeugt.`;
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", renderAll);
+    document.getElementById("mode").addEventListener("change", renderAll);
+    document.getElementById("gridSize").addEventListener("change", renderAll);
+    document.getElementById("difficulty").addEventListener("change", renderAll);
+    document.getElementById("printStyle").addEventListener("change", applyPrintStyle);
+    document.getElementById("allowRotate").addEventListener("change", renderAll);
+    document.getElementById("allowShift").addEventListener("change", renderAll);
+    document.getElementById("includeSolutions").addEventListener("change", (e) => {
+      document.getElementById("solutionsSection").classList.toggle("hidden", !e.target.checked);
+    });
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    renderAll();
+  </script>
+</body>
+</html>

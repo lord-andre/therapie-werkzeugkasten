@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binoxxo-Generator &amp; Druckvorlage</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --grid-line: #4b5563;
+      --grid-outer: #111827;
+      --given-bg: #f3f4f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .rules-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1.25rem;
+      margin: 1.25rem auto 0 auto;
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+      align-items: center;
+    }
+
+    .rules-box strong {
+      color: var(--text);
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1rem auto 1.25rem auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 145px;
+    }
+
+    .control-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    select,
+    input[type="number"] {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.55rem;
+      cursor: pointer;
+      font-size: 0.92rem;
+      user-select: none;
+    }
+
+    .checkbox-group input {
+      width: 1.1rem;
+      height: 1.1rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.65rem;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f3f4f6;
+    }
+
+    .status-bar {
+      max-width: 1080px;
+      margin: 0 auto 1rem auto;
+      padding: 0 0.25rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Binoxxo Grid Cards */
+    .puzzles-grid {
+      max-width: 1080px;
+      margin: 0 auto 2.5rem auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .puzzle-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .puzzle-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    .puzzle-title {
+      font-weight: 700;
+    }
+
+    .puzzle-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    table.binoxxo-board {
+      border-collapse: collapse;
+      border: 2.5px solid var(--grid-outer);
+      table-layout: fixed;
+      background: #fff;
+    }
+
+    table.binoxxo-board td {
+      text-align: center;
+      vertical-align: middle;
+      font-weight: 700;
+      border: 1px solid var(--grid-line);
+      padding: 0;
+      color: #111827;
+    }
+
+    table.binoxxo-board.size-6 td {
+      width: 46px;
+      height: 46px;
+      font-size: 1.35rem;
+    }
+
+    table.binoxxo-board.size-8 td {
+      width: 39px;
+      height: 39px;
+      font-size: 1.2rem;
+    }
+
+    table.binoxxo-board.size-10 td {
+      width: 34px;
+      height: 34px;
+      font-size: 1.1rem;
+    }
+
+    table.binoxxo-board.size-12 td {
+      width: 28px;
+      height: 28px;
+      font-size: 0.9rem;
+    }
+
+    table.binoxxo-board td.given {
+      background-color: var(--given-bg);
+    }
+
+    /* Solutions Section */
+    .solutions-section {
+      max-width: 1080px;
+      margin: 2rem auto 3rem auto;
+      padding-top: 1.5rem;
+      border-top: 2px dashed var(--border);
+    }
+
+    .solutions-section h2 {
+      font-size: 1.2rem;
+      margin: 0 0 1rem 0;
+    }
+
+    .solutions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+
+    .solution-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .solution-card .puzzle-header {
+      font-size: 0.82rem;
+      margin-bottom: 0.4rem;
+    }
+
+    table.binoxxo-board.mini {
+      border-width: 2px;
+    }
+
+    table.binoxxo-board.mini.size-6 td {
+      width: 26px;
+      height: 26px;
+      font-size: 0.85rem;
+    }
+
+    table.binoxxo-board.mini.size-8 td {
+      width: 22px;
+      height: 22px;
+      font-size: 0.78rem;
+    }
+
+    table.binoxxo-board.mini.size-10 td {
+      width: 19px;
+      height: 19px;
+      font-size: 0.7rem;
+    }
+
+    table.binoxxo-board.mini.size-12 td {
+      width: 14px;
+      height: 14px;
+      font-size: 0.5rem;
+    }
+
+    table.binoxxo-board.mini td.solved-cell {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    table.binoxxo-board.mini td.given {
+      color: #111827;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Print Styling */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .app-header,
+      .rules-box,
+      .controls-panel,
+      .status-bar {
+        display: none !important;
+      }
+
+      .puzzles-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12mm 10mm;
+        margin: 0;
+        max-width: 100%;
+      }
+
+      .puzzle-card {
+        border: none;
+        box-shadow: none;
+        padding: 2mm;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .puzzle-header {
+        margin-bottom: 3mm;
+      }
+
+      table.binoxxo-board {
+        border: 2pt solid #000 !important;
+      }
+
+      table.binoxxo-board td {
+        border-color: #444 !important;
+        color: #000 !important;
+      }
+
+      table.binoxxo-board.size-6 td {
+        width: 12.5mm;
+        height: 12.5mm;
+        font-size: 16pt;
+      }
+
+      table.binoxxo-board.size-8 td {
+        width: 10mm;
+        height: 10mm;
+        font-size: 14pt;
+      }
+
+      table.binoxxo-board.size-10 td {
+        width: 8.2mm;
+        height: 8.2mm;
+        font-size: 12pt;
+      }
+
+      table.binoxxo-board td.given {
+        background-color: #f0f0f0 !important;
+      }
+
+      .solutions-section {
+        break-before: page;
+        page-break-before: always;
+        border-top: none;
+        margin-top: 0;
+        padding-top: 0;
+      }
+
+      .solutions-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8mm;
+      }
+
+      .solution-card {
+        border: 1px solid #ccc;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      table.binoxxo-board.mini.size-6 td {
+        width: 7mm;
+        height: 7mm;
+        font-size: 9.5pt;
+      }
+
+      table.binoxxo-board.mini.size-8 td {
+        width: 5.8mm;
+        height: 5.8mm;
+        font-size: 8.5pt;
+      }
+
+      table.binoxxo-board.mini.size-10 td {
+        width: 4.9mm;
+        height: 4.9mm;
+        font-size: 7.5pt;
+      }
+
+      table.binoxxo-board.mini td.solved-cell {
+        color: #555 !important;
+        font-weight: 400;
+      }
+
+      table.binoxxo-board.mini td.given {
+        color: #000 !important;
+        font-weight: 700;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="container header-inner">
+      <a href="index.html" class="back-link">&larr; Zurück zur Übersicht</a>
+      <div>
+        <h1>Binoxxo-Generator</h1>
+        <p class="subtitle">Eindeutig lösbare Binoxxo-Rätsel erstellen und sauber auf DIN A4 ausdrucken</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 0 1rem;">
+    <div class="rules-box">
+      <strong>Spielregeln:</strong>
+      <span>1. Nur <strong>X</strong> und <strong>O</strong> eintragen.</span>
+      <span>2. Maximal zwei gleiche Zeichen nebeneinander oder übereinander.</span>
+      <span>3. Gleich viele X und O in jeder Zeile und Spalte.</span>
+      <span>4. Alle Zeilen und alle Spalten sind unterschiedlich.</span>
+    </div>
+
+    <section class="controls-panel" aria-label="Einstellungen">
+      <div class="control-group">
+        <label for="gridSize">Rastergröße</label>
+        <select id="gridSize">
+          <option value="6">6 &times; 6 (Kompakt)</option>
+          <option value="8" selected>8 &times; 8 (Standard)</option>
+          <option value="10">10 &times; 10 (Groß)</option>
+          <option value="12">12 &times; 12 (Groß)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="difficulty">Schwierigkeitsgrad</label>
+        <select id="difficulty">
+          <option value="easy">Leicht</option>
+          <option value="medium" selected>Mittel</option>
+          <option value="hard">Schwer</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="count">Anzahl Rätsel (1–24)</label>
+        <input type="number" id="count" min="1" max="24" value="4" />
+      </div>
+
+      <label class="checkbox-group" for="includeSolutions">
+        <input type="checkbox" id="includeSolutions" checked />
+        <span>Lösungsblatt anhängen</span>
+      </label>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="generateBtn">Neu generieren</button>
+        <button type="button" class="btn-secondary" id="printBtn">Drucken / Als PDF</button>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <span id="statusText">Bereit.</span>
+      <span>Tipp: Im Druckdialog „Hintergrundgrafiken“ aktivieren für leichte Schattierung.</span>
+    </div>
+
+    <section id="puzzlesContainer" class="puzzles-grid" aria-label="Generierte Binoxxo-Rätsel"></section>
+
+    <section id="solutionsSection" class="solutions-section">
+      <h2>Lösungen</h2>
+      <div id="solutionsContainer" class="solutions-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    // Cell representation: 0 = empty, 1 = 'X', 2 = 'O'
+    const SYMBOLS = { 0: "", 1: "X", 2: "O" };
+
+    // Target ratio of given clues per difficulty
+    const DIFFICULTY_CONFIG = {
+      easy:   { label: "Leicht",  clueRatio: 0.44 },
+      medium: { label: "Mittel",  clueRatio: 0.34 },
+      hard:   { label: "Schwer",  clueRatio: 0.25 }
+    };
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function isValidPlacement(board, size, r, c, val) {
+      const half = size / 2;
+
+      // 1. Check horizontal triples
+      if (c >= 2 && board[r][c - 1] === val && board[r][c - 2] === val) return false;
+      if (c >= 1 && c + 1 < size && board[r][c - 1] === val && board[r][c + 1] === val) return false;
+      if (c + 2 < size && board[r][c + 1] === val && board[r][c + 2] === val) return false;
+
+      // 2. Check vertical triples
+      if (r >= 2 && board[r - 1][c] === val && board[r - 2][c] === val) return false;
+      if (r >= 1 && r + 1 < size && board[r - 1][c] === val && board[r + 1][c] === val) return false;
+      if (r + 2 < size && board[r + 1][c] === val && board[r + 2][c] === val) return false;
+
+      // 3. Check row balance & uniqueness if row becomes full
+      let rowCountVal = 1;
+      let rowFull = true;
+      for (let col = 0; col < size; col++) {
+        if (col === c) continue;
+        const cell = board[r][col];
+        if (cell === 0) {
+          rowFull = false;
+        } else if (cell === val) {
+          rowCountVal++;
+        }
+      }
+      if (rowCountVal > half) return false;
+
+      if (rowFull) {
+        for (let otherR = 0; otherR < size; otherR++) {
+          if (otherR === r) continue;
+          let same = true;
+          for (let col = 0; col < size; col++) {
+            const vA = (col === c) ? val : board[r][col];
+            const vB = board[otherR][col];
+            if (vB === 0 || vA !== vB) {
+              same = false;
+              break;
+            }
+          }
+          if (same) return false;
+        }
+      }
+
+      // 4. Check col balance & uniqueness if col becomes full
+      let colCountVal = 1;
+      let colFull = true;
+      for (let row = 0; row < size; row++) {
+        if (row === r) continue;
+        const cell = board[row][c];
+        if (cell === 0) {
+          colFull = false;
+        } else if (cell === val) {
+          colCountVal++;
+        }
+      }
+      if (colCountVal > half) return false;
+
+      if (colFull) {
+        for (let otherC = 0; otherC < size; otherC++) {
+          if (otherC === c) continue;
+          let same = true;
+          for (let row = 0; row < size; row++) {
+            const vA = (row === r) ? val : board[row][c];
+            const vB = board[row][otherC];
+            if (vB === 0 || vA !== vB) {
+              same = false;
+              break;
+            }
+          }
+          if (same) return false;
+        }
+      }
+
+      return true;
+    }
+
+    function fillBoard(board, size, idx = 0) {
+      if (idx === size * size) return true;
+      const r = Math.floor(idx / size);
+      const c = idx % size;
+
+      const choices = Math.random() < 0.5 ? [1, 2] : [2, 1];
+      for (const val of choices) {
+        if (isValidPlacement(board, size, r, c, val)) {
+          board[r][c] = val;
+          if (fillBoard(board, size, idx + 1)) return true;
+          board[r][c] = 0;
+        }
+      }
+      return false;
+    }
+
+    // MRV solver counting up to `limit` solutions
+    function countSolutions(board, size, limit = 2) {
+      let bestR = -1;
+      let bestC = -1;
+      let bestOptions = null;
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (board[r][c] === 0) {
+            const opts = [];
+            if (isValidPlacement(board, size, r, c, 1)) opts.push(1);
+            if (isValidPlacement(board, size, r, c, 2)) opts.push(2);
+            if (opts.length === 0) return 0;
+            if (!bestOptions || opts.length < bestOptions.length) {
+              bestOptions = opts;
+              bestR = r;
+              bestC = c;
+              if (opts.length === 1) break;
+            }
+          }
+        }
+        if (bestOptions && bestOptions.length === 1) break;
+      }
+
+      if (!bestOptions) return 1;
+
+      let total = 0;
+      for (const val of bestOptions) {
+        board[bestR][bestC] = val;
+        total += countSolutions(board, size, limit);
+        board[bestR][bestC] = 0;
+        if (total >= limit) return total;
+      }
+      return total;
+    }
+
+    function generateBinoxxo(size, clueRatio) {
+      const solution = Array.from({ length: size }, () => Array(size).fill(0));
+      fillBoard(solution, size, 0);
+
+      const puzzle = solution.map(row => [...row]);
+      const positions = [];
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          positions.push([r, c]);
+        }
+      }
+      shuffle(positions);
+
+      const totalCells = size * size;
+      const targetClues = Math.max(Math.floor(totalCells * clueRatio), size + 2);
+      let cluesRemaining = totalCells;
+
+      for (const [r, c] of positions) {
+        if (cluesRemaining <= targetClues) break;
+        const backup = puzzle[r][c];
+        puzzle[r][c] = 0;
+
+        const copy = puzzle.map(row => [...row]);
+        if (countSolutions(copy, size, 2) !== 1) {
+          puzzle[r][c] = backup;
+        } else {
+          cluesRemaining--;
+        }
+      }
+
+      return { puzzle, solution, clues: cluesRemaining };
+    }
+
+    function createBoardTable(puzzle, size, solution = null, isMini = false) {
+      const table = document.createElement("table");
+      table.className = `binoxxo-board size-${size}${isMini ? " mini" : ""}`;
+
+      for (let r = 0; r < size; r++) {
+        const tr = document.createElement("tr");
+        for (let c = 0; c < size; c++) {
+          const td = document.createElement("td");
+          const givenVal = puzzle[r][c];
+
+          if (givenVal !== 0) {
+            td.textContent = SYMBOLS[givenVal];
+            td.classList.add("given");
+          } else if (solution) {
+            td.textContent = SYMBOLS[solution[r][c]];
+            td.classList.add("solved-cell");
+          }
+          tr.appendChild(td);
+        }
+        table.appendChild(tr);
+      }
+      return table;
+    }
+
+    function renderAll() {
+      const size = parseInt(document.getElementById("gridSize").value, 10);
+      const difficultyKey = document.getElementById("difficulty").value;
+      const countInput = document.getElementById("count");
+      let count = parseInt(countInput.value, 10);
+      if (isNaN(count) || count < 1) count = 1;
+      if (count > 24) count = 24;
+      countInput.value = count;
+
+      const includeSolutions = document.getElementById("includeSolutions").checked;
+      const config = DIFFICULTY_CONFIG[difficultyKey];
+
+      const puzzlesContainer = document.getElementById("puzzlesContainer");
+      const solutionsContainer = document.getElementById("solutionsContainer");
+      const solutionsSection = document.getElementById("solutionsSection");
+      const statusText = document.getElementById("statusText");
+
+      puzzlesContainer.innerHTML = "";
+      solutionsContainer.innerHTML = "";
+
+      const startTime = performance.now();
+
+      for (let i = 1; i <= count; i++) {
+        const { puzzle, solution } = generateBinoxxo(size, config.clueRatio);
+
+        // Puzzle Card
+        const card = document.createElement("article");
+        card.className = "puzzle-card";
+
+        const header = document.createElement("div");
+        header.className = "puzzle-header";
+        header.innerHTML = `<span class="puzzle-title">Binoxxo #${i}</span><span class="puzzle-meta">${size}&times;${size} &middot; ${config.label}</span>`;
+
+        card.appendChild(header);
+        card.appendChild(createBoardTable(puzzle, size, null, false));
+        puzzlesContainer.appendChild(card);
+
+        // Solution Card
+        const solCard = document.createElement("article");
+        solCard.className = "solution-card";
+
+        const solHeader = document.createElement("div");
+        solHeader.className = "puzzle-header";
+        solHeader.innerHTML = `<span class="puzzle-title">Lösung #${i}</span><span class="puzzle-meta">${size}&times;${size} &middot; ${config.label}</span>`;
+
+        solCard.appendChild(solHeader);
+        solCard.appendChild(createBoardTable(puzzle, size, solution, true));
+        solutionsContainer.appendChild(solCard);
+      }
+
+      solutionsSection.classList.toggle("hidden", !includeSolutions);
+
+      const elapsed = Math.round(performance.now() - startTime);
+      statusText.textContent = `${count} Binoxxo-${count === 1 ? "Rätsel" : "Rätsel"} (${size}×${size}, ${config.label}) in ${elapsed} ms erzeugt.`;
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", renderAll);
+    document.getElementById("gridSize").addEventListener("change", renderAll);
+    document.getElementById("difficulty").addEventListener("change", renderAll);
+    document.getElementById("includeSolutions").addEventListener("change", (e) => {
+      document.getElementById("solutionsSection").classList.toggle("hidden", !e.target.checked);
+    });
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    // Initial generation on load
+    renderAll();
+  </script>
+</body>
+</html>
