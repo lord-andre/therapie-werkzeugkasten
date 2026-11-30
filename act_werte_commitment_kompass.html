@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACT Werte- & Commitment-Kompass / Values & Commitment Compass</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f7;
+      --border: #d5dce4;
+      --border-strong: #9fb0c2;
+      --text: #1e2630;
+      --text-muted: #556272;
+      --accent: #2c5e8a;
+      --accent-soft: #e7f0f8;
+      --accent-hover: #21486b;
+      --sage: #3d6b5e;
+      --sage-soft: #e8f2ef;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(24, 39, 58, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 3rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: background 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: var(--accent-soft);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 0.42rem 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0 0 0.4rem 0;
+      font-size: 1.5rem;
+      color: var(--text);
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .print-meta {
+      display: none;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      margin-right: 0.45rem;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 1.15rem;
+      display: inline;
+    }
+
+    .step-hint {
+      margin: 0 0 1rem 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .sub-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 0.45rem;
+      color: var(--text);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 0.38rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+    }
+
+    .chip.selected {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .chip.domain-chip.selected {
+      background: var(--sage);
+      border-color: var(--sage);
+    }
+
+    .chip.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .inline-add {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.94rem;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 64px;
+      resize: vertical;
+    }
+
+    .inline-add input[type="text"] {
+      flex: 1 1 220px;
+    }
+
+    .counter-pill {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .value-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .value-detail-card {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      background: #fcfdfe;
+    }
+
+    .value-detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .value-detail-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .remove-val-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      cursor: pointer;
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
+    }
+
+    .remove-val-btn:hover {
+      background: #eef1f5;
+      color: var(--text);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 700px) {
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-block {
+      margin-bottom: 0.75rem;
+    }
+
+    .field-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.25rem;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      min-width: 3.2rem;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+    }
+
+    .slider-scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .defusion-preview {
+      margin-top: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--sage-soft);
+      border-left: 3px solid var(--sage);
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+
+    .defusion-preview strong {
+      display: block;
+      margin-bottom: 0.25rem;
+      color: var(--sage);
+    }
+
+    .compass-card {
+      border: 1.5px solid var(--accent);
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .compass-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .compass-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--accent);
+    }
+
+    .compass-domain-tag {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--sage);
+      background: var(--sage-soft);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.8rem;
+      background: #fafbfd;
+    }
+
+    .summary-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 0.45rem;
+    }
+
+    .summary-row {
+      font-size: 0.91rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .summary-row span.lbl {
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 0.92rem;
+      padding: 0.5rem 0;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm;
+      }
+
+      body {
+        background: #fff;
+        color: #111;
+        font-size: 10pt;
+        line-height: 1.38;
+        padding: 0;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .topbar,
+      .no-print,
+      .inline-add,
+      .remove-val-btn,
+      .step-hint {
+        display: none !important;
+      }
+
+      .hero {
+        box-shadow: none;
+        border: 1px solid #bbb;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .hero h1 {
+        font-size: 14pt;
+        margin-bottom: 0.2rem;
+      }
+
+      .hero p {
+        font-size: 9.2pt;
+      }
+
+      .print-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 9pt;
+        color: #444;
+        margin-top: 0.45rem;
+        padding-top: 0.35rem;
+        border-top: 1px dashed #ccc;
+      }
+
+      .step-card,
+      .compass-card {
+        display: block !important;
+        box-shadow: none;
+        border: 1px solid #bbb;
+        padding: 0.75rem 0.95rem;
+        margin-bottom: 0.75rem;
+        break-inside: avoid;
+      }
+
+      .value-detail-card,
+      .summary-item {
+        break-inside: avoid;
+        border: 1px solid #bbb;
+        background: #fff;
+        padding: 0.65rem 0.8rem;
+      }
+
+      .chip {
+        display: none;
+      }
+
+      .chip.selected {
+        display: inline-block;
+        background: #eef3f8 !important;
+        color: #111 !important;
+        border: 1px solid #777 !important;
+        font-size: 8.8pt;
+        padding: 0.15rem 0.5rem;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      textarea,
+      input[type="text"] {
+        border: 1px solid #ccc;
+        background: #fff;
+        font-size: 9.2pt;
+        padding: 0.3rem 0.45rem;
+        min-height: 36px;
+      }
+
+      input[type="range"] {
+        display: none;
+      }
+
+      .slider-scale-labels {
+        display: none;
+      }
+
+      .slider-val {
+        border: 1px solid #888;
+        background: #f4f6f8 !important;
+        color: #111 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .defusion-preview {
+        background: #f5f8f7 !important;
+        border-left: 3px solid #444;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="back-link" data-i18n="backLink">← Zurück zur Übersicht</a>
+      <div class="topbar-actions">
+        <div class="lang-toggle" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" id="btn-de">DE</button>
+          <button type="button" class="lang-btn" id="btn-en">EN</button>
+        </div>
+        <button type="button" class="btn" id="btn-reset" data-i18n="resetBtn">Zurücksetzen</button>
+        <button type="button" class="btn btn-primary" id="btn-print" data-i18n="printBtn">Drucken / PDF (A4)</button>
+      </div>
+    </div>
+
+    <header class="hero">
+      <h1 data-i18n="pageTitle">ACT Werte- & Commitment-Kompass</h1>
+      <p data-i18n="pageIntro">Werte sind keine Ziele zum Abhaken, sondern eine Himmelsrichtung für den Alltag. Wähle bis zu 3 Kernwerte, übersetze sie in sichtbare Schritte und plane realistische Anker für normale und schwierige Tage.</p>
+      <div class="print-meta">
+        <span id="print-date-label"></span>
+        <span data-i18n="printFooterNote">Persönliches Arbeitsblatt – Akzeptanz- & Commitment-Therapie (ACT)</span>
+      </div>
+    </header>
+
+    <section class="step-card">
+      <div class="step-header">
+        <div>
+          <span class="step-badge" data-i18n="step1Badge">Schritt 1</span>
+          <h2 class="step-title" data-i18n="step1Title">Lebensbereich & Kernwerte wählen</h2>
+        </div>
+        <span class="counter-pill" id="selected-counter">0 / 3</span>
+      </div>
+      <p class="step-hint" data-i18n="step1Hint">Wähle optional einen Fokusbereich und markiere maximal 3 Werte, die dir aktuell besonders wichtig sind.</p>
+
+      <label class="sub-label" data-i18n="domainLabel">Fokus-Lebensbereich (optional):</label>
+      <div class="chip-group" id="domain-chips"></div>
+
+      <label class="sub-label" data-i18n="valuesLabel">Werte-Auswahl (max. 3 auswählen):</label>
+      <div class="chip-group" id="value-chips"></div>
+
+      <div class="inline-add no-print">
+        <input type="text" id="custom-value-input" data-i18n-placeholder="customValuePlaceholder" placeholder="Eigenen Wert hinzufügen (z. B. Geduld, Humor)..." />
+        <button type="button" class="btn" id="btn-add-value" data-i18n="addValueBtn">+ Wert hinzufügen</button>
+      </div>
+    </section>
+
+    <section class="step-card">
+      <div class="step-header">
+        <div>
+          <span class="step-badge" data-i18n="step2Badge">Schritt 2</span>
+          <h2 class="step-title" data-i18n="step2Title">Werte in sichtbares Verhalten übersetzen</h2>
+        </div>
+      </div>
+      <p class="step-hint" data-i18n="step2Hint">Beschreibe zu jedem gewählten Wert, wie er im Alltag konkret sichtbar wird – ohne Anspruch auf Perfektion.</p>
+      <div id="value-details-container" class="value-cards-grid"></div>
+    </section>
+
+    <section class="step-card">
+      <div class="step-header">
+        <div>
+          <span class="step-badge" data-i18n="step3Badge">Schritt 3</span>
+          <h2 class="step-title" data-i18n="step3Title">Innere Hindernisse & Gedanken-Abstand (Defusion)</h2>
+        </div>
+      </div>
+      <p class="step-hint" data-i18n="step3Hint">Welche Stolpersteine oder Gedanken melden sich typischerweise, wenn du nach deinen Werten handeln willst?</p>
+
+      <label class="sub-label" data-i18n="obstaclesLabel">Typische Stolpersteine auswählen:</label>
+      <div class="chip-group" id="obstacle-chips"></div>
+
+      <div class="field-block">
+        <label class="sub-label" for="obstacle-custom" data-i18n="obstacleCustomLabel">Eigene Beobachtung / Auslöser:</label>
+        <input type="text" id="obstacle-custom" data-i18n-placeholder="obstacleCustomPlaceholder" placeholder="z. B. Wenn ich müde bin, ziehe ich mich sofort zurück..." />
+      </div>
+
+      <div class="field-block">
+        <label class="sub-label" for="defusion-thought" data-i18n="defusionLabel">Bremsender Gedanke (für Defusions-Übersetzung):</label>
+        <input type="text" id="defusion-thought" data-i18n-placeholder="defusionPlaceholder" placeholder="z. B. Ich schaffe das sowieso nicht / Erst muss alles perfekt sein..." />
+        <div class="defusion-preview" id="defusion-preview-box">
+          <strong data-i18n="defusionBoxTitle">ACT-Perspektivwechsel (Defusion):</strong>
+          <div id="defusion-output"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step-card">
+      <div class="step-header">
+        <div>
+          <span class="step-badge" data-i18n="step4Badge">Schritt 4</span>
+          <h2 class="step-title" data-i18n="step4Title">Commitment: Konkrete Alltagsschritte planen</h2>
+        </div>
+      </div>
+      <p class="step-hint" data-i18n="step4Hint">Plane für jeden gewählten Wert einen realistischen Schritt für normale Tage und einen kleinstmöglichen Anker für schwere Tage.</p>
+      <div id="commitment-container" class="value-cards-grid"></div>
+    </section>
+
+    <section class="compass-card" id="summary-section">
+      <div class="compass-header">
+        <h2 data-i18n="summaryTitle">Mein Werte- & Commitment-Kompass (Gesamtübersicht)</h2>
+        <span class="compass-domain-tag" id="summary-domain-badge"></span>
+      </div>
+      <div id="summary-content"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const I18N = {
+        de: {
+          backLink: "← Zurück zur Übersicht",
+          resetBtn: "Zurücksetzen",
+          printBtn: "Drucken / PDF (A4)",
+          pageTitle: "ACT Werte- & Commitment-Kompass",
+          pageIntro: "Werte sind keine Ziele zum Abhaken, sondern eine Himmelsrichtung für den Alltag. Wähle bis zu 3 Kernwerte, übersetze sie in sichtbare Schritte und plane realistische Anker für normale und schwierige Tage.",
+          printFooterNote: "Persönliches Arbeitsblatt – Akzeptanz- & Commitment-Therapie (ACT)",
+          step1Badge: "Schritt 1",
+          step1Title: "Lebensbereich & Kernwerte wählen",
+          step1Hint: "Wähle optional einen Fokusbereich und markiere maximal 3 Werte, die dir aktuell besonders wichtig sind.",
+          domainLabel: "Fokus-Lebensbereich (optional):",
+          valuesLabel: "Werte-Auswahl (max. 3 auswählen):",
+          customValuePlaceholder: "Eigenen Wert hinzufügen (z. B. Geduld, Humor)...",
+          addValueBtn: "+ Wert hinzufügen",
+          step2Badge: "Schritt 2",
+          step2Title: "Werte in sichtbares Verhalten übersetzen",
+          step2Hint: "Beschreibe zu jedem gewählten Wert, wie er im Alltag konkret sichtbar wird – ohne Anspruch auf Perfektion.",
+          noValuesSelected: "Bitte wähle oben in Schritt 1 zunächst 1 bis 3 Werte aus.",
+          removeBtn: "Entfernen",
+          meaningLabel: "Was bedeutet dieser Wert für mich konkret?",
+          meaningPlaceholder: "z. B. Mir Zeit nehmen, wirklich zuzuhören und ehrlich zu bleiben...",
+          behaviorLabel: "Woran wäre dieser Wert heute von außen erkennbar?",
+          behaviorPlaceholder: "z. B. Handy weglegen im Gespräch, klar aussprechen, was ich brauche...",
+          alignmentLabel: "Standortbestimmung: Wie nah war mein Handeln zuletzt an diesem Wert?",
+          scaleLow: "0 – Weit weg",
+          scaleMid: "5 – Teilweise",
+          scaleHigh: "10 – Sehr nah",
+          step3Badge: "Schritt 3",
+          step3Title: "Innere Hindernisse & Gedanken-Abstand (Defusion)",
+          step3Hint: "Welche Stolpersteine oder Gedanken melden sich typischerweise, wenn du nach deinen Werten handeln willst?",
+          obstaclesLabel: "Typische Stolpersteine auswählen:",
+          obstacleCustomLabel: "Eigene Beobachtung / Auslöser:",
+          obstacleCustomPlaceholder: "z. B. Wenn ich müde bin, ziehe ich mich sofort zurück...",
+          defusionLabel: "Bremsender Gedanke (für Defusions-Übersetzung):",
+          defusionPlaceholder: "z. B. Ich schaffe das sowieso nicht / Erst muss alles perfekt sein...",
+          defusionBoxTitle: "ACT-Perspektivwechsel (Defusion):",
+          defusionEmpty: "Gib oben einen belastenden Gedanken ein, um ihn sprachlich auf Abstand zu bringen.",
+          defusionLine1: "„Ich bemerke gerade den Gedanken, dass {thought}.“",
+          defusionLine2: "„Mein Verstand erzählt mir wieder die Geschichte: ‚{thought}‘ – und ich darf trotzdem einen kleinen Schritt in Richtung meiner Werte gehen.“",
+          step4Badge: "Schritt 4",
+          step4Title: "Commitment: Konkrete Alltagsschritte planen",
+          step4Hint: "Plane für jeden gewählten Wert einen realistischen Schritt für normale Tage und einen kleinstmöglichen Anker für schwere Tage.",
+          normalDayLabel: "Normaler Tag (konkreter Schritt in den nächsten 48 Std., ca. 10–15 Min.):",
+          normalDayPlaceholder: "z. B. Eine Nachricht schreiben und ein Treffen vorschlagen / 15 Min. spazieren gehen...",
+          hardDayLabel: "Schwerer Tag (kleinster Minimal-Anker bei wenig Energie):",
+          hardDayPlaceholder: "z. B. Ein kurzes ehrliches Signal senden / 3 bewusste Atemzüge am offenen Fenster...",
+          cueLabel: "Start-Anker (Wann / Woran erkenne ich den Moment?):",
+          cuePlaceholder: "z. B. Direkt nach dem Morgenkaffee / Wenn ich abends aufs Sofa sitze...",
+          summaryTitle: "Mein Werte- & Commitment-Kompass (Gesamtübersicht)",
+          allDomains: "Alle Lebensbereiche",
+          sumMeaning: "Bedeutung:",
+          sumBehavior: "Sichtbares Verhalten:",
+          sumNormal: "Schritt (normaler Tag):",
+          sumHard: "Minimal-Anker (schwerer Tag):",
+          sumCue: "Start-Anker:",
+          sumObstacles: "Bekannte Stolpersteine:",
+          sumThought: "Gedanken-Anker (Defusion):",
+          confirmReset: "Alle Eingaben wirklich zurücksetzen?",
+          datePrefix: "Datum: "
+        },
+        en: {
+          backLink: "← Back to Overview",
+          resetBtn: "Reset",
+          printBtn: "Print / PDF (A4)",
+          pageTitle: "ACT Values & Commitment Compass",
+          pageIntro: "Values are not goals to check off, but a compass direction for everyday life. Choose up to 3 core values, translate them into observable actions, and plan realistic anchors for normal and difficult days.",
+          printFooterNote: "Personal Worksheet – Acceptance and Commitment Therapy (ACT)",
+          step1Badge: "Step 1",
+          step1Title: "Choose Life Domain & Core Values",
+          step1Hint: "Optionally select a focus area and mark up to 3 values that matter most to you right now.",
+          domainLabel: "Focus Life Domain (optional):",
+          valuesLabel: "Select Values (choose up to 3):",
+          customValuePlaceholder: "Add custom value (e.g., Patience, Humor)...",
+          addValueBtn: "+ Add Value",
+          step2Badge: "Step 2",
+          step2Title: "Translate Values into Observable Behavior",
+          step2Hint: "Describe how each chosen value looks in daily life – without expecting perfection.",
+          noValuesSelected: "Please select 1 to 3 values in Step 1 above first.",
+          removeBtn: "Remove",
+          meaningLabel: "What does this value mean to me specifically?",
+          meaningPlaceholder: "e.g., Taking time to truly listen and staying honest...",
+          behaviorLabel: "How would someone notice this value in my actions today?",
+          behaviorPlaceholder: "e.g., Putting my phone away during conversations, clearly stating what I need...",
+          alignmentLabel: "Current Check-In: How close have my recent actions been to this value?",
+          scaleLow: "0 – Far away",
+          scaleMid: "5 – Partly",
+          scaleHigh: "10 – Very close",
+          step3Badge: "Step 3",
+          step3Title: "Internal Obstacles & Cognitive Defusion",
+          step3Hint: "Which stumbling blocks or thoughts typically show up when you want to act on your values?",
+          obstaclesLabel: "Select common stumbling blocks:",
+          obstacleCustomLabel: "Personal observation / trigger:",
+          obstacleCustomPlaceholder: "e.g., When I am tired, I immediately withdraw...",
+          defusionLabel: "Hooked thought (for defusion reframing):",
+          defusionPlaceholder: "e.g., I won't manage this anyway / Everything has to be perfect first...",
+          defusionBoxTitle: "ACT Perspective Shift (Defusion):",
+          defusionEmpty: "Enter a difficult thought above to create verbal distance from it.",
+          defusionLine1: "“I am noticing the thought that {thought}.”",
+          defusionLine2: "“My mind is telling me the story again: ‘{thought}’ — and I can still take one small step toward my values.”",
+          step4Badge: "Step 4",
+          step4Title: "Commitment: Plan Concrete Daily Micro-Steps",
+          step4Hint: "For each selected value, plan one realistic step for normal days and one smallest-possible anchor for hard days.",
+          normalDayLabel: "Normal Day (concrete step within 48 hrs, approx. 10–15 min):",
+          normalDayPlaceholder: "e.g., Send a message to suggest meeting up / Go for a 15-minute walk...",
+          hardDayLabel: "Difficult Day (smallest minimal anchor when energy is low):",
+          hardDayPlaceholder: "e.g., Send a brief honest check-in / Take 3 conscious breaths by an open window...",
+          cueLabel: "Starting Cue (When / How will I recognize the moment?):",
+          cuePlaceholder: "e.g., Right after morning coffee / When I sit on the couch in the evening...",
+          summaryTitle: "My Values & Commitment Compass (Summary)",
+          allDomains: "All Life Domains",
+          sumMeaning: "Meaning:",
+          sumBehavior: "Observable behavior:",
+          sumNormal: "Step (normal day):",
+          sumHard: "Minimal anchor (hard day):",
+          sumCue: "Starting cue:",
+          sumObstacles: "Known stumbling blocks:",
+          sumThought: "Thought anchor (Defusion):",
+          confirmReset: "Reset all entries?",
+          datePrefix: "Date: "
+        }
+      };
+
+      const DOMAINS = [
+        { id: "relationships", de: "Beziehungen & Familie", en: "Relationships & Family" },
+        { id: "health", de: "Gesundheit & Selbstfürsorge", en: "Health & Self-Care" },
+        { id: "work", de: "Arbeit & Alltag", en: "Work & Daily Structure" },
+        { id: "growth", de: "Persönliches Wachstum", en: "Personal Growth" },
+        { id: "leisure", de: "Freizeit & Kreativität", en: "Leisure & Creativity" }
+      ];
+
+      const PRESET_VALUES = [
+        { id: "honesty", de: "Ehrlichkeit", en: "Honesty" },
+        { id: "care", de: "Fürsorge", en: "Care & Kindness" },
+        { id: "reliability", de: "Verlässlichkeit", en: "Reliability" },
+        { id: "courage", de: "Mut", en: "Courage" },
+        { id: "calmness", de: "Gelassenheit", en: "Calmness" },
+        { id: "connection", de: "Verbundenheit", en: "Connection" },
+        { id: "autonomy", de: "Autonomie", en: "Autonomy" },
+        { id: "curiosity", de: "Neugier", en: "Curiosity" },
+        { id: "respect", de: "Respekt", en: "Respect" },
+        { id: "boundaries", de: "Grenzen achten", en: "Healthy Boundaries" },
+        { id: "gratitude", de: "Dankbarkeit", en: "Gratitude" },
+        { id: "selfcompassion", de: "Selbstmitgefühl", en: "Self-Compassion" }
+      ];
+
+      const PRESET_OBSTACLES = [
+        { id: "perfectionism", de: "Perfektionismus", en: "Perfectionism" },
+        { id: "exhaustion", de: "Erschöpfung / wenig Energie", en: "Exhaustion / Low Energy" },
+        { id: "rejection", de: "Angst vor Ablehnung", en: "Fear of Rejection" },
+        { id: "procrastination", de: "Aufschieben / Vermeidung", en: "Procrastination / Avoidance" },
+        { id: "allornothing", de: "Alles-oder-Nichts-Denken", en: "All-or-Nothing Thinking" },
+        { id: "overwhelm", de: "Reizüberflutung / Unruhe", en: "Overwhelm / Restlessness" }
+      ];
+
+      let currentLang = "de";
+
+      const state = {
+        selectedDomain: null,
+        customValues: [],
+        selectedValueIds: [],
+        valueDetails: {},
+        selectedObstacles: [],
+        obstacleCustom: "",
+        defusionThought: ""
+      };
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/[\r\n]+/g, " ");
+      }
+
+      function getAllValues() {
+        return [...PRESET_VALUES, ...state.customValues];
+      }
+
+      function getValueLabel(id) {
+        const found = getAllValues().find(function (v) { return v.id === id; });
+        if (!found) return id;
+        return found[currentLang] || found.de;
+      }
+
+      function getDomainLabel(id) {
+        if (!id) return I18N[currentLang].allDomains;
+        const found = DOMAINS.find(function (d) { return d.id === id; });
+        return found ? found[currentLang] : id;
+      }
+
+      function getObstacleLabel(id) {
+        const found = PRESET_OBSTACLES.find(function (o) { return o.id === id; });
+        return found ? found[currentLang] : id;
+      }
+
+      function updatePrintDate() {
+        const now = new Date();
+        const formatted = now.toLocaleDateString(currentLang === "de" ? "de-DE" : "en-US", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        });
+        const el = document.getElementById("print-date-label");
+        if (el) el.textContent = I18N[currentLang].datePrefix + formatted;
+      }
+
+      function renderDomainChips() {
+        const container = document.getElementById("domain-chips");
+        container.innerHTML = "";
+        DOMAINS.forEach(function (dom) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip domain-chip" + (state.selectedDomain === dom.id ? " selected" : "");
+          btn.textContent = dom[currentLang];
+          btn.addEventListener("click", function () {
+            state.selectedDomain = state.selectedDomain === dom.id ? null : dom.id;
+            renderDomainChips();
+            renderSummary();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderValueChips() {
+        const container = document.getElementById("value-chips");
+        container.innerHTML = "";
+        const limitReached = state.selectedValueIds.length >= 3;
+
+        getAllValues().forEach(function (val) {
+          const isSelected = state.selectedValueIds.includes(val.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (isSelected ? " selected" : "") + (!isSelected && limitReached ? " disabled" : "");
+          btn.textContent = val[currentLang] || val.de;
+          btn.addEventListener("click", function () {
+            toggleValue(val.id);
+          });
+          container.appendChild(btn);
+        });
+
+        document.getElementById("selected-counter").textContent = state.selectedValueIds.length + " / 3";
+      }
+
+      function toggleValue(id) {
+        const idx = state.selectedValueIds.indexOf(id);
+        if (idx > -1) {
+          state.selectedValueIds.splice(idx, 1);
+        } else {
+          if (state.selectedValueIds.length >= 3) return;
+          state.selectedValueIds.push(id);
+          if (!state.valueDetails[id]) {
+            state.valueDetails[id] = {
+              meaning: "",
+              behavior: "",
+              alignment: 5,
+              normalStep: "",
+              hardStep: "",
+              cue: ""
+            };
+          }
+        }
+        renderValueChips();
+        renderValueDetails();
+        renderCommitmentCards();
+        renderSummary();
+      }
+
+      function addCustomValue() {
+        const input = document.getElementById("custom-value-input");
+        if (!input) return;
+        const raw = input.value.trim();
+        if (!raw) return;
+        const id = "custom_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        state.customValues.push({ id: id, de: raw, en: raw });
+        input.value = "";
+        if (state.selectedValueIds.length < 3) {
+          toggleValue(id);
+        } else {
+          renderValueChips();
+        }
+      }
+
+      function renderValueDetails() {
+        const container = document.getElementById("value-details-container");
+        const t = I18N[currentLang];
+        container.innerHTML = "";
+
+        if (state.selectedValueIds.length === 0) {
+          container.innerHTML = '<div class="empty-state">' + escapeHtml(t.noValuesSelected) + '</div>';
+          return;
+        }
+
+        state.selectedValueIds.forEach(function (id) {
+          const data = state.valueDetails[id];
+          const card = document.createElement("div");
+          card.className = "value-detail-card";
+
+          const header = document.createElement("div");
+          header.className = "value-detail-header";
+
+          const title = document.createElement("h3");
+          title.className = "value-detail-title";
+          title.textContent = getValueLabel(id);
+
+          const remBtn = document.createElement("button");
+          remBtn.type = "button";
+          remBtn.className = "remove-val-btn";
+          remBtn.textContent = t.removeBtn;
+          remBtn.addEventListener("click", function () { toggleValue(id); });
+
+          header.appendChild(title);
+          header.appendChild(remBtn);
+          card.appendChild(header);
+
+          const grid = document.createElement("div");
+          grid.className = "field-grid";
+
+          const b1 = document.createElement("div");
+          b1.className = "field-block";
+          const l1 = document.createElement("label");
+          l1.className = "sub-label";
+          l1.textContent = t.meaningLabel;
+          const ta1 = document.createElement("textarea");
+          ta1.placeholder = t.meaningPlaceholder;
+          ta1.value = data.meaning;
+          ta1.addEventListener("input", function () {
+            data.meaning = this.value;
+            renderSummary();
+          });
+          b1.appendChild(l1);
+          b1.appendChild(ta1);
+
+          const b2 = document.createElement("div");
+          b2.className = "field-block";
+          const l2 = document.createElement("label");
+          l2.className = "sub-label";
+          l2.textContent = t.behaviorLabel;
+          const ta2 = document.createElement("textarea");
+          ta2.placeholder = t.behaviorPlaceholder;
+          ta2.value = data.behavior;
+          ta2.addEventListener("input", function () {
+            data.behavior = this.value;
+            renderSummary();
+          });
+          b2.appendChild(l2);
+          b2.appendChild(ta2);
+
+          grid.appendChild(b1);
+          grid.appendChild(b2);
+          card.appendChild(grid);
+
+          const b3 = document.createElement("div");
+          b3.className = "field-block";
+          const l3 = document.createElement("label");
+          l3.className = "sub-label";
+          l3.textContent = t.alignmentLabel;
+
+          const sliderRow = document.createElement("div");
+          sliderRow.className = "slider-row";
+
+          const range = document.createElement("input");
+          range.type = "range";
+          range.min = "0";
+          range.max = "10";
+          range.step = "1";
+          range.value = String(data.alignment);
+
+          const valBadge = document.createElement("span");
+          valBadge.className = "slider-val";
+          valBadge.textContent = data.alignment + " / 10";
+
+          range.addEventListener("input", function () {
+            data.alignment = Number(this.value);
+            valBadge.textContent = this.value + " / 10";
+            renderSummary();
+          });
+
+          sliderRow.appendChild(range);
+          sliderRow.appendChild(valBadge);
+
+          const scaleLabels = document.createElement("div");
+          scaleLabels.className = "slider-scale-labels";
+          scaleLabels.innerHTML =
+            "<span>" + escapeHtml(t.scaleLow) + "</span>" +
+            "<span>" + escapeHtml(t.scaleMid) + "</span>" +
+            "<span>" + escapeHtml(t.scaleHigh) + "</span>";
+
+          b3.appendChild(l3);
+          b3.appendChild(sliderRow);
+          b3.appendChild(scaleLabels);
+          card.appendChild(b3);
+
+          container.appendChild(card);
+        });
+      }
+
+      function renderObstacleChips() {
+        const container = document.getElementById("obstacle-chips");
+        container.innerHTML = "";
+        PRESET_OBSTACLES.forEach(function (obs) {
+          const isSelected = state.selectedObstacles.includes(obs.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (isSelected ? " selected" : "");
+          btn.textContent = obs[currentLang];
+          btn.addEventListener("click", function () {
+            const idx = state.selectedObstacles.indexOf(obs.id);
+            if (idx > -1) state.selectedObstacles.splice(idx, 1);
+            else state.selectedObstacles.push(obs.id);
+            renderObstacleChips();
+            renderSummary();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function updateDefusionPreview() {
+        const out = document.getElementById("defusion-output");
+        const t = I18N[currentLang];
+        const raw = state.defusionThought.trim();
+        if (!raw) {
+          out.innerHTML = '<span style="color: var(--text-muted);">' + escapeHtml(t.defusionEmpty) + '</span>';
+          return;
+        }
+        const clean = escapeHtml(raw.replace(/^["„“]|["“”]$/g, ""));
+        const l1 = t.defusionLine1.replace("{thought}", clean);
+        const l2 = t.defusionLine2.replace("{thought}", clean);
+        out.innerHTML = '<div style="margin-bottom:0.3rem;">' + l1 + '</div><div>' + l2 + '</div>';
+      }
+
+      function renderCommitmentCards() {
+        const container = document.getElementById("commitment-container");
+        const t = I18N[currentLang];
+        container.innerHTML = "";
+
+        if (state.selectedValueIds.length === 0) {
+          container.innerHTML = '<div class="empty-state">' + escapeHtml(t.noValuesSelected) + '</div>';
+          return;
+        }
+
+        state.selectedValueIds.forEach(function (id) {
+          const data = state.valueDetails[id];
+          const card = document.createElement("div");
+          card.className = "value-detail-card";
+
+          const header = document.createElement("div");
+          header.className = "value-detail-header";
+          const title = document.createElement("h3");
+          title.className = "value-detail-title";
+          title.textContent = getValueLabel(id);
+          header.appendChild(title);
+          card.appendChild(header);
+
+          const grid = document.createElement("div");
+          grid.className = "field-grid";
+
+          const b1 = document.createElement("div");
+          b1.className = "field-block";
+          const l1 = document.createElement("label");
+          l1.className = "sub-label";
+          l1.textContent = t.normalDayLabel;
+          const ta1 = document.createElement("textarea");
+          ta1.placeholder = t.normalDayPlaceholder;
+          ta1.value = data.normalStep;
+          ta1.addEventListener("input", function () {
+            data.normalStep = this.value;
+            renderSummary();
+          });
+          b1.appendChild(l1);
+          b1.appendChild(ta1);
+
+          const b2 = document.createElement("div");
+          b2.className = "field-block";
+          const l2 = document.createElement("label");
+          l2.className = "sub-label";
+          l2.textContent = t.hardDayLabel;
+          const ta2 = document.createElement("textarea");
+          ta2.placeholder = t.hardDayPlaceholder;
+          ta2.value = data.hardStep;
+          ta2.addEventListener("input", function () {
+            data.hardStep = this.value;
+            renderSummary();
+          });
+          b2.appendChild(l2);
+          b2.appendChild(ta2);
+
+          grid.appendChild(b1);
+          grid.appendChild(b2);
+          card.appendChild(grid);
+
+          const b3 = document.createElement("div");
+          b3.className = "field-block";
+          const l3 = document.createElement("label");
+          l3.className = "sub-label";
+          l3.textContent = t.cueLabel;
+          const inpCue = document.createElement("input");
+          inpCue.type = "text";
+          inpCue.placeholder = t.cuePlaceholder;
+          inpCue.value = data.cue;
+          inpCue.addEventListener("input", function () {
+            data.cue = this.value;
+            renderSummary();
+          });
+          b3.appendChild(l3);
+          b3.appendChild(inpCue);
+          card.appendChild(b3);
+
+          container.appendChild(card);
+        });
+      }
+
+      function renderSummary() {
+        const t = I18N[currentLang];
+        document.getElementById("summary-domain-badge").textContent = getDomainLabel(state.selectedDomain);
+        const container = document.getElementById("summary-content");
+
+        if (state.selectedValueIds.length === 0) {
+          container.innerHTML = '<div class="empty-state">' + escapeHtml(t.noValuesSelected) + '</div>';
+          return;
+        }
+
+        let html = "";
+        state.selectedValueIds.forEach(function (id) {
+          const d = state.valueDetails[id];
+          html += '<div class="summary-item">';
+          html += '<div class="summary-item-head"><span>' + escapeHtml(getValueLabel(id)) + '</span><span class="slider-val">' + d.alignment + ' / 10</span></div>';
+          if (d.meaning.trim()) html += '<div class="summary-row"><span class="lbl">' + escapeHtml(t.sumMeaning) + '</span> ' + escapeHtml(d.meaning) + '</div>';
+          if (d.behavior.trim()) html += '<div class="summary-row"><span class="lbl">' + escapeHtml(t.sumBehavior) + '</span> ' + escapeHtml(d.behavior) + '</div>';
+          if (d.normalStep.trim()) html += '<div class="summary-row"><span class="lbl">' + escapeHtml(t.sumNormal) + '</span> ' + escapeHtml(d.normalStep) + '</div>';
+          if (d.hardStep.trim()) html += '<div class="summary-row"><span class="lbl">' + escapeHtml(t.sumHard) + '</span> ' + escapeHtml(d.hardStep) + '</div>';
+          if (d.cue.trim()) html += '<div class="summary-row"><span class="lbl">' + escapeHtml(t.sumCue) + '</span> ' + escapeHtml(d.cue) + '</div>';
+          html += '</div>';
+        });
+
+        const obsLabels = state.selectedObstacles.map(getObstacleLabel);
+        if (state.obstacleCustom.trim()) obsLabels.push(state.obstacleCustom.trim());
+
+        if (obsLabels.length > 0 || state.defusionThought.trim()) {
+          html += '<div class="summary-item">';
+          if (obsLabels.length > 0) {
+            html += '<div class="summary-row"><span class="lbl">' + escapeHtml(t.sumObstacles) + '</span> ' + escapeHtml(obsLabels.join(", ")) + '</div>';
+          }
+          if (state.defusionThought.trim()) {
+            const clean = escapeHtml(state.defusionThought.trim().replace(/^["„“]|["“”]$/g, ""));
+            html += '<div class="summary-row"><span class="lbl">' + escapeHtml(t.sumThought) + '</span> ' + t.defusionLine1.replace("{thought}", clean) + '</div>';
+          }
+          html += '</div>';
+        }
+
+        container.innerHTML = html;
+      }
+
+      function setLanguage(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        document.getElementById("btn-de").classList.toggle("active", lang === "de");
+        document.getElementById("btn-en").classList.toggle("active", lang === "en");
+
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          const key = el.getAttribute("data-i18n");
+          if (I18N[lang][key]) {
+            el.textContent = I18N[lang][key];
+          }
+        });
+
+        document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+          const key = el.getAttribute("data-i18n-placeholder");
+          if (I18N[lang][key]) {
+            el.setAttribute("placeholder", I18N[lang][key]);
+          }
+        });
+
+        updatePrintDate();
+        renderDomainChips();
+        renderValueChips();
+        renderValueDetails();
+        renderObstacleChips();
+        updateDefusionPreview();
+        renderCommitmentCards();
+        renderSummary();
+      }
+
+      function resetAll() {
+        if (!window.confirm(I18N[currentLang].confirmReset)) return;
+        state.selectedDomain = null;
+        state.customValues = [];
+        state.selectedValueIds = [];
+        state.valueDetails = {};
+        state.selectedObstacles = [];
+        state.obstacleCustom = "";
+        state.defusionThought = "";
+        document.getElementById("obstacle-custom").value = "";
+        document.getElementById("defusion-thought").value = "";
+        setLanguage(currentLang);
+      }
+
+      document.getElementById("btn-de").addEventListener("click", function () { setLanguage("de"); });
+      document.getElementById("btn-en").addEventListener("click", function () { setLanguage("en"); });
+      document.getElementById("btn-reset").addEventListener("click", resetAll);
+      document.getElementById("btn-print").addEventListener("click", function () { window.print(); });
+      document.getElementById("btn-add-value").addEventListener("click", addCustomValue);
+
+      document.getElementById("custom-value-input").addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          addCustomValue();
+        }
+      });
+
+      document.getElementById("obstacle-custom").addEventListener("input", function () {
+        state.obstacleCustom = this.value;
+        renderSummary();
+      });
+
+      document.getElementById("defusion-thought").addEventListener("input", function () {
+        state.defusionThought = this.value;
+        updateDefusionPreview();
+        renderSummary();
+      });
+
+      setLanguage("de");
+    })();
+  </script>
+</body>
+</html>

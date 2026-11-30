@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Angstbewältigung – Therapie-Werkzeugkasten</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #f59e0b;
+      --accent-hover: #0284c7;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .back-link:hover { border-color: var(--accent); }
+
+    .brand h1 { font-size: 1.2rem; font-weight: 700; }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    button {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.48rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .hero-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .hero-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 0.8rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .hero-card h2 { font-size: 1.45rem; font-weight: 700; }
+    .hero-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.55; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .info-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 1.2rem 1.3rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .info-card h3 { font-size: 1.02rem; font-weight: 700; }
+    .info-card p, .info-card li { font-size: 0.88rem; line-height: 1.5; color: var(--text-muted); }
+    .info-card ul { padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.3rem; }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+    }
+
+    .section-heading h2 { font-size: 1.18rem; font-weight: 700; }
+    .section-heading span { font-size: 0.84rem; color: var(--text-muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .tool-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .tool-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .tool-top { display: flex; flex-direction: column; gap: 0.65rem; }
+    .tool-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .tool-icon {
+      width: 42px; height: 42px; border-radius: 0.75rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.35rem; color: #fff; flex-shrink: 0;
+    }
+    .tool-category {
+      font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); background: var(--bg-subtle);
+      padding: 0.22rem 0.6rem; border-radius: 999px; border: 1px solid var(--border);
+    }
+    .tool-title { font-size: 1.14rem; font-weight: 700; line-height: 1.25; }
+    .tool-desc { font-size: 0.89rem; line-height: 1.5; color: var(--text-muted); }
+    .tool-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .tag {
+      font-size: 0.74rem; padding: 0.18rem 0.55rem; border-radius: 0.35rem;
+      background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border);
+    }
+    .tool-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+      padding-top: 0.8rem; border-top: 1px solid var(--border);
+    }
+    .file-hint {
+      font-size: 0.76rem; color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .open-link {
+      text-decoration: none; background: var(--accent); color: #ffffff;
+      font-weight: 600; font-size: 0.86rem; padding: 0.48rem 0.95rem;
+      border-radius: 0.5rem; white-space: nowrap;
+    }
+    .open-link:hover { filter: brightness(0.92); }
+
+    footer {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .footer-links a { color: var(--text-main); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html">← Zurück zur Übersicht</a>
+      <h1>Angstbewältigung</h1>
+      <span class="badge">Themenschwerpunkt</span>
+    </div>
+    <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+  </header>
+
+  <main>
+    <section class="hero-card">
+      <div class="hero-top">
+        <div class="hero-icon">🛟</div>
+        <h2>Angstbewältigung: Sicherheit gewinnen & Schritt für Schritt handeln</h2>
+      </div>
+      <p>Angst will schützen – schießt aber oft über das Ziel hinaus. Mit körperlicher Erdung, nüchternem Realitätscheck und kleinen Schritten lässt sich der Handlungsspielraum zurückgewinnen.</p>
+    </section>
+
+    <section class="info-grid">
+      
+<article class="info-card">
+  <h3>1. Der Angst-Kreislauf</h3>
+  <p>Ein Auslöser oder Körpergefühl (z. B. Herzklopfen) wird als Gefahr bewertet → Angst steigt → Adrenalin verstärkt die Körpersymptome. Das System ist unangenehm, aber körperlich nicht gefährlich.</p>
+</article>
+<article class="info-card">
+  <h3>2. Warum Vermeidung kurzfristig hilft</h3>
+  <p>Ausweichen senkt die Angst im Moment sofort, bestätigt dem Gehirn aber langfristig: „Nur durch Flucht bin ich sicher.“ Kleine, geplante Schritte durchbrechen diese Schleife.</p>
+</article>
+<article class="info-card">
+  <h3>3. Erst regulieren, dann prüfen</h3>
+  <ul>
+    <li>Bei hoher Anspannung: zuerst Körper &amp; Atmung erden.</li>
+    <li>Bei mittlerer Unruhe: Katastrophengedanken realistisch prüfen.</li>
+    <li>Im Alltag: machbare Mini-Schritte statt Überforderung.</li>
+  </ul>
+</article>
+
+    </section>
+
+    <div class="section-heading">
+      <h2>Passende Arbeitsmittel zu diesem Thema</h2>
+      <span>Direkt im Browser nutzbar · Lokal gespeichert</span>
+    </div>
+
+    <section class="grid">
+      
+<!--        <article class="tool-card">
+          <div class="tool-top">
+            <div class="tool-header">
+              <div class="tool-icon" style="background: #10b981;">🌿</div>
+              <span class="tool-category">Körper beruhigen</span>
+            </div>
+            <h3 class="tool-title">Somatisches Regulationsrad</h3>
+            <p class="tool-desc">84 körperorientierte Übungen (Atmung, Erdung, Orientierung im Raum) zum Senken akuter Alarmreaktionen.</p>
+            <div class="tool-meta"><span class="tag">84 Körper-Übungen</span><span class="tag">Erdung</span><span class="tag">Vorher/Nachher</span></div>
+          </div>
+          <div class="tool-actions">
+            <span class="file-hint">interaktives_somatisches_rad.html</span>
+            <a class="open-link" href="./interaktives_somatisches_rad.html">Öffnen →</a>
+          </div>
+        </article> -->
+        
+
+
+        
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>© André Thielen 2026 · Ergänzende Arbeitshilfe im Rahmen des Therapie-Werkzeugkastens. Ersetzt keine Behandlung oder akute Krisenhilfe.</span>
+      <nav class="footer-links" aria-label="Rechtliche Informationen">
+        <a href="./index.html">Startseite</a>
+        <a href="./impressum.html">Impressum</a>
+        <a href="./datenschutz.html">Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const dark = document.body.classList.contains('dark-mode');
+      themeToggle.textContent = dark ? '☀️' : '🌙';
+    });
+  </script>
+</body>
+</html>
