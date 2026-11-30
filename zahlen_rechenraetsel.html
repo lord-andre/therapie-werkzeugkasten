@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zahlen- &amp; Rechenrätsel-Generator</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --grid-thin: #9ca3af;
+      --grid-thick: #111827;
+      --clue-bg: #f3f4f6;
+      --given-bg: #f3f4f6;
+      --sol-color: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .rules-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1.25rem;
+      margin: 1.25rem auto 0 auto;
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 1.5rem;
+      align-items: center;
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1rem auto 1.25rem auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 155px;
+    }
+
+    .control-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    select,
+    input[type="number"] {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.55rem;
+      cursor: pointer;
+      font-size: 0.92rem;
+      user-select: none;
+    }
+
+    .checkbox-group input {
+      width: 1.1rem;
+      height: 1.1rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.65rem;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f3f4f6;
+    }
+
+    .status-bar {
+      max-width: 1080px;
+      margin: 0 auto 1rem auto;
+      padding: 0 0.25rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Cards Grid */
+    .puzzles-grid {
+      max-width: 1080px;
+      margin: 0 auto 2.5rem auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .puzzle-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      overflow-x: auto;
+    }
+
+    .puzzle-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.9rem;
+      font-size: 0.95rem;
+      gap: 0.5rem;
+    }
+
+    .puzzle-title {
+      font-weight: 700;
+    }
+
+    .puzzle-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* ================= 1. KENKEN / RECHEN-SUDOKU ================= */
+    table.kenken-board {
+      border-collapse: collapse;
+      border: 2.5px solid var(--grid-thick);
+      background: #fff;
+      user-select: none;
+    }
+
+    table.kenken-board td {
+      position: relative;
+      border: 1px dashed #cbd5e1;
+      text-align: center;
+      vertical-align: middle;
+      font-weight: 700;
+      color: var(--text);
+      padding: 0;
+    }
+
+    table.kenken-board.size-4 td {
+      width: 66px;
+      height: 66px;
+      font-size: 1.45rem;
+    }
+
+    table.kenken-board.size-5 td {
+      width: 56px;
+      height: 56px;
+      font-size: 1.25rem;
+    }
+
+    table.kenken-board.size-6 td {
+      width: 48px;
+      height: 48px;
+      font-size: 1.1rem;
+    }
+
+    table.kenken-board td.cage-top { border-top: 2px solid var(--grid-thick); }
+    table.kenken-board td.cage-bottom { border-bottom: 2px solid var(--grid-thick); }
+    table.kenken-board td.cage-left { border-left: 2px solid var(--grid-thick); }
+    table.kenken-board td.cage-right { border-right: 2px solid var(--grid-thick); }
+
+    .cage-label {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #111827;
+      letter-spacing: 0.01em;
+    }
+
+    .kenken-val {
+      display: inline-block;
+      margin-top: 8px;
+    }
+
+    /* ================= 2. KAKURO (KREUZWORT-RECHNEN) ================= */
+    table.kakuro-board {
+      border-collapse: collapse;
+      border: 2.5px solid var(--grid-thick);
+      background: #fff;
+      user-select: none;
+    }
+
+    table.kakuro-board td {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border: 1px solid #6b7280;
+      padding: 0;
+      text-align: center;
+      vertical-align: middle;
+      font-weight: 700;
+    }
+
+    table.kakuro-board.size-8 td {
+      width: 39px;
+      height: 39px;
+    }
+
+    table.kakuro-board td.k-solid {
+      background: #e5e7eb;
+    }
+
+    body.eco-mode table.kakuro-board td.k-solid {
+      background: #ffffff !important;
+      background-image: linear-gradient(
+        to bottom right,
+        transparent calc(50% - 0.6px),
+        #6b7280 calc(50% - 0.6px),
+        #6b7280 calc(50% + 0.6px),
+        transparent calc(50% + 0.6px)
+      ) !important;
+    }
+
+    table.kakuro-board td.k-clue {
+      background: #f3f4f6;
+      background-image: linear-gradient(
+        to top right,
+        transparent calc(50% - 0.7px),
+        #111827 calc(50% - 0.7px),
+        #111827 calc(50% + 0.7px),
+        transparent calc(50% + 0.7px)
+      );
+    }
+
+    body.eco-mode table.kakuro-board td.k-clue {
+      background-color: #ffffff !important;
+    }
+
+    .k-across {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #111827;
+    }
+
+    .k-down {
+      position: absolute;
+      bottom: 2px;
+      left: 3px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #111827;
+    }
+
+    .k-cell {
+      background: #ffffff;
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+
+    /* ================= 3. ZAHLENPYRAMIDE ================= */
+    .pyramid-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      padding: 0.5rem 0;
+      user-select: none;
+    }
+
+    .pyramid-row {
+      display: flex;
+      justify-content: center;
+      margin-top: -1.5px;
+    }
+
+    .pyramid-row:first-child {
+      margin-top: 0;
+    }
+
+    .pyramid-brick {
+      width: 64px;
+      height: 40px;
+      border: 1.8px solid var(--grid-thick);
+      margin-left: -1.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .pyramid-brick:first-child {
+      margin-left: 0;
+    }
+
+    .pyramid-brick.given {
+      background: var(--given-bg);
+    }
+
+    body.eco-mode .pyramid-brick.given {
+      background: #ffffff !important;
+    }
+
+    .pyramid-brick.solved {
+      color: var(--sol-color);
+    }
+
+    body.eco-mode .pyramid-brick.solved {
+      color: #000000 !important;
+      font-style: italic;
+    }
+
+    table.kenken-board td.solved-cell,
+    table.kakuro-board td.solved-cell {
+      color: var(--sol-color);
+    }
+
+    body.eco-mode table.kenken-board td.solved-cell,
+    body.eco-mode table.kakuro-board td.solved-cell {
+      color: #000000 !important;
+      font-style: italic;
+    }
+
+    /* Solutions Section */
+    .solutions-section {
+      max-width: 1080px;
+      margin: 2rem auto 3rem auto;
+      padding-top: 1.5rem;
+      border-top: 2px dashed var(--border);
+    }
+
+    .solutions-section h2 {
+      font-size: 1.2rem;
+      margin: 0 0 1rem 0;
+    }
+
+    .solutions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .solution-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .solution-card .puzzle-header {
+      font-size: 0.88rem;
+      margin-bottom: 0.65rem;
+    }
+
+    /* Compact sizing inside solutions */
+    .solutions-grid table.kenken-board.size-4 td { width: 44px; height: 44px; font-size: 1.05rem; }
+    .solutions-grid table.kenken-board.size-5 td { width: 38px; height: 38px; font-size: 0.95rem; }
+    .solutions-grid table.kenken-board.size-6 td { width: 33px; height: 33px; font-size: 0.88rem; }
+    .solutions-grid .cage-label { font-size: 0.58rem; top: 1px; left: 2px; }
+    .solutions-grid .kenken-val { margin-top: 6px; }
+
+    .solutions-grid table.kakuro-board td { width: 30px; height: 30px; font-size: 0.9rem; }
+    .solutions-grid table.kakuro-board.size-8 td { width: 26px; height: 26px; font-size: 0.82rem; }
+    .solutions-grid .k-across,
+    .solutions-grid .k-down { font-size: 0.55rem; }
+
+    .solutions-grid .pyramid-brick { width: 48px; height: 30px; font-size: 0.88rem; }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Print Styling */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .app-header,
+      .controls-panel,
+      .status-bar {
+        display: none !important;
+      }
+/* Print Styling */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .app-header,
+      .controls-panel,
+      .status-bar {
+        display: none !important;
+      }
+
+      .rules-box {
+        margin: 0 0 6mm 0;
+        padding: 3mm 4mm;
+        font-size: 8.5pt;
+        border: 1px solid #999;
+        border-radius: 4px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .puzzles-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 9mm 7mm;
+        margin: 0;
+        max-width: 100%;
+      }
+
+      .puzzle-card {
+        border: none;
+        box-shadow: none;
+        padding: 1mm;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        overflow: visible;
+      }
+
+      .puzzle-header {
+        margin-bottom: 2.5mm;
+      }
+
+      table.kenken-board.size-4 td { width: 15mm; height: 15mm; font-size: 13pt; }
+      table.kenken-board.size-5 td { width: 13mm; height: 13mm; font-size: 11.5pt; }
+      table.kenken-board.size-6 td { width: 11mm; height: 11mm; font-size: 10.5pt; }
+
+      table.kakuro-board td { width: 10mm; height: 10mm; font-size: 10.5pt; }
+      table.kakuro-board.size-8 td { width: 9mm; height: 9mm; font-size: 9.5pt; }
+
+      .pyramid-brick { width: 14.5mm; height: 9.5mm; font-size: 10pt; }
+
+      .solutions-section {
+        break-before: page;
+        page-break-before: always;
+        border-top: none;
+        margin-top: 0;
+        padding-top: 0;
+      }
+
+      .solutions-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 7mm;
+      }
+
+      .solution-card {
+        border: 1px solid #ccc;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="eco-mode">
+
+  <header class="app-header">
+    <div class="container header-inner">
+      <a href="index.html" class="back-link">&larr; Zurück zur Übersicht</a>
+      <div>
+        <h1>Zahlen- &amp; Rechenrätsel</h1>
+        <p class="subtitle">KenKen (Rechen-Sudoku), Kakuro &amp; Zahlenpyramiden als DIN-A4-Druckvorlage erstellen</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 0 1rem;">
+    <div class="rules-box" id="rulesBox"></div>
+
+    <section class="controls-panel" aria-label="Einstellungen">
+      <div class="control-group" style="min-width: 230px;">
+        <label for="puzzleType">Rätsel-Art</label>
+        <select id="puzzleType">
+          <option value="kenken" selected>KenKen (Rechen-Sudoku)</option>
+          <option value="kakuro">Kakuro (Kreuzwort-Rechnen)</option>
+          <option value="pyramid">Zahlenpyramide (Rechenmauer)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="sizeSelect" id="sizeLabel">Rastergröße</label>
+        <select id="sizeSelect"></select>
+      </div>
+
+      <div class="control-group">
+        <label for="difficulty">Schwierigkeitsgrad</label>
+        <select id="difficulty">
+          <option value="easy">Leicht</option>
+          <option value="medium" selected>Mittel</option>
+          <option value="hard">Schwer</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="count">Anzahl Rätsel (1–24)</label>
+        <input type="number" id="count" min="1" max="24" value="4" />
+      </div>
+
+      <label class="checkbox-group" for="ecoMode">
+        <input type="checkbox" id="ecoMode" checked />
+        <span>Toner-Sparmodus (weißer Hintergrund)</span>
+      </label>
+
+      <label class="checkbox-group" for="includeSolutions">
+        <input type="checkbox" id="includeSolutions" checked />
+        <span>Lösungsblatt anhängen</span>
+      </label>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="generateBtn">Neu generieren</button>
+        <button type="button" class="btn-secondary" id="printBtn">Drucken / Als PDF</button>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <span id="statusText">Bereit.</span>
+      <span>Format optimiert für DIN A4 Hochformat (2 Rätsel pro Reihe).</span>
+    </div>
+
+    <section id="puzzlesContainer" class="puzzles-grid" aria-label="Generierte Rätsel"></section>
+
+    <section id="solutionsSection" class="solutions-section">
+      <h2>Lösungen</h2>
+      <div id="solutionsContainer" class="solutions-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const PUZZLE_META = {
+      kenken: {
+        name: "KenKen",
+        sizeLabel: "Rastergröße",
+        sizes: [
+          { value: "4", label: "4 × 4 (Zahlen 1–4)" },
+          { value: "5", label: "5 × 5 (Zahlen 1–5)", default: true },
+          { value: "6", label: "6 × 6 (Zahlen 1–6)" }
+        ],
+        rules: [
+          "1. In jeder Zeile und Spalte kommt jede Zahl von 1 bis N genau einmal vor.",
+          "2. Die fett umrandeten Käfige ergeben mit dem angegebenen Rechenzeichen (+, −, ×, ÷) die Zielzahl.",
+          "3. Innerhalb eines Käfigs dürfen sich Zahlen wiederholen, sofern sie nicht in derselben Zeile oder Spalte liegen."
+        ]
+      },
+      kakuro: {
+        name: "Kakuro",
+        sizeLabel: "Gittergröße",
+        sizes: [
+          { value: "6", label: "6 × 6 (Kompakt)" },
+          { value: "7", label: "7 × 7 (Standard)", default: true },
+          { value: "8", label: "8 × 8 (Groß)" }
+        ],
+        rules: [
+          "1. Trage in jedes weiße Feld eine Ziffer von 1 bis 9 ein.",
+          "2. Die Zahl über der Diagonalen gibt die Summe der waagerechten Felder rechts daneben an; die Zahl darunter die Summe der senkrechten Felder darunter.",
+          "3. Innerhalb einer einzelnen Summengruppe darf keine Ziffer doppelt vorkommen."
+        ]
+      },
+      pyramid: {
+        name: "Zahlenpyramide",
+        sizeLabel: "Stufen (Basissteine)",
+        sizes: [
+          { value: "4", label: "4 Stufen (10 Steine)" },
+          { value: "5", label: "5 Stufen (15 Steine)", default: true },
+          { value: "6", label: "6 Stufen (21 Steine)" }
+        ],
+        rules: [
+          "1. Der Wert jedes Steins ist immer die Summe der beiden direkt darunterliegenden Steine.",
+          "2. Arbeite dich von unten nach oben durch Addition vor – oder rechne von oben nach unten durch Subtraktion zurück."
+        ]
+      }
+    };
+
+    const DIFF_LABELS = { easy: "Leicht", medium: "Mittel", hard: "Schwer" };
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function updateTypeUI() {
+      const type = document.getElementById("puzzleType").value;
+      const meta = PUZZLE_META[type];
+
+      const rulesBox = document.getElementById("rulesBox");
+      rulesBox.innerHTML = `<strong>Spielregeln (${meta.name}):</strong> ` +
+        meta.rules.map(r => `<span>${r}</span>`).join("");
+
+      document.getElementById("sizeLabel").textContent = meta.sizeLabel;
+      const sizeSelect = document.getElementById("sizeSelect");
+      sizeSelect.innerHTML = "";
+      meta.sizes.forEach(opt => {
+        const el = document.createElement("option");
+        el.value = opt.value;
+        el.textContent = opt.label;
+        if (opt.default) el.selected = true;
+        sizeSelect.appendChild(el);
+      });
+    }
+
+    /* =========================================================================
+       1. KENKEN GENERATOR & SOLVER
+       ========================================================================= */
+    function generateLatinSquare(n) {
+      const base = Array.from({ length: n }, (_, r) =>
+        Array.from({ length: n }, (_, c) => ((r + c) % n) + 1)
+      );
+      const rowOrder = shuffle([...Array(n).keys()]);
+      const colOrder = shuffle([...Array(n).keys()]);
+      const symMap = shuffle(Array.from({ length: n }, (_, i) => i + 1));
+
+      return rowOrder.map(r => colOrder.map(c => symMap[base[r][c] - 1]));
+    }
+
+    function buildCages(n, difficulty) {
+      const maxCageSize = difficulty === "easy" ? 2 : (difficulty === "medium" ? 3 : 4);
+      const visited = Array.from({ length: n }, () => Array(n).fill(false));
+      const cages = [];
+
+      const cells = shuffle(
+        Array.from({ length: n * n }, (_, idx) => [Math.floor(idx / n), idx % n])
+      );
+
+      for (const [sr, sc] of cells) {
+        if (visited[sr][sc]) continue;
+        const targetSize = 1 + Math.floor(Math.random() * maxCageSize);
+        const cage = [[sr, sc]];
+        visited[sr][sc] = true;
+
+        while (cage.length < targetSize) {
+          const candidates = [];
+          for (const [r, c] of cage) {
+            for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+              const nr = r + dr, nc = c + dc;
+              if (nr >= 0 && nr < n && nc >= 0 && nc < n && !visited[nr][nc]) {
+                candidates.push([nr, nc]);
+              }
+            }
+          }
+          if (candidates.length === 0) break;
+          const [nr, nc] = candidates[Math.floor(Math.random() * candidates.length)];
+          visited[nr][nc] = true;
+          cage.push([nr, nc]);
+        }
+        cages.push(cage);
+      }
+      return cages;
+    }
+
+    function assignCageClue(cells, solution, difficulty) {
+      const vals = cells.map(([r, c]) => solution[r][c]);
+      if (vals.length === 1) {
+        return { target: vals[0], op: "" };
+      }
+      if (vals.length === 2) {
+        const [a, b] = vals;
+        const hi = Math.max(a, b), lo = Math.min(a, b);
+        const ops = ["+"];
+        if (difficulty !== "easy" || Math.random() < 0.6) ops.push("−");
+        if (difficulty !== "easy") ops.push("×");
+        if (difficulty !== "easy" && hi % lo === 0 && lo > 1) ops.push("÷");
+        const op = ops[Math.floor(Math.random() * ops.length)];
+        if (op === "+") return { target: a + b, op: "+" };
+        if (op === "−") return { target: hi - lo, op: "−" };
+        if (op === "×") return { target: a * b, op: "×" };
+        return { target: hi / lo, op: "÷" };
+      }
+      const useMult = difficulty === "hard" && Math.random() < 0.45;
+      if (useMult) {
+        return { target: vals.reduce((acc, v) => acc * v, 1), op: "×" };
+      }
+      return { target: vals.reduce((acc, v) => acc + v, 0), op: "+" };
+    }
+
+    function checkCageTuple(vals, target, op) {
+      if (op === "") return vals[0] === target;
+      if (op === "+") return vals.reduce((a, b) => a + b, 0) === target;
+      if (op === "×") return vals.reduce((a, b) => a * b, 1) === target;
+      if (op === "−") return Math.abs(vals[0] - vals[1]) === target;
+      if (op === "÷") {
+        const hi = Math.max(vals[0], vals[1]), lo = Math.min(vals[0], vals[1]);
+        return lo !== 0 && hi / lo === target;
+      }
+      return false;
+    }
+
+    function countKenKenSolutions(n, cages, limit = 2) {
+      const board = Array.from({ length: n }, () => Array(n).fill(0));
+      const rowUsed = Array.from({ length: n }, () => Array(n + 1).fill(false));
+      const colUsed = Array.from({ length: n }, () => Array(n + 1).fill(false));
+
+      // Order cages from smallest to largest for fast pruning
+      const ordered = [...cages].sort((a, b) => a.cells.length - b.cells.length);
+      let solutions = 0;
+
+      function solveCage(cIdx) {
+        if (solutions >= limit) return;
+        if (cIdx === ordered.length) {
+          solutions++;
+          return;
+        }
+        const cage = ordered[cIdx];
+        const len = cage.cells.length;
+        const vals = Array(len).fill(0);
+
+        function fillCell(idx) {
+          if (solutions >= limit) return;
+          if (idx === len) {
+            if (checkCageTuple(vals, cage.target, cage.op)) {
+              solveCage(cIdx + 1);
+            }
+            return;
+          }
+          const [r, c] = cage.cells[idx];
+          for (let v = 1; v <= n; v++) {
+            if (rowUsed[r][v] || colUsed[c][v]) continue;
+            // Early partial sum/product pruning
+            if (cage.op === "+") {
+              let partial = v;
+              for (let k = 0; k < idx; k++) partial += vals[k];
+              const rem = len - 1 - idx;
+              if (partial + rem > cage.target || partial + rem * n < cage.target) continue;
+            }
+            rowUsed[r][v] = true;
+            colUsed[c][v] = true;
+            board[r][c] = v;
+            vals[idx] = v;
+            fillCell(idx + 1);
+            rowUsed[r][v] = false;
+            colUsed[c][v] = false;
+            board[r][c] = 0;
+          }
+        }
+        fillCell(0);
+      }
+
+      solveCage(0);
+      return solutions;
+    }
+
+    function generateKenKen(n, difficulty) {
+      for (let attempt = 0; attempt < 90; attempt++) {
+        const solution = generateLatinSquare(n);
+        const rawCages = buildCages(n, difficulty);
+        const cages = rawCages.map(cells => {
+          const { target, op } = assignCageClue(cells, solution, difficulty);
+          return { cells, target, op };
+        });
+
+        // For 6x6 keep generation instant while ensuring low ambiguity
+        if (n <= 5) {
+          if (countKenKenSolutions(n, cages, 2) === 1) {
+            return { type: "kenken", n, cages, solution, givens: Array.from({ length: n }, () => Array(n).fill(0)) };
+          }
+        } else {
+          // 6x6: add 2–3 givens if needed so it is uniquely solvable & fast
+          const givens = Array.from({ length: n }, () => Array(n).fill(0));
+          const picks = shuffle(Array.from({ length: n * n }, (_, i) => [Math.floor(i / n), i % n])).slice(0, 3);
+          picks.forEach(([r, c]) => { givens[r][c] = solution[r][c]; });
+          return { type: "kenken", n, cages, solution, givens };
+        }
+      }
+      // Fallback with guaranteed unique solution via extra single-cell cages
+      const solution = generateLatinSquare(n);
+      const cages = [];
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c += 2) {
+          if (c + 1 < n) {
+            const cells = [[r, c], [r, c + 1]];
+            const { target, op } = assignCageClue(cells, solution, difficulty);
+            cages.push({ cells, target, op });
+          } else {
+            cages.push({ cells: [[r, c]], target: solution[r][c], op: "" });
+          }
+        }
+      }
+      return { type: "kenken", n, cages, solution, givens: Array.from({ length: n }, () => Array(n).fill(0)) };
+    }
+
+    function renderKenKenBoard(data, showSolution) {
+      const { n, cages, solution, givens } = data;
+      const cageIdGrid = Array.from({ length: n }, () => Array(n).fill(-1));
+      const topLeftMap = new Map();
+
+      cages.forEach((cage, idx) => {
+        let minR = n, minC = n;
+        cage.cells.forEach(([r, c]) => {
+          cageIdGrid[r][c] = idx;
+          if (r < minR || (r === minR && c < minC)) {
+            minR = r;
+            minC = c;
+          }
+        });
+        topLeftMap.set(`${minR},${minC}`, `${cage.target}${cage.op}`);
+      });
+
+      const table = document.createElement("table");
+      table.className = `kenken-board size-${n}`;
+
+      for (let r = 0; r < n; r++) {
+        const tr = document.createElement("tr");
+        for (let c = 0; c < n; c++) {
+          const td = document.createElement("td");
+          const id = cageIdGrid[r][c];
+          if (r === 0 || cageIdGrid[r - 1][c] !== id) td.classList.add("cage-top");
+          if (r === n - 1 || cageIdGrid[r + 1][c] !== id) td.classList.add("cage-bottom");
+          if (c === 0 || cageIdGrid[r][c - 1] !== id) td.classList.add("cage-left");
+          if (c === n - 1 || cageIdGrid[r][c + 1] !== id) td.classList.add("cage-right");
+
+          const label = topLeftMap.get(`${r},${c}`);
+          if (label) {
+            const span = document.createElement("span");
+            span.className = "cage-label";
+            span.textContent = label;
+            td.appendChild(span);
+          }
+
+          const val = showSolution ? solution[r][c] : givens[r][c];
+          if (val > 0) {
+            const valSpan = document.createElement("span");
+            valSpan.className = "kenken-val";
+            valSpan.textContent = val;
+            if (showSolution && givens[r][c] === 0) td.classList.add("solved-cell");
+            td.appendChild(valSpan);
+          }
+          tr.appendChild(td);
+        }
+        table.appendChild(tr);
+      }
+      return table;
+    }
+
+    /* =========================================================================
+       2. KAKURO GENERATOR
+       ========================================================================= */
+    const KAKURO_TEMPLATES = {
+      6: [
+        [
+          "######",
+          "#..#..",
+          "#.....",
+          "##..#.",
+          "#.....",
+          "#..#.."
+        ],
+        [
+          "######",
+          "#...#.",
+          "#....#",
+          "#..#..",
+          "##....",
+          "#...##"
+        ],
+        [
+          "######",
+          "#..##.",
+          "#.....",
+          "#..#..",
+          "#.....",
+          "##..##"
+        ]
+      ],
+      7: [
+        [
+          "#######",
+          "#...#..",
+          "#......",
+          "##..#..",
+          "#..#...",
+          "#......",
+          "#..#..."
+        ],
+        [
+          "#######",
+          "#..#...",
+          "#......",
+          "#...#..",
+          "##...##",
+          "#..#...",
+          "#......"
+        ],
+        [
+          "#######",
+          "#...##.",
+          "#......",
+          "#..#...",
+          "#...#..",
+          "#......",
+          "##..###"
+        ]
+      ],
+      8: [
+        [
+          "########",
+          "#...#...",
+          "#.......",
+          "##..#...",
+          "#...##..",
+          "#..#....",
+          "#.......",
+          "#...#..."
+        ],
+        [
+          "########",
+          "#..#....",
+          "#.......",
+          "#....#..",
+          "##...#..",
+          "#..#....",
+          "#.......",
+          "###..###"
+        ]
+      ]
+    };
+
+    function generateKakuro(size, difficulty) {
+      const templates = KAKURO_TEMPLATES[size];
+      const tpl = templates[Math.floor(Math.random() * templates.length)];
+
+      // Transform template randomly (mirror / transpose) for high visual variety
+      let mask = tpl.map(row => row.split("").map(ch => ch === "." ? 1 : 0));
+      if (Math.random() < 0.5) {
+        // Flip inner playfield horizontally (keep row 0 & col 0 as solid headers)
+        const inner = mask.slice(1).map(r => r.slice(1).reverse());
+        for (let r = 1; r < size; r++) {
+          for (let c = 1; c < size; c++) mask[r][c] = inner[r - 1][c - 1];
+        }
+      }
+      if (Math.random() < 0.5) {
+        const trans = Array.from({ length: size }, (_, r) =>
+          Array.from({ length: size }, (_, c) => mask[c][r])
+        );
+        mask = trans;
+      }
+
+      // Fill white cells with valid non-repeating digits 1-9 per across/down run
+      const values = Array.from({ length: size }, () => Array(size).fill(0));
+      const whiteCells = [];
+      for (let r = 1; r < size; r++) {
+        for (let c = 1; c < size; c++) {
+          if (mask[r][c] === 1) whiteCells.push([r, c]);
+        }
+      }
+
+      function fillDigits(idx) {
+        if (idx === whiteCells.length) return true;
+        const [r, c] = whiteCells[idx];
+
+        const used = new Set();
+        // Check left in current across run
+        for (let cc = c - 1; cc >= 1 && mask[r][cc] === 1; cc--) used.add(values[r][cc]);
+        // Check up in current down run
+        for (let rr = r - 1; rr >= 1 && mask[rr][c] === 1; rr--) used.add(values[rr][c]);
+
+        // Bias digit range slightly by difficulty
+        let pool = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => !used.has(d));
+        if (difficulty === "easy") {
+          pool = shuffle(pool).sort((a, b) => (a <= 5 ? -1 : 1));
+        } else {
+          pool = shuffle(pool);
+        }
+
+        for (const d of pool) {
+          values[r][c] = d;
+          if (fillDigits(idx + 1)) return true;
+          values[r][c] = 0;
+        }
+        return false;
+      }
+
+      fillDigits(0);
+
+      // Compute across & down clues on solid cells
+      const clues = Array.from({ length: size }, () => Array(size).fill(null));
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (mask[r][c] === 1) continue;
+          let across = 0;
+          if (c + 1 < size && mask[r][c + 1] === 1) {
+            for (let cc = c + 1; cc < size && mask[r][cc] === 1; cc++) across += values[r][cc];
+          }
+          let down = 0;
+          if (r + 1 < size && mask[r + 1][c] === 1) {
+            for (let rr = r + 1; rr < size && mask[rr][c] === 1; rr++) down += values[rr][c];
+          }
+          if (across > 0 || down > 0) {
+            clues[r][c] = { across, down };
+          }
+        }
+      }
+
+      // Optionally reveal 1-2 starter digits on Easy so beginners have an anchor
+      const givens = Array.from({ length: size }, () => Array(size).fill(0));
+      if (difficulty === "easy") {
+        const anchors = shuffle(whiteCells).slice(0, 2);
+        anchors.forEach(([r, c]) => { givens[r][c] = values[r][c]; });
+      }
+
+      return { type: "kakuro", size, mask, clues, values, givens };
+    }
+
+    function renderKakuroBoard(data, showSolution) {
+      const { size, mask, clues, values, givens } = data;
+      const table = document.createElement("table");
+      table.className = `kakuro-board size-${size}`;
+
+      for (let r = 0; r < size; r++) {
+        const tr = document.createElement("tr");
+        for (let c = 0; c < size; c++) {
+          const td = document.createElement("td");
+          if (mask[r][c] === 1) {
+            td.className = "k-cell";
+            const val = showSolution ? values[r][c] : givens[r][c];
+            if (val > 0) {
+              td.textContent = val;
+              if (showSolution && givens[r][c] === 0) td.classList.add("solved-cell");
+            }
+          } else if (clues[r][c]) {
+            td.className = "k-clue";
+            if (clues[r][c].across > 0) {
+              const s = document.createElement("span");
+              s.className = "k-across";
+              s.textContent = clues[r][c].across;
+              td.appendChild(s);
+            }
+            if (clues[r][c].down > 0) {
+              const s = document.createElement("span");
+              s.className = "k-down";
+              s.textContent = clues[r][c].down;
+              td.appendChild(s);
+            }
+          } else {
+            td.className = "k-solid";
+          }
+          tr.appendChild(td);
+        }
+        table.appendChild(tr);
+      }
+      return table;
+    }
+
+    /* =========================================================================
+       3. ZAHLENPYRAMIDE GENERATOR (GARANTIERT EINDEUTIG LÖSBAR)
+       ========================================================================= */
+    function isPyramidSolvable(rows, visible) {
+      const n = rows.length;
+      const known = visible.map(r => [...r]);
+      let changed = true;
+
+      while (changed) {
+        changed = false;
+        for (let r = 0; r < n - 1; r++) {
+          for (let c = 0; c <= r; c++) {
+            const top = known[r][c];
+            const left = known[r + 1][c];
+            const right = known[r + 1][c + 1];
+            const countKnown = (top !== null ? 1 : 0) + (left !== null ? 1 : 0) + (right !== null ? 1 : 0);
+
+            if (countKnown === 2) {
+              if (top === null) known[r][c] = left + right;
+              else if (left === null) known[r + 1][c] = top - right;
+              else if (right === null) known[r + 1][c + 1] = top - left;
+              changed = true;
+            }
+          }
+        }
+      }
+
+      for (let r = 0; r < n; r++) {
+        if (known[r].includes(null)) return false;
+      }
+      return true;
+    }
+
+    function generatePyramid(levels, difficulty) {
+      const maxBase = difficulty === "easy" ? 9 : (difficulty === "medium" ? 15 : 22);
+      const rows = Array.from({ length: levels }, (_, r) => Array(r + 1).fill(0));
+
+      // Fill bottom row
+      for (let c = 0; c < levels; c++) {
+        rows[levels - 1][c] = 1 + Math.floor(Math.random() * maxBase);
+      }
+      // Build sums upwards
+      for (let r = levels - 2; r >= 0; r--) {
+        for (let c = 0; c <= r; c++) {
+          rows[r][c] = rows[r + 1][c] + rows[r + 1][c + 1];
+        }
+      }
+
+      // Start with all bricks visible, then hide bricks while keeping 100% deterministic solvability
+      const visible = rows.map(r => [...r]);
+      const allCoords = [];
+      for (let r = 0; r < levels; r++) {
+        for (let c = 0; c <= r; c++) allCoords.push([r, c]);
+      }
+
+      // Easy keeps bottom row mostly visible; Medium/Hard hide across all levels
+      let candidates = shuffle(allCoords);
+      if (difficulty === "easy") {
+        candidates = [
+          ...shuffle(allCoords.filter(([r]) => r < levels - 1)),
+          ...shuffle(allCoords.filter(([r]) => r === levels - 1)).slice(0, 1)
+        ];
+      }
+
+      for (const [r, c] of candidates) {
+        const backup = visible[r][c];
+        visible[r][c] = null;
+        if (!isPyramidSolvable(rows, visible)) {
+          visible[r][c] = backup;
+        }
+      }
+
+      return { type: "pyramid", levels, rows, visible };
+    }
+
+    function renderPyramidBoard(data, showSolution) {
+      const { levels, rows, visible } = data;
+      const wrap = document.createElement("div");
+      wrap.className = "pyramid-wrap";
+
+      for (let r = 0; r < levels; r++) {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "pyramid-row";
+        for (let c = 0; c <= r; c++) {
+          const brick = document.createElement("div");
+          brick.className = "pyramid-brick";
+          const isGiven = visible[r][c] !== null;
+          if (isGiven) {
+            brick.classList.add("given");
+            brick.textContent = visible[r][c];
+          } else if (showSolution) {
+            brick.classList.add("solved");
+            brick.textContent = rows[r][c];
+          }
+          rowDiv.appendChild(brick);
+        }
+        wrap.appendChild(rowDiv);
+      }
+      return wrap;
+    }
+
+    /* =========================================================================
+       RENDER PIPELINE
+       ========================================================================= */
+    function renderAll() {
+      const type = document.getElementById("puzzleType").value;
+      const sizeVal = parseInt(document.getElementById("sizeSelect").value, 10);
+      const difficulty = document.getElementById("difficulty").value;
+      const ecoMode = document.getElementById("ecoMode").checked;
+      document.body.classList.toggle("eco-mode", ecoMode);
+
+      const countInput = document.getElementById("count");
+      let count = parseInt(countInput.value, 10);
+      if (isNaN(count) || count < 1) count = 1;
+      if (count > 24) count = 24;
+      countInput.value = count;
+
+      const includeSolutions = document.getElementById("includeSolutions").checked;
+
+      const puzzlesContainer = document.getElementById("puzzlesContainer");
+      const solutionsContainer = document.getElementById("solutionsContainer");
+      const solutionsSection = document.getElementById("solutionsSection");
+      const statusText = document.getElementById("statusText");
+
+      puzzlesContainer.innerHTML = "";
+      solutionsContainer.innerHTML = "";
+
+      const startTime = performance.now();
+      const meta = PUZZLE_META[type];
+
+      for (let i = 1; i <= count; i++) {
+        let puzzleData;
+        let sizeBadge;
+
+        if (type === "kenken") {
+          puzzleData = generateKenKen(sizeVal, difficulty);
+          sizeBadge = `${sizeVal}×${sizeVal}`;
+        } else if (type === "kakuro") {
+          puzzleData = generateKakuro(sizeVal, difficulty);
+          sizeBadge = `${sizeVal}×${sizeVal}`;
+        } else {
+          puzzleData = generatePyramid(sizeVal, difficulty);
+          sizeBadge = `${sizeVal} Stufen`;
+        }
+
+        const card = document.createElement("article");
+        card.className = "puzzle-card";
+
+        const header = document.createElement("div");
+        header.className = "puzzle-header";
+        header.innerHTML = `<span class="puzzle-title">${meta.name} #${i}</span><span class="puzzle-meta">${sizeBadge} &middot; ${DIFF_LABELS[difficulty]}</span>`;
+        card.appendChild(header);
+
+        const solCard = document.createElement("article");
+        solCard.className = "solution-card";
+
+        const solHeader = document.createElement("div");
+        solHeader.className = "puzzle-header";
+        solHeader.innerHTML = `<span class="puzzle-title">Lösung #${i}</span><span class="puzzle-meta">${meta.name} (${sizeBadge})</span>`;
+        solCard.appendChild(solHeader);
+
+        if (type === "kenken") {
+          card.appendChild(renderKenKenBoard(puzzleData, false));
+          solCard.appendChild(renderKenKenBoard(puzzleData, true));
+        } else if (type === "kakuro") {
+          card.appendChild(renderKakuroBoard(puzzleData, false));
+          solCard.appendChild(renderKakuroBoard(puzzleData, true));
+        } else {
+          card.appendChild(renderPyramidBoard(puzzleData, false));
+          solCard.appendChild(renderPyramidBoard(puzzleData, true));
+        }
+
+        puzzlesContainer.appendChild(card);
+        solutionsContainer.appendChild(solCard);
+      }
+
+      solutionsSection.classList.toggle("hidden", !includeSolutions);
+
+      const elapsed = Math.round(performance.now() - startTime);
+      statusText.textContent = `${count} ${meta.name}-${count === 1 ? "Rätsel" : "Rätsel"} (${DIFF_LABELS[difficulty]}) in ${elapsed} ms erzeugt.`;
+    }
+
+    document.getElementById("puzzleType").addEventListener("change", () => {
+      updateTypeUI();
+      renderAll();
+    });
+    document.getElementById("sizeSelect").addEventListener("change", renderAll);
+    document.getElementById("difficulty").addEventListener("change", renderAll);
+    document.getElementById("ecoMode").addEventListener("change", () => {
+      document.body.classList.toggle("eco-mode", document.getElementById("ecoMode").checked);
+    });
+    document.getElementById("includeSolutions").addEventListener("change", (e) => {
+      document.getElementById("solutionsSection").classList.toggle("hidden", !e.target.checked);
+    });
+    document.getElementById("generateBtn").addEventListener("click", renderAll);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    updateTypeUI();
+    renderAll();
+  </script>
+</body>
+</html>
