@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sudoku-Generator &amp; Druckvorlage</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --grid-thin: #9ca3af;
+      --grid-thick: #111827;
+      --given-bg: #f9fafb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1.5rem auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 140px;
+    }
+
+    .control-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    select,
+    input[type="number"] {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.55rem;
+      cursor: pointer;
+      font-size: 0.92rem;
+      user-select: none;
+    }
+
+    .checkbox-group input {
+      width: 1.1rem;
+      height: 1.1rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.65rem;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f3f4f6;
+    }
+
+    .status-bar {
+      max-width: 1080px;
+      margin: 0 auto 1rem auto;
+      padding: 0 0.25rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Sudoku Grid Cards */
+    .puzzles-grid {
+      max-width: 1080px;
+      margin: 0 auto 2.5rem auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .puzzle-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .puzzle-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    .puzzle-title {
+      font-weight: 700;
+    }
+
+    .puzzle-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    table.sudoku-board {
+      border-collapse: collapse;
+      border: 2.5px solid var(--grid-thick);
+      table-layout: fixed;
+      background: #fff;
+    }
+
+    table.sudoku-board td {
+      width: 38px;
+      height: 38px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 1.2rem;
+      font-weight: 600;
+      border: 1px solid var(--grid-thin);
+      padding: 0;
+      color: #111827;
+    }
+
+    /* 3x3 Block Borders */
+    table.sudoku-board td:nth-child(3),
+    table.sudoku-board td:nth-child(6) {
+      border-right: 2.5px solid var(--grid-thick);
+    }
+
+    table.sudoku-board tr:nth-child(3) td,
+    table.sudoku-board tr:nth-child(6) td {
+      border-bottom: 2.5px solid var(--grid-thick);
+    }
+
+    table.sudoku-board td.given {
+      background-color: var(--given-bg);
+    }
+
+    /* Solutions Section */
+    .solutions-section {
+      max-width: 1080px;
+      margin: 2rem auto 3rem auto;
+      padding-top: 1.5rem;
+      border-top: 2px dashed var(--border);
+    }
+
+    .solutions-section h2 {
+      font-size: 1.2rem;
+      margin: 0 0 1rem 0;
+    }
+
+    .solutions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+
+    .solution-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .solution-card .puzzle-header {
+      font-size: 0.82rem;
+      margin-bottom: 0.4rem;
+    }
+
+    table.sudoku-board.mini {
+      border-width: 2px;
+    }
+
+    table.sudoku-board.mini td {
+      width: 21px;
+      height: 21px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    table.sudoku-board.mini td:nth-child(3),
+    table.sudoku-board.mini td:nth-child(6) {
+      border-right-width: 2px;
+    }
+
+    table.sudoku-board.mini tr:nth-child(3) td,
+    table.sudoku-board.mini tr:nth-child(6) td {
+      border-bottom-width: 2px;
+    }
+
+    table.sudoku-board.mini td.solved-cell {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+    footer {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-links a {
+      color: var(--text-main);
+    }
+
+    /* Print Styling */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .app-header,
+      .controls-panel,
+      .footer-inner,
+      .footer-links,
+      footer,
+      .status-bar {
+        display: none !important;
+      }
+
+      .puzzles-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12mm 10mm;
+        margin: 0;
+        max-width: 100%;
+      }
+
+      .puzzle-card {
+        border: none;
+        box-shadow: none;
+        padding: 2mm;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .puzzle-header {
+        margin-bottom: 3mm;
+      }
+
+      table.sudoku-board td {
+        width: 9.2mm;
+        height: 9.2mm;
+        font-size: 13pt;
+        border-color: #666 !important;
+      }
+
+      table.sudoku-board {
+        border: 2pt solid #000 !important;
+      }
+
+      table.sudoku-board td:nth-child(3),
+      table.sudoku-board td:nth-child(6) {
+        border-right: 2pt solid #000 !important;
+      }
+
+      table.sudoku-board tr:nth-child(3) td,
+      table.sudoku-board tr:nth-child(6) td {
+        border-bottom: 2pt solid #000 !important;
+      }
+
+      table.sudoku-board td.given {
+        background-color: #f2f2f2 !important;
+      }
+
+      .solutions-section {
+        break-before: page;
+        page-break-before: always;
+        border-top: none;
+        margin-top: 0;
+        padding-top: 0;
+      }
+
+      .solutions-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8mm;
+      }
+
+      .solution-card {
+        border: 1px solid #ccc;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      table.sudoku-board.mini td {
+        width: 5.5mm;
+        height: 5.5mm;
+        font-size: 8pt;
+      }
+
+      table.sudoku-board.mini td.solved-cell {
+        color: #000 !important;
+        font-weight: 400;
+      }
+
+      table.sudoku-board.mini td.given {
+        font-weight: 700;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="container header-inner">
+      <a href="index.html" class="back-link">&larr; Übersicht</a>
+      <div>
+        <h1>Sudoku-Generator</h1>
+        <p class="subtitle">Eindeutig lösbare Sudokus erstellen und sauber auf DIN A4 ausdrucken</p>
+        <p class="subtitle">Für Luisa :-)</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 0 1rem;">
+    <section class="controls-panel" aria-label="Einstellungen">
+      <div class="control-group">
+        <label for="difficulty">Schwierigkeitsgrad</label>
+        <select id="difficulty">
+          <option value="easy">Leicht (ca. 45 Hinweise)</option>
+          <option value="medium" selected>Mittel (ca. 36 Hinweise)</option>
+          <option value="hard">Schwer (ca. 28 Hinweise)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="count">Anzahl Sudokus (1–24)</label>
+        <input type="number" id="count" min="1" max="24" value="4" />
+      </div>
+
+      <label class="checkbox-group" for="includeSolutions">
+        <input type="checkbox" id="includeSolutions" checked />
+        <span>Lösungsblatt anhängen</span>
+      </label>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="generateBtn">Neu generieren</button>
+        <button type="button" class="btn-secondary" id="printBtn">Drucken / Als PDF</button>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <span id="statusText">Bereit.</span>
+      <span>Tipp: Im Druckdialog „Hintergrundgrafiken“ aktivieren für leichte Schattierung.</span>
+    </div>
+
+    <section id="puzzlesContainer" class="puzzles-grid" aria-label="Generierte Sudokus"></section>
+
+    <section id="solutionsSection" class="solutions-section">
+      <h2>Lösungen</h2>
+      <div id="solutionsContainer" class="solutions-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>© André Thielen 2026 · Ein persönliches Projekt von André Thielen, entwickelt als ergänzende Arbeitshilfe für Patientinnen und Patienten der Sternbuschklinik im LVR-Verbund. Die Website ist kein offizielles Angebot des Landschaftsverbands Rheinland (LVR) und ersetzt keine Behandlung oder persönliche Beratung.</span>
+      <nav class="footer-links" aria-label="Rechtliche Informationen">
+        <a href="./impressum.html">Impressum</a>
+        <a href="./datenschutz.html">Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const DIFFICULTY_CONFIG = {
+      easy:   { label: "Leicht",  clues: 45 },
+      medium: { label: "Mittel",  clues: 36 },
+      hard:   { label: "Schwer",  clues: 28 }
+    };
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function isValid(board, row, col, num) {
+      for (let i = 0; i < 9; i++) {
+        if (board[row][i] === num) return false;
+        if (board[i][col] === num) return false;
+      }
+      const boxRow = Math.floor(row / 3) * 3;
+      const boxCol = Math.floor(col / 3) * 3;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          if (board[boxRow + r][boxCol + c] === num) return false;
+        }
+      }
+      return true;
+    }
+
+    function fillBoard(board) {
+      for (let row = 0; row < 9; row++) {
+        for (let col = 0; col < 9; col++) {
+          if (board[row][col] === 0) {
+            const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+            for (const num of nums) {
+              if (isValid(board, row, col, num)) {
+                board[row][col] = num;
+                if (fillBoard(board)) return true;
+                board[row][col] = 0;
+              }
+            }
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    // Counts solutions up to `limit` (stops early at 2 to verify uniqueness)
+    function countSolutions(board, limit = 2) {
+      let bestRow = -1;
+      let bestCol = -1;
+      let bestCandidates = null;
+
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (board[r][c] === 0) {
+            const candidates = [];
+            for (let n = 1; n <= 9; n++) {
+              if (isValid(board, r, c, n)) candidates.push(n);
+            }
+            if (candidates.length === 0) return 0;
+            if (!bestCandidates || candidates.length < bestCandidates.length) {
+              bestCandidates = candidates;
+              bestRow = r;
+              bestCol = c;
+              if (candidates.length === 1) break;
+            }
+          }
+        }
+        if (bestCandidates && bestCandidates.length === 1) break;
+      }
+
+      if (!bestCandidates) return 1;
+
+      let total = 0;
+      for (const num of bestCandidates) {
+        board[bestRow][bestCol] = num;
+        total += countSolutions(board, limit);
+        board[bestRow][bestCol] = 0;
+        if (total >= limit) return total;
+      }
+      return total;
+    }
+
+    function generateSudoku(targetClues) {
+      const solution = Array.from({ length: 9 }, () => Array(9).fill(0));
+      fillBoard(solution);
+
+      const puzzle = solution.map(row => [...row]);
+      const positions = [];
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          positions.push([r, c]);
+        }
+      }
+      shuffle(positions);
+
+      let cluesRemaining = 81;
+      for (const [r, c] of positions) {
+        if (cluesRemaining <= targetClues) break;
+        const backup = puzzle[r][c];
+        puzzle[r][c] = 0;
+
+        const copy = puzzle.map(row => [...row]);
+        if (countSolutions(copy, 2) !== 1) {
+          puzzle[r][c] = backup;
+        } else {
+          cluesRemaining--;
+        }
+      }
+
+      return { puzzle, solution, clues: cluesRemaining };
+    }
+
+    function createBoardTable(puzzle, solution = null, isMini = false) {
+      const table = document.createElement("table");
+      table.className = isMini ? "sudoku-board mini" : "sudoku-board";
+
+      for (let r = 0; r < 9; r++) {
+        const tr = document.createElement("tr");
+        for (let c = 0; c < 9; c++) {
+          const td = document.createElement("td");
+          const givenVal = puzzle[r][c];
+
+          if (givenVal !== 0) {
+            td.textContent = givenVal;
+            td.classList.add("given");
+          } else if (solution) {
+            td.textContent = solution[r][c];
+            td.classList.add("solved-cell");
+          }
+          tr.appendChild(td);
+        }
+        table.appendChild(tr);
+      }
+      return table;
+    }
+
+    function renderAll() {
+      const difficultyKey = document.getElementById("difficulty").value;
+      const countInput = document.getElementById("count");
+      let count = parseInt(countInput.value, 10);
+      if (isNaN(count) || count < 1) count = 1;
+      if (count > 24) count = 24;
+      countInput.value = count;
+
+      const includeSolutions = document.getElementById("includeSolutions").checked;
+      const config = DIFFICULTY_CONFIG[difficultyKey];
+
+      const puzzlesContainer = document.getElementById("puzzlesContainer");
+      const solutionsContainer = document.getElementById("solutionsContainer");
+      const solutionsSection = document.getElementById("solutionsSection");
+      const statusText = document.getElementById("statusText");
+
+      puzzlesContainer.innerHTML = "";
+      solutionsContainer.innerHTML = "";
+
+      const startTime = performance.now();
+
+      for (let i = 1; i <= count; i++) {
+        const { puzzle, solution } = generateSudoku(config.clues);
+
+        // Puzzle Card
+        const card = document.createElement("article");
+        card.className = "puzzle-card";
+
+        const header = document.createElement("div");
+        header.className = "puzzle-header";
+        header.innerHTML = `<span class="puzzle-title">Sudoku #${i}</span><span class="puzzle-meta">${config.label}</span>`;
+
+        card.appendChild(header);
+        card.appendChild(createBoardTable(puzzle, null, false));
+        puzzlesContainer.appendChild(card);
+
+        // Solution Card
+        const solCard = document.createElement("article");
+        solCard.className = "solution-card";
+
+        const solHeader = document.createElement("div");
+        solHeader.className = "puzzle-header";
+        solHeader.innerHTML = `<span class="puzzle-title">Lösung #${i}</span><span class="puzzle-meta">${config.label}</span>`;
+
+        solCard.appendChild(solHeader);
+        solCard.appendChild(createBoardTable(puzzle, solution, true));
+        solutionsContainer.appendChild(solCard);
+      }
+
+      solutionsSection.classList.toggle("hidden", !includeSolutions);
+
+      const elapsed = Math.round(performance.now() - startTime);
+      statusText.textContent = `${count} ${count === 1 ? "Sudoku" : "Sudokus"} (${config.label}) in ${elapsed} ms erzeugt.`;
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", renderAll);
+    document.getElementById("difficulty").addEventListener("change", renderAll);
+    document.getElementById("includeSolutions").addEventListener("change", (e) => {
+      document.getElementById("solutionsSection").classList.toggle("hidden", !e.target.checked);
+    });
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    // Initial generation on load
+    renderAll();
+  </script>
+</body>
+</html>
