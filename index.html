@@ -500,6 +500,35 @@
   </style>
 </head>
 <body>
+<script>
+    (function () {
+      const secretCode = "game";
+      let buffer = "";
+
+      window.addEventListener("keydown", (event) => {
+        // Ignorieren, wenn der Nutzer gerade in ein Textfeld oder eine Textarea tippt
+        const tag = event.target.tagName.toLowerCase();
+        if (tag === "input" || tag === "textarea" || event.target.isContentEditable) {
+          return;
+        }
+
+        // Nur einzelne Buchstaben/Zeichen berücksichtigen (keine Shift-, Alt- oder Enter-Tasten)
+        if (event.key.length === 1) {
+          buffer += event.key.toLowerCase();
+
+          // Buffer auf die Länge des Geheimcodes begrenzen
+          if (buffer.length > secretCode.length) {
+            buffer = buffer.slice(-secretCode.length);
+          }
+
+          if (buffer === secretCode) {
+            buffer = ""; // Zurücksetzen, damit es sauber neu auslösbar bleibt
+            window.location.href = "echoes_of_sector_7.html"; // Öffnet die andere Seite
+          }
+        }
+      });
+    })();
+  </script>
   <header>
     <div class="brand">
       <details class="download-menu" id="downloadMenu">
