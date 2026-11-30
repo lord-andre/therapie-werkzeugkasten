@@ -13,7 +13,6 @@
       --text-muted: #64748b;
       --border: #e2e8f0;
       --accent: #f59e0b;
-      --accent-hover: #0284c7;
       --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
     }
 
@@ -286,32 +285,11 @@
     </section>
 
     <div class="section-heading">
-      <h2>Passende Arbeitsmittel zu diesem Thema</h2>
-      <span>Direkt im Browser nutzbar · Lokal gespeichert</span>
+      <h2>Arbeitsmittel &amp; neue Werkzeuge zum Thema</h2>
+      <span id="itemCountLabel"></span>
     </div>
 
-    <section class="grid">
-      
-<!--        <article class="tool-card">
-          <div class="tool-top">
-            <div class="tool-header">
-              <div class="tool-icon" style="background: #10b981;">🌿</div>
-              <span class="tool-category">Körper beruhigen</span>
-            </div>
-            <h3 class="tool-title">Somatisches Regulationsrad</h3>
-            <p class="tool-desc">84 körperorientierte Übungen (Atmung, Erdung, Orientierung im Raum) zum Senken akuter Alarmreaktionen.</p>
-            <div class="tool-meta"><span class="tag">84 Körper-Übungen</span><span class="tag">Erdung</span><span class="tag">Vorher/Nachher</span></div>
-          </div>
-          <div class="tool-actions">
-            <span class="file-hint">interaktives_somatisches_rad.html</span>
-            <a class="open-link" href="./interaktives_somatisches_rad.html">Öffnen →</a>
-          </div>
-        </article> -->
-        
-
-
-        
-    </section>
+    <section class="grid" id="topicToolsGrid"></section>
   </main>
 
   <footer>
@@ -326,12 +304,76 @@
   </footer>
 
   <script>
+    // =========================================================================
+    // HIER EINFACH NEUE ARBEITSMITTEL / TOOLS EINTRAGEN ODER BEARBEITEN:
+    // {
+    //   title: 'Titel des Arbeitsmittels',
+    //   role: 'z. B. Körper beruhigen',
+    //   icon: '🧩',
+    //   color: '#f59e0b',
+    //   file: 'dateiname.html', // oder externe URL wie 'https://...'
+    //   description: 'Kurze Beschreibung, wofür das Arbeitsmittel hilfreich ist.',
+    //   tags: ['Schlagwort 1', 'Schlagwort 2']
+    // }
+    // =========================================================================
+    const ANGST_TOOLS = [
+      {
+        title: 'Platzhalter',
+        role: 'Platzhalter',
+        icon: '🎯',
+        color: '#3b82f6',
+        file: 'index.html',
+        description: 'Platzhaltertext.',
+        tags: ['Platzhalter']
+      },
+    ];
+
+    function renderTopicItems() {
+      const grid = document.getElementById('topicToolsGrid');
+      const countLabel = document.getElementById('itemCountLabel');
+      grid.innerHTML = '';
+
+      const itemsList = Array.isArray(ANGST_TOOLS) ? ANGST_TOOLS : [];
+      countLabel.textContent = itemsList.length + ' Einträge · Direkt im Browser nutzbar';
+
+      itemsList.forEach(function (item) {
+        const card = document.createElement('article');
+        card.className = 'tool-card';
+
+        const isExternal = /^https?:\/\//i.test(item.file || '');
+        const href = isExternal ? item.file : ('./' + encodeURI(item.file || ''));
+        const targetAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+        const tagsHtml = (item.tags || []).map(function (t) {
+          return '<span class="tag">' + t + '</span>';
+        }).join('');
+
+        card.innerHTML =
+          '<div class="tool-top">' +
+            '<div class="tool-header">' +
+              '<div class="tool-icon" style="background: ' + (item.color || '#f59e0b') + ';">' + (item.icon || '🧩') + '</div>' +
+              '<span class="tool-category">' + (item.role || '') + '</span>' +
+            '</div>' +
+            '<h3 class="tool-title">' + (item.title || '') + '</h3>' +
+            '<p class="tool-desc">' + (item.description || '') + '</p>' +
+            '<div class="tool-meta">' + tagsHtml + '</div>' +
+          '</div>' +
+          '<div class="tool-actions">' +
+            '<span class="file-hint" title="' + (item.file || '') + '">' + (item.file || '') + '</span>' +
+            '<a class="open-link" href="' + href + '"' + targetAttr + '>Öffnen →</a>' +
+          '</div>';
+
+        grid.appendChild(card);
+      });
+    }
+
     const themeToggle = document.getElementById('themeToggle');
-    themeToggle.addEventListener('click', () => {
+    themeToggle.addEventListener('click', function () {
       document.body.classList.toggle('dark-mode');
       const dark = document.body.classList.contains('dark-mode');
       themeToggle.textContent = dark ? '☀️' : '🌙';
     });
+
+    renderTopicItems();
   </script>
 </body>
 </html>
