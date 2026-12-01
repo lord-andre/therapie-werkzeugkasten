@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wort-, Buchstaben- &amp; Kombinationsrätsel</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --grid-thin: #9ca3af;
+      --grid-thick: #111827;
+      --sol-color: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .rules-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1.25rem;
+      margin: 1.25rem auto 0 auto;
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 1.5rem;
+      align-items: center;
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1rem auto 1.25rem auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 155px;
+    }
+
+    .control-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    select,
+    input[type="number"] {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.55rem;
+      cursor: pointer;
+      font-size: 0.92rem;
+      user-select: none;
+    }
+
+    .checkbox-group input {
+      width: 1.1rem;
+      height: 1.1rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.65rem;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f3f4f6;
+    }
+
+    .status-bar {
+      max-width: 1080px;
+      margin: 0 auto 1rem auto;
+      padding: 0 0.25rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Cards Grid */
+    .puzzles-grid {
+      max-width: 1080px;
+      margin: 0 auto 2.5rem auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .puzzle-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      overflow-x: auto;
+    }
+
+    .puzzle-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.9rem;
+      font-size: 0.95rem;
+      gap: 0.5rem;
+    }
+
+    .puzzle-title {
+      font-weight: 700;
+    }
+
+    .puzzle-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* ================= 1. SUCHSEL / WORTSUCHE ================= */
+    .wordsearch-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+      width: 100%;
+    }
+
+    table.ws-grid {
+      border-collapse: collapse;
+      border: 2px solid var(--grid-thick);
+      background: #fff;
+      user-select: none;
+    }
+
+    table.ws-grid td {
+      border: 1px solid #cbd5e1;
+      text-align: center;
+      vertical-align: middle;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text);
+      padding: 0;
+    }
+
+    table.ws-grid.size-9 td { width: 32px; height: 32px; font-size: 1rem; }
+    table.ws-grid.size-11 td { width: 28px; height: 28px; font-size: 0.92rem; }
+    table.ws-grid.size-13 td { width: 25px; height: 25px; font-size: 0.85rem; }
+
+    table.ws-grid td.ws-highlight {
+      background: #dbeafe;
+      color: #1e40af;
+      outline: 1.5px solid #2563eb;
+      outline-offset: -1.5px;
+    }
+
+    body.eco-mode table.ws-grid td.ws-highlight {
+      background: #ffffff !important;
+      color: #000000 !important;
+      outline: 1.8px solid #111827 !important;
+      outline-offset: -2px;
+      text-decoration: underline;
+    }
+
+    .ws-wordlist {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.35rem 0.7rem;
+      width: 100%;
+      padding-top: 0.25rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .ws-word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .ws-box {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border: 1.3px solid #4b5563;
+      border-radius: 2px;
+    }
+
+    /* ================= 2. ANAGRAMM-MIX / WORT-SCHÜTTELRÄTSEL ================= */
+    .anagram-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .anagram-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: #fafafa;
+    }
+
+    body.eco-mode .anagram-row {
+      background: #ffffff !important;
+      border-color: #9ca3af;
+    }
+
+    .anagram-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 130px;
+    }
+
+    .anagram-scrambled {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.14em;
+      color: var(--text);
+    }
+
+    .anagram-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .anagram-boxes {
+      display: flex;
+      gap: 3px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .letter-box {
+      width: 26px;
+      height: 28px;
+      border: 1.6px solid var(--grid-thick);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .letter-box.given {
+      background: #f3f4f6;
+    }
+
+    body.eco-mode .letter-box.given {
+      background: #ffffff !important;
+    }
+
+    .letter-box.solved {
+      color: var(--sol-color);
+    }
+
+    body.eco-mode .letter-box.solved {
+      color: #000000 !important;
+      font-style: italic;
+    }
+
+    /* ================= 3. MASTERMIND / ZIFFERN-CODEKNACKER ================= */
+    .mm-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .mm-clue-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .mm-digits {
+      display: flex;
+      gap: 5px;
+    }
+
+    .mm-digit {
+      width: 32px;
+      height: 34px;
+      border: 1.8px solid var(--grid-thick);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      background: #f9fafb;
+    }
+
+    body.eco-mode .mm-digit {
+      background: #ffffff !important;
+    }
+
+    .mm-feedback {
+      font-size: 0.82rem;
+      color: var(--text);
+      text-align: right;
+      line-height: 1.35;
+    }
+
+    .mm-answer-row {
+      margin-top: 0.35rem;
+      padding: 0.55rem 0.65rem;
+      border: 2px dashed var(--grid-thick);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .mm-answer-label {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .mm-digit.answer-box {
+      background: #ffffff;
+      border-width: 2px;
+    }
+
+    .mm-digit.solved {
+      color: var(--sol-color);
+    }
+
+    body.eco-mode .mm-digit.solved {
+      color: #000000 !important;
+      font-style: italic;
+    }
+
+    /* Solutions Section */
+    .solutions-section {
+      max-width: 1080px;
+      margin: 2rem auto 3rem auto;
+      padding-top: 1.5rem;
+      border-top: 2px dashed var(--border);
+    }
+
+    .solutions-section h2 {
+      font-size: 1.2rem;
+      margin: 0 0 1rem 0;
+    }
+
+    .solutions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .solution-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .solution-card .puzzle-header {
+      font-size: 0.88rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .solutions-grid table.ws-grid.size-9 td { width: 22px; height: 22px; font-size: 0.75rem; }
+    .solutions-grid table.ws-grid.size-11 td { width: 19px; height: 19px; font-size: 0.68rem; }
+    .solutions-grid table.ws-grid.size-13 td { width: 17px; height: 17px; font-size: 0.62rem; }
+
+    .sol-list {
+      width: 100%;
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: 0.88rem;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.25rem 0.75rem;
+    }
+
+    .sol-code {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.25em;
+      padding: 0.35rem 0.8rem;
+      border: 1.5px solid var(--grid-thick);
+      border-radius: 6px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Print Styling */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .app-header,
+      .controls-panel,
+      .status-bar {
+        display: none !important;
+      }
+
+      .rules-box {
+        margin: 0 0 6mm 0;
+        padding: 3mm 4mm;
+        font-size: 8.5pt;
+        border: 1px solid #999;
+        border-radius: 4px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .puzzles-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8mm 6mm;
+        margin: 0;
+        max-width: 100%;
+      }
+
+      .puzzle-card {
+        border: none;
+        box-shadow: none;
+        padding: 1mm;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        overflow: visible;
+      }
+
+      .puzzle-header {
+        margin-bottom: 2.5mm;
+      }
+
+      table.ws-grid.size-9 td { width: 7.5mm; height: 7.5mm; font-size: 9pt; }
+      table.ws-grid.size-11 td { width: 6.5mm; height: 6.5mm; font-size: 8.2pt; }
+      table.ws-grid.size-13 td { width: 5.8mm; height: 5.8mm; font-size: 7.5pt; }
+
+      .ws-wordlist {
+        font-size: 7.8pt;
+        gap: 1.5mm 3mm;
+      }
+
+      .anagram-row {
+        padding: 1.8mm 2.5mm;
+      }
+
+      .anagram-scrambled {
+        font-size: 9pt;
+      }
+
+      .letter-box {
+        width: 5.5mm;
+        height: 6.2mm;
+        font-size: 8.5pt;
+      }
+
+      .mm-clue-row {
+        padding: 1.6mm 2.5mm;
+      }
+
+      .mm-digit {
+        width: 6.8mm;
+        height: 7.2mm;
+        font-size: 9pt;
+      }
+
+      .mm-feedback {
+        font-size: 7.5pt;
+      }
+
+      .solutions-section {
+        break-before: page;
+        page-break-before: always;
+        border-top: none;
+        margin-top: 0;
+        padding-top: 0;
+      }
+
+      .solutions-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6mm;
+      }
+
+      .solution-card {
+        border: 1px solid #ccc;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="eco-mode">
+
+  <header class="app-header">
+    <div class="container header-inner">
+      <a href="index.html" class="back-link">&larr; Zurück zur Übersicht</a>
+      <div>
+        <h1>Wort-, Buchstaben- &amp; Kombinationsrätsel</h1>
+        <p class="subtitle">Suchsel (Wortsuche), Anagramm-Mix &amp; Ziffern-Codeknacker als DIN-A4-Druckvorlage erstellen</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 0 1rem;">
+    <div class="rules-box" id="rulesBox"></div>
+
+    <section class="controls-panel" aria-label="Einstellungen">
+      <div class="control-group" style="min-width: 245px;">
+        <label for="puzzleType">Rätsel-Art</label>
+        <select id="puzzleType">
+          <option value="wordsearch" selected>Suchsel (Wortsuche)</option>
+          <option value="anagram">Anagramm-Mix (Schüttelwörter)</option>
+          <option value="mastermind">Codeknacker (Logik-Schloss)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="sizeSelect" id="sizeLabel">Gittergröße</label>
+        <select id="sizeSelect"></select>
+      </div>
+
+      <div class="control-group">
+        <label for="difficulty">Schwierigkeitsgrad</label>
+        <select id="difficulty">
+          <option value="easy">Leicht</option>
+          <option value="medium" selected>Mittel</option>
+          <option value="hard">Schwer</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="count">Anzahl Rätsel (1–24)</label>
+        <input type="number" id="count" min="1" max="24" value="4" />
+      </div>
+
+      <label class="checkbox-group" for="ecoMode">
+        <input type="checkbox" id="ecoMode" checked />
+        <span>Toner-Sparmodus (weißer Hintergrund)</span>
+      </label>
+
+      <label class="checkbox-group" for="includeSolutions">
+        <input type="checkbox" id="includeSolutions" checked />
+        <span>Lösungsblatt anhängen</span>
+      </label>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="generateBtn">Neu generieren</button>
+        <button type="button" class="btn-secondary" id="printBtn">Drucken / Als PDF</button>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <span id="statusText">Bereit.</span>
+      <span>Format optimiert für DIN A4 Hochformat (2 Rätsel pro Reihe, inkl. gedruckter Spielregeln).</span>
+    </div>
+
+    <section id="puzzlesContainer" class="puzzles-grid" aria-label="Generierte Rätsel"></section>
+
+    <section id="solutionsSection" class="solutions-section">
+      <h2>Lösungen</h2>
+      <div id="solutionsContainer" class="solutions-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const PUZZLE_META = {
+      wordsearch: {
+        name: "Suchsel",
+        sizeLabel: "Gittergröße",
+        sizes: [
+          { value: "9", label: "9 × 9 (6 Wörter)" },
+          { value: "11", label: "11 × 11 (8 Wörter)", default: true },
+          { value: "13", label: "13 × 13 (10 Wörter)" }
+        ],
+        rules: [
+          "1. Finde alle unten aufgelisteten Wörter im Buchstabengitter und kreise sie ein.",
+          "2. Leicht: waagerecht & senkrecht. Mittel: zusätzlich diagonal. Schwer: auch rückwärts geschrieben.",
+          "3. Hake gefundene Wörter in der Wortliste ab."
+        ]
+      },
+      anagram: {
+        name: "Anagramm-Mix",
+        sizeLabel: "Wörter pro Block",
+        sizes: [
+          { value: "5", label: "5 Schüttelwörter" },
+          { value: "6", label: "6 Schüttelwörter", default: true },
+          { value: "8", label: "8 Schüttelwörter" }
+        ],
+        rules: [
+          "1. Bringe die durcheinandergewürfelten Buchstaben jedes Wortes wieder in die richtige Reihenfolge.",
+          "2. Jeder vorgegebene Buchstabe darf genau einmal verwendet werden (Ä, Ö, Ü bleiben als Einzelbuchstaben erhalten).",
+          "3. Nutze die Kategorie-Hinweise als Denkanstoß."
+        ]
+      },
+      mastermind: {
+        name: "Codeknacker",
+        sizeLabel: "Codelänge (Stellen)",
+        sizes: [
+          { value: "3", label: "3-stelliger Code" },
+          { value: "4", label: "4-stelliger Code", default: true },
+          { value: "5", label: "5-stelliger Code" }
+        ],
+        rules: [
+          "1. Ermittle den gesuchten Zahlencode (jede Ziffer kommt im Geheimcode höchstens einmal vor).",
+          "2. Vergleiche die Test-Kombinationen: 'Richtige Position' = Ziffer stimmt und steht am richtigen Platz.",
+          "3. 'Falsche Position' = Ziffer kommt im Code vor, steht aber an einer anderen Stelle."
+        ]
+      }
+    };
+
+    const DIFF_LABELS = { easy: "Leicht", medium: "Mittel", hard: "Schwer" };
+
+    /* =========================================================================
+       KURATIERTER DEUTSCHER WORTSCHATZ (UMLAUTE ALS EINZELZEICHEN Ä, Ö, Ü)
+       ========================================================================= */
+    const WORD_BANK = [
+      // Natur & Wetter (4-6)
+      { w: "WOLKE", cat: "Wetter" }, { w: "STURM", cat: "Wetter" }, { w: "NEBEL", cat: "Wetter" },
+      { w: "FROST", cat: "Wetter" }, { w: "SONNE", cat: "Wetter" }, { w: "REGEN", cat: "Wetter" },
+      { w: "BLITZ", cat: "Wetter" }, { w: "DONNER", cat: "Wetter" }, { w: "HAGEL", cat: "Wetter" },
+      { w: "WALD", cat: "Natur" }, { w: "BACH", cat: "Natur" }, { w: "BERG", cat: "Natur" },
+      { w: "INSEL", cat: "Natur" }, { w: "KÜSTE", cat: "Natur" }, { w: "WÜSTE", cat: "Natur" },
+      { w: "GIPFEL", cat: "Natur" }, { w: "TAL", cat: "Natur" }, { w: "FLUSS", cat: "Natur" },
+      // Tiere (4-7)
+      { w: "FUCHS", cat: "Tier" }, { w: "ADLER", cat: "Tier" }, { w: "DACHS", cat: "Tier" },
+      { w: "BIBER", cat: "Tier" }, { w: "OTTER", cat: "Tier" }, { w: "FALKE", cat: "Tier" },
+      { w: "HIRSCH", cat: "Tier" }, { w: "ELCH", cat: "Tier" }, { w: "LUCHS", cat: "Tier" },
+      { w: "IGEL", cat: "Tier" }, { w: "RABEN", cat: "Tier" }, { w: "STORCH", cat: "Tier" },
+      { w: "FORELLE", cat: "Tier" }, { w: "DELFIN", cat: "Tier" }, { w: "PINGUIN", cat: "Tier" },
+      // Alltag & Gegenstände (5-8)
+      { w: "KOMPASS", cat: "Technik" }, { w: "LATERNE", cat: "Gegenstand" }, { w: "ANKER", cat: "Seefahrt" },
+      { w: "SPIEGEL", cat: "Haushalt" }, { w: "FENSTER", cat: "Haus" }, { w: "BRÜCKE", cat: "Bauwerk" },
+      { w: "TURM", cat: "Bauwerk" }, { w: "SCHLOSS", cat: "Bauwerk" }, { w: "MÜHLE", cat: "Bauwerk" },
+      { w: "TASTATUR", cat: "Computer" }, { w: "MONITOR", cat: "Computer" }, { w: "FESTPLATTE", cat: "Computer" },
+      { w: "NETZWERK", cat: "Computer" }, { w: "SPEICHER", cat: "Computer" }, { w: "DRUCKER", cat: "Büro" },
+      { w: "BLEISTIFT", cat: "Büro" }, { w: "NOTIZBUCH", cat: "Büro" }, { w: "KALENDER", cat: "Alltag" },
+      // Essen & Küche (5-8)
+      { w: "BREZEL", cat: "Gebäck" }, { w: "KUCHEN", cat: "Gebäck" }, { w: "APFEL", cat: "Obst" },
+      { w: "KIRSCHE", cat: "Obst" }, { w: "ZITRONE", cat: "Obst" }, { w: "PFEFFER", cat: "Gewürz" },
+      { w: "VANILLE", cat: "Gewürz" }, { w: "ZIMT", cat: "Gewürz" }, { w: "HONIG", cat: "Lebensmittel" },
+      { w: "KÄSE", cat: "Lebensmittel" }, { w: "BUTTER", cat: "Lebensmittel" }, { w: "KARTOFFEL", cat: "Gemüse" },
+      // Wissenschaft, Raumfahrt & Hobby (5-9)
+      { w: "PLANET", cat: "Weltraum" }, { w: "RAKETE", cat: "Weltraum" }, { w: "KOMET", cat: "Weltraum" },
+      { w: "STERNE", cat: "Weltraum" }, { w: "GALAXIE", cat: "Weltraum" }, { w: "MAGNET", cat: "Physik" },
+      { w: "PRISMA", cat: "Optik" }, { w: "KRISTALL", cat: "Mineral" }, { w: "GRANIT", cat: "Gestein" },
+      { w: "KOMEDIE", cat: "Theater" }, { w: "MELODIE", cat: "Musik" }, { w: "GITARRE", cat: "Musik" },
+      { w: "TROMMEL", cat: "Musik" }, { w: "KLAVIER", cat: "Musik" }, { w: "FERNGLAS", cat: "Optik" },
+      { w: "UHRWERK", cat: "Mechanik" }, { w: "ZAHNRAD", cat: "Mechanik" }, { w: "WERKZEUG", cat: "Handwerk" },
+      { w: "SCHRAUBE", cat: "Handwerk" }, { w: "HAMMER", cat: "Handwerk" }, { w: "HOBEL", cat: "Handwerk" },
+      { w: "ABENTEUER", cat: "Reise" }, { w: "LANDKARTE", cat: "Reise" }, { w: "RUCKSACK", cat: "Reise" },
+      { w: "FERNWEH", cat: "Reise" }, { w: "HORIZONT", cat: "Natur" }, { w: "LEUCHTTURM", cat: "Küste" }
+    ];
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function updateTypeUI() {
+      const type = document.getElementById("puzzleType").value;
+      const meta = PUZZLE_META[type];
+
+      const rulesBox = document.getElementById("rulesBox");
+      rulesBox.innerHTML = `<strong>Spielregeln (${meta.name}):</strong> ` +
+        meta.rules.map(r => `<span>${r}</span>`).join("");
+
+      document.getElementById("sizeLabel").textContent = meta.sizeLabel;
+      const sizeSelect = document.getElementById("sizeSelect");
+      sizeSelect.innerHTML = "";
+      meta.sizes.forEach(opt => {
+        const el = document.createElement("option");
+        el.value = opt.value;
+        el.textContent = opt.label;
+        if (opt.default) el.selected = true;
+        sizeSelect.appendChild(el);
+      });
+    }
+
+    /* =========================================================================
+       1. SUCHSEL (WORTSUCHE) GENERATOR
+       ========================================================================= */
+    function generateWordSearch(size, difficulty) {
+      const targetWordCount = size === 9 ? 6 : (size === 11 ? 8 : 10);
+      const maxWordLen = size - 1;
+
+      const directionsEasy = [[0, 1], [1, 0]];
+      const directionsMedium = [[0, 1], [1, 0], [1, 1], [-1, 1]];
+      const directionsHard = [
+        [0, 1], [1, 0], [1, 1], [-1, 1],
+        [0, -1], [-1, 0], [-1, -1], [1, -1]
+      ];
+      const dirs = difficulty === "easy" ? directionsEasy :
+                   (difficulty === "medium" ? directionsMedium : directionsHard);
+
+      const candidates = shuffle(WORD_BANK.filter(item => item.w.length >= 4 && item.w.length <= maxWordLen));
+      const grid = Array.from({ length: size }, () => Array(size).fill(""));
+      const placed = [];
+
+      for (const item of candidates) {
+        if (placed.length >= targetWordCount) break;
+        const word = item.w;
+        // Avoid placing a word that is a substring of an already placed word or vice versa
+        if (placed.some(p => p.word.includes(word) || word.includes(p.word))) continue;
+
+        let success = false;
+        const dirOrder = shuffle(dirs);
+        const allStarts = shuffle(
+          Array.from({ length: size * size }, (_, idx) => [Math.floor(idx / size), idx % size])
+        );
+
+        for (const [dr, dc] of dirOrder) {
+          for (const [sr, sc] of allStarts) {
+            const er = sr + dr * (word.length - 1);
+            const ec = sc + dc * (word.length - 1);
+            if (er < 0 || er >= size || ec < 0 || ec >= size) continue;
+
+            let fits = true;
+            const coords = [];
+            for (let k = 0; k < word.length; k++) {
+              const r = sr + dr * k;
+              const c = sc + dc * k;
+              const existing = grid[r][c];
+              if (existing !== "" && existing !== word[k]) {
+                fits = false;
+                break;
+              }
+              coords.push([r, c]);
+            }
+
+            if (fits) {
+              coords.forEach(([r, c], k) => {
+                grid[r][c] = word[k];
+              });
+              placed.push({ word, coords });
+              success = true;
+              break;
+            }
+          }
+          if (success) break;
+        }
+      }
+
+      // Fill empty spaces with weighted German letters
+      const fillerAlphabet = "EEEEENNNIIIISSSRRRAAATTTDDDHHUUULLLCCGGMMOOBBWFKZPVÄÖÜ";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (grid[r][c] === "") {
+            grid[r][c] = fillerAlphabet[Math.floor(Math.random() * fillerAlphabet.length)];
+          }
+        }
+      }
+
+      placed.sort((a, b) => a.word.localeCompare(b.word, "de"));
+      return { type: "wordsearch", size, grid, placed };
+    }
+
+    function renderWordSearchBoard(data, showSolution) {
+      const { size, grid, placed } = data;
+      const highlightSet = new Set();
+      if (showSolution) {
+        placed.forEach(p => p.coords.forEach(([r, c]) => highlightSet.add(`${r},${c}`)));
+      }
+
+      const wrap = document.createElement("div");
+      wrap.className = "wordsearch-body";
+
+      const table = document.createElement("table");
+      table.className = `ws-grid size-${size}`;
+
+      for (let r = 0; r < size; r++) {
+        const tr = document.createElement("tr");
+        for (let c = 0; c < size; c++) {
+          const td = document.createElement("td");
+          td.textContent = grid[r][c];
+          if (highlightSet.has(`${r},${c}`)) {
+            td.classList.add("ws-highlight");
+          }
+          tr.appendChild(td);
+        }
+        table.appendChild(tr);
+      }
+      wrap.appendChild(table);
+
+      if (!showSolution) {
+        const list = document.createElement("div");
+        list.className = "ws-wordlist";
+        placed.forEach(p => {
+          const chip = document.createElement("span");
+          chip.className = "ws-word-chip";
+          chip.innerHTML = `<span class="ws-box"></span><span>${p.word}</span>`;
+          list.appendChild(chip);
+        });
+        wrap.appendChild(list);
+      }
+
+      return wrap;
+    }
+
+    /* =========================================================================
+       2. ANAGRAMM-MIX GENERATOR
+       ========================================================================= */
+    function scrambleWord(word) {
+      const letters = word.split("");
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const mixed = shuffle(letters).join("");
+        if (mixed !== word && mixed[0] !== word[0]) return mixed;
+      }
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const mixed = shuffle(letters).join("");
+        if (mixed !== word) return mixed;
+      }
+      return letters.reverse().join("");
+    }
+
+    function generateAnagramSet(wordCount, difficulty) {
+      const pool = shuffle(
+        WORD_BANK.filter(item => {
+          if (difficulty === "easy") return item.w.length >= 4 && item.w.length <= 6;
+          if (difficulty === "medium") return item.w.length >= 5 && item.w.length <= 8;
+          return item.w.length >= 6 && item.w.length <= 10;
+        })
+      ).slice(0, wordCount);
+
+      const items = pool.map(entry => {
+        const word = entry.w;
+        const scrambled = scrambleWord(word);
+        const givens = Array(word.length).fill("");
+        // Easy gives first letter as anchor; Medium/Hard leave all boxes empty
+        if (difficulty === "easy") {
+          givens[0] = word[0];
+        }
+        return {
+          word,
+          cat: entry.cat,
+          scrambled,
+          givens
+        };
+      });
+
+      return { type: "anagram", items };
+    }
+
+    function renderAnagramBoard(data, showSolution) {
+      if (showSolution) {
+        const ol = document.createElement("ol");
+        ol.className = "sol-list";
+        data.items.forEach(item => {
+          const li = document.createElement("li");
+          li.innerHTML = `<strong>${item.word}</strong> <span style="color:#6b7280;font-size:0.78rem;">(${item.scrambled})</span>`;
+          ol.appendChild(li);
+        });
+        return ol;
+      }
+
+      const list = document.createElement("div");
+      list.className = "anagram-list";
+
+      data.items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "anagram-row";
+
+        const left = document.createElement("div");
+        left.className = "anagram-left";
+        left.innerHTML = `<span class="anagram-scrambled">${idx + 1}. ${item.scrambled}</span>` +
+          `<span class="anagram-hint">Hinweis: ${item.cat} (${item.word.length} Buchstaben)</span>`;
+        row.appendChild(left);
+
+        const boxes = document.createElement("div");
+        boxes.className = "anagram-boxes";
+        for (let i = 0; i < item.word.length; i++) {
+          const box = document.createElement("div");
+          box.className = "letter-box";
+          if (item.givens[i]) {
+            box.classList.add("given");
+            box.textContent = item.givens[i];
+          }
+          boxes.appendChild(box);
+        }
+        row.appendChild(boxes);
+        list.appendChild(row);
+      });
+
+      return list;
+    }
+
+    /* =========================================================================
+       3. CODEKNACKER (MASTERMIND-LOGIKSCHLOSS) — GARANTIERT EINDEUTIG LÖSBAR
+       ========================================================================= */
+    function scoreMastermindGuess(secret, guess) {
+      let bulls = 0;
+      let cows = 0;
+      for (let i = 0; i < secret.length; i++) {
+        if (guess[i] === secret[i]) {
+          bulls++;
+        } else if (secret.includes(guess[i])) {
+          cows++;
+        }
+      }
+      return { bulls, cows };
+    }
+
+    function getAllPermutations(digits, len) {
+      const res = [];
+      function bt(curr) {
+        if (curr.length === len) {
+          res.push([...curr]);
+          return;
+        }
+        for (const d of digits) {
+          if (!curr.includes(d)) {
+            curr.push(d);
+            bt(curr);
+            curr.pop();
+          }
+        }
+      }
+      bt([]);
+      return res;
+    }
+
+    function generateMastermind(codeLen, difficulty) {
+      const digitRange = difficulty === "easy" ? [1, 2, 3, 4, 5, 6] :
+                         (difficulty === "medium" ? [1, 2, 3, 4, 5, 6, 7, 8] :
+                                                    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+
+      const allCodes = getAllPermutations(digitRange, codeLen);
+      const secret = allCodes[Math.floor(Math.random() * allCodes.length)];
+
+      let remaining = [...allCodes];
+      const clues = [];
+
+      // Greedy information-gain selection until only 1 unique secret remains
+      while (remaining.length > 1 && clues.length < 7) {
+        let bestGuess = null;
+        let bestScore = Infinity;
+
+        const samplePool = shuffle(allCodes).slice(0, 160);
+        for (const candidate of samplePool) {
+          if (candidate.join("") === secret.join("")) continue;
+          if (clues.some(c => c.guess.join("") === candidate.join(""))) continue;
+
+          const fb = scoreMastermindGuess(secret, candidate);
+          // Avoid completely empty clues on Easy to keep clues intuitive
+          if (difficulty === "easy" && fb.bulls === 0 && fb.cows === 0) continue;
+
+          const nextRemCount = remaining.filter(code => {
+            const testFb = scoreMastermindGuess(code, candidate);
+            return testFb.bulls === fb.bulls && testFb.cows === fb.cows;
+          }).length;
+
+          if (nextRemCount < bestScore && nextRemCount >= 1) {
+            bestScore = nextRemCount;
+            bestGuess = candidate;
+          }
+        }
+
+        if (!bestGuess) break;
+        const fb = scoreMastermindGuess(secret, bestGuess);
+        clues.push({ guess: bestGuess, bulls: fb.bulls, cows: fb.cows });
+        remaining = remaining.filter(code => {
+          const testFb = scoreMastermindGuess(code, bestGuess);
+          return testFb.bulls === fb.bulls && testFb.cows === fb.cows;
+        });
+      }
+
+      return { type: "mastermind", codeLen, digitRange, secret, clues };
+    }
+
+    function formatFeedbackText(bulls, cows) {
+      if (bulls === 0 && cows === 0) {
+        return "<strong>Keine</strong> dieser Ziffern ist im Code";
+      }
+      const parts = [];
+      if (bulls > 0) {
+        parts.push(`<strong>${bulls}×</strong> richtige Position`);
+      }
+      if (cows > 0) {
+        parts.push(`<strong>${cows}×</strong> falsche Position`);
+      }
+      return parts.join("<br>");
+    }
+
+    function renderMastermindBoard(data, showSolution) {
+      if (showSolution) {
+        const box = document.createElement("div");
+        box.className = "sol-code";
+        box.textContent = data.secret.join(" ");
+        return box;
+      }
+
+      const wrap = document.createElement("div");
+      wrap.className = "mm-wrap";
+
+      const rangeInfo = document.createElement("div");
+      rangeInfo.style.fontSize = "0.8rem";
+      rangeInfo.style.color = "#6b7280";
+      rangeInfo.style.marginBottom = "0.15rem";
+      rangeInfo.textContent = `Erlaubte Ziffern: ${data.digitRange[0]} bis ${data.digitRange[data.digitRange.length - 1]} (keine doppelten Ziffern)`;
+      wrap.appendChild(rangeInfo);
+
+      data.clues.forEach(clue => {
+        const row = document.createElement("div");
+        row.className = "mm-clue-row";
+
+        const digitsDiv = document.createElement("div");
+        digitsDiv.className = "mm-digits";
+        clue.guess.forEach(d => {
+          const dEl = document.createElement("div");
+          dEl.className = "mm-digit";
+          dEl.textContent = d;
+          digitsDiv.appendChild(dEl);
+        });
+        row.appendChild(digitsDiv);
+
+        const fbDiv = document.createElement("div");
+        fbDiv.className = "mm-feedback";
+        fbDiv.innerHTML = formatFeedbackText(clue.bulls, clue.cows);
+        row.appendChild(fbDiv);
+
+        wrap.appendChild(row);
+      });
+
+      const ansRow = document.createElement("div");
+      ansRow.className = "mm-answer-row";
+      ansRow.innerHTML = `<span class="mm-answer-label">Gesuchter Code:</span>`;
+
+      const ansDigits = document.createElement("div");
+      ansDigits.className = "mm-digits";
+      for (let i = 0; i < data.codeLen; i++) {
+        const box = document.createElement("div");
+        box.className = "mm-digit answer-box";
+        ansDigits.appendChild(box);
+      }
+      ansRow.appendChild(ansDigits);
+      wrap.appendChild(ansRow);
+
+      return wrap;
+    }
+
+    /* =========================================================================
+       RENDER PIPELINE
+       ========================================================================= */
+    function renderAll() {
+      const type = document.getElementById("puzzleType").value;
+      const sizeVal = parseInt(document.getElementById("sizeSelect").value, 10);
+      const difficulty = document.getElementById("difficulty").value;
+      const ecoMode = document.getElementById("ecoMode").checked;
+      document.body.classList.toggle("eco-mode", ecoMode);
+
+      const countInput = document.getElementById("count");
+      let count = parseInt(countInput.value, 10);
+      if (isNaN(count) || count < 1) count = 1;
+      if (count > 24) count = 24;
+      countInput.value = count;
+
+      const includeSolutions = document.getElementById("includeSolutions").checked;
+
+      const puzzlesContainer = document.getElementById("puzzlesContainer");
+      const solutionsContainer = document.getElementById("solutionsContainer");
+      const solutionsSection = document.getElementById("solutionsSection");
+      const statusText = document.getElementById("statusText");
+
+      puzzlesContainer.innerHTML = "";
+      solutionsContainer.innerHTML = "";
+
+      const startTime = performance.now();
+      const meta = PUZZLE_META[type];
+
+      for (let i = 1; i <= count; i++) {
+        let puzzleData;
+        let sizeBadge;
+
+        if (type === "wordsearch") {
+          puzzleData = generateWordSearch(sizeVal, difficulty);
+          sizeBadge = `${sizeVal}×${sizeVal}`;
+        } else if (type === "anagram") {
+          puzzleData = generateAnagramSet(sizeVal, difficulty);
+          sizeBadge = `${sizeVal} Wörter`;
+        } else {
+          puzzleData = generateMastermind(sizeVal, difficulty);
+          sizeBadge = `${sizeVal}-stellig`;
+        }
+
+        const card = document.createElement("article");
+        card.className = "puzzle-card";
+
+        const header = document.createElement("div");
+        header.className = "puzzle-header";
+        header.innerHTML = `<span class="puzzle-title">${meta.name} #${i}</span><span class="puzzle-meta">${sizeBadge} &middot; ${DIFF_LABELS[difficulty]}</span>`;
+        card.appendChild(header);
+
+        const solCard = document.createElement("article");
+        solCard.className = "solution-card";
+
+        const solHeader = document.createElement("div");
+        solHeader.className = "puzzle-header";
+        solHeader.innerHTML = `<span class="puzzle-title">Lösung #${i}</span><span class="puzzle-meta">${meta.name} (${sizeBadge})</span>`;
+        solCard.appendChild(solHeader);
+
+        if (type === "wordsearch") {
+          card.appendChild(renderWordSearchBoard(puzzleData, false));
+          solCard.appendChild(renderWordSearchBoard(puzzleData, true));
+        } else if (type === "anagram") {
+          card.appendChild(renderAnagramBoard(puzzleData, false));
+          solCard.appendChild(renderAnagramBoard(puzzleData, true));
+        } else {
+          card.appendChild(renderMastermindBoard(puzzleData, false));
+          solCard.appendChild(renderMastermindBoard(puzzleData, true));
+        }
+
+        puzzlesContainer.appendChild(card);
+        solutionsContainer.appendChild(solCard);
+      }
+
+      solutionsSection.classList.toggle("hidden", !includeSolutions);
+
+      const elapsed = Math.round(performance.now() - startTime);
+      statusText.textContent = `${count} ${meta.name}-Rätsel (${DIFF_LABELS[difficulty]}) in ${elapsed} ms erzeugt.`;
+    }
+
+    document.getElementById("puzzleType").addEventListener("change", () => {
+      updateTypeUI();
+      renderAll();
+    });
+    document.getElementById("sizeSelect").addEventListener("change", renderAll);
+    document.getElementById("difficulty").addEventListener("change", renderAll);
+    document.getElementById("ecoMode").addEventListener("change", () => {
+      document.body.classList.toggle("eco-mode", document.getElementById("ecoMode").checked);
+    });
+    document.getElementById("includeSolutions").addEventListener("change", (e) => {
+      document.getElementById("solutionsSection").classList.toggle("hidden", !e.target.checked);
+    });
+    document.getElementById("generateBtn").addEventListener("click", renderAll);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    updateTypeUI();
+    renderAll();
+  </script>
+</body>
+</html>
