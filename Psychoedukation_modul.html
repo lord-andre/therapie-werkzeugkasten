@@ -188,6 +188,51 @@
       font-size: 1.05rem;
     }
 
+    .spiral-layout {
+      display: grid;
+      grid-template-columns: minmax(240px, 340px) 1fr;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    @media (max-width: 700px) {
+      .spiral-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .spiral-svg {
+      width: 100%;
+      max-width: 340px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .spiral-node-circle {
+      fill: var(--surface);
+      stroke: var(--accent);
+      stroke-width: 3;
+      cursor: pointer;
+      transition: transform 0.15s ease, fill 0.15s ease;
+    }
+
+    .spiral-node-circle.is-active {
+      fill: var(--accent);
+    }
+
+    .spiral-node-text {
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .spiral-node-text.is-active {
+      fill: var(--accent);
+      font-weight: 700;
+    }
+
     .btn-row {
       display: flex;
       flex-wrap: wrap;
@@ -238,13 +283,6 @@
 
     .checklist li {
       margin: 0.35rem 0;
-    }
-
-    .summary-box {
-      margin-top: 0.75rem;
-      padding: 0.75rem;
-      border-radius: 8px;
-      background: var(--accent-soft);
     }
 
     .module-footer-nav {
@@ -579,16 +617,16 @@
 
     const SPIRAL_DATA = {
       de: [
-        { label: "1. Erschöpfung", down: "Antrieb sinkt, selbst kleine Alltagsaufgaben fühlen sich schwer an.", up: "Anspruch senken: nur eine 5-Minuten-Mini-Aufgabe wählen." },
-        { label: "2. Rückzug", down: "Kontakte und Hobbys werden abgesagt, positive Reize fehlen.", up: "Kleine Dosis Kontakt: eine kurze Nachricht statt langem Treffen." },
-        { label: "3. Grübeln", down: "Gedanken kreisen um Probleme und Vergangenes ohne Lösung.", up: "Kurz aufstehen, Raum wechseln oder eine konkrete Sinnesaufgabe tun." },
-        { label: "4. Selbstkritik", down: "Innere Vorwürfe ('Ich schaffe nichts') kosten zusätzliche Kraft.", up: "Sachlich einordnen: 'Das ist ein Symptom der Erschöpfung, kein Versagen.'" }
+        { short: "1. Erschöpfung", x: 170, y: 40, tx: 170, ty: 22, anchor: "middle", down: "Antrieb sinkt, selbst kleine Alltagsaufgaben fühlen sich schwer an.", up: "Anspruch senken: nur eine 5-Minuten-Mini-Aufgabe wählen." },
+        { short: "2. Rückzug", x: 286, y: 144, tx: 298, ty: 148, anchor: "start", down: "Kontakte und Hobbys werden abgesagt, positive Reize fehlen.", up: "Kleine Dosis Kontakt: eine kurze Nachricht statt langem Treffen." },
+        { short: "3. Grübeln", x: 176, y: 246, tx: 176, ty: 270, anchor: "middle", down: "Gedanken kreisen um Probleme und Vergangenes ohne Lösung.", up: "Kurz aufstehen, Raum wechseln oder eine konkrete Sinnesaufgabe tun." },
+        { short: "4. Selbstkritik", x: 82, y: 156, tx: 70, ty: 160, anchor: "end", down: "Innere Vorwürfe ('Ich schaffe nichts') kosten zusätzliche Kraft.", up: "Sachlich einordnen: 'Das ist ein Symptom der Erschöpfung, kein Versagen.'" }
       ],
       en: [
-        { label: "1. Exhaustion", down: "Drive drops and even routine tasks feel heavy.", up: "Lower the bar: pick a single 5-minute mini-task." },
-        { label: "2. Withdrawal", down: "Plans and hobbies get canceled, cutting off rewarding input.", up: "Light connection: send a brief message instead of a long outing." },
-        { label: "3. Rumination", down: "Thoughts loop over problems without moving toward a solution.", up: "Change posture or room, or anchor attention in one simple task." },
-        { label: "4. Self-Criticism", down: "Harsh self-blame ('I can't do anything') drains extra energy.", up: "Reframe plainly: 'This is a symptom of low capacity, not a character flaw.'" }
+        { short: "1. Exhaustion", x: 170, y: 40, tx: 170, ty: 22, anchor: "middle", down: "Drive drops and even routine tasks feel heavy.", up: "Lower the bar: pick a single 5-minute mini-task." },
+        { short: "2. Withdrawal", x: 286, y: 144, tx: 298, ty: 148, anchor: "start", down: "Plans and hobbies get canceled, cutting off rewarding input.", up: "Light connection: send a brief message instead of a long outing." },
+        { short: "3. Rumination", x: 176, y: 246, tx: 176, ty: 270, anchor: "middle", down: "Thoughts loop over problems without moving toward a solution.", up: "Change posture or room, or anchor attention in one simple task." },
+        { short: "4. Self-Criticism", x: 82, y: 156, tx: 70, ty: 160, anchor: "end", down: "Harsh self-blame ('I can't do anything') drains extra energy.", up: "Reframe plainly: 'This is a symptom of low capacity, not a character flaw.'" }
       ]
     };
 
@@ -719,7 +757,7 @@
                 <span>${d.reflection}</span>
               </div>
             </div>
-            ${renderWidget(m.widget, m.id)}
+            ${renderWidget(m.widget)}
             <div class="module-footer-nav">
               <button type="button" data-go-id="${idx > 0 ? PSYCHOEDU_MODULES[idx - 1].id : ""}" ${idx === 0 ? "disabled" : ""}>${u.prev}</button>
               <button type="button" data-go-id="${idx < PSYCHOEDU_MODULES.length - 1 ? PSYCHOEDU_MODULES[idx + 1].id : ""}" ${idx === PSYCHOEDU_MODULES.length - 1 ? "disabled" : ""}>${u.next}</button>
@@ -747,14 +785,44 @@
       if (type === "spiral") {
         const steps = SPIRAL_DATA[lang];
         const cur = steps[spiralStep] || steps[0];
+        const nodesSvg = steps.map((s, i) => {
+          const activeClass = i === spiralStep ? "is-active" : "";
+          return `
+            <circle cx="${s.x}" cy="${s.y}" r="7" class="spiral-node-circle ${activeClass}" data-spiral-idx="${i}" />
+            <text x="${s.tx}" y="${s.ty}" text-anchor="${s.anchor}" class="spiral-node-text ${activeClass}" data-spiral-idx="${i}">${s.short}</text>
+          `;
+        }).join("");
+
         return `
           <div class="tool-box">
-            <h3>${lang === "de" ? "Interaktive Depressionsspirale" : "Interactive Depression Spiral"}</h3>
+            <h3>${lang === "de" ? "Depressionsspirale: Stufen & Gegenzug" : "Depression Spiral: Stages & Counter-Steps"}</h3>
             <div class="btn-row">
-              ${steps.map((s, i) => `<button type="button" data-spiral-idx="${i}" class="${i === spiralStep ? "active" : ""}">${s.label}</button>`).join("")}
+              ${steps.map((s, i) => `<button type="button" data-spiral-idx="${i}" class="${i === spiralStep ? "active" : ""}">${s.short}</button>`).join("")}
             </div>
-            <p><strong>${lang === "de" ? "Abwärtssog:" : "Downward pull:"}</strong> ${cur.down}</p>
-            <p><strong>${lang === "de" ? "Kleiner Gegenzug:" : "Small counter-step:"}</strong> ${cur.up}</p>
+            <div class="spiral-layout">
+              <svg viewBox="0 0 360 286" class="spiral-svg" role="img" aria-label="${lang === "de" ? "Depressionsspirale" : "Depression spiral"}">
+                <path
+                  d="M 170 40
+                     C 242 40, 286 88, 286 144
+                     C 286 204, 234 246, 176 246
+                     C 122 246, 82 208, 82 156
+                     C 82 114, 118 84, 160 84
+                     C 196 84, 220 108, 220 140
+                     C 220 166, 198 184, 172 184"
+                  fill="none"
+                  stroke="#1d5d7a"
+                  stroke-width="3.5"
+                  stroke-linecap="round"
+                />
+                <polygon points="172,193 164,179 180,179" fill="#1d5d7a" />
+                ${nodesSvg}
+              </svg>
+              <div>
+                <p><strong>${cur.short}</strong></p>
+                <p><strong>${lang === "de" ? "Abwärtssog:" : "Downward pull:"}</strong> ${cur.down}</p>
+                <p><strong>${lang === "de" ? "Kleiner Gegenzug:" : "Small counter-step:"}</strong> ${cur.up}</p>
+              </div>
+            </div>
           </div>
         `;
       }
@@ -951,8 +1019,11 @@
     }
 
     function bindWidgetEvents() {
-      document.querySelectorAll("[data-spiral-idx]").forEach(b => {
-        b.addEventListener("click", () => { spiralStep = Number(b.dataset.spiralIdx); renderAll(); });
+      document.querySelectorAll("[data-spiral-idx]").forEach(el => {
+        el.addEventListener("click", () => {
+          spiralStep = Number(el.dataset.spiralIdx);
+          renderAll();
+        });
       });
 
       document.querySelectorAll("[data-tri-key]").forEach(b => {
