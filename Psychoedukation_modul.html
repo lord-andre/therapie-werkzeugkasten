@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Psychoedukation – Werkzeugkasten</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #eef2f6;
+      --text: #18222f;
+      --muted: #526071;
+      --border: #d5dde6;
+      --accent: #1d5d7a;
+      --accent-soft: #e3f0f6;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      background: var(--accent-soft);
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--surface-alt);
+    }
+
+    button.active, button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    .disclaimer {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .module-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .nav-btn {
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .view-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .module-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      display: none;
+    }
+
+    .module-card.visible {
+      display: block;
+    }
+
+    .module-header h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1.35rem;
+    }
+
+    .subtitle {
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+
+    .key-points {
+      padding-left: 1.2rem;
+      margin: 0.5rem 0 1rem;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 0.85rem;
+    }
+
+    .info-box strong {
+      display: block;
+      margin-bottom: 0.25rem;
+      color: var(--accent);
+    }
+
+    .tool-box {
+      margin-top: 1.15rem;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fbfcfd;
+    }
+
+    .tool-box h3 {
+      margin: 0 0 0.65rem;
+      font-size: 1.05rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.75rem;
+    }
+
+    label {
+      display: block;
+      margin-top: 0.6rem;
+      font-weight: 500;
+      font-size: 0.92rem;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      margin-top: 0.25rem;
+      padding: 0.5rem 0.65rem;
+      font: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin-top: 0.25rem;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+    }
+
+    .add-row input {
+      margin-top: 0;
+    }
+
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0.5rem 0;
+    }
+
+    .checklist li {
+      margin: 0.35rem 0;
+    }
+
+    .summary-box {
+      margin-top: 0.75rem;
+      padding: 0.75rem;
+      border-radius: 8px;
+      background: var(--accent-soft);
+    }
+
+    .module-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1.25rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media print {
+      .topbar, .module-nav, .view-bar, .module-footer-nav, button, .add-row {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+      .module-card {
+        display: block !important;
+        break-inside: avoid;
+        border: 1px solid #bbb;
+        margin-bottom: 1rem;
+      }
+      textarea, input[type="text"], select {
+        border: 1px solid #888;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="index.html" id="back-link">← Werkzeugkasten</a>
+      <h1 class="page-title" id="page-title">Psychoedukation – Depression</h1>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="lang-toggle">EN</button>
+      <button type="button" id="print-btn">Drucken / PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="disclaimer" id="disclaimer-box"></div>
+
+    <div class="view-bar">
+      <div id="view-label">Ansicht:</div>
+      <div class="btn-row" style="margin-bottom:0;">
+        <button type="button" id="mode-single" class="active">Einzelmodul</button>
+        <button type="button" id="mode-all">Alle 8 Module</button>
+      </div>
+    </div>
+
+    <nav class="module-nav" id="module-nav" aria-label="Module"></nav>
+    <div id="modules-container"></div>
+  </main>
+
+  <script>
+    const UI_STRINGS = {
+      de: {
+        back: "← Werkzeugkasten",
+        title: "Psychoedukation – Depression",
+        print: "Drucken / PDF",
+        viewLabel: "Ansicht:",
+        singleMode: "Einzelmodul",
+        allMode: "Alle 8 Module",
+        disclaimer: "Hinweis: Psychoedukation hilft beim Verstehen, Einordnen und Selbstmanagement im Alltag. Sie ersetzt keine ärztliche oder psychotherapeutische Diagnostik und Behandlung.",
+        keyPointsLabel: "Kernpunkte",
+        practiceLabel: "Praxis-Impuls",
+        reflectionLabel: "Reflexionsfrage",
+        prev: "← Vorheriges Modul",
+        next: "Nächstes Modul →"
+      },
+      en: {
+        back: "← Toolbox",
+        title: "Psychoeducation – Depression",
+        print: "Print / PDF",
+        viewLabel: "View:",
+        singleMode: "Single Module",
+        allMode: "All 8 Modules",
+        disclaimer: "Note: Psychoeducation supports understanding, orientation, and everyday self-management. It does not replace medical or psychotherapeutic diagnosis and care.",
+        keyPointsLabel: "Key Points",
+        practiceLabel: "Practice Prompt",
+        reflectionLabel: "Reflection Question",
+        prev: "← Previous Module",
+        next: "Next Module →"
+      }
+    };
+
+    const PSYCHOEDU_MODULES = [
+      {
+        id: 1,
+        widget: "spiral",
+        de: {
+          navTitle: "1. Depressionsspirale",
+          title: "1. Depressionsspirale",
+          subtitle: "Wie Rückzug, Grübeln und Erschöpfung sich gegenseitig verstärken",
+          summary: "Eine depressive Episode entsteht meist nicht durch einen einzelnen Faktor allein, sondern durch sich verstärkende Kreisläufe im Alltag. Weniger Energie führt zu weniger Aktivität, weniger positiven Reizen und mehr Selbstkritik.",
+          keyPoints: [
+            "Weniger Aktivität verringert Erfolgserlebnisse und soziale Kontakte.",
+            "Mehr Rückzug gibt Grübeln mehr Raum und senkt den Antrieb weiter.",
+            "Schon ein kleiner Gegenzug an einer Stelle kann die Spirale bremsen."
+          ],
+          practiceTip: "Wähle an einem schweren Tag eine einzige Mini-Aufgabe unter 10 Minuten (z. B. 5 Minuten frische Luft oder ein Glas Wasser).",
+          reflection: "Welche Stufe der Spirale zieht dich aktuell am stärksten nach unten – Erschöpfung, Rückzug, Grübeln oder Selbstkritik?"
+        },
+        en: {
+          navTitle: "1. Depression Spiral",
+          title: "1. Depression Spiral",
+          subtitle: "How withdrawal, rumination, and exhaustion reinforce each other",
+          summary: "Depressive episodes often build through reinforcing everyday loops: lower energy leads to fewer activities, fewer rewarding moments, and harsher self-criticism.",
+          keyPoints: [
+            "Fewer activities reduce mastery and social connection.",
+            "More withdrawal creates room for rumination and lowers drive further.",
+            "Even a small counter-step at one link can slow the spiral."
+          ],
+          practiceTip: "On a heavy day, choose one tiny task under 10 minutes (e.g., 5 minutes of fresh air or a glass of water).",
+          reflection: "Which part of the spiral pulls you down most right now – exhaustion, withdrawal, rumination, or self-criticism?"
+        }
+      },
+      {
+        id: 2,
+        widget: "triangle",
+        de: {
+          navTitle: "2. Symptome & Dreieck",
+          title: "2. Depressionen, Symptome und das Fühlen–Denken–Handeln-Dreieck",
+          subtitle: "Woran eine Depression erkennbar ist und wie Gedanken, Gefühle und Verhalten zusammenhängen",
+          summary: "Eine Depression ist mehr als vorübergehende Traurigkeit. Sie beeinflusst Stimmung, Antrieb, Denken und körperliche Funktionen oft über mindestens zwei Wochen hinweg deutlich.",
+          keyPoints: [
+            "Stimmung & Antrieb: Gedrückte Stimmung, Interessen-/Freudverlust, rasche Erschöpfung.",
+            "Denken & Körper: Grübeln, Konzentrationsprobleme, Schlaf- oder Appetitveränderungen.",
+            "Dreieck-Prinzip: Gefühle, Gedanken und Handeln beeinflussen sich gegenseitig."
+          ],
+          practiceTip: "Notiere zu einer Alltagssituation kurz Gedanke, Gefühl und Handlung – so wird sichtbar, wo ein kleiner Hebel ansetzen kann.",
+          reflection: "Über welchen Eckpunkt – Denken, Handeln oder Fühlen – fällt dir heute ein erster kleiner Schritt am ehesten?"
+        },
+        en: {
+          navTitle: "2. Symptoms & Triangle",
+          title: "2. Depression, Symptoms, and the Feeling–Thinking–Acting Triangle",
+          subtitle: "Recognizing depression and how thoughts, feelings, and actions interact",
+          summary: "Depression is more than a bad day or passing sadness. It affects mood, drive, thinking, and bodily rhythms, often noticeably for at least two weeks.",
+          keyPoints: [
+            "Mood & drive: Low mood, loss of interest or pleasure, quick exhaustion.",
+            "Thinking & body: Rumination, concentration trouble, sleep or appetite shifts.",
+            "Triangle principle: Feelings, thoughts, and actions continuously shape one another."
+          ],
+          practiceTip: "Jot down a thought, feeling, and action for one everyday moment to spot a manageable entry point.",
+          reflection: "Which corner – thinking, acting, or feeling – feels easiest to approach with a small step today?"
+        }
+      },
+      {
+        id: 3,
+        widget: "vulnerability",
+        de: {
+          navTitle: "3. Ursachen & Vulnerabilität",
+          title: "3. Ursachen und Vulnerabilität",
+          subtitle: "Das Zusammenspiel aus persönlicher Empfindlichkeit, Belastungen und Schutzfaktoren",
+          summary: "Depressionen haben meist mehrere Ursachen. Das Vulnerabilitäts-Stress-Modell beschreibt, wie eine bestehende Empfindlichkeit (Vulnerabilität) zusammen mit aktuellen Belastungen das Gleichgewicht kippen lässt.",
+          keyPoints: [
+            "Vulnerabilität: Veranlagung, frühere Episoden, Prägungen oder hohe Leistungsansprüche.",
+            "Belastungen: Akute Ereignisse, Konflikte oder anhaltender Alltagsstress.",
+            "Schutzfaktoren: Schlaf, Tagesstruktur, soziale Unterstützung und Entlastung wirken als Puffer."
+          ],
+          practiceTip: "Trenne zwischen Vergangenem (nicht änderbar) und heutigen Stellschrauben (Stressoren senken, Schutzfaktoren stärken).",
+          reflection: "Welche Belastung lässt sich aktuell reduzieren, und welcher Schutzfaktor braucht gerade mehr Pflege?"
+        },
+        en: {
+          navTitle: "3. Causes & Vulnerability",
+          title: "3. Causes and Vulnerability",
+          subtitle: "How sensitivity, stressors, and protective factors interact",
+          summary: "Depression rarely has a single cause. The vulnerability-stress model explains how underlying sensitivity combined with current stressors can tip the balance.",
+          keyPoints: [
+            "Vulnerability: Predisposition, past episodes, life history, or high perfectionism.",
+            "Stressors: Acute events, interpersonal strain, or ongoing chronic pressure.",
+            "Protective factors: Sleep, routine, social support, and relief act as buffers."
+          ],
+          practiceTip: "Separate what cannot be undone from today's levers: lower stressors and strengthen protective buffers.",
+          reflection: "Which stressor can be eased right now, and which protective factor needs attention?"
+        }
+      },
+      {
+        id: 4,
+        widget: "synapse",
+        de: {
+          navTitle: "4. Synapsen & Medikamente",
+          title: "4. Behandlung: Synapsenmodell und Schwerpunkt Medikamente",
+          subtitle: "Wie Signalübertragung funktioniert und worauf es bei Antidepressiva ankommt",
+          summary: "Das Synapsenmodell veranschaulicht, wie Botenstoffe Signale zwischen Nervenzellen übertragen und wie Medikamente dort ansetzen – ohne die Wirkung auf eine simple Kurzschluss-Reaktion zu verkürzen.",
+          keyPoints: [
+            "Synaptischer Spalt: Botenstoffe übertragen Signale; Wiederaufnahme-Hemmer (z. B. SSRI) verlängern die Verfügbarkeit.",
+            "Zeitfaktor: Spürbare Stimmungs-/Antriebswirkung braucht oft Wochen; Begleiteffekte können früher auftreten.",
+            "Ärztliche Begleitung: Dosierung, Verträglichkeit und Änderungen immer ärztlich abstimmen."
+          ],
+          practiceTip: "Halte Fragen zu Wirkung, Nebenwirkungen oder Einnahmezeitpunkt schriftlich für das nächste Arztgespräch fest.",
+          reflection: "Welche offenen Fragen zu Medikamenten oder Behandlung möchte ich mit meiner Ärztin oder meinem Arzt klären?"
+        },
+        en: {
+          navTitle: "4. Synapses & Medication",
+          title: "4. Treatment: Synapse Model and Medication Focus",
+          subtitle: "How signaling works and key practical points for antidepressants",
+          summary: "The synapse model illustrates how messengers transmit signals between neurons and where medication acts – without reducing treatment to a simple instant fix.",
+          keyPoints: [
+            "Synaptic gap: Messengers carry signals; reuptake inhibitors (e.g., SSRIs) keep them active longer.",
+            "Timeframe: Mood and drive shifts often take weeks; early side effects can appear sooner.",
+            "Medical guidance: Coordinate dosing, tolerability, and any changes with a physician."
+          ],
+          practiceTip: "Write down questions about effects, side effects, or timing before your next medical appointment.",
+          reflection: "What questions about medication or treatment should I bring to my doctor?"
+        }
+      },
+      {
+        id: 5,
+        widget: null,
+        de: {
+          navTitle: "5. Psychotherapie",
+          title: "5. Behandlung: Schwerpunkt Psychotherapie",
+          subtitle: "Muster verstehen, neue Handlungsspielräume aufbauen und belastende Erfahrungen bearbeiten",
+          summary: "Psychotherapie unterstützt dabei, depressive Denk- und Verhaltensmuster zu erkennen, emotionale Belastungen zu verarbeiten und im Alltag schrittweise wirksamere Wege zu entwickeln.",
+          keyPoints: [
+            "Kognitive Verhaltenstherapie (KVT): Fokus auf Gedanken, Bewertung und schrittweisen Verhaltensaufbau.",
+            "Tiefenpsychologische / psychodynamische Ansätze: Blick auf innere Konflikte, Prägungen und Beziehungsmuster.",
+            "Wirksamer Prozess: Kleine Schritte zwischen den Terminen und eine tragfähige therapeutische Beziehung."
+          ],
+          practiceTip: "Notiere vor jedem Termin kurz: Was war seitdem wichtig, was fiel schwer, und worauf soll heute der Fokus liegen?",
+          reflection: "Welches Thema oder Muster möchte ich in meiner Therapie oder Beratung als Nächstes genauer anschauen?"
+        },
+        en: {
+          navTitle: "5. Psychotherapy",
+          title: "5. Treatment: Psychotherapy Focus",
+          subtitle: "Understanding patterns, expanding options, and working through strain",
+          summary: "Psychotherapy helps identify depressive thought and behavior patterns, process emotional strain, and build more effective everyday strategies step by step.",
+          keyPoints: [
+            "Cognitive Behavioral Therapy (CBT): Focuses on appraisals, thoughts, and gradual behavioral activation.",
+            "Psychodynamic approaches: Explores inner conflicts, formative experiences, and relationship patterns.",
+            "Active process: Small steps between sessions and a trusted working alliance matter most."
+          ],
+          practiceTip: "Before a session, jot down what stood out, what felt hard, and what you want to focus on today.",
+          reflection: "Which pattern or topic feels most relevant to explore next?"
+        }
+      },
+      {
+        id: 6,
+        widget: "activities",
+        de: {
+          navTitle: "6. Angenehme Aktivitäten",
+          title: "6. Umgang mit Depression: Angenehme Aktivitäten steigern",
+          subtitle: "Warum Handeln oft vor der Motivation kommt und wie kleine Schritte gelingen",
+          summary: "Bei gedrücktem Antrieb lohnt es sich oft nicht, auf plötzliche Motivation zu warten. Kleine, realistische Aktivitäten – sowohl entlastende als auch kleine 'Geschafft'-Momente – helfen dem Antrieb zurück.",
+          keyPoints: [
+            "Klein anfangen: Realistische Mini-Schritte verhindern Überforderung und Frust.",
+            "Vielfalt im Blick behalten: Ruhe/Wohlfühlen und kleine Erfolgserlebnisse ergänzen sich.",
+            "Vorrat anlegen: Ideen für Tage mit wenig Energie bereithalten, bevor das Tief voll zuschlägt."
+          ],
+          practiceTip: "Suche dir heute aus dem Energie-Filter eine Sache aus, die zu deinem aktuellen Zustand passt.",
+          reflection: "Welche kleine Aktivität tut mir gut, ohne mich heute zu überfordern?"
+        },
+        en: {
+          navTitle: "6. Pleasant Activities",
+          title: "6. Coping: Increasing Pleasant Activities",
+          subtitle: "Why action often precedes motivation and how small steps work",
+          summary: "When drive is low, waiting for a sudden burst of motivation often stalls progress. Small, realistic activities – both soothing and modest 'done' moments – help rebuild momentum.",
+          keyPoints: [
+            "Start small: Realistic mini-steps prevent overwhelm and frustration.",
+            "Keep balance: Soothing moments and small accomplishments complement each other.",
+            "Prepare ahead: Keep low-energy ideas ready instead of brainstorming at rock bottom."
+          ],
+          practiceTip: "Pick one item from the energy filter below that matches your current capacity.",
+          reflection: "What small activity feels supportive without overwhelming me today?"
+        }
+      },
+      {
+        id: 7,
+        widget: "module7",
+        de: {
+          navTitle: "7. Gedanken, Angehörige, Krisenplan",
+          title: "7. Gedanken korrigieren, Angehörige & Krisenplan",
+          subtitle: "Drei praktische Werkzeuge: Realitätscheck, Kommunikation im Umfeld und Notfallplan",
+          summary: "In belastenden Phasen helfen drei konkrete Stützen: automatische Gedanken sachlich prüfen, Erwartungen mit Angehörigen klären und einen Krisenplan für schwierige Tage bereithalten.",
+          keyPoints: [
+            "Gedanken prüfen: Automatische Bewertungen sind oft verzerrt – Gegenbelege und Zwischentöne suchen.",
+            "Angehörige einbinden: Klare Wünsche äußern und auch auf Grenzen/Entlastung im Umfeld achten.",
+            "Krisenplan nutzen: Frühwarnzeichen, eigene Erste Hilfe und Kontakte rechtzeitig festhalten."
+          ],
+          practiceTip: "Fülle den Krisenplan möglichst an einem Tag aus, an dem du relativ klar denken kannst, und drucke ihn aus.",
+          reflection: "Was brauche ich in einer Krise am dringendsten – und wer kann mich dabei konkret unterstützen?"
+        },
+        en: {
+          navTitle: "7. Thoughts, Family, Crisis Plan",
+          title: "7. Thought Check, Relatives & Crisis Plan",
+          subtitle: "Three practical tools: reality check, communication around you, and crisis plan",
+          summary: "During difficult stretches, three practical supports help: checking automatic thoughts fairly, clarifying needs with loved ones, and keeping a crisis plan ready.",
+          keyPoints: [
+            "Check thoughts: Automatic appraisals are often skewed – look for counter-evidence and nuance.",
+            "Support & boundaries: State clear needs and respect healthy limits for everyone involved.",
+            "Use a crisis plan: Record early warning signs, first-aid steps, and contacts in advance."
+          ],
+          practiceTip: "Fill out the crisis plan on a steadier day if possible and print a copy.",
+          reflection: "What do I need most during a crisis, and who can help with specific steps?"
+        }
+      },
+      {
+        id: 8,
+        widget: "future",
+        de: {
+          navTitle: "8. Regeln & Zukunft",
+          title: "8. Zusammenfassung, goldene Regeln und Zukunftsplanung",
+          subtitle: "Persönliche Leitsätze bündeln und vorausschauend für die Zukunft sichern",
+          summary: "Zum Abschluss geht es darum, eigene Leitsätze ('goldene Regeln') zu verdichten und festzuhalten, was hilft, wenn die Belastung steigt oder eine neue Phase beginnt.",
+          keyPoints: [
+            "Goldene Regeln: Kurz, persönlich und realistisch – als Kompass für stressige Wochen.",
+            "Rückfallprophylaxe: Frühsignale ernst nehmen und Schutzfaktoren nicht sofort schleifen lassen.",
+            "Eigene Stärke würdigen: Festhalten, welche Schritte und Hilfen sich bewährt haben."
+          ],
+          practiceTip: "Formuliere deine persönlichen goldenen Regeln und deinen nächsten Schritt für die kommenden Wochen.",
+          reflection: "Welche drei Leitsätze möchte ich mir für anspruchsvolle Zeiten unbedingt merken?"
+        },
+        en: {
+          navTitle: "8. Rules & Future",
+          title: "8. Summary, Golden Rules, and Future Planning",
+          subtitle: "Consolidating personal principles and planning ahead",
+          summary: "Wrapping up means distilling your own 'golden rules' and capturing what works when pressure rises or a tough phase approaches.",
+          keyPoints: [
+            "Golden rules: Short, personal, and realistic – a compass for demanding weeks.",
+            "Relapse prevention: Notice early cues early and keep protective routines steady.",
+            "Acknowledge progress: Record which steps and supports proved helpful."
+          ],
+          practiceTip: "Write down your golden rules and your next concrete step for the weeks ahead.",
+          reflection: "Which three guiding principles do I want to remember during demanding times?"
+        }
+      }
+    ];
+
+    const SPIRAL_DATA = {
+      de: [
+        { label: "1. Erschöpfung", down: "Antrieb sinkt, selbst kleine Alltagsaufgaben fühlen sich schwer an.", up: "Anspruch senken: nur eine 5-Minuten-Mini-Aufgabe wählen." },
+        { label: "2. Rückzug", down: "Kontakte und Hobbys werden abgesagt, positive Reize fehlen.", up: "Kleine Dosis Kontakt: eine kurze Nachricht statt langem Treffen." },
+        { label: "3. Grübeln", down: "Gedanken kreisen um Probleme und Vergangenes ohne Lösung.", up: "Kurz aufstehen, Raum wechseln oder eine konkrete Sinnesaufgabe tun." },
+        { label: "4. Selbstkritik", down: "Innere Vorwürfe ('Ich schaffe nichts') kosten zusätzliche Kraft.", up: "Sachlich einordnen: 'Das ist ein Symptom der Erschöpfung, kein Versagen.'" }
+      ],
+      en: [
+        { label: "1. Exhaustion", down: "Drive drops and even routine tasks feel heavy.", up: "Lower the bar: pick a single 5-minute mini-task." },
+        { label: "2. Withdrawal", down: "Plans and hobbies get canceled, cutting off rewarding input.", up: "Light connection: send a brief message instead of a long outing." },
+        { label: "3. Rumination", down: "Thoughts loop over problems without moving toward a solution.", up: "Change posture or room, or anchor attention in one simple task." },
+        { label: "4. Self-Criticism", down: "Harsh self-blame ('I can't do anything') drains extra energy.", up: "Reframe plainly: 'This is a symptom of low capacity, not a character flaw.'" }
+      ]
+    };
+
+    const TRIANGLE_DATA = {
+      de: {
+        denken: { title: "Ansatzpunkt Denken", body: "Automatische Gedanken prüfen: Stimmt das zu 100 %, oder gibt es ein faireres Bild?" },
+        handeln: { title: "Ansatzpunkt Handeln", body: "Kleiner Schritt ohne Warten auf Motivation: z. B. Tageslicht, Wasser, kurze Bewegung." },
+        fuehlen: { title: "Ansatzpunkt Fühlen", body: "Gefühle benennen ('Da ist gerade Schwere') statt sie zu verurteilen oder wegzudrücken." }
+      },
+      en: {
+        denken: { title: "Entry Point: Thinking", body: "Test automatic thoughts: is that 100% true, or is there a fairer view?" },
+        handeln: { title: "Entry Point: Acting", body: "Take a small step without waiting for motivation: daylight, water, brief movement." },
+        fuehlen: { title: "Entry Point: Feeling", body: "Name the feeling ('Heaviness is here right now') instead of judging or fighting it." }
+      }
+    };
+
+    const ACTIVITIES_DEFAULT = {
+      de: {
+        low: ["5 Minuten ans offene Fenster", "Ein Glas Wasser oder Tee trinken", "Ein ruhiges Lied hören", "Gesicht waschen oder kurz duschen"],
+        mid: ["15 Minuten spazieren gehen", "Kurz an eine vertraute Person schreiben", "Einen kleinen Bereich aufräumen", "Etwas Warmes zubereiten"],
+        high: ["30 Minuten Bewegung / Sport", "Verabredung oder längeres Gespräch", "Ein Hobby aktiv aufgreifen", "Zeit in der Natur verbringen"]
+      },
+      en: {
+        low: ["5 minutes by an open window", "Drink a glass of water or tea", "Listen to one calming song", "Wash face or take a short shower"],
+        mid: ["15-minute walk outside", "Send a brief check-in to someone trusted", "Tidy one small spot", "Make a warm meal or snack"],
+        high: ["30 minutes of movement or exercise", "Meet up or have a longer call", "Spend focused time on a hobby", "Spend time outdoors"]
+      }
+    };
+
+    const RELATIVES_DATA = {
+      de: {
+        affected: [
+          "Klar benennen, was gerade entlastet (z. B. einfach nebeneinander sitzen statt langer Gespräche).",
+          "Erklären, dass Rückzug oft Erschöpfung ist – kein fehlendes Interesse.",
+          "Um konkrete kleine Hilfen bitten (z. B. Einkauf, Begleitung)."
+        ],
+        supporter: [
+          "Zuhören und Dasein statt schneller Ratschläge ('Reiß dich zusammen' hilft selten).",
+          "Kleine Angebote wiederholen, ohne Druck bei Absagen zu machen.",
+          "Auf eigene Grenzen und Erholung achten."
+        ]
+      },
+      en: {
+        affected: [
+          "State clearly what helps right now (e.g., quiet company rather than long talks).",
+          "Clarify that withdrawal often reflects exhaustion rather than lack of care.",
+          "Ask for specific, manageable support (e.g., errands or accompaniment)."
+        ],
+        supporter: [
+          "Listen and stay present rather than offering quick fixes ('pull yourself together' rarely helps).",
+          "Keep offering small options without pressure when plans fall through.",
+          "Protect your own boundaries and recovery."
+        ]
+      }
+    };
+
+    let lang = "de";
+    let viewMode = "single";
+    let activeModuleId = 1;
+    let spiralStep = 0;
+    let triangleKey = "denken";
+    let energyLevel = "low";
+    let relativesRole = "affected";
+    let mod7Subtab = "thought";
+    const customActivities = { de: { low: [], mid: [], high: [] }, en: { low: [], mid: [], high: [] } };
+
+    function renderAll() {
+      document.documentElement.lang = lang;
+      const u = UI_STRINGS[lang];
+      document.getElementById("back-link").textContent = u.back;
+      document.getElementById("page-title").textContent = u.title;
+      document.getElementById("lang-toggle").textContent = lang === "de" ? "EN" : "DE";
+      document.getElementById("print-btn").textContent = u.print;
+      document.getElementById("view-label").textContent = u.viewLabel;
+      document.getElementById("mode-single").textContent = u.singleMode;
+      document.getElementById("mode-all").textContent = u.allMode;
+      document.getElementById("mode-single").classList.toggle("active", viewMode === "single");
+      document.getElementById("mode-all").classList.toggle("active", viewMode === "all");
+      document.getElementById("disclaimer-box").textContent = u.disclaimer;
+
+      renderNav();
+      renderModules();
+      loadPersistedForms();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("module-nav");
+      nav.innerHTML = PSYCHOEDU_MODULES.map(m => {
+        const d = m[lang];
+        const isActive = viewMode === "single" && m.id === activeModuleId;
+        return `<button type="button" class="nav-btn ${isActive ? "active" : ""}" data-nav-id="${m.id}">${d.navTitle}</button>`;
+      }).join("");
+
+      nav.querySelectorAll("[data-nav-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeModuleId = Number(btn.dataset.navId);
+          viewMode = "single";
+          renderAll();
+        });
+      });
+    }
+
+    function renderModules() {
+      const container = document.getElementById("modules-container");
+      const u = UI_STRINGS[lang];
+
+      container.innerHTML = PSYCHOEDU_MODULES.map((m, idx) => {
+        const d = m[lang];
+        const visible = viewMode === "all" || m.id === activeModuleId;
+        return `
+          <section class="module-card ${visible ? "visible" : ""}" id="module-${m.id}">
+            <div class="module-header">
+              <h2>${d.title}</h2>
+              <p class="subtitle">${d.subtitle}</p>
+            </div>
+            <p>${d.summary}</p>
+            <strong>${u.keyPointsLabel}</strong>
+            <ul class="key-points">
+              ${d.keyPoints.map(pt => `<li>${pt}</li>`).join("")}
+            </ul>
+            <div class="info-grid">
+              <div class="info-box">
+                <strong>${u.practiceLabel}</strong>
+                <span>${d.practiceTip}</span>
+              </div>
+              <div class="info-box">
+                <strong>${u.reflectionLabel}</strong>
+                <span>${d.reflection}</span>
+              </div>
+            </div>
+            ${renderWidget(m.widget, m.id)}
+            <div class="module-footer-nav">
+              <button type="button" data-go-id="${idx > 0 ? PSYCHOEDU_MODULES[idx - 1].id : ""}" ${idx === 0 ? "disabled" : ""}>${u.prev}</button>
+              <button type="button" data-go-id="${idx < PSYCHOEDU_MODULES.length - 1 ? PSYCHOEDU_MODULES[idx + 1].id : ""}" ${idx === PSYCHOEDU_MODULES.length - 1 ? "disabled" : ""}>${u.next}</button>
+            </div>
+          </section>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-go-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!btn.dataset.goId) return;
+          activeModuleId = Number(btn.dataset.goId);
+          viewMode = "single";
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      bindWidgetEvents();
+    }
+
+    function renderWidget(type) {
+      if (!type) return "";
+
+      if (type === "spiral") {
+        const steps = SPIRAL_DATA[lang];
+        const cur = steps[spiralStep] || steps[0];
+        return `
+          <div class="tool-box">
+            <h3>${lang === "de" ? "Interaktive Depressionsspirale" : "Interactive Depression Spiral"}</h3>
+            <div class="btn-row">
+              ${steps.map((s, i) => `<button type="button" data-spiral-idx="${i}" class="${i === spiralStep ? "active" : ""}">${s.label}</button>`).join("")}
+            </div>
+            <p><strong>${lang === "de" ? "Abwärtssog:" : "Downward pull:"}</strong> ${cur.down}</p>
+            <p><strong>${lang === "de" ? "Kleiner Gegenzug:" : "Small counter-step:"}</strong> ${cur.up}</p>
+          </div>
+        `;
+      }
+
+      if (type === "triangle") {
+        const map = TRIANGLE_DATA[lang];
+        const cur = map[triangleKey] || map.denken;
+        const labels = lang === "de"
+          ? [["denken", "Denken"], ["handeln", "Handeln"], ["fuehlen", "Fühlen"]]
+          : [["denken", "Thinking"], ["handeln", "Acting"], ["fuehlen", "Feeling"]];
+        return `
+          <div class="tool-box">
+            <h3>${lang === "de" ? "Dreieck: Ansatzpunkt wählen" : "Triangle: Choose an Entry Point"}</h3>
+            <div class="btn-row">
+              ${labels.map(([k, lbl]) => `<button type="button" data-tri-key="${k}" class="${k === triangleKey ? "active" : ""}">${lbl}</button>`).join("")}
+            </div>
+            <p><strong>${cur.title}:</strong> ${cur.body}</p>
+          </div>
+        `;
+      }
+
+      if (type === "vulnerability") {
+        return `
+          <div class="tool-box">
+            <h3>${lang === "de" ? "Vulnerabilitäts- & Belastungs-Check" : "Vulnerability & Load Check"}</h3>
+            <label>${lang === "de" ? "Empfindlichkeit / Vorbelastung" : "Sensitivity / vulnerability"} (<span id="v-num">5</span>/10)
+              <input type="range" id="v-slider" min="1" max="10" value="5" />
+            </label>
+            <label>${lang === "de" ? "Aktuelle Belastung / Stress" : "Current stress / load"} (<span id="s-num">5</span>/10)
+              <input type="range" id="s-slider" min="1" max="10" value="5" />
+            </label>
+            <label>${lang === "de" ? "Schutzfaktoren & Entlastung" : "Protective factors & relief"} (<span id="p-num">5</span>/10)
+              <input type="range" id="p-slider" min="0" max="10" value="5" />
+            </label>
+            <p id="vuln-result" style="margin-top:0.75rem;"></p>
+          </div>
+        `;
+      }
+
+      if (type === "synapse") {
+        return `
+          <div class="tool-box">
+            <h3>${lang === "de" ? "Synapsenmodell (vereinfacht)" : "Synapse Model (Simplified)"}</h3>
+            <button type="button" id="syn-toggle" class="primary">${lang === "de" ? "Wiederaufnahme-Hemmung umschalten" : "Toggle reuptake inhibition"}</button>
+            <p id="syn-text" style="margin-top:0.75rem;"></p>
+          </div>
+        `;
+      }
+
+      if (type === "activities") {
+        const levels = lang === "de"
+          ? [["low", "Wenig Energie"], ["mid", "Mittlere Energie"], ["high", "Mehr Luft"]]
+          : [["low", "Low Energy"], ["mid", "Moderate Energy"], ["high", "More Capacity"]];
+        const items = [...ACTIVITIES_DEFAULT[lang][energyLevel], ...customActivities[lang][energyLevel]];
+        return `
+          <div class="tool-box">
+            <h3>${lang === "de" ? "Aktivitäten nach Energielevel" : "Activities by Energy Level"}</h3>
+            <div class="btn-row">
+              ${levels.map(([k, lbl]) => `<button type="button" data-eng="${k}" class="${k === energyLevel ? "active" : ""}">${lbl}</button>`).join("")}
+            </div>
+            <ul class="checklist">
+              ${items.map(it => `<li><label style="display:inline;font-weight:400;"><input type="checkbox" /> ${it}</label></li>`).join("")}
+            </ul>
+            <div class="add-row">
+              <input type="text" id="new-act-input" placeholder="${lang === "de" ? "Eigene Idee ergänzen..." : "Add your own idea..."}" />
+              <button type="button" id="add-act-btn">${lang === "de" ? "Hinzufügen" : "Add"}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (type === "module7") {
+        const tabs = lang === "de"
+          ? [["thought", "Gedanken-Check"], ["relatives", "Angehörige"], ["crisis", "Krisenplan"]]
+          : [["thought", "Thought Check"], ["relatives", "Relatives"], ["crisis", "Crisis Plan"]];
+
+        let subHtml = "";
+        if (mod7Subtab === "thought") {
+          subHtml = `
+            <label>${lang === "de" ? "1. Automatischer Gedanke" : "1. Automatic thought"}
+              <textarea id="tc-auto" rows="2"></textarea>
+            </label>
+            <label>${lang === "de" ? "2. Gegenbelege & Zwischentöne" : "2. Counter-evidence & nuance"}
+              <textarea id="tc-balance" rows="2"></textarea>
+            </label>
+            <label>${lang === "de" ? "3. Realistischere Formulierung" : "3. More balanced statement"}
+              <textarea id="tc-reframe" rows="2"></textarea>
+            </label>
+          `;
+        } else if (mod7Subtab === "relatives") {
+          const roleTabs = lang === "de"
+            ? [["affected", "Für Betroffene"], ["supporter", "Für Angehörige"]]
+            : [["affected", "For Individuals Affected"], ["supporter", "For Relatives"]];
+          const list = RELATIVES_DATA[lang][relativesRole];
+          subHtml = `
+            <div class="btn-row">
+              ${roleTabs.map(([k, lbl]) => `<button type="button" data-rel-role="${k}" class="${k === relativesRole ? "active" : ""}">${lbl}</button>`).join("")}
+            </div>
+            <ul>${list.map(t => `<li>${t}</li>`).join("")}</ul>
+          `;
+        } else {
+          subHtml = `
+            <label>${lang === "de" ? "Frühwarnzeichen" : "Early warning signs"}
+              <textarea id="cp-signs" rows="2" data-persist="cp-signs"></textarea>
+            </label>
+            <label>${lang === "de" ? "Eigene Erste-Hilfe-Schritte" : "Personal first-aid steps"}
+              <textarea id="cp-help" rows="2" data-persist="cp-help"></textarea>
+            </label>
+            <label>${lang === "de" ? "Vertrauenspersonen & Notfallkontakte" : "Trusted contacts & emergency numbers"}
+              <textarea id="cp-contacts" rows="2" data-persist="cp-contacts"></textarea>
+            </label>
+            <div class="btn-row" style="margin-top:0.75rem;">
+              <button type="button" id="save-crisis" class="primary">${lang === "de" ? "Lokal speichern" : "Save locally"}</button>
+              <button type="button" id="clear-crisis">${lang === "de" ? "Eingaben löschen" : "Clear entries"}</button>
+            </div>
+            <small id="crisis-status"></small>
+          `;
+        }
+
+        return `
+          <div class="tool-box">
+            <div class="btn-row">
+              ${tabs.map(([k, lbl]) => `<button type="button" data-m7-tab="${k}" class="${k === mod7Subtab ? "active" : ""}">${lbl}</button>`).join("")}
+            </div>
+            ${subHtml}
+          </div>
+        `;
+      }
+
+      if (type === "future") {
+        return `
+          <div class="tool-box">
+            <h3>${lang === "de" ? "Meine goldenen Regeln & Zukunftsplanung" : "My Golden Rules & Future Plan"}</h3>
+            <label>${lang === "de" ? "Meine goldenen Regeln (Leitsätze)" : "My golden rules (guiding principles)"}
+              <textarea rows="3" data-persist="future-rules"></textarea>
+            </label>
+            <label>${lang === "de" ? "Nächster Schritt für die kommenden Wochen" : "Next step for the coming weeks"}
+              <textarea rows="2" data-persist="future-step"></textarea>
+            </label>
+            <div class="btn-row" style="margin-top:0.75rem;">
+              <button type="button" id="save-future" class="primary">${lang === "de" ? "Lokal speichern" : "Save locally"}</button>
+            </div>
+            <small id="future-status"></small>
+          </div>
+        `;
+      }
+
+      return "";
+    }
+
+    function updateVulnerabilityText() {
+      const vEl = document.getElementById("v-slider");
+      const sEl = document.getElementById("s-slider");
+      const pEl = document.getElementById("p-slider");
+      const out = document.getElementById("vuln-result");
+      if (!vEl || !sEl || !pEl || !out) return;
+
+      const v = Number(vEl.value);
+      const s = Number(sEl.value);
+      const p = Number(pEl.value);
+      document.getElementById("v-num").textContent = v;
+      document.getElementById("s-num").textContent = s;
+      document.getElementById("p-num").textContent = p;
+
+      const score = v + s - p;
+      if (lang === "de") {
+        out.textContent = score >= 11
+          ? "Hohe Gesamtbelastung: Entlastung, Pausen und Unterstützung jetzt vorziehen."
+          : score >= 7
+          ? "Erhöhte Anspannung: Schutzfaktoren bewusst stärken, bevor es kippt."
+          : "Ausgeglichenerer Bereich: Schutzfaktoren im Alltag weiter pflegen.";
+      } else {
+        out.textContent = score >= 11
+          ? "High combined load: prioritize relief, rest, and support right now."
+          : score >= 7
+          ? "Elevated strain: reinforce protective factors before pressure builds further."
+          : "More balanced range: keep maintaining everyday protective habits.";
+      }
+    }
+
+    let synapseInhibited = false;
+    function updateSynapseText() {
+      const out = document.getElementById("syn-text");
+      if (!out) return;
+      if (lang === "de") {
+        out.textContent = synapseInhibited
+          ? "Wiederaufnahme gebremst: Botenstoffe bleiben länger im synaptischen Spalt und können Signale an der Empfängerzelle verstärken."
+          : "Normaler Ablauf: Botenstoffe übertragen Signale und werden rasch in die sendende Zelle zurückgeholt.";
+      } else {
+        out.textContent = synapseInhibited
+          ? "Reuptake slowed: messengers stay active longer in the synaptic gap, supporting downstream signaling."
+          : "Baseline state: messengers transmit signals and are reabsorbed relatively quickly.";
+      }
+    }
+
+    function bindWidgetEvents() {
+      document.querySelectorAll("[data-spiral-idx]").forEach(b => {
+        b.addEventListener("click", () => { spiralStep = Number(b.dataset.spiralIdx); renderAll(); });
+      });
+
+      document.querySelectorAll("[data-tri-key]").forEach(b => {
+        b.addEventListener("click", () => { triangleKey = b.dataset.triKey; renderAll(); });
+      });
+
+      ["v-slider", "s-slider", "p-slider"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("input", updateVulnerabilityText);
+      });
+      updateVulnerabilityText();
+
+      const synBtn = document.getElementById("syn-toggle");
+      if (synBtn) {
+        synBtn.addEventListener("click", () => { synapseInhibited = !synapseInhibited; updateSynapseText(); });
+      }
+      updateSynapseText();
+
+      document.querySelectorAll("[data-eng]").forEach(b => {
+        b.addEventListener("click", () => { energyLevel = b.dataset.eng; renderAll(); });
+      });
+
+      const addActBtn = document.getElementById("add-act-btn");
+      if (addActBtn) {
+        addActBtn.addEventListener("click", () => {
+          const inp = document.getElementById("new-act-input");
+          const val = inp && inp.value.trim();
+          if (!val) return;
+          customActivities[lang][energyLevel].push(val);
+          renderAll();
+        });
+      }
+
+      document.querySelectorAll("[data-m7-tab]").forEach(b => {
+        b.addEventListener("click", () => { mod7Subtab = b.dataset.m7Tab; renderAll(); });
+      });
+
+      document.querySelectorAll("[data-rel-role]").forEach(b => {
+        b.addEventListener("click", () => { relativesRole = b.dataset.relRole; renderAll(); });
+      });
+
+      const saveCrisis = document.getElementById("save-crisis");
+      if (saveCrisis) {
+        saveCrisis.addEventListener("click", () => {
+          persistFields(["cp-signs", "cp-help", "cp-contacts"]);
+          const st = document.getElementById("crisis-status");
+          if (st) st.textContent = lang === "de" ? "Lokal im Browser gespeichert." : "Saved locally in this browser.";
+        });
+      }
+
+      const clearCrisis = document.getElementById("clear-crisis");
+      if (clearCrisis) {
+        clearCrisis.addEventListener("click", () => {
+          ["cp-signs", "cp-help", "cp-contacts"].forEach(k => {
+            localStorage.removeItem("psychoedu_" + k);
+            const el = document.querySelector(`[data-persist="${k}"]`);
+            if (el) el.value = "";
+          });
+          const st = document.getElementById("crisis-status");
+          if (st) st.textContent = lang === "de" ? "Lokale Einträge gelöscht." : "Local entries cleared.";
+        });
+      }
+
+      const saveFuture = document.getElementById("save-future");
+      if (saveFuture) {
+        saveFuture.addEventListener("click", () => {
+          persistFields(["future-rules", "future-step"]);
+          const st = document.getElementById("future-status");
+          if (st) st.textContent = lang === "de" ? "Lokal im Browser gespeichert." : "Saved locally in this browser.";
+        });
+      }
+    }
+
+    function persistFields(keys) {
+      keys.forEach(k => {
+        const el = document.querySelector(`[data-persist="${k}"]`);
+        if (el) localStorage.setItem("psychoedu_" + k, el.value);
+      });
+    }
+
+    function loadPersistedForms() {
+      document.querySelectorAll("[data-persist]").forEach(el => {
+        const saved = localStorage.getItem("psychoedu_" + el.dataset.persist);
+        if (saved !== null) el.value = saved;
+      });
+    }
+
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      lang = lang === "de" ? "en" : "de";
+      renderAll();
+    });
+
+    document.getElementById("mode-single").addEventListener("click", () => {
+      viewMode = "single";
+      renderAll();
+    });
+
+    document.getElementById("mode-all").addEventListener("click", () => {
+      viewMode = "all";
+      renderAll();
+    });
+
+    document.getElementById("print-btn").addEventListener("click", () => {
+      window.print();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
