@@ -377,6 +377,10 @@
       color: #102a43;
     }
 
+    .cycle-node-print-stop {
+      display: none;
+    }
+
     .interrupt-panel {
       background: var(--accent-soft);
       border: 1px solid #99f6e4;
@@ -559,7 +563,7 @@
       border-top: 1px solid var(--border);
     }
 
-    /* Print Styles - Kompakt auf 1 Seite pro Modul & nur sichtbare Module drucken */
+    /* Print Styles - Kompakt auf 1 Seite pro Modul & alle Karten/Denkfallen aufgeklappt */
     @media print {
       @page {
         size: A4 portrait;
@@ -584,12 +588,10 @@
         margin: 0;
       }
 
-      /* In der Einzelansicht Hero ausblenden, damit das Modul sicher auf 1 Seite passt */
       body:not(.print-all-mode) .hero {
         display: none !important;
       }
 
-      /* In der Gesamtansicht kompakten Kopfbereich oben anzeigen */
       body.print-all-mode .hero {
         box-shadow: none;
         border: 1px solid #cbd5e1;
@@ -605,7 +607,6 @@
         margin-bottom: 0;
       }
 
-      /* Ausgeblendete Module beim Drucken nicht anzeigen */
       .module-card.hidden {
         display: none !important;
       }
@@ -619,7 +620,6 @@
         break-inside: avoid;
       }
 
-      /* In der Gesamtansicht jedes Modul auf einer eigenen Seite starten/trennen */
       body.print-all-mode .module-card {
         page-break-after: always;
         break-after: page;
@@ -679,14 +679,26 @@
         margin-bottom: 0.45rem;
       }
 
+      /* Modul 1: Alle 4 Teufelskreis-Stationen inklusive Unterbrechung sichtbar drucken */
       .cycle-steps {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 0.4rem;
-        margin-bottom: 0.45rem;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.45rem;
+        margin-bottom: 0;
       }
       .cycle-node {
-        padding: 0.4rem 0.5rem;
+        padding: 0.45rem 0.55rem;
         font-size: 0.82rem;
+        border: 1px solid #94a3b8;
+        background: #fff !important;
+      }
+      .cycle-node-print-stop {
+        display: block !important;
+        margin-top: 0.3rem;
+        padding-top: 0.25rem;
+        border-top: 1px dashed #cbd5e1;
+        color: #0f766e;
+        font-size: 0.79rem;
+        line-height: 1.3;
       }
 
       .slider-row {
@@ -719,6 +731,7 @@
         font-size: 0.85rem;
       }
 
+      /* Modul 5: Alle Denkfallen aufgeklappt drucken */
       .trap-list {
         gap: 0.35rem;
       }
@@ -1456,16 +1469,17 @@
         slot.innerHTML = `
           <div class="widget-box">
             <h3 class="widget-title">🔄 ${isDe ? "Interaktiver Angst-Teufelskreis" : "Interactive Anxiety Vicious Cycle"}</h3>
-            <p class="widget-desc">${isDe ? "Klicke eine Station an, um zu sehen, wie du den Kreislauf dort gezielt unterbrechen kannst:" : "Click any stage to see how you can interrupt the cycle right there:"}</p>
+            <p class="widget-desc no-print">${isDe ? "Klicke eine Station an, um zu sehen, wie du den Kreislauf dort gezielt unterbrechen kannst:" : "Click any stage to see how you can interrupt the cycle right there:"}</p>
             <div class="cycle-steps">
               ${steps.map((s, i) => `
                 <button type="button" class="cycle-node ${state.cycleStep === i ? "selected" : ""}" data-step="${i}">
                   <strong>${escapeHtml(s.name)}</strong>
                   <span>${escapeHtml(s.short)}</span>
+                  <div class="cycle-node-print-stop">💡 ${escapeHtml(s.stop)}</div>
                 </button>
               `).join("")}
             </div>
-            <div class="interrupt-panel" id="cycleStopText">
+            <div class="interrupt-panel no-print" id="cycleStopText">
               💡 ${escapeHtml(steps[state.cycleStep].stop)}
             </div>
           </div>
@@ -1715,7 +1729,7 @@
         slot.innerHTML = `
           <div class="widget-box">
             <h3 class="widget-title">🔍 ${isDe ? "Denkfallen-Detektor" : "Thinking Trap Detector"}</h3>
-            <p class="widget-desc">${isDe ? "Klicke auf „Denkfalle & Gegenfrage aufdecken“, um typische Angst-Sätze zu entlarven:" : "Click 'Reveal Trap & Counter-Question' to unpack common anxious statements:"}</p>
+            <p class="widget-desc no-print">${isDe ? "Klicke auf „Denkfalle & Gegenfrage aufdecken“, um typische Angst-Sätze zu entlarven:" : "Click 'Reveal Trap & Counter-Question' to unpack common anxious statements:"}</p>
             <div class="trap-list">
               ${traps.map((tr, i) => `
                 <div class="trap-item">
