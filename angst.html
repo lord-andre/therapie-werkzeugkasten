@@ -401,6 +401,7 @@
     input[type="range"] {
       width: 100%;
       accent-color: var(--primary);
+      cursor: pointer;
     }
 
     .meter-bar {
@@ -415,7 +416,7 @@
       height: 100%;
       width: 45%;
       background: var(--accent);
-      transition: width 0.2s ease, background 0.2s ease;
+      transition: width 0.15s ease, background 0.15s ease;
     }
 
     /* Widget 3: Anxiety Curve SVG */
@@ -558,38 +559,200 @@
       border-top: 1px solid var(--border);
     }
 
-    .status-toast {
-      font-size: 0.82rem;
-      color: #0f766e;
-      margin-left: 0.5rem;
-    }
-
-    /* Print Styles */
+    /* Print Styles - Kompakt auf 1 Seite pro Modul & nur sichtbare Module drucken */
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
       body {
         background: #fff;
-        font-size: 11pt;
+        font-size: 9pt;
+        line-height: 1.35;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
-      .topbar, .module-nav, .module-footer-nav, .no-print {
+
+      .topbar, .module-nav, .module-footer-nav, .no-print, .privacy-badge, .related-tools {
         display: none !important;
       }
+
       .container {
         max-width: 100%;
         padding: 0;
+        margin: 0;
       }
+
+      /* In der Einzelansicht Hero ausblenden, damit das Modul sicher auf 1 Seite passt */
+      body:not(.print-all-mode) .hero {
+        display: none !important;
+      }
+
+      /* In der Gesamtansicht kompakten Kopfbereich oben anzeigen */
+      body.print-all-mode .hero {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        padding: 0.5rem 0.75rem;
+        margin-bottom: 0.6rem;
+      }
+      body.print-all-mode .hero h1 {
+        font-size: 1.2rem;
+        margin-bottom: 0.15rem;
+      }
+      body.print-all-mode .hero p {
+        font-size: 0.85rem;
+        margin-bottom: 0;
+      }
+
+      /* Ausgeblendete Module beim Drucken nicht anzeigen */
+      .module-card.hidden {
+        display: none !important;
+      }
+
       .module-card {
-        display: block !important;
         box-shadow: none;
-        border: 1px solid #999;
+        border: 1px solid #94a3b8;
+        padding: 0.75rem 0.9rem;
+        margin-bottom: 0;
         page-break-inside: avoid;
-        margin-bottom: 1rem;
+        break-inside: avoid;
       }
-      .hero {
-        box-shadow: none;
-        border: 1px solid #999;
+
+      /* In der Gesamtansicht jedes Modul auf einer eigenen Seite starten/trennen */
+      body.print-all-mode .module-card {
+        page-break-after: always;
+        break-after: page;
+      }
+      body.print-all-mode .module-card:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .module-header {
+        padding-bottom: 0.4rem;
+        margin-bottom: 0.5rem;
+      }
+      .module-tag {
+        font-size: 0.7rem;
+      }
+      .module-header h2 {
+        font-size: 1.1rem;
+      }
+
+      .core-box {
+        padding: 0.45rem 0.7rem;
+        margin-bottom: 0.55rem;
+        font-size: 0.88rem;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        margin-bottom: 0.55rem;
+      }
+
+      .info-block {
+        padding: 0.5rem 0.65rem;
+      }
+      .info-block h3 {
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+      }
+      .info-block ul, .info-block ol {
+        padding-left: 1rem;
+      }
+      .info-block li {
+        margin-bottom: 0.2rem;
+      }
+
+      .widget-box {
+        padding: 0.6rem 0.75rem;
+        margin-top: 0.5rem;
+      }
+      .widget-title {
+        font-size: 0.95rem;
+        margin-bottom: 0.2rem;
+      }
+      .widget-desc {
+        font-size: 0.82rem;
+        margin-bottom: 0.45rem;
+      }
+
+      .cycle-steps {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.4rem;
+        margin-bottom: 0.45rem;
+      }
+      .cycle-node {
+        padding: 0.4rem 0.5rem;
+        font-size: 0.82rem;
+      }
+
+      .slider-row {
+        margin-bottom: 0.35rem;
+      }
+      .slider-label {
+        font-size: 0.82rem;
+        margin-bottom: 0.1rem;
+      }
+      .meter-bar {
+        height: 10px;
+        margin: 0.35rem 0;
+      }
+
+      .curve-svg {
+        max-height: 145px;
+      }
+
+      .form-grid {
+        gap: 0.45rem;
+        margin-bottom: 0.4rem;
+      }
+      textarea {
+        min-height: 44px;
+        padding: 0.35rem 0.5rem;
+        font-size: 0.85rem;
+      }
+      input[type="text"] {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.85rem;
+      }
+
+      .trap-list {
+        gap: 0.35rem;
+      }
+      .trap-item {
+        padding: 0.4rem 0.6rem;
       }
       .trap-reveal {
         display: block !important;
+        margin-top: 0.3rem;
+        padding-top: 0.3rem;
+        font-size: 0.82rem;
+      }
+
+      .check-grid {
+        gap: 0.35rem;
+        margin-bottom: 0.45rem;
+      }
+      .check-item {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.82rem;
+      }
+
+      .ladder-list {
+        gap: 0.3rem;
+        margin-top: 0.4rem;
+      }
+      .ladder-row {
+        padding: 0.35rem 0.55rem;
+        font-size: 0.85rem;
+      }
+
+      .interrupt-panel {
+        padding: 0.45rem 0.65rem;
+        font-size: 0.84rem;
       }
     }
   </style>
@@ -1136,6 +1299,7 @@
     function renderUI() {
       const ui = UI_TEXT[state.lang];
       document.documentElement.lang = state.lang;
+      document.body.classList.toggle("print-all-mode", Boolean(state.showAll));
       document.getElementById("backLink").textContent = ui.back;
       document.getElementById("toggleAllBtn").textContent = state.showAll ? ui.showSingle : ui.showAll;
       document.getElementById("printBtn").textContent = ui.print;
@@ -1318,54 +1482,87 @@
 
       if (type === "threeFactor") {
         const f = state.factors;
-        const total = Math.round((Number(f.bio) + Number(f.learn) + Number(f.stress)) / 3);
-        let statusText = "";
-        let barColor = "#0d9488";
-        if (total < 45) {
-          statusText = isDe
-            ? "Unterhalb der Alarmschwelle: Das System hat genug Puffer für Alltagsreize."
-            : "Below alarm threshold: Your system has enough buffer for daily stressors.";
-          barColor = "#0d9488";
-        } else if (total < 70) {
-          statusText = isDe
-            ? "Erhöhte Grundspannung: Schon kleinere Auslöser können jetzt spürbare Angst auslösen."
-            : "Elevated baseline tension: Even minor triggers can now spark noticeable anxiety.";
-          barColor = "#d97706";
-        } else {
-          statusText = isDe
-            ? "Alarmschwelle überschritten: Das Fass läuft schnell über – Entlastung & Selbstfürsorge sind jetzt besonders wichtig."
-            : "Alarm threshold exceeded: The bucket overflows easily – relief and self-care are especially important now.";
-          barColor = "#dc2626";
+
+        function getFactorSummary() {
+          const total = Math.round((Number(f.bio) + Number(f.learn) + Number(f.stress)) / 3);
+          let statusText = "";
+          let barColor = "#0d9488";
+          if (total < 45) {
+            statusText = isDe
+              ? "Unterhalb der Alarmschwelle: Das System hat genug Puffer für Alltagsreize."
+              : "Below alarm threshold: Your system has enough buffer for daily stressors.";
+            barColor = "#0d9488";
+          } else if (total < 70) {
+            statusText = isDe
+              ? "Erhöhte Grundspannung: Schon kleinere Auslöser können jetzt spürbare Angst auslösen."
+              : "Elevated baseline tension: Even minor triggers can now spark noticeable anxiety.";
+            barColor = "#d97706";
+          } else {
+            statusText = isDe
+              ? "Alarmschwelle überschritten: Das Fass läuft schnell über – Entlastung & Selbstfürsorge sind jetzt besonders wichtig."
+              : "Alarm threshold exceeded: The bucket overflows easily – relief and self-care are especially important now.";
+            barColor = "#dc2626";
+          }
+          return { total, statusText, barColor };
         }
+
+        const initSummary = getFactorSummary();
 
         slot.innerHTML = `
           <div class="widget-box">
             <h3 class="widget-title">🎚️ ${isDe ? "Dreifaktoren-Regler: Wann läuft das Fass über?" : "Three-Factor Sliders: When Does the Bucket Overflow?"}</h3>
             <p class="widget-desc">${isDe ? "Bewege die Regler, um das Zusammenspiel aus Veranlagung, Erfahrung und aktuellem Stress zu testen:" : "Move the sliders to explore how biology, learning history, and current stress interact:"}</p>
             <div class="slider-row">
-              <div class="slider-label"><span>${isDe ? "1. Veranlagung & Sensibilität" : "1. Biology & Sensitivity"}</span><span>${f.bio}%</span></div>
+              <div class="slider-label">
+                <span>${isDe ? "1. Veranlagung & Sensibilität" : "1. Biology & Sensitivity"}</span>
+                <span data-fval="bio">${f.bio}%</span>
+              </div>
               <input type="range" min="0" max="100" value="${f.bio}" data-fkey="bio" />
             </div>
             <div class="slider-row">
-              <div class="slider-label"><span>${isDe ? "2. Lerngeschichte & Prägung" : "2. Learning History"}</span><span>${f.learn}%</span></div>
+              <div class="slider-label">
+                <span>${isDe ? "2. Lerngeschichte & Prägung" : "2. Learning History"}</span>
+                <span data-fval="learn">${f.learn}%</span>
+              </div>
               <input type="range" min="0" max="100" value="${f.learn}" data-fkey="learn" />
             </div>
             <div class="slider-row">
-              <div class="slider-label"><span>${isDe ? "3. Aktueller Stress & Schlafmangel" : "3. Current Stress & Fatigue"}</span><span>${f.stress}%</span></div>
+              <div class="slider-label">
+                <span>${isDe ? "3. Aktueller Stress & Schlafmangel" : "3. Current Stress & Fatigue"}</span>
+                <span data-fval="stress">${f.stress}%</span>
+              </div>
               <input type="range" min="0" max="100" value="${f.stress}" data-fkey="stress" />
             </div>
-            <div class="meter-bar"><div class="meter-fill" style="width:${total}%; background:${barColor};"></div></div>
-            <div class="interrupt-panel" style="background:#f8fafc; border-color:#cbd5e1; color:#1e293b;">
-              <strong>${isDe ? "Gesamtbelastung" : "Combined Load"}: ${total}%</strong> – ${escapeHtml(statusText)}
+            <div class="meter-bar">
+              <div class="meter-fill" data-meter-fill style="width:${initSummary.total}%; background:${initSummary.barColor};"></div>
+            </div>
+            <div class="interrupt-panel" data-factor-status style="background:#f8fafc; border-color:#cbd5e1; color:#1e293b;">
+              <strong>${isDe ? "Gesamtbelastung" : "Combined Load"}: ${initSummary.total}%</strong> – ${escapeHtml(initSummary.statusText)}
             </div>
           </div>
         `;
 
+        const meterFill = slot.querySelector("[data-meter-fill]");
+        const statusPanel = slot.querySelector("[data-factor-status]");
+
         slot.querySelectorAll("input[type='range']").forEach((inp) => {
           inp.addEventListener("input", () => {
-            state.factors[inp.dataset.fkey] = Number(inp.value);
+            const key = inp.dataset.fkey;
+            const val = Number(inp.value);
+            state.factors[key] = val;
             saveState();
-            mountWidget(slot, "threeFactor");
+
+            const valLabel = slot.querySelector(`[data-fval="${key}"]`);
+            if (valLabel) valLabel.textContent = `${val}%`;
+
+            const updated = getFactorSummary();
+            if (meterFill) {
+              meterFill.style.width = `${updated.total}%`;
+              meterFill.style.background = updated.barColor;
+            }
+            if (statusPanel) {
+              statusPanel.innerHTML = `<strong>${isDe ? "Gesamtbelastung" : "Combined Load"}: ${updated.total}%</strong> – ${escapeHtml(updated.statusText)}`;
+            }
           });
         });
       }
@@ -1421,7 +1618,7 @@
           <div class="widget-box">
             <h3 class="widget-title">🧩 ${isDe ? "ABC-Gedankenprotokoll (lokal gespeichert)" : "ABC Thought Log (saved locally)"}</h3>
             <p class="widget-desc">${isDe ? "Stelle einer automatischen Angst-Bewertung (B1) eine realistischere Sichtweise (B2) gegenüber:" : "Contrast an automatic anxious appraisal (B1) with a more balanced perspective (B2):"}</p>
-            <div style="margin-bottom:0.75rem;">
+            <div class="no-print" style="margin-bottom:0.75rem;">
               <button type="button" class="btn btn-accent" id="fillAbcExampleBtn">
                 ${isDe ? "Beispiel einfügen" : "Load Example"}
               </button>
@@ -1524,7 +1721,7 @@
                 <div class="trap-item">
                   <div class="trap-header">
                     <span>${escapeHtml(tr.quote)}</span>
-                    <button type="button" class="btn btn-accent toggle-trap" data-tidx="${i}">
+                    <button type="button" class="btn btn-accent toggle-trap no-print" data-tidx="${i}">
                       ${isDe ? "Denkfalle aufdecken" : "Reveal Trap"}
                     </button>
                   </div>
@@ -1608,7 +1805,7 @@
           <div class="widget-box">
             <h3 class="widget-title">🪜 ${isDe ? "Meine persönliche Angstleiter (0–100)" : "My Personal Anxiety Ladder (0–100)"}</h3>
             <p class="widget-desc">${isDe ? "Trage eigene Übungsschritte mit geschätzter Anspannung (0 = ruhig, 100 = maximale Panik) ein:" : "Add your own practice steps with estimated tension (0 = calm, 100 = peak panic):"}</p>
-            <div class="form-grid">
+            <div class="form-grid no-print">
               <div>
                 <label class="field-label">${isDe ? "Situation / Übungsschritt" : "Situation / Practice Step"}</label>
                 <input type="text" id="newLadderText" placeholder="${isDe ? "z. B. 10 Minuten allein durch die Innenstadt gehen" : "e.g., Walk downtown alone for 10 minutes"}" />
@@ -1627,7 +1824,7 @@
                   <span><strong>${idx + 1}.</strong> ${escapeHtml(item.text)}</span>
                   <div style="display:flex; align-items:center; gap:0.5rem;">
                     <span class="sud-badge">${item.sud} / 100</span>
-                    <button type="button" class="btn btn-danger-outline del-ladder" data-ltext="${escapeHtml(item.text)}" data-lsud="${item.sud}" style="padding:0.25rem 0.55rem;">✕</button>
+                    <button type="button" class="btn btn-danger-outline del-ladder no-print" data-ltext="${escapeHtml(item.text)}" data-lsud="${item.sud}" style="padding:0.25rem 0.55rem;">✕</button>
                   </div>
                 </div>
               `).join("")}
