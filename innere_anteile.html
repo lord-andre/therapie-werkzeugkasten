@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Innere Anteile &amp; Modi-Check – Schematherapie-Werkzeug</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --border: #cbd5e1;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 16px 60px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-back:hover {
+      background: var(--surface-soft);
+      border-color: #94a3b8;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+      color: #0f172a;
+    }
+
+    header.hero p {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 78ch;
+    }
+
+    /* Quick Filter / Situation Finder */
+    .finder-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .finder-box h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+
+    .symptom-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Mode Cards Grid */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .mode-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-2px);
+      border-color: #94a3b8;
+    }
+
+    .mode-card.selected {
+      border-color: var(--mode-color, var(--primary));
+      background: var(--mode-bg, var(--primary-soft));
+    }
+
+    .mode-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--mode-color, var(--primary));
+    }
+
+    .mode-card h3 {
+      margin: 2px 0 0;
+      font-size: 1.06rem;
+      color: #0f172a;
+    }
+
+    .mode-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.2rem;
+      color: #0f172a;
+    }
+
+    .detail-section {
+      margin-bottom: 16px;
+    }
+
+    .detail-section h4 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tag-list li {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 0.86rem;
+    }
+
+    .strategy-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 10px;
+    }
+
+    .strategy-box h4 {
+      margin: 0 0 8px;
+      color: #115e59;
+      font-size: 0.98rem;
+    }
+
+    .strategy-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.92rem;
+    }
+
+    .strategy-box li {
+      margin-bottom: 5px;
+    }
+
+    .adult-voice-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+
+    .adult-voice-box h4 {
+      margin: 0 0 6px;
+      color: #1e40af;
+      font-size: 0.95rem;
+    }
+
+    .adult-voice-box p {
+      margin: 0;
+      font-style: italic;
+      font-size: 0.94rem;
+    }
+
+    /* Reflection Form */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 5px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #fff;
+      resize: vertical;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+    }
+
+    .slider-val {
+      font-weight: 700;
+      min-width: 44px;
+      text-align: right;
+      color: var(--primary);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-top: 8px;
+      min-height: 1.2em;
+      font-weight: 500;
+    }
+
+    .log-list {
+      margin-top: 16px;
+      border-top: 1px solid var(--surface-soft);
+      padding-top: 12px;
+    }
+
+    .log-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      position: relative;
+    }
+
+    .log-item-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .log-del {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 0 4px;
+    }
+
+    .log-del:hover {
+      color: #dc2626;
+    }
+
+    .print-header {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+        font-size: 10.5pt;
+      }
+      .topbar, .finder-box, .modes-grid, .action-row, .status-msg, .log-del {
+        display: none !important;
+      }
+      .workspace {
+        display: block;
+      }
+      .panel {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        break-inside: avoid;
+      }
+      .print-header {
+        display: block;
+        border-bottom: 2px solid #0f172a;
+        margin-bottom: 14px;
+        padding-bottom: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="btn-back" id="backLink">← Zurück zur Übersicht</a>
+      <div class="lang-switch" role="group" aria-label="Sprache wählen">
+        <button type="button" class="lang-btn active" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="print-header">
+      <strong id="printDocTitle">Innere Anteile &amp; Modi-Check – Reflexionsblatt</strong>
+    </div>
+
+    <header class="hero">
+      <h1 id="pageTitle">Innere Anteile &amp; Modi-Check</h1>
+      <p id="pageSubtitle">Erkenne nach dem Schematherapie-Ansatz, welcher innere Anteil („Modus“) gerade am Steuer sitzt – und aktiviere deinen Gesunden Erwachsenen mit konkreten Gegenstrategien.</p>
+    </header>
+
+    <section class="finder-box">
+      <h2 id="finderTitle">Schnell-Check: Was spürst oder tust du gerade?</h2>
+      <div class="symptom-chips" id="symptomChips"></div>
+    </section>
+
+    <section class="modes-grid" id="modesGrid"></section>
+
+    <div class="workspace">
+      <!-- Left: Mode Profile & Counter-Strategies -->
+      <div class="panel" id="modeDetailPanel">
+        <h2 id="detailModeTitle"></h2>
+        <p id="detailModeSummary" style="margin-top:0; color:var(--text-muted);"></p>
+
+        <div class="detail-section">
+          <h4 id="signalsHeading">Typische Signale (Körper, Gedanken, Verhalten)</h4>
+          <ul class="tag-list" id="detailSignals"></ul>
+        </div>
+
+        <div class="detail-section">
+          <h4 id="needHeading">Was eigentlich dahintersteckt (Kernbedürfnis)</h4>
+          <p id="detailNeed" style="margin:0; font-size:0.94rem;"></p>
+        </div>
+
+        <div class="strategy-box">
+          <h4 id="strategyHeading">Konkrete Gegenstrategien für jetzt</h4>
+          <ul id="detailStrategies"></ul>
+        </div>
+
+        <div class="adult-voice-box">
+          <h4 id="adultVoiceHeading">Satz des Gesunden Erwachsenen</h4>
+          <p id="detailAdultVoice"></p>
+        </div>
+      </div>
+
+      <!-- Right: Personal Check-in & Log -->
+      <div class="panel">
+        <h2 id="checkinTitle">Mein aktueller Modi-Check</h2>
+
+        <div class="form-group">
+          <label for="triggerInput" id="triggerLabel">1. Auslöser: Was ist gerade passiert?</label>
+          <input type="text" id="triggerInput" />
+        </div>
+
+        <div class="form-group">
+          <label for="intensityRange" id="intensityLabel">2. Wie stark sitzt dieser Anteil gerade am Steuer?</label>
+          <div class="slider-row">
+            <input type="range" id="intensityRange" min="1" max="10" value="6" />
+            <span class="slider-val" id="intensityVal">6 / 10</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="adultReplyInput" id="adultReplyLabel">3. Antwort meines Gesunden Erwachsenen (anpassbar):</label>
+          <textarea id="adultReplyInput" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="nextStepInput" id="nextStepLabel">4. Mein nächster kleiner Schritt (in den nächsten 15 Min.):</label>
+          <input type="text" id="nextStepInput" />
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="saveEntryBtn">Eintrag merken</button>
+          <button type="button" class="btn" id="printBtn">Als A4 drucken / PDF</button>
+          <button type="button" class="btn" id="resetFormBtn">Zurücksetzen</button>
+        </div>
+        <div class="status-msg" id="statusMsg" aria-live="polite"></div>
+
+        <div class="log-list" id="logSection">
+          <h4 style="margin:0 0 8px; font-size:0.92rem; color:var(--text-muted);" id="logHeading">Gespeicherte Check-ins (lokal im Browser)</h4>
+          <div id="logContainer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {
+      de: {
+        back: "← Zurück zur Übersicht",
+        title: "Innere Anteile & Modi-Check",
+        subtitle: "Erkenne nach dem Schematherapie-Ansatz, welcher innere Anteil („Modus“) gerade am Steuer sitzt – und aktiviere deinen Gesunden Erwachsenen mit konkreten Gegenstrategien.",
+        printDocTitle: "Innere Anteile & Modi-Check – Persönliche Reflexion",
+        finderTitle: "Schnell-Check: Was spürst oder tust du gerade?",
+        signalsHeading: "Typische Signale (Körper, Gedanken, Verhalten)",
+        needHeading: "Was eigentlich dahintersteckt (Kernbedürfnis)",
+        strategyHeading: "Konkrete Gegenstrategien für jetzt",
+        adultVoiceHeading: "Satz des Gesunden Erwachsenen",
+        checkinTitle: "Mein aktueller Modi-Check",
+        triggerLabel: "1. Auslöser: Was ist gerade passiert?",
+        triggerPlaceholder: "z. B. Eine kritische Rückmeldung bekommen / Ein Termin wurde abgesagt",
+        intensityLabel: "2. Wie stark sitzt dieser Anteil gerade am Steuer?",
+        adultReplyLabel: "3. Antwort meines Gesunden Erwachsenen (anpassbar):",
+        nextStepLabel: "4. Mein nächster kleiner Schritt (in den nächsten 15 Min.):",
+        nextStepPlaceholder: "z. B. Einen Tee kochen, 5 Minuten durchatmen, danach nur eine Aufgabe starten",
+        saveEntryBtn: "Eintrag merken",
+        printBtn: "Als A4 drucken / PDF",
+        resetFormBtn: "Zurücksetzen",
+        savedMsg: "Check-in gespeichert.",
+        logHeading: "Gespeicherte Check-ins (lokal im Browser)",
+        emptyLog: "Noch keine Einträge gespeichert.",
+        symptoms: [
+          { label: "Ich mache mich selbst fertig / fühle mich wertlos", modeId: "critic" },
+          { label: "Ich fühle mich klein, überfordert oder allein", modeId: "vulnerable" },
+          { label: "Ich ziehe mich zurück, scrolle oder schiebe auf", modeId: "protector" },
+          { label: "Ich werde innerlich wütend oder will sofort kontern", modeId: "angry" },
+          { label: "Ich will es allen recht machen & sage gegen meinen Willen Ja", modeId: "surrender" },
+          { label: "Ich kann die Lage ruhig betrachten & gut für mich sorgen", modeId: "adult" }
+        ],
+        modes: [
+          {
+            id: "vulnerable",
+            badge: "Kind-Modus",
+            name: "Verletztes / Überfordertes Kind",
+            color: "#2563eb",
+            bg: "#eff6ff",
+            shortDesc: "Gefühle von Einsamkeit, Angst, Traurigkeit oder „Ich schaffe das nicht“.",
+            summary: "Dieser Anteil meldet sich oft bei Zurückweisung, Unsicherheit oder Überforderung. Alte Gefühle von Alleinsein oder Hilflosigkeit fühlen sich im Moment wieder ganz real an.",
+            signals: ["Kloß im Hals / Enge in der Brust", "„Ich bin allein damit“", "Wunsch nach Trost & Halt", "Tränen oder Rückzugsbedürfnis", "Starke Verunsicherung"],
+            need: "Sicherheit, Trost, Verlässlichkeit und das Gefühl, nicht allein gelassen zu werden.",
+            strategies: [
+              "Die Hand auf Brustbein oder Bauch legen und 5 ruhige Atemzüge nehmen (Erdung im Hier und Jetzt).",
+              "Sich selbst wie einen guten Freund ansprechen: „Es ist verständlich, dass sich das gerade schwer anfühlt.“",
+              "Einen konkreten äußeren Anker nutzen (warme Decke, Tee, vertraute Person anschreiben)."
+            ],
+            adultVoice: "Ich sehe, dass du gerade überfordert bist und Angst hast. Du bist heute nicht mehr hilflos – ich bin jetzt als Erwachsener bei dir und wir gehen einen Schritt nach dem anderen."
+          },
+          {
+            id: "critic",
+            badge: "Eltern-Modus",
+            name: "Strenger / Abwertender Kritiker",
+            color: "#dc2626",
+            bg: "#fef2f2",
+            shortDesc: "Harte Selbstvorwürfe, Perfektionismus und unerbittlicher Leistungsdruck.",
+            summary: "Eine verinnerlichte innere Stimme, die Fehler nicht verzeiht, ständig antreibt („Du musst funktionieren!“) oder abwertet („Du bist zu schwach / nicht gut genug“).",
+            signals: ["„Ich darf mir keinen Fehler erlauben“", "Kiefer / Schultern fest angespannt", "Schuld- und Schamgefühle", "Abwertung eigener Erfolge", "Innerer Antreiber ohne Pause"],
+            need: "Der Kritiker versucht oft verzweifelt, durch Härte vor Ablehnung oder Versagen zu schützen – braucht aber klare Begrenzung.",
+            strategies: [
+              "Den Gedanken entlarven: „Das ist nicht die objektive Wahrheit, das ist gerade mein Kritiker-Modus.“",
+              "Realitäts-Check: Würde ich so mit einem Menschen reden, den ich mag? Wenn nein, Satz umformulieren.",
+              "Leistungsstandard bewusst für heute von 100 % auf „gut genug (70 %)“ herunterschrauben."
+            ],
+            adultVoice: "Stopp. Abwertung hilft mir nicht weiter. Ich darf Fehler machen, Pausen brauchen und trotzdem in Ordnung sein."
+          },
+          {
+            id: "protector",
+            badge: "Bewältigungs-Modus",
+            name: "Distanzierter Beschützer / Vermeider",
+            color: "#d97706",
+            bg: "#fffbeb",
+            shortDesc: "Inneres Abschalten, Taubheit, Ablenkung, Prokrastination oder Rückzug.",
+            summary: "Wenn Gefühle zu intensiv werden, zieht dieser Anteil die Notbremse: Er schaltet Gefühle ab, weicht Gesprächen aus oder lenkt mit Dauer-Scrollen, Serien oder Arbeit ab.",
+            signals: ["Innere Leere / „Mir ist alles egal“", "Endloses Scrollen oder Zocken", "Wichtige Aufgaben aufschieben", "Kontakte absagen", "Müdigkeit wie unter einer Glasglocke"],
+            need: "Schutz vor emotionaler Überflutung und Schmerz – früher sinnvoll, heute oft eine Blockade für echte Lösungen.",
+            strategies: [
+              "Dem Beschützer kurz danken („Danke, dass du mich vor Überlastung schützen willst“), aber das Steuer wieder übernehmen.",
+              "Körperlichen Impuls setzen: Aufstehen, kaltes Wasser ins Gesicht, Fenster öffnen oder 5 Minuten bewegen.",
+              "Die 5-Minuten-Regel: Eine vermiedene Sache nur für 5 Minuten anfangen – danach darfst du frei entscheiden."
+            ],
+            adultVoice: "Ich verstehe, dass du mich vor unangenehmen Gefühlen abschirmen willst. Ich bin aber stark genug, die Situation Stück für Stück anzuschauen."
+          },
+          {
+            id: "angry",
+            badge: "Kind- / Impuls-Modus",
+            name: "Wütender / Impulsiver Anteil",
+            color: "#ea580c",
+            bg: "#fff7ed",
+            shortDesc: "Schnelle Gereiztheit, Ärger über Ungerechtigkeit oder Impuls, sofort loszupoltern.",
+            summary: "Dieser Modus springt an, wenn Grenzen verletzt werden, man sich übergangen fühlt oder Frust sich über lange Zeit aufgestaut hat.",
+            signals: ["Hitze, Pulsanstieg, geballte Fäuste", "„Das lasse ich mir nicht gefallen!“", "Scharfer Tonfall oder Vorwürfe", "Impuls, sofort eine Nachricht abzuschicken"],
+            need: "Gesehen werden, Respekt, Selbstwirksamkeit und Schutz der eigenen Grenzen.",
+            strategies: [
+              "24-Stunden- oder 20-Minuten-Regel: Keine Nachrichten im ersten Impuls absenden.",
+              "Energie körperlich abbauen (zügig gehen, Treppen steigen, Anspannung ausschütteln).",
+              "Die Wut als Signal nutzen: Welche Grenze wurde hier überschritten – und wie formuliere ich sie ruhig (z. B. mit DEAR MAN)?"
+            ],
+            adultVoice: "Meine Wut zeigt mir, dass mir hier etwas wichtig ist. Ich nehme dieses Signal ernst, wähle meine Worte aber erst, wenn mein Puls wieder ruhig ist."
+          },
+          {
+            id: "surrender",
+            badge: "Bewältigungs-Modus",
+            name: "Unterordnender / Anpassungs-Modus",
+            color: "#7c3aed",
+            bg: "#f5f3ff",
+            shortDesc: "Harmonie um jeden Preis, eigene Bedürfnisse zurückstellen, schwer Nein sagen können.",
+            summary: "Aus Angst vor Konflikten, Ärger oder Ablehnung passt sich dieser Anteil stark an Erwartungen anderer an und übergeht die eigenen Belastungsgrenzen.",
+            signals: ["Reflexhaftes „Ja, klar, mache ich“", "Angst, jemanden zu enttäuschen", "Eigene Wünsche kaum spüren", "Nachträglicher Groll über sich selbst"],
+            need: "Zugehörigkeit, Harmonie und Vermeidung von Konflikten.",
+            strategies: [
+              "Bedenkzeit einbauen: „Ich schaue in meinen Kalender und melde mich heute Nachmittag dazu.“",
+              "Kurz prüfen: Was kostet mich dieses Ja an Energie – und was sage ich dafür ab?",
+              "Ein kleines, freundliches Nein üben, ohne sich lang zu erklären."
+            ],
+            adultVoice: "Beziehungen halten ein ehrliches Nein aus. Wenn ich auf meine Grenzen achte, bin ich langfristig verlässlicher und echter."
+          },
+          {
+            id: "adult",
+            badge: "Ziel-Modus",
+            name: "Gesunder Erwachsener",
+            color: "#0f766e",
+            bg: "#f0fdfa",
+            shortDesc: "Realistisch, mitfühlend, handlungsfähig – hält Balance zwischen Bedürfnis & Verantwortung.",
+            summary: "Der Gesunde Erwachsene verurteilt keinen Anteil, sondern übernimmt die Moderation: Er tröstet das verletzte Kind, begrenzt den Kritiker und trifft realistische Entscheidungen.",
+            signals: ["Ruhigerer Atem & Überblick", "Gefühle wahrnehmen, ohne darin zu versinken", "Klare, freundliche Grenzen", "Realistische nächste Schritte"],
+            need: "Selbstfürsorge, Stimmigkeit mit eigenen Werten und konstruktive Problemlösung.",
+            strategies: [
+              "Kurz innehalten und benennen: „Gerade sind Anteil X und Y aktiv – ich entscheide bewusst.“",
+              "Den nächsten realistischen Mini-Schritt wählen statt alles auf einmal lösen zu wollen.",
+              "Anerkennen, was heute bereits gelungen ist."
+            ],
+            adultVoice: "Ich darf mitfühlend mit mir sein und gleichzeitig klar handeln. Ich muss heute nicht alles lösen, sondern nur den nächsten stimmigen Schritt gehen."
+          }
+        ]
+      },
+      en: {
+        back: "← Back to Overview",
+        title: "Inner Parts & Schema Mode Check",
+        subtitle: "Identify which inner part ('mode') is currently at the wheel using a schema-therapy lens—and activate your Healthy Adult with concrete counter-strategies.",
+        printDocTitle: "Inner Parts & Mode Check – Personal Reflection",
+        finderTitle: "Quick Check: What are you feeling or doing right now?",
+        signalsHeading: "Typical Signals (Body, Thoughts, Behavior)",
+        needHeading: "What lies underneath (Core Need)",
+        strategyHeading: "Concrete Counter-Strategies for Right Now",
+        adultVoiceHeading: "Voice of the Healthy Adult",
+        checkinTitle: "My Current Mode Check-in",
+        triggerLabel: "1. Trigger: What just happened?",
+        triggerPlaceholder: "e.g., Received critical feedback / A plan got canceled",
+        intensityLabel: "2. How strongly is this mode driving right now?",
+        adultReplyLabel: "3. Response from my Healthy Adult (customizable):",
+        nextStepLabel: "4. My next small step (within the next 15 min):",
+        nextStepPlaceholder: "e.g., Make a cup of tea, breathe for 5 minutes, then start just one small task",
+        saveEntryBtn: "Save check-in",
+        printBtn: "Print A4 / Save PDF",
+        resetFormBtn: "Reset",
+        savedMsg: "Check-in saved.",
+        logHeading: "Saved Check-ins (stored locally in browser)",
+        emptyLog: "No check-ins saved yet.",
+        symptoms: [
+          { label: "I'm beating myself up / feeling worthless", modeId: "critic" },
+          { label: "I feel small, overwhelmed, or alone", modeId: "vulnerable" },
+          { label: "I'm shutting down, scrolling, or procrastinating", modeId: "protector" },
+          { label: "I feel sudden anger or want to snap back", modeId: "angry" },
+          { label: "I'm people-pleasing & saying yes against my will", modeId: "surrender" },
+          { label: "I can view the situation calmly & care for myself", modeId: "adult" }
+        ],
+        modes: [
+          {
+            id: "vulnerable",
+            badge: "Child Mode",
+            name: "Vulnerable / Overwhelmed Child",
+            color: "#2563eb",
+            bg: "#eff6ff",
+            shortDesc: "Feelings of loneliness, fear, sadness, or 'I can't handle this.'",
+            summary: "This part often shows up around rejection, uncertainty, or overload. Old feelings of being alone or helpless feel very real again in the present moment.",
+            signals: ["Lump in throat / tight chest", "'I'm completely alone with this'", "Longing for comfort & safety", "Tears or urge to hide", "Strong self-doubt"],
+            need: "Safety, comfort, reliability, and reassurance that you are not abandoned.",
+            strategies: [
+              "Place one hand on your chest or stomach and take 5 slow breaths to ground in the present.",
+              "Speak to yourself like a close friend: 'It makes sense that this feels heavy right now.'",
+              "Use a tangible external anchor (warm blanket, tea, texting a trusted person)."
+            ],
+            adultVoice: "I see that you feel overwhelmed and scared right now. You are no longer helpless—I am here with you as an adult, and we will take this one step at a time."
+          },
+          {
+            id: "critic",
+            badge: "Parent Mode",
+            name: "Demanding / Punitive Critic",
+            color: "#dc2626",
+            bg: "#fef2f2",
+            shortDesc: "Harsh self-blame, perfectionism, and relentless pressure to perform.",
+            summary: "An internalized voice that tolerates no mistakes, pushes relentlessly ('You must keep going!'), or devalues you ('You're too weak / not good enough').",
+            signals: ["'I am not allowed to make mistakes'", "Clenched jaw / tense shoulders", "Guilt and shame", "Dismissing your own achievements", "Non-stop inner driver"],
+            need: "The critic often tries desperately to prevent failure or rejection through harshness—but needs a firm limit.",
+            strategies: [
+              "Name the voice: 'This isn't objective truth—this is my Critic mode talking.'",
+              "Reality check: Would I say this to someone I care about? If not, rephrase it.",
+              "Deliberately lower today's standard from 100% to 'good enough (70%).'"
+            ],
+            adultVoice: "Stop. Putting myself down does not help me move forward. I am allowed to make mistakes, need rest, and still be worthy."
+          },
+          {
+            id: "protector",
+            badge: "Coping Mode",
+            name: "Detached Protector / Avoider",
+            color: "#d97706",
+            bg: "#fffbeb",
+            shortDesc: "Emotional numbness, zoning out, distraction, procrastination, or withdrawal.",
+            summary: "When emotions feel too intense, this part pulls the emergency brake: it numbs feelings, avoids difficult talks, or distracts with endless scrolling or busywork.",
+            signals: ["Inner emptiness / 'I don't care'", "Endless scrolling or gaming", "Putting off important tasks", "Canceling plans", "Feeling detached behind glass"],
+            need: "Protection from emotional overload and pain—useful in the past, though today it often blocks real solutions.",
+            strategies: [
+              "Briefly acknowledge the protector ('Thanks for trying to shield me from overload'), then step back into the driver's seat.",
+              "Create a physical shift: stand up, splash cool water on your face, open a window, or move for 5 minutes.",
+              "The 5-minute rule: Start an avoided task for just 5 minutes—after that you are free to stop."
+            ],
+            adultVoice: "I understand you want to shield me from uncomfortable feelings. I am strong enough now to look at this situation piece by piece."
+          },
+          {
+            id: "angry",
+            badge: "Child / Impulse Mode",
+            name: "Angry / Impulsive Part",
+            color: "#ea580c",
+            bg: "#fff7ed",
+            shortDesc: "Quick irritability, frustration over unfairness, or urge to lash out immediately.",
+            summary: "This mode activates when boundaries are crossed, you feel ignored, or frustration has built up over time.",
+            signals: ["Heat, racing pulse, clenched fists", "'I won't put up with this!'", "Sharp tone or accusations", "Urge to send an angry message right away"],
+            need: "Being heard, respect, agency, and protection of personal boundaries.",
+            strategies: [
+              "20-minute or 24-hour rule: Never send messages on the first wave of anger.",
+              "Discharge physical tension first (brisk walk, stairs, shaking out shoulders).",
+              "Use anger as data: Which boundary was crossed here—and how can I state it calmly (e.g., with DEAR MAN)?"
+            ],
+            adultVoice: "My anger tells me something important is at stake here. I take that signal seriously, and I will choose my words once my pulse has settled."
+          },
+          {
+            id: "surrender",
+            badge: "Coping Mode",
+            name: "Compliant Surrenderer / People-Pleaser",
+            color: "#7c3aed",
+            bg: "#f5f3ff",
+            shortDesc: "Harmony at any cost, sidelining own needs, difficulty saying no.",
+            summary: "Out of fear of conflict, anger, or rejection, this part adapts heavily to others' expectations and overrides your own energy limits.",
+            signals: ["Automatic 'Sure, no problem'", "Fear of disappointing others", "Hardly noticing your own wishes", "Resentment toward yourself afterward"],
+            need: "Belonging, harmony, and avoiding conflict.",
+            strategies: [
+              "Build in a pause: 'Let me check my schedule and get back to you this afternoon.'",
+              "Quick check: What will this 'yes' cost me in energy—and what am I saying 'no' to as a result?",
+              "Practice a brief, kind 'no' without lengthy justifications."
+            ],
+            adultVoice: "Healthy relationships can handle an honest 'no.' When I respect my limits, I show up more reliably and authentically."
+          },
+          {
+            id: "adult",
+            badge: "Target Mode",
+            name: "Healthy Adult",
+            color: "#0f766e",
+            bg: "#f0fdfa",
+            shortDesc: "Grounded, compassionate, capable—balances emotional needs and responsibility.",
+            summary: "The Healthy Adult does not judge any part; instead it moderates: comforting the vulnerable child, setting limits on the critic, and making realistic choices.",
+            signals: ["Steadier breathing & perspective", "Noticing emotions without drowning in them", "Clear, respectful boundaries", "Realistic next steps"],
+            need: "Self-care, alignment with personal values, and constructive problem-solving.",
+            strategies: [
+              "Pause and name what is happening: 'Parts X and Y are active right now—I choose how to respond.'",
+              "Pick the next realistic mini-step instead of trying to solve everything at once.",
+              "Acknowledge one thing that already went well today."
+            ],
+            adultVoice: "I can be compassionate with myself and act clearly at the same time. I don't have to solve everything today—just take the next aligned step."
+          }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "inner_parts_checkin_v1";
+    let currentLang = "de";
+    let selectedModeId = "vulnerable";
+    let savedEntries = [];
+
+    const els = {
+      backLink: document.getElementById("backLink"),
+      printDocTitle: document.getElementById("printDocTitle"),
+      pageTitle: document.getElementById("pageTitle"),
+      pageSubtitle: document.getElementById("pageSubtitle"),
+      finderTitle: document.getElementById("finderTitle"),
+      symptomChips: document.getElementById("symptomChips"),
+      modesGrid: document.getElementById("modesGrid"),
+      detailModeTitle: document.getElementById("detailModeTitle"),
+      detailModeSummary: document.getElementById("detailModeSummary"),
+      signalsHeading: document.getElementById("signalsHeading"),
+      detailSignals: document.getElementById("detailSignals"),
+      needHeading: document.getElementById("needHeading"),
+      detailNeed: document.getElementById("detailNeed"),
+      strategyHeading: document.getElementById("strategyHeading"),
+      detailStrategies: document.getElementById("detailStrategies"),
+      adultVoiceHeading: document.getElementById("adultVoiceHeading"),
+      detailAdultVoice: document.getElementById("detailAdultVoice"),
+      checkinTitle: document.getElementById("checkinTitle"),
+      triggerLabel: document.getElementById("triggerLabel"),
+      triggerInput: document.getElementById("triggerInput"),
+      intensityLabel: document.getElementById("intensityLabel"),
+      intensityRange: document.getElementById("intensityRange"),
+      intensityVal: document.getElementById("intensityVal"),
+      adultReplyLabel: document.getElementById("adultReplyLabel"),
+      adultReplyInput: document.getElementById("adultReplyInput"),
+      nextStepLabel: document.getElementById("nextStepLabel"),
+      nextStepInput: document.getElementById("nextStepInput"),
+      saveEntryBtn: document.getElementById("saveEntryBtn"),
+      printBtn: document.getElementById("printBtn"),
+      resetFormBtn: document.getElementById("resetFormBtn"),
+      statusMsg: document.getElementById("statusMsg"),
+      logHeading: document.getElementById("logHeading"),
+      logContainer: document.getElementById("logContainer")
+    };
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: currentLang,
+          selectedModeId,
+          entries: savedEntries
+        }));
+      } catch (e) {}
+    }
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getActiveMode() {
+      const modes = DATA[currentLang].modes;
+      return modes.find(m => m.id === selectedModeId) || modes[0];
+    }
+
+    function selectMode(modeId, overwriteReply = true) {
+      selectedModeId = modeId;
+      const mode = getActiveMode();
+
+      document.querySelectorAll(".mode-card").forEach(card => {
+        card.classList.toggle("selected", card.dataset.id === modeId);
+      });
+
+      document.querySelectorAll(".chip-btn").forEach(chip => {
+        chip.classList.toggle("active", chip.dataset.modeId === modeId);
+      });
+
+      els.detailModeTitle.textContent = mode.name;
+      els.detailModeTitle.style.color = mode.color;
+      els.detailModeSummary.textContent = mode.summary;
+
+      els.detailSignals.innerHTML = "";
+      mode.signals.forEach(s => {
+        const li = document.createElement("li");
+        li.textContent = s;
+        els.detailSignals.appendChild(li);
+      });
+
+      els.detailNeed.textContent = mode.need;
+
+      els.detailStrategies.innerHTML = "";
+      mode.strategies.forEach(st => {
+        const li = document.createElement("li");
+        li.textContent = st;
+        els.detailStrategies.appendChild(li);
+      });
+
+      els.detailAdultVoice.textContent = `„${mode.adultVoice}“`;
+
+      if (overwriteReply || !els.adultReplyInput.value.trim()) {
+        els.adultReplyInput.value = mode.adultVoice;
+      }
+
+      saveStorage();
+    }
+
+    function renderModesGrid() {
+      const modes = DATA[currentLang].modes;
+      els.modesGrid.innerHTML = "";
+      modes.forEach(m => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mode-card";
+        btn.dataset.id = m.id;
+        btn.style.setProperty("--mode-color", m.color);
+        btn.style.setProperty("--mode-bg", m.bg);
+        btn.innerHTML = `
+          <span class="mode-badge">${m.badge}</span>
+          <h3>${m.name}</h3>
+          <p>${m.shortDesc}</p>
+        `;
+        btn.addEventListener("click", () => selectMode(m.id, true));
+        els.modesGrid.appendChild(btn);
+      });
+    }
+
+    function renderSymptoms() {
+      const symptoms = DATA[currentLang].symptoms;
+      els.symptomChips.innerHTML = "";
+      symptoms.forEach(sym => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn";
+        btn.dataset.modeId = sym.modeId;
+        btn.textContent = sym.label;
+        btn.addEventListener("click", () => selectMode(sym.modeId, true));
+        els.symptomChips.appendChild(btn);
+      });
+    }
+
+    function renderLog() {
+      const t = DATA[currentLang];
+      els.logContainer.innerHTML = "";
+      if (savedEntries.length === 0) {
+        els.logContainer.innerHTML = `<p style="font-size:0.86rem; color:var(--text-muted); margin:0;">${t.emptyLog}</p>`;
+        return;
+      }
+
+      savedEntries.forEach((entry, idx) => {
+        const modeObj = DATA[currentLang].modes.find(m => m.id === entry.modeId) || DATA[currentLang].modes[0];
+        const div = document.createElement("div");
+        div.className = "log-item";
+        div.innerHTML = `
+          <div class="log-item-head">
+            <span style="color:${modeObj.color};">${modeObj.name} (${entry.intensity}/10)</span>
+            <div>
+              <span style="font-weight:400; color:var(--text-muted); font-size:0.8rem; margin-right:6px;">${entry.time}</span>
+              <button type="button" class="log-del" title="Löschen">✕</button>
+            </div>
+          </div>
+          ${entry.trigger ? `<div><strong>Auslöser / Trigger:</strong> ${escapeHtml(entry.trigger)}</div>` : ""}
+          ${entry.step ? `<div><strong>Nächster Schritt / Step:</strong> ${escapeHtml(entry.step)}</div>` : ""}
+        `;
+        div.querySelector(".log-del").addEventListener("click", () => {
+          savedEntries.splice(idx, 1);
+          saveStorage();
+          renderLog();
+        });
+        els.logContainer.appendChild(div);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const t = DATA[lang];
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+
+      els.backLink.textContent = t.back;
+      els.printDocTitle.textContent = t.printDocTitle;
+      els.pageTitle.textContent = t.title;
+      els.pageSubtitle.textContent = t.subtitle;
+      els.finderTitle.textContent = t.finderTitle;
+      els.signalsHeading.textContent = t.signalsHeading;
+      els.needHeading.textContent = t.needHeading;
+      els.strategyHeading.textContent = t.strategyHeading;
+      els.adultVoiceHeading.textContent = t.adultVoiceHeading;
+      els.checkinTitle.textContent = t.checkinTitle;
+      els.triggerLabel.textContent = t.triggerLabel;
+      els.triggerInput.placeholder = t.triggerPlaceholder;
+      els.intensityLabel.textContent = t.intensityLabel;
+      els.adultReplyLabel.textContent = t.adultReplyLabel;
+      els.nextStepLabel.textContent = t.nextStepLabel;
+      els.nextStepInput.placeholder = t.nextStepPlaceholder;
+      els.saveEntryBtn.textContent = t.saveEntryBtn;
+      els.printBtn.textContent = t.printBtn;
+      els.resetFormBtn.textContent = t.resetFormBtn;
+      els.logHeading.textContent = t.logHeading;
+
+      renderSymptoms();
+      renderModesGrid();
+      selectMode(selectedModeId, true);
+      renderLog();
+    }
+
+    // Events
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    els.intensityRange.addEventListener("input", () => {
+      els.intensityVal.textContent = `${els.intensityRange.value} / 10`;
+    });
+
+    els.saveEntryBtn.addEventListener("click", () => {
+      const now = new Date();
+      const timeStr = now.toLocaleDateString(currentLang === "de" ? "de-DE" : "en-US", {
+        day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+      });
+      savedEntries.unshift({
+        modeId: selectedModeId,
+        trigger: els.triggerInput.value.trim(),
+        intensity: els.intensityRange.value,
+        reply: els.adultReplyInput.value.trim(),
+        step: els.nextStepInput.value.trim(),
+        time: timeStr
+      });
+      if (savedEntries.length > 15) savedEntries.pop();
+      saveStorage();
+      renderLog();
+      els.statusMsg.textContent = DATA[currentLang].savedMsg;
+      setTimeout(() => { els.statusMsg.textContent = ""; }, 2500);
+    });
+
+    els.resetFormBtn.addEventListener("click", () => {
+      els.triggerInput.value = "";
+      els.intensityRange.value = "6";
+      els.intensityVal.textContent = "6 / 10";
+      els.nextStepInput.value = "";
+      els.adultReplyInput.value = getActiveMode().adultVoice;
+      els.statusMsg.textContent = "";
+    });
+
+    els.printBtn.addEventListener("click", () => window.print());
+
+    // Init
+    const stored = loadStorage();
+    if (stored) {
+      selectedModeId = stored.selectedModeId || "vulnerable";
+      savedEntries = Array.isArray(stored.entries) ? stored.entries : [];
+      applyLanguage(stored.lang || "de");
+    } else {
+      applyLanguage("de");
+    }
+  </script>
+</body>
+</html>

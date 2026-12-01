@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEAR MAN – Kommunikations- & Nein-Sagen-Konfigurator</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --border: #cbd5e1;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 16px 60px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* Top Navigation & Language Switch */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-back:hover {
+      background: var(--surface-soft);
+      border-color: #94a3b8;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+      color: #0f172a;
+    }
+
+    header.hero p {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 76ch;
+    }
+
+    /* Presets Section */
+    .presets-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .presets-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .presets-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--text);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .preset-btn strong {
+      display: block;
+      font-size: 0.93rem;
+      margin-bottom: 2px;
+      color: #0f172a;
+    }
+
+    .preset-btn span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .letter-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .letter-badge.secondary {
+      background: var(--accent);
+    }
+
+    .step-title h3 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    .step-hint {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      resize: vertical;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .feedback-pill {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      background: var(--warn-soft);
+      border: 1px solid #fcd34d;
+      color: var(--warn);
+      font-size: 0.84rem;
+      display: none;
+    }
+
+    .feedback-pill.visible {
+      display: block;
+    }
+
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0;
+      display: grid;
+      gap: 7px;
+    }
+
+    .checklist li label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .checklist input[type="checkbox"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+    }
+
+    /* Sticky Preview Column */
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 16px;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--surface-soft);
+      padding-bottom: 10px;
+    }
+
+    .preview-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .mode-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .script-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-size: 0.96rem;
+      white-space: pre-line;
+      min-height: 150px;
+    }
+
+    .script-box .placeholder {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .mindful-anchor {
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 0.86rem;
+      color: #115e59;
+      margin-bottom: 14px;
+    }
+
+    .mindful-anchor strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .copy-status {
+      font-size: 0.84rem;
+      color: var(--accent);
+      margin-top: 8px;
+      min-height: 1.2em;
+      font-weight: 500;
+    }
+
+    .print-only-header {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+        font-size: 11pt;
+      }
+      .topbar, .presets-box, .input-column, .mode-toggles, .action-row, .copy-status {
+        display: none !important;
+      }
+      .main-grid {
+        display: block;
+      }
+      .preview-card {
+        position: static;
+        box-shadow: none;
+        border: none;
+        padding: 0;
+      }
+      .print-only-header {
+        display: block;
+        margin-bottom: 16px;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 8px;
+      }
+      .script-box {
+        background: #f8fafc !important;
+        border-left: 4px solid #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="btn-back" id="backLink">← Zurück zur Übersicht</a>
+      <div class="lang-switch" role="group" aria-label="Sprache wählen">
+        <button type="button" class="lang-btn active" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <header class="hero">
+      <h1 id="pageTitle">DEAR MAN – Kommunikations- &amp; Nein-Sagen-Konfigurator</h1>
+      <p id="pageSubtitle">Bereite schwierige Gespräche, Grenzen und klare Bitten nach dem DBT-Prinzip vor: sachlich, wertschätzend und ohne dich endlos zu rechtfertigen.</p>
+    </header>
+
+    <section class="presets-box">
+      <div class="presets-header">
+        <h2 id="presetsTitle">Vorlagen für typische Situationen (anklicken &amp; anpassen)</h2>
+        <button type="button" class="btn" id="clearBtn">Felder leeren</button>
+      </div>
+      <div class="preset-grid" id="presetGrid"></div>
+    </section>
+
+    <div class="main-grid">
+      <!-- Left Column: Inputs -->
+      <div class="input-column">
+        <div class="step-card">
+          <div class="step-title">
+            <span class="letter-badge">D</span>
+            <h3 id="dTitle">Describe – Sachlich beschreiben</h3>
+          </div>
+          <p class="step-hint" id="dHint">Nur beobachtbare Fakten nennen – ohne Bewertung, Unterstellung oder Wörter wie „immer“ / „nie“.</p>
+          <textarea id="fieldD" rows="2"></textarea>
+          <div class="feedback-pill" id="warnD"></div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-title">
+            <span class="letter-badge">E</span>
+            <h3 id="eTitle">Express – Gefühle &amp; Wirkung ausdrücken</h3>
+          </div>
+          <p class="step-hint" id="eHint">In kurzen Ich-Botschaften benennen, was die Situation bei dir auslöst.</p>
+          <textarea id="fieldE" rows="2"></textarea>
+        </div>
+
+        <div class="step-card">
+          <div class="step-title">
+            <span class="letter-badge">A</span>
+            <h3 id="aTitle">Assert – Klar bitten oder Nein sagen</h3>
+          </div>
+          <p class="step-hint" id="aHint">Konkret und eindeutig formulieren, was du möchtest oder ablehnst – ohne dich zu entschuldigen.</p>
+          <textarea id="fieldA" rows="2"></textarea>
+          <div class="feedback-pill" id="warnA"></div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-title">
+            <span class="letter-badge">R</span>
+            <h3 id="rTitle">Reinforce – Nutzen &amp; Positive Folge zeigen</h3>
+          </div>
+          <p class="step-hint" id="rHint">Erkläre kurz, welchen Vorteil deine Grenze oder Bitte für die Zusammenarbeit oder Beziehung hat.</p>
+          <textarea id="fieldR" rows="2"></textarea>
+        </div>
+
+        <div class="step-card">
+          <div class="step-title">
+            <span class="letter-badge secondary">M</span>
+            <h3 id="mTitle">Mindful – Bei der Sache bleiben (Schallplatten-Technik)</h3>
+          </div>
+          <p class="step-hint" id="mHint">Dein innerer Anker-Satz, falls dein Gegenüber ausweicht, diskutiert oder Schuldgefühle weckt:</p>
+          <input type="text" id="fieldM" />
+        </div>
+
+        <div class="step-card">
+          <div class="step-title">
+            <span class="letter-badge secondary">A</span>
+            <h3 id="acTitle">Appear confident – Selbstsicher auftreten</h3>
+          </div>
+          <ul class="checklist" id="confidenceList"></ul>
+        </div>
+
+        <div class="step-card">
+          <div class="step-title">
+            <span class="letter-badge secondary">N</span>
+            <h3 id="nTitle">Negotiate – Verhandeln / Alternative anbieten (optional)</h3>
+          </div>
+          <p class="step-hint" id="nHint">Wo hast du Spielraum? Biete eine Alternative an – oder frage nach einer Lösung, die für beide passt.</p>
+          <textarea id="fieldN" rows="2"></textarea>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Script & Print -->
+      <aside class="preview-card">
+        <div class="print-only-header">
+          <strong id="printDocTitle">DEAR MAN – Gesprächsleitfaden</strong>
+        </div>
+
+        <div class="preview-header">
+          <h2 id="previewTitle">Dein Gesprächsleitfaden</h2>
+        </div>
+
+        <div class="mode-toggles">
+          <label class="toggle-chip">
+            <input type="checkbox" id="shortNoMode" />
+            <span id="shortNoLabel">Kompakt-Modus (kurzes Nein ohne Rechtfertigung)</span>
+          </label>
+        </div>
+
+        <div class="script-box" id="scriptOutput"></div>
+
+        <div class="mindful-anchor" id="mindfulPreview"></div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="copyBtn">Text kopieren</button>
+          <button type="button" class="btn" id="printBtn">Als A4 drucken / PDF</button>
+        </div>
+        <div class="copy-status" id="copyStatus" aria-live="polite"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      de: {
+        back: "← Zurück zur Übersicht",
+        title: "DEAR MAN – Kommunikations- & Nein-Sagen-Konfigurator",
+        subtitle: "Bereite schwierige Gespräche, Grenzen und klare Bitten nach dem DBT-Prinzip vor: sachlich, wertschätzend und ohne dich endlos zu rechtfertigen.",
+        presetsTitle: "Vorlagen für typische Situationen (anklicken & anpassen)",
+        clearBtn: "Felder leeren",
+        dTitle: "Describe – Sachlich beschreiben",
+        dHint: "Nur beobachtbare Fakten nennen – ohne Bewertung, Unterstellung oder Wörter wie „immer“ / „nie“.",
+        dPlaceholder: "z. B. Du hast mich heute um 17:30 Uhr gefragt, ob ich die Schicht morgen noch übernehmen kann.",
+        eTitle: "Express – Gefühle & Wirkung ausdrücken",
+        eHint: "In kurzen Ich-Botschaften benennen, was die Situation bei dir auslöst.",
+        ePlaceholder: "z. B. Ich merke, dass ich gerade erschöpft bin und dringend Erholung brauche.",
+        aTitle: "Assert – Klar bitten oder Nein sagen",
+        aHint: "Konkret und eindeutig formulieren, was du möchtest oder ablehnst – ohne dich zu entschuldigen.",
+        aPlaceholder: "z. B. Deshalb sage ich für morgen ab und übernehme die Schicht nicht.",
+        rTitle: "Reinforce – Nutzen & Positive Folge zeigen",
+        rHint: "Erkläre kurz, welchen Vorteil deine Grenze oder Bitte für die Zusammenarbeit oder Beziehung hat.",
+        rPlaceholder: "z. B. So bin ich ab Montag wieder voll belastbar und verlässlich da.",
+        mTitle: "Mindful – Bei der Sache bleiben (Schallplatten-Technik)",
+        mHint: "Dein innerer Anker-Satz, falls dein Gegenüber ausweicht, diskutiert oder Schuldgefühle weckt:",
+        mDefault: "Ich verstehe, dass die Situation gerade eng ist – meine Entscheidung für heute steht aber fest.",
+        acTitle: "Appear confident – Selbstsicher auftreten",
+        nTitle: "Negotiate – Verhandeln / Alternative anbieten (optional)",
+        nHint: "Wo hast du Spielraum? Biete eine Alternative an – oder frage nach einer Lösung, die für beide passt.",
+        nPlaceholder: "z. B. Nächste Woche Mittwoch kann ich bei Bedarf gerne früher anfangen.",
+        previewTitle: "Dein Gesprächsleitfaden",
+        printDocTitle: "DEAR MAN – Persönlicher Gesprächsleitfaden",
+        shortNoLabel: "Kompakt-Modus (kurzes Nein ohne lange Erklärung)",
+        copyBtn: "Text kopieren",
+        printBtn: "Als A4 drucken / PDF",
+        copiedMsg: "Leitfaden in die Zwischenablage kopiert.",
+        emptyScript: "Wähle oben eine Vorlage aus oder fülle links die ersten Schritte aus – dein fertiger Gesprächsleitfaden erscheint hier live.",
+        mindfulBoxTitle: "Anker bei Gegenwind (Mindful):",
+        warnDText: "Hinweis: Wörter wie „immer“, „nie“ oder „ständig“ wirken schnell wie ein Vorwurf. Versuche, nur die konkrete Situation zu beschreiben.",
+        warnAText: "Hinweis: Du musst dich für ein klares Nein oder eine Bitte nicht entschuldigen („Sorry“, „Tut mir leid“). Ein freundlicher, direkter Satz reicht.",
+        confidenceItems: [
+          "Aufrechte, ruhige Körperhaltung einnehmen (beide Füße auf dem Boden)",
+          "Langsam, deutlich und in normaler Lautstärke sprechen",
+          "Blickkontakt halten, ohne starr zu wirken",
+          "Nach dem „Nein“ bewusst eine kurze Pause lassen – nicht sofort rechtfertigen"
+        ],
+        presets: [
+          {
+            title: "Nein zu Zusatzaufgaben sagen",
+            desc: "Arbeit / Alltag – Kapazitätsgrenze ziehen",
+            d: "Du hast mir heute Nachmittag noch zwei weitere Aufgaben für diese Woche geschickt.",
+            e: "Ich merke, dass mein Zeitplan bereits voll ist und ich sonst unter starken Druck gerate.",
+            a: "Ich übernehme diese beiden Aufgaben diese Woche nicht.",
+            r: "So kann ich die laufenden Projekte sauber und pünktlich abschließen.",
+            m: "Ich sehe, dass das Thema wichtig ist – diese Woche habe ich dafür aber keine Kapazität.",
+            n: "Wenn es für dich passt, schauen wir uns die Aufgaben am Montagvormittag gemeinsam an."
+          },
+          {
+            title: "Spontane Besuche / Nachrichten begrenzen",
+            desc: "Privatleben – Ruhezeit & Rückzug schützen",
+            d: "In den letzten Tagen kamen abends nach 20 Uhr noch mehrere Anrufe und spontane Besuchsvorschläge.",
+            e: "Abends brauche ich Ruhe zum Abschalten, sonst schlafe ich schlecht und bin am nächsten Tag gereizt.",
+            a: "Ab 20 Uhr bin ich ab sofort telefonisch nicht mehr erreichbar und mache keine spontanen Treffen mehr aus.",
+            r: "Wenn ich meine Ruhezeiten einhalte, bin ich bei unseren Verabredungen viel präsenter und entspannter.",
+            m: "Mir ist der Kontakt wichtig, und gleichzeitig bleibt mein Feierabend ab 20 Uhr bildschirm- und besuchsfrei.",
+            n: "Lass uns gerne am Wochenende nachmittags einen festen Termin zum Treffen ausmachen."
+          },
+          {
+            title: "Konkret um Unterstützung bitten",
+            desc: "Familie / Partnerschaft – Entlastung ansprechen",
+            d: "In dieser Woche habe ich die Einkäufe, die Termine und den Haushalt alleine organisiert.",
+            e: "Ich fühle mich dadurch erschöpft und wünsche mir mehr Aufteilung im Alltag.",
+            a: "Bitte übernimm du diese Woche den Wocheneinkauf und das Kochen am Donnerstag.",
+            r: "Dann habe ich am Donnerstagabend Luft zum Durchatmen und wir starten entspannter ins Wochenende.",
+            m: "Mir geht es nicht um Vorwürfe, sondern darum, dass wir die Aufgaben für diese Woche konkret aufteilen.",
+            n: "Falls Donnerstag bei dir gar nicht passt, wäre mir auch der Freitagabend eine große Hilfe."
+          },
+          {
+            title: "Gefallen / Geldleihe freundlich ablehnen",
+            desc: "Freundeskreis – Klare Grenze ohne Schuldgefühl",
+            d: "Du hast mich gefragt, ob ich dir am Wochenende mein Auto leihen bzw. Geld vorstrecken kann.",
+            e: "Ich merke, dass ich mich damit unwohl fühle und das für mich gerade nicht passt.",
+            a: "Ich mache das nicht und sage dir dafür ab.",
+            r: "Mir ist wichtig, da ehrlich zu sein, damit zwischen uns keine unausgesprochene Spannung entsteht.",
+            m: "Ich weiß, dass du gerade eine Lösung suchst, aber an meiner Entscheidung ändert sich nichts.",
+            n: "Ich kann dir aber gerne dabei helfen, nach einer Alternative in der Nähe zu schauen."
+          },
+          {
+            title: "Unklare Absprachen & Unzuverlässigkeit klären",
+            desc: "Verbindlichkeit einfordern",
+            d: "Wir waren für 15:00 Uhr verabredet und du bist um 15:35 Uhr ohne kurze Nachricht angekommen.",
+            e: "Wenn ich ohne Info warte, werde ich unruhig und fühle mich mit meiner Zeit nicht ernst genommen.",
+            a: "Bitte gib mir künftig kurz Bescheid, sobald du merkst, dass es mehr als zehn Minuten später wird.",
+            r: "Dann kann ich die Wartezeit sinnvoll nutzen und wir starten ohne Ärger ins Treffen.",
+            m: "Mir geht es nicht um die Verspätung an sich, sondern darum, dass ich kurz informiert werde.",
+            n: "Wenn 15:00 Uhr grundsätzlich zu knapp für dich ist, legen wir unsere Treffen künftig direkt auf 15:30 Uhr."
+          }
+        ]
+      },
+      en: {
+        back: "← Back to Overview",
+        title: "DEAR MAN – Communication & Saying-No Builder",
+        subtitle: "Prepare difficult conversations, boundaries, and clear requests using the DBT framework: factual, respectful, and without over-explaining.",
+        presetsTitle: "Templates for common situations (click & customize)",
+        clearBtn: "Clear fields",
+        dTitle: "Describe – State the facts objectively",
+        dHint: "Stick to observable facts only—no judgments, assumptions, or words like 'always' / 'never'.",
+        dPlaceholder: "e.g., You asked me at 5:30 PM today if I could cover tomorrow's shift.",
+        eTitle: "Express – Share feelings & impact",
+        eHint: "Use brief 'I' statements to name how the situation affects you.",
+        ePlaceholder: "e.g., I notice I am exhausted right now and really need time to recharge.",
+        aTitle: "Assert – Ask clearly or say no",
+        aHint: "State directly and clearly what you want or decline—without apologizing.",
+        aPlaceholder: "e.g., That is why I am saying no for tomorrow and won't take the shift.",
+        rTitle: "Reinforce – Show the positive outcome",
+        rHint: "Briefly explain how respecting your boundary or request benefits both sides.",
+        rPlaceholder: "e.g., That way I'll be fully energized and reliable again starting Monday.",
+        mTitle: "Mindful – Stay on track (Broken-record technique)",
+        mHint: "Your anchor sentence if the other person deflects, argues, or triggers guilt:",
+        mDefault: "I understand things are tight right now, and my decision for today still stands.",
+        acTitle: "Appear confident – Body language & tone",
+        nTitle: "Negotiate – Offer an alternative (optional)",
+        nHint: "Where do you have flexibility? Offer a workable alternative or ask for one.",
+        nPlaceholder: "e.g., Next Wednesday I can happily start earlier if needed.",
+        previewTitle: "Your Conversation Script",
+        printDocTitle: "DEAR MAN – Personal Conversation Guide",
+        shortNoLabel: "Compact mode (short 'no' without lengthy explanations)",
+        copyBtn: "Copy script",
+        printBtn: "Print A4 / Save PDF",
+        copiedMsg: "Script copied to clipboard.",
+        emptyScript: "Pick a template above or fill in the first steps on the left—your conversation script will appear here live.",
+        mindfulBoxTitle: "Anchor against pushback (Mindful):",
+        warnDText: "Tip: Words like 'always' or 'never' often sound like blame. Try describing just the specific situation.",
+        warnAText: "Tip: You don't need to apologize ('sorry') for setting a clear boundary or making a request. A calm, direct statement is enough.",
+        confidenceItems: [
+          "Keep an upright, grounded posture (both feet on the floor)",
+          "Speak slowly, clearly, and at an even volume",
+          "Maintain natural eye contact without staring",
+          "Pause calmly after saying 'no'—resist the urge to over-justify"
+        ],
+        presets: [
+          {
+            title: "Say no to extra tasks",
+            desc: "Work / Daily life – Set workload limits",
+            d: "This afternoon you sent me two additional tasks to finish this week.",
+            e: "I notice my schedule is already full and taking on more would put me under heavy stress.",
+            a: "I won't be taking on these two tasks this week.",
+            r: "This allows me to complete my current projects thoroughly and on time.",
+            m: "I see that this topic matters, and I don't have capacity for it this week.",
+            n: "If that works for you, we can review those tasks together on Monday morning."
+          },
+          {
+            title: "Limit late calls & spontaneous visits",
+            desc: "Personal life – Protect evening downtime",
+            d: "Over the last few days there were several calls and last-minute visit ideas after 8 PM.",
+            e: "In the evenings I need quiet time to unwind, otherwise I sleep poorly and feel irritable the next day.",
+            a: "Starting now, I won't take calls or arrange spontaneous visits after 8 PM.",
+            r: "When I protect my downtime, I am much more present and relaxed when we meet.",
+            m: "Staying in touch matters to me, and my evenings after 8 PM stay screen- and visit-free.",
+            n: "Let's gladly set a fixed time to meet up on a weekend afternoon."
+          },
+          {
+            title: "Ask clearly for practical support",
+            desc: "Family / Relationship – Share the load",
+            d: "This week I handled the groceries, appointments, and household chores on my own.",
+            e: "I'm feeling drained by that and would like us to share daily tasks more evenly.",
+            a: "Please take over the weekly grocery shopping and cooking on Thursday this week.",
+            r: "That gives me space to breathe on Thursday evening so we both start the weekend more relaxed.",
+            m: "This isn't about blame—I just want us to divide this week's tasks clearly.",
+            n: "If Thursday doesn't work at all for you, Friday evening would also be a big help."
+          },
+          {
+            title: "Decline lending money or a car",
+            desc: "Friends – Firm boundary without guilt",
+            d: "You asked if I could lend you my car or advance some money this weekend.",
+            e: "I notice I feel uncomfortable with that and it doesn't work for me right now.",
+            a: "I'm saying no to that request.",
+            r: "Being honest about my limits helps keep our friendship clear and free of unspoken tension.",
+            m: "I know you're looking for a solution right now, and my decision stays the same.",
+            n: "I'd be happy to help you look for a local alternative instead."
+          },
+          {
+            title: "Address late arrivals & unclear plans",
+            desc: "Ask for reliability",
+            d: "We agreed to meet at 3:00 PM and you arrived at 3:35 PM without sending a quick message.",
+            e: "Waiting without an update makes me uneasy and feels like my time isn't respected.",
+            a: "In the future, please send me a brief message as soon as you realize you'll be more than ten minutes late.",
+            r: "That way I can use the waiting time well and we start our meeting without frustration.",
+            m: "It's not about being late once—it's simply about getting a quick heads-up.",
+            n: "If 3:00 PM is generally too tight for you, let's schedule future meetups for 3:30 PM directly."
+          }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "dear_man_builder_v1";
+    let currentLang = "de";
+
+    const els = {
+      backLink: document.getElementById("backLink"),
+      pageTitle: document.getElementById("pageTitle"),
+      pageSubtitle: document.getElementById("pageSubtitle"),
+      presetsTitle: document.getElementById("presetsTitle"),
+      clearBtn: document.getElementById("clearBtn"),
+      presetGrid: document.getElementById("presetGrid"),
+      dTitle: document.getElementById("dTitle"),
+      dHint: document.getElementById("dHint"),
+      eTitle: document.getElementById("eTitle"),
+      eHint: document.getElementById("eHint"),
+      aTitle: document.getElementById("aTitle"),
+      aHint: document.getElementById("aHint"),
+      rTitle: document.getElementById("rTitle"),
+      rHint: document.getElementById("rHint"),
+      mTitle: document.getElementById("mTitle"),
+      mHint: document.getElementById("mHint"),
+      acTitle: document.getElementById("acTitle"),
+      confidenceList: document.getElementById("confidenceList"),
+      nTitle: document.getElementById("nTitle"),
+      nHint: document.getElementById("nHint"),
+      previewTitle: document.getElementById("previewTitle"),
+      printDocTitle: document.getElementById("printDocTitle"),
+      shortNoLabel: document.getElementById("shortNoLabel"),
+      shortNoMode: document.getElementById("shortNoMode"),
+      scriptOutput: document.getElementById("scriptOutput"),
+      mindfulPreview: document.getElementById("mindfulPreview"),
+      copyBtn: document.getElementById("copyBtn"),
+      printBtn: document.getElementById("printBtn"),
+      copyStatus: document.getElementById("copyStatus"),
+      fieldD: document.getElementById("fieldD"),
+      fieldE: document.getElementById("fieldE"),
+      fieldA: document.getElementById("fieldA"),
+      fieldR: document.getElementById("fieldR"),
+      fieldM: document.getElementById("fieldM"),
+      fieldN: document.getElementById("fieldN"),
+      warnD: document.getElementById("warnD"),
+      warnA: document.getElementById("warnA")
+    };
+
+    function saveState() {
+      const state = {
+        lang: currentLang,
+        d: els.fieldD.value,
+        e: els.fieldE.value,
+        a: els.fieldA.value,
+        r: els.fieldR.value,
+        m: els.fieldM.value,
+        n: els.fieldN.value,
+        shortNo: els.shortNoMode.checked
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function checkToneWarnings() {
+      const t = I18N[currentLang];
+      const dVal = els.fieldD.value.toLowerCase();
+      const aVal = els.fieldA.value.toLowerCase();
+
+      const blameWords = ["immer", "nie", "ständig", "typisch", "always", "never", "constantly"];
+      const hasBlame = blameWords.some(w => new RegExp("\\b" + w + "\\b", "i").test(dVal));
+      els.warnD.textContent = t.warnDText;
+      els.warnD.classList.toggle("visible", hasBlame);
+
+      const apologyWords = ["sorry", "entschuldigung", "tut mir leid", "verzeih"];
+      const hasApology = apologyWords.some(w => aVal.includes(w));
+      els.warnA.textContent = t.warnAText;
+      els.warnA.classList.toggle("visible", hasApology);
+    }
+
+    function updatePreview() {
+      const t = I18N[currentLang];
+      const d = els.fieldD.value.trim();
+      const e = els.fieldE.value.trim();
+      const a = els.fieldA.value.trim();
+      const r = els.fieldR.value.trim();
+      const m = els.fieldM.value.trim() || t.mDefault;
+      const n = els.fieldN.value.trim();
+      const shortMode = els.shortNoMode.checked;
+
+      let parts = [];
+      if (shortMode) {
+        if (a) parts.push(a);
+        if (n) parts.push(n);
+      } else {
+        if (d) parts.push(d);
+        if (e) parts.push(e);
+        if (a) parts.push(a);
+        if (r) parts.push(r);
+        if (n) parts.push(n);
+      }
+
+      if (parts.length === 0) {
+        els.scriptOutput.innerHTML = `<span class="placeholder">${t.emptyScript}</span>`;
+      } else {
+        els.scriptOutput.textContent = parts.join("\n\n");
+      }
+
+      els.mindfulPreview.innerHTML = `<strong>${t.mindfulBoxTitle}</strong>„${m}“`;
+      checkToneWarnings();
+      saveState();
+    }
+
+    function renderPresets() {
+      const t = I18N[currentLang];
+      els.presetGrid.innerHTML = "";
+      t.presets.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-btn";
+        btn.innerHTML = `<strong>${p.title}</strong><span>${p.desc}</span>`;
+        btn.addEventListener("click", () => {
+          els.fieldD.value = p.d;
+          els.fieldE.value = p.e;
+          els.fieldA.value = p.a;
+          els.fieldR.value = p.r;
+          els.fieldM.value = p.m;
+          els.fieldN.value = p.n;
+          els.copyStatus.textContent = "";
+          updatePreview();
+        });
+        els.presetGrid.appendChild(btn);
+      });
+    }
+
+    function renderConfidenceList() {
+      const t = I18N[currentLang];
+      els.confidenceList.innerHTML = "";
+      t.confidenceItems.forEach((item) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<label><input type="checkbox" /> <span>${item}</span></label>`;
+        els.confidenceList.appendChild(li);
+      });
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+
+      els.backLink.textContent = t.back;
+      els.pageTitle.textContent = t.title;
+      els.pageSubtitle.textContent = t.subtitle;
+      els.presetsTitle.textContent = t.presetsTitle;
+      els.clearBtn.textContent = t.clearBtn;
+
+      els.dTitle.textContent = t.dTitle;
+      els.dHint.textContent = t.dHint;
+      els.fieldD.placeholder = t.dPlaceholder;
+
+      els.eTitle.textContent = t.eTitle;
+      els.eHint.textContent = t.eHint;
+      els.fieldE.placeholder = t.ePlaceholder;
+
+      els.aTitle.textContent = t.aTitle;
+      els.aHint.textContent = t.aHint;
+      els.fieldA.placeholder = t.aPlaceholder;
+
+      els.rTitle.textContent = t.rTitle;
+      els.rHint.textContent = t.rHint;
+      els.fieldR.placeholder = t.rPlaceholder;
+
+      els.mTitle.textContent = t.mTitle;
+      els.mHint.textContent = t.mHint;
+      if (!els.fieldM.value.trim() || els.fieldM.value === I18N.de.mDefault || els.fieldM.value === I18N.en.mDefault) {
+        els.fieldM.value = t.mDefault;
+      }
+
+      els.acTitle.textContent = t.acTitle;
+      els.nTitle.textContent = t.nTitle;
+      els.nHint.textContent = t.nHint;
+      els.fieldN.placeholder = t.nPlaceholder;
+
+      els.previewTitle.textContent = t.previewTitle;
+      els.printDocTitle.textContent = t.printDocTitle;
+      els.shortNoLabel.textContent = t.shortNoLabel;
+      els.copyBtn.textContent = t.copyBtn;
+      els.printBtn.textContent = t.printBtn;
+
+      renderPresets();
+      renderConfidenceList();
+      updatePreview();
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    [els.fieldD, els.fieldE, els.fieldA, els.fieldR, els.fieldM, els.fieldN].forEach(el => {
+      el.addEventListener("input", updatePreview);
+    });
+
+    els.shortNoMode.addEventListener("change", updatePreview);
+
+    els.clearBtn.addEventListener("click", () => {
+      els.fieldD.value = "";
+      els.fieldE.value = "";
+      els.fieldA.value = "";
+      els.fieldR.value = "";
+      els.fieldM.value = I18N[currentLang].mDefault;
+      els.fieldN.value = "";
+      els.copyStatus.textContent = "";
+      updatePreview();
+    });
+
+    els.copyBtn.addEventListener("click", async () => {
+      const text = els.scriptOutput.textContent.trim();
+      if (!text || els.scriptOutput.querySelector(".placeholder")) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        els.copyStatus.textContent = I18N[currentLang].copiedMsg;
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        els.copyStatus.textContent = I18N[currentLang].copiedMsg;
+      }
+    });
+
+    els.printBtn.addEventListener("click", () => window.print());
+
+    // Init
+    const saved = loadState();
+    if (saved) {
+      els.fieldD.value = saved.d || "";
+      els.fieldE.value = saved.e || "";
+      els.fieldA.value = saved.a || "";
+      els.fieldR.value = saved.r || "";
+      els.fieldM.value = saved.m || "";
+      els.fieldN.value = saved.n || "";
+      els.shortNoMode.checked = !!saved.shortNo;
+      applyLanguage(saved.lang || "de");
+    } else {
+      applyLanguage("de");
+    }
+  </script>
+</body>
+</html>
