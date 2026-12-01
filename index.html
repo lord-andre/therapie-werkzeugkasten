@@ -804,6 +804,73 @@
           style.remove();
         }, duration + 50);
       },
+      yvonne: () => {
+        const duration = 3000;
+
+        const style = document.createElement("style");
+        style.textContent = `
+          @keyframes yvonneDizzy {
+            0% {
+              opacity: 0;
+              transform: scale(0.35) rotate(-18deg);
+            }
+            18% {
+              opacity: 1;
+              transform: scale(1.06) rotate(8deg);
+            }
+            38% {
+              transform: scale(0.98) rotate(-9deg) translateX(-18px);
+            }
+            58% {
+              transform: scale(1.04) rotate(7deg) translateX(18px);
+            }
+            78% {
+              opacity: 1;
+              transform: scale(1) rotate(-5deg) translateX(-8px);
+            }
+            100% {
+              opacity: 0;
+              transform: scale(0.8) rotate(12deg);
+            }
+          }
+
+          .yvonne-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(2px);
+            animation: yvonneDizzy ${duration}ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          }
+
+          .yvonne-emoji {
+            font-size: min(72vw, 72vh);
+            line-height: 1;
+            filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.45));
+            user-select: none;
+          }
+        `;
+        document.head.appendChild(style);
+
+        const overlay = document.createElement("div");
+        overlay.className = "yvonne-overlay";
+
+        const emoji = document.createElement("span");
+        emoji.className = "yvonne-emoji";
+        emoji.textContent = "❤️";
+        emoji.setAttribute("aria-hidden", "true");
+
+        overlay.appendChild(emoji);
+        document.body.appendChild(overlay);
+
+        setTimeout(() => {
+          overlay.remove();
+          style.remove();
+        }, duration + 50);
+      },
       louisa: () => {
         const duration = 5000;
         const endTime = Date.now() + duration;
