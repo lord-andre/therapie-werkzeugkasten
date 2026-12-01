@@ -20,7 +20,6 @@
       --bg-app: #0b1120;
       --bg-panel: #111827;
       --bg-subtle: #1e293b;
-      --text-main: #f1f9;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --border: #1e293b;
@@ -60,6 +59,12 @@
       flex-wrap: wrap;
     }
 
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
     .back-link {
       text-decoration: none;
       background: var(--bg-subtle);
@@ -88,7 +93,33 @@
       border: 1px solid var(--border);
     }
 
-    button {
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.15rem;
+      gap: 0.15rem;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.32rem 0.6rem;
+      border-radius: 0.38rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    button#themeToggle {
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       color: var(--text-main);
@@ -97,6 +128,8 @@
       font-size: 0.86rem;
       cursor: pointer;
     }
+
+    button#themeToggle:hover { border-color: var(--accent); }
 
     main {
       flex: 1;
@@ -161,7 +194,6 @@
 
     .info-card h3 { font-size: 1.02rem; font-weight: 700; }
     .info-card p, .info-card li { font-size: 0.88rem; line-height: 1.5; color: var(--text-muted); }
-    .info-card ul { padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.3rem; }
 
     .section-heading {
       display: flex;
@@ -248,41 +280,45 @@
 <body>
   <header>
     <div class="brand">
-      <a class="back-link" href="./index.html">← Zurück zur Übersicht</a>
-      <h1>ACT – Akzeptanz & Commitment</h1>
-      <span class="badge">Themenschwerpunkt</span>
+      <a class="back-link" id="backLink" href="./index.html">← Zurück zur Übersicht</a>
+      <h1 id="headerTitle">ACT – Akzeptanz &amp; Commitment</h1>
+      <span class="badge" id="headerBadge">Themenschwerpunkt</span>
     </div>
-    <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+    <div class="header-controls">
+      <div class="lang-switch" role="group" aria-label="Sprache / Language">
+        <button type="button" class="lang-btn active" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <button type="button" id="themeToggle" title="Hell / Dunkel umschalten" aria-label="Hell / Dunkel umschalten">🌙</button>
+    </div>
   </header>
 
   <main>
     <section class="hero-card">
       <div class="hero-top">
         <div class="hero-icon">🧭</div>
-        <h2>ACT: Akzeptanz- & Commitment-Therapie</h2>
+        <h2 id="heroTitle">ACT: Akzeptanz- &amp; Commitment-Therapie</h2>
       </div>
-      <p>Weniger Energie in den Kampf gegen unangenehme Gedanken und Gefühle stecken – und stattdessen mit klarem Blick auf eigene Werte kleine, stimmige Schritte im Alltag gehen.</p>
+      <p id="heroDesc">Weniger Energie in den Kampf gegen unangenehme Gedanken und Gefühle stecken – und stattdessen mit klarem Blick auf eigene Werte kleine, stimmige Schritte im Alltag gehen.</p>
     </section>
 
     <section class="info-grid">
-      
-<article class="info-card">
-  <h3>1. Akzeptanz &amp; Defusion</h3>
-  <p>Schwierige Gedanken und Gefühle müssen nicht erst komplett verschwinden, bevor das Leben weitergeht. Defusion hilft, Gedanken als mentale Sätze statt als Befehle zu sehen.</p>
-</article>
-<article class="info-card">
-  <h3>2. Werte als Himmelsrichtung</h3>
-  <p>Ziele lassen sich abhaken – Werte wie Ehrlichkeit, Fürsorge oder Mut geben wie ein Kompass auch an schweren Tagen eine stimmige Richtung.</p>
-</article>
-<article class="info-card">
-  <h3>3. Commitment (Engagiertes Handeln)</h3>
-  <p>Entscheidend sind nicht perfekte Vorsätze, sondern kleine, machbare Schritte im Alltag – mit einer realistischen Minimal-Version für Tage mit wenig Energie.</p>
-</article>
-
+      <article class="info-card">
+        <h3 id="info1Title">1. Akzeptanz &amp; Defusion</h3>
+        <p id="info1Desc">Schwierige Gedanken und Gefühle müssen nicht erst komplett verschwinden, bevor das Leben weitergeht. Defusion hilft, Gedanken als mentale Sätze statt als Befehle zu sehen.</p>
+      </article>
+      <article class="info-card">
+        <h3 id="info2Title">2. Werte als Himmelsrichtung</h3>
+        <p id="info2Desc">Ziele lassen sich abhaken – Werte wie Ehrlichkeit, Fürsorge oder Mut geben wie ein Kompass auch an schweren Tagen eine stimmige Richtung.</p>
+      </article>
+      <article class="info-card">
+        <h3 id="info3Title">3. Commitment (Engagiertes Handeln)</h3>
+        <p id="info3Desc">Entscheidend sind nicht perfekte Vorsätze, sondern kleine, machbare Schritte im Alltag – mit einer realistischen Minimal-Version für Tage mit wenig Energie.</p>
+      </article>
     </section>
 
     <div class="section-heading">
-      <h2>Arbeitsmittel &amp; neue Werkzeuge zum Thema</h2>
+      <h2 id="toolsHeading">Arbeitsmittel &amp; neue Werkzeuge zum Thema</h2>
       <span id="itemCountLabel"></span>
     </div>
 
@@ -291,122 +327,264 @@
 
   <footer>
     <div class="footer-inner">
-      <span>© André Thielen 2026 · Ergänzende Arbeitshilfe im Rahmen des Therapie-Werkzeugkastens. Ersetzt keine Behandlung oder akute Krisenhilfe.</span>
+      <span id="footerNote">© André Thielen 2026 · Ergänzende Arbeitshilfe im Rahmen des Therapie-Werkzeugkastens. Ersetzt keine Behandlung oder akute Krisenhilfe.</span>
       <nav class="footer-links" aria-label="Rechtliche Informationen">
-        <a href="./index.html">Startseite</a>
-        <a href="./impressum.html">Impressum</a>
-        <a href="./datenschutz.html">Datenschutz</a>
+        <a id="footerHome" href="./index.html">Startseite</a>
+        <a id="footerImprint" href="./impressum.html">Impressum</a>
+        <a id="footerPrivacy" href="./datenschutz.html">Datenschutz</a>
       </nav>
     </div>
   </footer>
 
   <script>
-    // =========================================================================
-    // HIER EINFACH NEUE ARBEITSMITTEL / TOOLS EINTRAGEN ODER BEARBEITEN:
-    // {
-    //   title: 'Titel des Arbeitsmittels',
-    //   role: 'z. B. Werte & Defusion',
-    //   icon: '🧩',
-    //   color: '#10b981',
-    //   file: 'dateiname.html', // oder externe URL wie 'https://...'
-    //   description: 'Kurze Beschreibung, wofür das Arbeitsmittel hilfreich ist.',
-    //   tags: ['Schlagwort 1', 'Schlagwort 2']
-    // }
-    // =========================================================================
+    const LANG_STORAGE_KEY = 'therapie_toolbox_lang';
+
+    const UI_TEXT = {
+      de: {
+        pageTitle: 'ACT – Akzeptanz & Commitment – Therapie-Werkzeugkasten',
+        backLink: '← Zurück zur Übersicht',
+        headerTitle: 'ACT – Akzeptanz & Commitment',
+        headerBadge: 'Themenschwerpunkt',
+        heroTitle: 'ACT: Akzeptanz- & Commitment-Therapie',
+        heroDesc: 'Weniger Energie in den Kampf gegen unangenehme Gedanken und Gefühle stecken – und stattdessen mit klarem Blick auf eigene Werte kleine, stimmige Schritte im Alltag gehen.',
+        info1Title: '1. Akzeptanz & Defusion',
+        info1Desc: 'Schwierige Gedanken und Gefühle müssen nicht erst komplett verschwinden, bevor das Leben weitergeht. Defusion hilft, Gedanken als mentale Sätze statt als Befehle zu sehen.',
+        info2Title: '2. Werte als Himmelsrichtung',
+        info2Desc: 'Ziele lassen sich abhaken – Werte wie Ehrlichkeit, Fürsorge oder Mut geben wie ein Kompass auch an schweren Tagen eine stimmige Richtung.',
+        info3Title: '3. Commitment (Engagiertes Handeln)',
+        info3Desc: 'Entscheidend sind nicht perfekte Vorsätze, sondern kleine, machbare Schritte im Alltag – mit einer realistischen Minimal-Version für Tage mit wenig Energie.',
+        toolsHeading: 'Arbeitsmittel & neue Werkzeuge zum Thema',
+        countSuffix: 'Einträge · Direkt im Browser nutzbar',
+        openBtn: 'Öffnen →',
+        themeTitle: 'Hell / Dunkel umschalten',
+        footerNote: '© André Thielen 2026 · Ergänzende Arbeitshilfe im Rahmen des Therapie-Werkzeugkastens. Ersetzt keine Behandlung oder akute Krisenhilfe.',
+        footerHome: 'Startseite',
+        footerImprint: 'Impressum',
+        footerPrivacy: 'Datenschutz'
+      },
+      en: {
+        pageTitle: 'ACT – Acceptance & Commitment – Therapy Toolbox',
+        backLink: '← Back to Overview',
+        headerTitle: 'ACT – Acceptance & Commitment',
+        headerBadge: 'Topic Focus',
+        heroTitle: 'ACT: Acceptance & Commitment Therapy',
+        heroDesc: 'Spend less energy fighting uncomfortable thoughts and feelings – and instead take small, meaningful everyday steps guided by your own values.',
+        info1Title: '1. Acceptance & Defusion',
+        info1Desc: 'Difficult thoughts and feelings do not have to disappear completely before life moves forward. Defusion helps treat thoughts as mental sentences rather than commands.',
+        info2Title: '2. Values as a Compass',
+        info2Desc: 'Goals can be checked off – values like honesty, care, or courage act like a compass that gives direction even on hard days.',
+        info3Title: '3. Committed Action',
+        info3Desc: 'What matters is not rigid perfection, but small, doable steps in daily life – including a realistic minimal version for low-energy days.',
+        toolsHeading: 'Worksheets & Interactive Tools for This Topic',
+        countSuffix: 'items · Ready to use in your browser',
+        openBtn: 'Open →',
+        themeTitle: 'Toggle light / dark mode',
+        footerNote: '© André Thielen 2026 · Supplementary worksheet resource within the Therapy Toolbox. Does not replace therapy or acute crisis support.',
+        footerHome: 'Home',
+        footerImprint: 'Imprint',
+        footerPrivacy: 'Privacy'
+      }
+    };
+
     const ACT_TOOLS = [
       {
-        title: 'ACT Hexaflex',
-        role: 'ACT',
         icon: '🧭',
         color: '#2c5e8a',
         file: 'act_modul.html',
-        description: 'ACT. Einführung in das Hexaflex.',
-        tags: ['ACT', 'DE / EN', 'A4-Druckansicht']
+        de: {
+          title: 'ACT Hexaflex',
+          role: 'ACT',
+          description: 'ACT. Einführung in das Hexaflex.',
+          tags: ['ACT', 'DE / EN', 'A4-Druckansicht']
+        },
+        en: {
+          title: 'ACT Hexaflex',
+          role: 'ACT',
+          description: 'ACT. Introduction to the Hexaflex model.',
+          tags: ['ACT', 'DE / EN', 'A4 Print View']
+        }
       },
       {
-        title: 'ACT Werte- & Commitment-Kompass',
-        role: 'ACT-Tool',
         icon: '🧭',
         color: '#2c5e8a',
         file: 'act_werte_commitment_kompass.html',
-        description: 'Top-3-Werte wählen, in sichtbares Verhalten übersetzen, Brems-Gedanken per Defusion entkoppeln und Schritte für gute &amp; schwere Tage planen.',
-        tags: ['Werte & Defusion', 'DE / EN', 'A4-Druckansicht']
+        de: {
+          title: 'ACT Werte- & Commitment-Kompass',
+          role: 'ACT-Tool',
+          description: 'Top-3-Werte wählen, in sichtbares Verhalten übersetzen, Brems-Gedanken per Defusion entkoppeln und Schritte für gute & schwere Tage planen.',
+          tags: ['Werte & Defusion', 'DE / EN', 'A4-Druckansicht']
+        },
+        en: {
+          title: 'ACT Values & Commitment Compass',
+          role: 'ACT Tool',
+          description: 'Pick top 3 values, translate them into observable actions, unhook roadblock thoughts via defusion, and plan steps for good & hard days.',
+          tags: ['Values & Defusion', 'DE / EN', 'A4 Print View']
+        }
       },
       {
-        title: 'Die ACT-Matrix',
-        role: 'ACT-Tool',
         icon: '⊞',
         color: '#2563eb',
         file: 'act_matrix.html',
-        description: 'Innenwelt vs. Außenwelt sowie Weg-von-Vermeidung vs. Hin-zu-Werten im Vier-Quadranten-Schema sortieren und den nächsten Mini-Schritt planen.',
-        tags: ['ACT-Matrix', 'DE / EN', 'A4-Druckansicht']
+        de: {
+          title: 'Die ACT-Matrix',
+          role: 'ACT-Tool',
+          description: 'Innenwelt vs. Außenwelt sowie Weg-von-Vermeidung vs. Hin-zu-Werten im Vier-Quadranten-Schema sortieren und den nächsten Mini-Schritt planen.',
+          tags: ['ACT-Matrix', 'DE / EN', 'A4-Druckansicht']
+        },
+        en: {
+          title: 'The ACT Matrix',
+          role: 'ACT Tool',
+          description: 'Sort inner vs. outer experience and away-from avoidance vs. toward values in a four-quadrant grid, then plan your next micro-step.',
+          tags: ['ACT Matrix', 'DE / EN', 'A4 Print View']
+        }
       },
       {
-        title: 'Gedanken-Defusions-Werkstatt',
-        role: 'Defusion',
         icon: '🍃',
         color: '#0d9488',
         file: 'act_defusion.html',
-        description: 'Belastende Gedanken durch Beobachter-Formel, Dankeschön-Technik, Radio „Untergang“ und die animierte „Blätter auf dem Bach“-Übung entschärfen.',
-        tags: ['Kognitive Defusion', 'DE / EN', 'A4-Druckansicht']
+        de: {
+          title: 'Gedanken-Defusions-Werkstatt',
+          role: 'Defusion',
+          description: 'Belastende Gedanken durch Beobachter-Formel, Dankeschön-Technik, Radio „Untergang“ und die animierte „Blätter auf dem Bach“-Übung entschärfen.',
+          tags: ['Kognitive Defusion', 'DE / EN', 'A4-Druckansicht']
+        },
+        en: {
+          title: 'Cognitive Defusion Workshop',
+          role: 'Defusion',
+          description: 'Defuse distressing thoughts using observer framing, thank-you phrasing, Doom Radio, and the animated "Leaves on a Stream" exercise.',
+          tags: ['Cognitive Defusion', 'DE / EN', 'A4 Print View']
+        }
       },
       {
-        title: 'Kontroll-Check & Akzeptanz',
-        role: 'Akzeptanz',
         icon: '🪢',
         color: '#d97706',
         file: 'act_akzeptanz.html',
-        description: 'Bisherige Kontroll- und Vermeidungsstrategien auf kurzfristige vs. langfristige Wirkung prüfen und mithilfe der Tauziehen-Metapher loslassen.',
-        tags: ['Akzeptanz', 'DE / EN', 'A4-Druckansicht']
+        de: {
+          title: 'Kontroll-Check & Akzeptanz',
+          role: 'Akzeptanz',
+          description: 'Bisherige Kontroll- und Vermeidungsstrategien auf kurzfristige vs. langfristige Wirkung prüfen und mithilfe der Tauziehen-Metapher loslassen.',
+          tags: ['Akzeptanz', 'DE / EN', 'A4-Druckansicht']
+        },
+        en: {
+          title: 'Control Check & Acceptance',
+          role: 'Acceptance',
+          description: 'Review past control and avoidance strategies for short- vs. long-term impact and let go using the tug-of-war metaphor.',
+          tags: ['Acceptance', 'DE / EN', 'A4 Print View']
+        }
       },
       {
-        title: 'Anker werfen (Dropping Anchor)',
-        role: 'Gegenwart',
         icon: '⚓',
         color: '#7c3aed',
         file: 'act_anker.html',
-        description: 'Geführte 3-Schritt-ACE-Übung bei emotionalen Stürmen mit dynamischer Gefühlswahl, 30-Sekunden-Erdungstimer und 3-2-1-Sinnesorientierung.',
-        tags: ['Achtsamkeit & Erdung', 'DE / EN', 'A4-Druckansicht']
+        de: {
+          title: 'Anker werfen (Dropping Anchor)',
+          role: 'Gegenwart',
+          description: 'Geführte 3-Schritt-ACE-Übung bei emotionalen Stürmen mit dynamischer Gefühlswahl, 30-Sekunden-Erdungstimer und 3-2-1-Sinnesorientierung.',
+          tags: ['Achtsamkeit & Erdung', 'DE / EN', 'A4-Druckansicht']
+        },
+        en: {
+          title: 'Dropping Anchor',
+          role: 'Present Moment',
+          description: 'Guided 3-step ACE practice for emotional storms with dynamic feeling selection, 30-second grounding timer, and 3-2-1 sensory check-in.',
+          tags: ['Mindfulness & Grounding', 'DE / EN', 'A4 Print View']
+        }
       }
     ];
 
-    function renderTopicItems() {
+    function getInitialLang() {
+      try {
+        const saved = localStorage.getItem(LANG_STORAGE_KEY);
+        if (saved === 'de' || saved === 'en') return saved;
+      } catch (e) {}
+      return navigator.language && navigator.language.toLowerCase().startsWith('en') ? 'en' : 'de';
+    }
+
+    let currentLang = getInitialLang();
+
+    function applyStaticTranslations(lang) {
+      const t = UI_TEXT[lang] || UI_TEXT.de;
+      document.documentElement.lang = lang;
+      document.title = t.pageTitle;
+      document.getElementById('backLink').textContent = t.backLink;
+      document.getElementById('headerTitle').textContent = t.headerTitle;
+      document.getElementById('headerBadge').textContent = t.headerBadge;
+      document.getElementById('heroTitle').textContent = t.heroTitle;
+      document.getElementById('heroDesc').textContent = t.heroDesc;
+      document.getElementById('info1Title').textContent = t.info1Title;
+      document.getElementById('info1Desc').textContent = t.info1Desc;
+      document.getElementById('info2Title').textContent = t.info2Title;
+      document.getElementById('info2Desc').textContent = t.info2Desc;
+      document.getElementById('info3Title').textContent = t.info3Title;
+      document.getElementById('info3Desc').textContent = t.info3Desc;
+      document.getElementById('toolsHeading').textContent = t.toolsHeading;
+      document.getElementById('footerNote').textContent = t.footerNote;
+      document.getElementById('footerHome').textContent = t.footerHome;
+      document.getElementById('footerImprint').textContent = t.footerImprint;
+      document.getElementById('footerPrivacy').textContent = t.footerPrivacy;
+
+      const themeBtn = document.getElementById('themeToggle');
+      themeBtn.title = t.themeTitle;
+      themeBtn.setAttribute('aria-label', t.themeTitle);
+
+      document.querySelectorAll('.lang-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+    }
+
+    function renderTopicItems(lang) {
+      const t = UI_TEXT[lang] || UI_TEXT.de;
       const grid = document.getElementById('topicToolsGrid');
       const countLabel = document.getElementById('itemCountLabel');
       grid.innerHTML = '';
 
       const itemsList = Array.isArray(ACT_TOOLS) ? ACT_TOOLS : [];
-      countLabel.textContent = itemsList.length + ' Einträge · Direkt im Browser nutzbar';
+      countLabel.textContent = itemsList.length + ' ' + t.countSuffix;
 
       itemsList.forEach(function (item) {
+        const localized = item[lang] || item.de || {};
         const card = document.createElement('article');
         card.className = 'tool-card';
 
         const isExternal = /^https?:\/\//i.test(item.file || '');
         const href = isExternal ? item.file : ('./' + encodeURI(item.file || ''));
         const targetAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
-        const tagsHtml = (item.tags || []).map(function (t) {
-          return '<span class="tag">' + t + '</span>';
+        const tagsHtml = (localized.tags || []).map(function (tag) {
+          return '<span class="tag">' + tag + '</span>';
         }).join('');
 
         card.innerHTML =
           '<div class="tool-top">' +
             '<div class="tool-header">' +
               '<div class="tool-icon" style="background: ' + (item.color || '#10b981') + ';">' + (item.icon || '🧩') + '</div>' +
-              '<span class="tool-category">' + (item.role || '') + '</span>' +
+              '<span class="tool-category">' + (localized.role || '') + '</span>' +
             '</div>' +
-            '<h3 class="tool-title">' + (item.title || '') + '</h3>' +
-            '<p class="tool-desc">' + (item.description || '') + '</p>' +
+            '<h3 class="tool-title">' + (localized.title || '') + '</h3>' +
+            '<p class="tool-desc">' + (localized.description || '') + '</p>' +
             '<div class="tool-meta">' + tagsHtml + '</div>' +
           '</div>' +
           '<div class="tool-actions">' +
             '<span class="file-hint" title="' + (item.file || '') + '">' + (item.file || '') + '</span>' +
-            '<a class="open-link" href="' + href + '"' + targetAttr + '>Öffnen →</a>' +
+            '<a class="open-link" href="' + href + '"' + targetAttr + '>' + t.openBtn + '</a>' +
           '</div>';
 
         grid.appendChild(card);
       });
     }
+
+    function setLanguage(lang) {
+      currentLang = lang === 'en' ? 'en' : 'de';
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      } catch (e) {}
+      applyStaticTranslations(currentLang);
+      renderTopicItems(currentLang);
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setLanguage(btn.dataset.lang);
+      });
+    });
 
     const themeToggle = document.getElementById('themeToggle');
     themeToggle.addEventListener('click', function () {
@@ -415,7 +593,7 @@
       themeToggle.textContent = dark ? '☀️' : '🌙';
     });
 
-    renderTopicItems();
+    setLanguage(currentLang);
   </script>
 </body>
 </html>
