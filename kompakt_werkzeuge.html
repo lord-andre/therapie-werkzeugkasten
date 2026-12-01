@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pageTitle">Kompakt-Werkzeuge: Alltag, Gedanken & Halt</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .badge {
+      font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem;
+      border-radius: 999px; background: var(--bg-subtle); color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+    .back-link {
+      text-decoration: none; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); padding: 0.42rem 0.75rem; border-radius: 0.5rem;
+      font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+    .back-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    select, button, input[type="text"], input[type="number"] {
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+      padding: 0.42rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; font-family: inherit;
+      outline: none; transition: all 0.15s ease;
+    }
+    button { font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; }
+    select:hover, button:hover, input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-hover); }
+
+    /* Language Switcher */
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 0.28rem 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 0.38rem;
+      color: var(--text-muted);
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Tool Tabs Bar */
+    .tool-nav-wrap {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.5rem;
+    }
+    .tool-nav {
+      max-width: 1640px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .tab-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.48rem 0.85rem;
+      border-radius: 0.65rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.28);
+    }
+
+    .tool-panel { display: none; }
+    .tool-panel.active { display: block; }
+
+    main.tool-grid {
+      flex: 1; display: grid; grid-template-columns: 1fr 405px; gap: 1.5rem;
+      padding: 1.25rem 1.5rem; max-width: 1640px; width: 100%; margin: 0 auto; align-items: start;
+    }
+    @media (max-width: 1120px) { main.tool-grid { grid-template-columns: 1fr; } }
+
+    .workspace { display: flex; flex-direction: column; gap: 1.2rem; min-width: 0; }
+    .sidebar { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
+      padding: 1.2rem; box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); margin-bottom: 0.85rem; display: flex;
+      align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    textarea {
+      width: 100%; background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-main); border-radius: 0.5rem; padding: 0.6rem;
+      font-family: inherit; font-size: 0.86rem; resize: vertical; min-height: 68px; outline: none;
+    }
+    .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .empty-state { font-size: 0.84rem; color: var(--text-muted); text-align: center; padding: 0.85rem 0.5rem; }
+
+    .journal-list {
+      display: flex; flex-direction: column; gap: 0.6rem; max-height: 280px;
+      overflow-y: auto; padding-right: 0.2rem;
+    }
+    .journal-item {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 0.6rem; padding: 0.65rem 0.8rem; font-size: 0.83rem;
+    }
+    .journal-item-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.25rem; gap: 0.5rem;
+    }
+    .journal-title { font-weight: 700; }
+    .journal-meta { font-size: 0.74rem; color: var(--text-muted); }
+    .journal-note { color: var(--text-main); line-height: 1.38; margin-top: 0.25rem; white-space: pre-wrap; }
+    .delete-entry { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.3rem; font-size: 0.85rem; }
+    .delete-entry:hover { color: #ef4444; }
+
+    .status-box {
+      background: var(--bg-subtle); border-left: 3px solid var(--accent); border-radius: 0.6rem;
+      padding: 0.75rem 0.85rem; font-size: 0.87rem; line-height: 1.48; margin-bottom: 0.8rem;
+    }
+
+    .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+    @media (max-width: 680px) { .metric-grid { grid-template-columns: 1fr; } }
+
+    .slider-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 0.75rem;
+      padding: 0.75rem 0.85rem; display: flex; flex-direction: column; gap: 0.4rem;
+    }
+    .slider-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-weight: 600; }
+    .val-pill {
+      font-weight: 700; font-size: 0.8rem; padding: 0.12rem 0.5rem; border-radius: 999px;
+      background: var(--bg-panel); border: 1px solid var(--border); color: var(--accent);
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .chip {
+      font-size: 0.78rem; padding: 0.3rem 0.65rem; border-radius: 999px;
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .item-card {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 0.7rem;
+      padding: 0.65rem 0.8rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.84rem;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-weight: 700; }
+    .tag {
+      font-size: 0.72rem; font-weight: 700; padding: 0.14rem 0.48rem; border-radius: 0.35rem;
+      background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .step-check { display: flex; align-items: flex-start; gap: 0.55rem; }
+    .step-check input { margin-top: 0.2rem; accent-color: var(--accent); cursor: pointer; }
+    .done-text { text-decoration: line-through; color: var(--text-muted); }
+
+    .print-header-only { display: none; }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+      header, .tool-nav-wrap, .controls, .btn-row, .delete-entry, .no-print {
+        display: none !important;
+      }
+      .print-header-only {
+        display: block;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      .print-header-only h1 { font-size: 15pt; margin-bottom: 0.2rem; }
+      .print-header-only p { font-size: 9.5pt; color: #475569; }
+      main.tool-grid {
+        display: block !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .workspace, .sidebar {
+        display: block !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        margin-bottom: 0.9rem;
+        break-inside: avoid;
+      }
+      .journal-list {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      textarea, input[type="text"], select {
+        border: 1px solid #94a3b8 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      input[type="range"] { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+      <h1 data-i18n="appTitle">Kompakt-Werkzeuge</h1>
+      <span class="badge" data-i18n="appSubtitle">5 Alltags- & Reflexionstools gebündelt</span>
+    </div>
+    <div class="controls">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" id="langDeBtn">DE</button>
+        <button type="button" class="lang-btn" id="langEnBtn">EN</button>
+      </div>
+      <button type="button" id="printBtn" data-i18n="btnPrint">🖨️ Drucken</button>
+      <button type="button" id="exportAllBtn" data-i18n="btnBackup">💾 Gesamt-Backup</button>
+      <button type="button" id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+    </div>
+  </header>
+
+  <nav class="tool-nav-wrap" aria-label="Werkzeug-Auswahl">
+    <div class="tool-nav" id="toolNav">
+      <button type="button" class="tab-btn active" data-tab="gedanken" data-i18n="tabGedanken">🧠 Gedanken- & Realitätscheck</button>
+      <button type="button" class="tab-btn" data-tab="grenzen" data-i18n="tabGrenzen">🗣️ Gesprächs- & Grenz-Formulierer</button>
+      <button type="button" class="tab-btn" data-tab="schritte" data-i18n="tabSchritte">🪜 Kleinschritt- & Experiment-Planner</button>
+      <button type="button" class="tab-btn" data-tab="anker" data-i18n="tabAnker">⚓ Stärken-, Halt- & Anker-Sammlung</button>
+      <button type="button" class="tab-btn" data-tab="woche" data-i18n="tabWoche">🧭 Wochen- & Muster-Kompass</button>
+    </div>
+  </nav>
+
+  <!-- ==================== 1. GEDANKEN- & REALITÄTSCHECK ==================== -->
+  <section class="tool-panel active" id="panel-gedanken">
+    <main class="tool-grid">
+      <div class="print-header-only">
+        <h1 data-i18n="gedankenTitle">Gedanken- & Realitätscheck</h1>
+        <p id="printDate-gedanken"></p>
+      </div>
+      <div class="workspace">
+        <div class="card">
+          <h2>
+            <span data-i18n="gCard1Title">Gedanken & Belastung</span>
+            <div style="display:flex; gap:0.4rem; align-items:center;">
+              <span class="badge" id="convictionBadge">Überzeugung: 6/10</span>
+              <button type="button" class="no-print" id="resetCheckBtn" style="padding:0.2rem 0.55rem; font-size:0.76rem;" data-i18n="btnReset">⟲ Standard</button>
+            </div>
+          </h2>
+          <div style="margin-bottom:0.8rem;">
+            <label for="rawThought" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;" data-i18n="gRawLabel">
+              Belastender Gedanke / Kopfkino
+            </label>
+            <textarea id="rawThought" data-i18n-placeholder="gRawPlaceholder" placeholder="Was schießt gerade durch den Kopf?"></textarea>
+          </div>
+          <div class="slider-box">
+            <div class="slider-top"><span data-i18n="gSliderLabel">Wie stark fühlt sich der Gedanke gerade wahr an? (0–10)</span><span class="val-pill" id="vConv">6</span></div>
+            <input type="range" id="sConv" min="0" max="10" value="6" />
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span data-i18n="gCard2Title">Realitäts-Abgleich</span>
+            <span class="badge" data-i18n="gCard2Badge">Klärung</span>
+          </h2>
+          <div style="margin-bottom:0.8rem;">
+            <label for="factText" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;" data-i18n="gFactLabel">
+              Reine Beobachtung / belegbare Fakten (ohne Bewertung)
+            </label>
+            <textarea id="factText" data-i18n-placeholder="gFactPlaceholder" placeholder="Was würde eine Kamera neutral aufnehmen?"></textarea>
+          </div>
+          <div>
+            <label for="altViewText" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;" data-i18n="gAltLabel">
+              Nüchterne oder hilfreiche Gegenperspektive
+            </label>
+            <textarea id="altViewText" data-i18n-placeholder="gAltPlaceholder" placeholder="Welche andere Erklärung ist ebenfalls plausibel – und was hilft im Moment?"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="card">
+          <h2>
+            <span data-i18n="gSide1Title">Einordnung & Anker-Satz</span>
+            <span class="badge" data-i18n="gSide1Badge">Ruhe</span>
+          </h2>
+          <div class="status-box" id="checkSummaryBox"></div>
+          <div style="margin-bottom:0.8rem;">
+            <label for="calmSentence" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;" data-i18n="gCalmLabel">
+              Ruhiger Satz für jetzt gerade
+            </label>
+            <input type="text" id="calmSentence" style="width:100%;" data-i18n-placeholder="gCalmPlaceholder" placeholder="z. B. Ein Gedanke ist eine Hypothese, noch kein Fakt." />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="primary" id="saveCheckBtn" style="flex:1; justify-content:center;" data-i18n="gBtnSave">✓ Check sichern</button>
+            <button type="button" id="copyCheckBtn" data-i18n="btnCopy">📋 Kopieren</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span><span data-i18n="gLogTitle">Check-Verlauf</span> (<span id="entryCount-gedanken">0</span>)</span>
+            <div class="no-print" style="display:flex; gap:0.35rem;">
+              <button type="button" id="exportCsvBtn-gedanken" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
+              <button type="button" id="clearEntriesBtn-gedanken" style="padding:0.2rem 0.5rem; font-size:0.75rem;" data-i18n="btnClear">Leeren</button>
+            </div>
+          </h2>
+          <div class="journal-list" id="journalList-gedanken"></div>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- ==================== 2. GESPRÄCHS- & GRENZ-FORMULIERER ==================== -->
+  <section class="tool-panel" id="panel-grenzen">
+    <main class="tool-grid">
+      <div class="print-header-only">
+        <h1 data-i18n="grenzenTitle">Gesprächs- & Grenz-Formulierer</h1>
+        <p id="printDate-grenzen"></p>
+      </div>
+      <div class="workspace">
+        <div class="card">
+          <h2>
+            <span data-i18n="bCard1Title">Bausteine für die Formulierung</span>
+            <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+              <span class="badge" id="toneBadge">Ton: Ruhig & klar</span>
+              <button type="button" class="no-print" id="resetFormBtn" style="padding:0.2rem 0.55rem; font-size:0.76rem;" data-i18n="btnClearFields">⟲ Leeren</button>
+            </div>
+          </h2>
+          <div style="display:flex; flex-direction:column; gap:0.75rem;">
+            <div class="no-print">
+              <label for="toneSelect" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.25rem;" data-i18n="bToneLabel">
+                Gesprächston
+              </label>
+              <select id="toneSelect" style="width:100%;">
+                <option value="klar" data-i18n="bToneKlar">Ruhig & klar</option>
+                <option value="kurz" data-i18n="bToneKurz">Sachlich & kurz</option>
+                <option value="freundlich" data-i18n="bToneFreundlich">Wertschätzend & bestimmt</option>
+              </select>
+            </div>
+            <div>
+              <label for="bSituation" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.25rem;" data-i18n="bSitLabel">
+                1. Situation / Auslöser
+              </label>
+              <input type="text" id="bSituation" style="width:100%;" data-i18n-placeholder="bSitPlaceholder" placeholder="z. B. wenn heute Abend noch weitere Aufgaben reinkommen" />
+            </div>
+            <div>
+              <label for="bBoundary" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.25rem;" data-i18n="bBoundLabel">
+                2. Eigene Grenze / Kapazität
+              </label>
+              <input type="text" id="bBoundary" style="width:100%;" data-i18n-placeholder="bBoundPlaceholder" placeholder="z. B. ist mein Energiebudget für heute ausgeschöpft" />
+            </div>
+            <div>
+              <label for="bNextStep" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.25rem;" data-i18n="bNextLabel">
+                3. Klare Bitte / nächster Schritt
+              </label>
+              <input type="text" id="bNextStep" style="width:100%;" data-i18n-placeholder="bNextPlaceholder" placeholder="z. B. ich schaue mir das morgen früh in Ruhe an" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="card">
+          <h2>
+            <span data-i18n="bSide1Title">Formulierungsvorschlag</span>
+            <span class="badge" data-i18n="bSide1Badge">Entwurf</span>
+          </h2>
+          <div class="status-box" id="draftBox"></div>
+          <div style="margin-bottom:0.8rem;">
+            <label for="finalScriptNote" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;" data-i18n="bNoteLabel">
+              Feinschliff / Kontextnotiz
+            </label>
+            <textarea id="finalScriptNote" data-i18n-placeholder="bNotePlaceholder" placeholder="Optional eigene Anpassungen oder Gesprächskontext notieren…"></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="primary" id="saveScriptBtn" style="flex:1; justify-content:center;" data-i18n="bBtnSave">✓ Entwurf sichern</button>
+            <button type="button" id="copyScriptBtn" data-i18n="btnCopy">📋 Kopieren</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span><span data-i18n="bLogTitle">Gespeicherte Sätze</span> (<span id="entryCount-grenzen">0</span>)</span>
+            <div class="no-print" style="display:flex; gap:0.35rem;">
+              <button type="button" id="exportCsvBtn-grenzen" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
+              <button type="button" id="clearEntriesBtn-grenzen" style="padding:0.2rem 0.5rem; font-size:0.75rem;" data-i18n="btnClear">Leeren</button>
+            </div>
+          </h2>
+          <div class="journal-list" id="journalList-grenzen"></div>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- ==================== 3. KLEINSCHRITT- & EXPERIMENT-PLANNER ==================== -->
+  <section class="tool-panel" id="panel-schritte">
+    <main class="tool-grid">
+      <div class="print-header-only">
+        <h1 data-i18n="schritteTitle">Kleinschritt- & Experiment-Planner</h1>
+        <p id="printDate-schritte"></p>
+      </div>
+      <div class="workspace">
+        <div class="card">
+          <h2>
+            <span data-i18n="sCard1Title">Experiment-Rahmen</span>
+            <div style="display:flex; gap:0.4rem; align-items:center;">
+              <span class="badge" id="feasibilityBadge">Gut startbar</span>
+              <button type="button" class="no-print" id="resetExpBtn" style="padding:0.2rem 0.55rem; font-size:0.76rem;" data-i18n="btnReset">⟲ Standard</button>
+            </div>
+          </h2>
+          <div style="margin-bottom:0.85rem;">
+            <label for="expGoal" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;" data-i18n="sGoalLabel">
+              Vorhaben / gewünschte Veränderung
+            </label>
+            <input type="text" id="expGoal" style="width:100%;" />
+          </div>
+          <div class="metric-grid">
+            <div class="slider-box">
+              <div class="slider-top"><span data-i18n="sFrictionLabel">Reibung / Einstiegshürde (1=leicht)</span><span class="val-pill" id="vFriction">3</span></div>
+              <input type="range" id="sFriction" min="1" max="10" value="3" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-top"><span data-i18n="sMinsLabel">Zeitfenster (Minuten)</span><span class="val-pill" id="vMins">10 Min.</span></div>
+              <input type="range" id="sMins" min="2" max="60" step="2" value="10" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span data-i18n="sCard2Title">Kleinschritte & Testschleifen</span>
+            <span class="badge" id="stepProgressBadge">0 / 0 erledigt</span>
+          </h2>
+          <div id="stepsContainer" style="display:flex; flex-direction:column; gap:0.55rem; margin-bottom:0.85rem;"></div>
+          <div class="no-print" style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+            <input type="text" id="newStepText" style="flex:1; min-width:180px;" data-i18n-placeholder="sNewStepPlaceholder" placeholder="Kleinster nächster Schritt (z. B. Timer auf 10 Min. stellen)…" />
+            <input type="text" id="newStepFallback" style="flex:1; min-width:160px;" data-i18n-placeholder="sFallbackPlaceholder" placeholder="Ausweichplan bei Störung…" />
+            <button type="button" class="primary" id="addStepBtn" data-i18n="sBtnAddStep">+ Schritt</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="card">
+          <h2>
+            <span data-i18n="sSide1Title">Experiment-Einschätzung</span>
+            <span class="badge" data-i18n="sSide1Badge">Umsetzung</span>
+          </h2>
+          <div class="status-box" id="expAdviceBox"></div>
+          <div style="margin-bottom:0.8rem;">
+            <label for="expNote" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;" data-i18n="sNoteLabel">
+              Beobachtung / Ergebnis nach dem Test
+            </label>
+            <textarea id="expNote" data-i18n-placeholder="sNotePlaceholder" placeholder="Was hat funktioniert, was war zu groß, was wird als Nächstes getestet?"></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="primary" id="saveExpBtn" style="flex:1; justify-content:center;" data-i18n="sBtnSave">✓ Experiment sichern</button>
+            <button type="button" id="copyExpBtn" data-i18n="btnCopy">📋 Kopieren</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span><span data-i18n="sLogTitle">Gespeicherte Tests</span> (<span id="entryCount-schritte">0</span>)</span>
+            <div class="no-print" style="display:flex; gap:0.35rem;">
+              <button type="button" id="exportCsvBtn-schritte" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
+              <button type="button" id="clearEntriesBtn-schritte" style="padding:0.2rem 0.5rem; font-size:0.75rem;" data-i18n="btnClear">Leeren</button>
+            </div>
+          </h2>
+          <div class="journal-list" id="journalList-schritte"></div>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- ==================== 4. STÄRKEN-, HALT- & ANKER-SAMMLUNG ==================== -->
+  <section class="tool-panel" id="panel-anker">
+    <main class="tool-grid">
+      <div class="print-header-only">
+        <h1 data-i18n="ankerTitle">Stärken-, Halt- & Anker-Sammlung</h1>
+        <p id="printDate-anker"></p>
+      </div>
+      <div class="workspace">
+        <div class="card">
+          <h2>
+            <span data-i18n="aCard1Title">Persönlicher Anker-Koffer</span>
+            <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+              <select id="filterCat" class="no-print" style="padding:0.22rem 0.5rem; font-size:0.78rem;">
+                <option value="all" data-i18n="aCatAll">Alle Bereiche</option>
+                <option value="quick" data-i18n="aCatQuick">Schnell (≤5 Min.)</option>
+                <option value="body" data-i18n="aCatBody">Körper & Ruhe</option>
+                <option value="people" data-i18n="aCatPeople">Menschen & Halt</option>
+                <option value="strengths" data-i18n="aCatStrengths">Eigene Stärken</option>
+              </select>
+              <span class="badge" id="resCountBadge">0 Einträge</span>
+              <button type="button" class="no-print" id="resetResBtn" style="padding:0.2rem 0.55rem; font-size:0.76rem;" data-i18n="btnReset">⟲ Standard</button>
+            </div>
+          </h2>
+          <div id="resList" style="display:flex; flex-direction:column; gap:0.55rem; margin-bottom:0.85rem;"></div>
+          <div class="no-print" style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+            <input type="text" id="newResTitle" style="flex:1; min-width:170px;" data-i18n-placeholder="aNewTitlePlaceholder" placeholder="Anker, Stärke oder Halt-Quelle…" />
+            <select id="newResCat">
+              <option value="quick" data-i18n="aCatQuick">Schnell (≤5 Min.)</option>
+              <option value="body" data-i18n="aCatBody">Körper & Ruhe</option>
+              <option value="people" data-i18n="aCatPeople">Menschen & Halt</option>
+              <option value="strengths" data-i18n="aCatStrengths">Eigene Stärken</option>
+            </select>
+            <input type="text" id="newResHint" style="flex:1; min-width:150px;" data-i18n-placeholder="aNewHintPlaceholder" placeholder="Wann besonders hilfreich…" />
+            <button type="button" class="primary" id="addResBtn" data-i18n="aBtnAdd">+ Hinzufügen</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="card">
+          <h2>
+            <span data-i18n="aSide1Title">Schnell-Auswahl für jetzt</span>
+            <span class="badge" data-i18n="aSide1Badge">Halt</span>
+          </h2>
+          <div class="status-box" id="randomAnchorBox"></div>
+          <div style="margin-bottom:0.8rem;">
+            <label for="resNote" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;" data-i18n="aNoteLabel">
+              Aktuelle Notiz / was gerade guttut
+            </label>
+            <textarea id="resNote" data-i18n-placeholder="aNotePlaceholder" placeholder="z. B. Heute hat ein kurzes Gespräch und ein Glas Wasser gereicht…"></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="primary" id="pickAnchorBtn" style="flex:1; justify-content:center;" data-i18n="aBtnPick">🎲 Zufalls-Anker</button>
+            <button type="button" id="saveResBtn" data-i18n="aBtnSave">✓ Sichern</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span><span data-i18n="aLogTitle">Ressourcen-Log</span> (<span id="entryCount-anker">0</span>)</span>
+            <div class="no-print" style="display:flex; gap:0.35rem;">
+              <button type="button" id="exportCsvBtn-anker" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
+              <button type="button" id="clearEntriesBtn-anker" style="padding:0.2rem 0.5rem; font-size:0.75rem;" data-i18n="btnClear">Leeren</button>
+            </div>
+          </h2>
+          <div class="journal-list" id="journalList-anker"></div>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- ==================== 5. WOCHEN- & MUSTER-KOMPASS ==================== -->
+  <section class="tool-panel" id="panel-woche">
+    <main class="tool-grid">
+      <div class="print-header-only">
+        <h1 data-i18n="wocheTitle">Wochen- & Muster-Kompass</h1>
+        <p id="printDate-woche"></p>
+      </div>
+      <div class="workspace">
+        <div class="card">
+          <h2>
+            <span data-i18n="wCard1Title">Wochenbilanz (0–10)</span>
+            <div style="display:flex; gap:0.4rem; align-items:center;">
+              <span class="badge" id="weekScoreBadge">Schnitt: 6.0 / 10</span>
+              <button type="button" class="no-print" id="resetWeekBtn" style="padding:0.2rem 0.55rem; font-size:0.76rem;" data-i18n="btnReset">⟲ Standard</button>
+            </div>
+          </h2>
+          <div class="metric-grid">
+            <div class="slider-box">
+              <div class="slider-top"><span data-i18n="wStabLabel">Grundstabilität & Ruhe</span><span class="val-pill" id="vStab">6</span></div>
+              <input type="range" id="sStab" min="0" max="10" value="6" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-top"><span data-i18n="wEnergyLabel">Energie-Haushalt</span><span class="val-pill" id="vEnergy">5</span></div>
+              <input type="range" id="sEnergy" min="0" max="10" value="5" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-top"><span data-i18n="wBoundLabel">Grenzen gewahrt</span><span class="val-pill" id="vBound">6</span></div>
+              <input type="range" id="sBound" min="0" max="10" value="6" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-top"><span data-i18n="wFlowLabel">Wirksamkeit / Fortschritt</span><span class="val-pill" id="vFlow">7</span></div>
+              <input type="range" id="sFlow" min="0" max="10" value="7" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span data-i18n="wCard2Title">Wiederkehrende Muster diese Woche</span>
+            <span class="badge" id="patternBadge">0 gewählt</span>
+          </h2>
+          <div class="chip-row" id="patternChips"></div>
+          <div style="margin-top:0.85rem;">
+            <label for="patternFocus" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;" data-i18n="wFocusLabel">
+              Beobachtetes Muster & was geholfen hat
+            </label>
+            <textarea id="patternFocus" data-i18n-placeholder="wFocusPlaceholder" placeholder="z. B. Nach späten Terminen sinkt die Geduld am Folgetag; frühes Beenden hat spürbar entlastet…"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="card">
+          <h2>
+            <span data-i18n="wSide1Title">Kurs für die nächste Woche</span>
+            <span class="badge" data-i18n="wSide1Badge">Auswertung</span>
+          </h2>
+          <div class="status-box" id="weekSummaryBox"></div>
+          <div style="margin-bottom:0.8rem;">
+            <label for="nextWeekAnchor" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.3rem;" data-i18n="wAnchorLabel">
+              Ein Fokus-Anker für nächste Woche
+            </label>
+            <input type="text" id="nextWeekAnchor" style="width:100%;" data-i18n-placeholder="wAnchorPlaceholder" placeholder="z. B. Täglichen 15-Minuten-Puffer schützen" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="primary" id="saveWeekBtn" style="flex:1; justify-content:center;" data-i18n="wBtnSave">✓ Review sichern</button>
+            <button type="button" id="copyWeekBtn" data-i18n="btnCopy">📋 Kopieren</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span><span data-i18n="wLogTitle">Wochen-Verlauf</span> (<span id="entryCount-woche">0</span>)</span>
+            <div class="no-print" style="display:flex; gap:0.35rem;">
+              <button type="button" id="exportCsvBtn-woche" style="padding:0.2rem 0.5rem; font-size:0.75rem;">CSV</button>
+              <button type="button" id="clearEntriesBtn-woche" style="padding:0.2rem 0.5rem; font-size:0.75rem;" data-i18n="btnClear">Leeren</button>
+            </div>
+          </h2>
+          <div class="journal-list" id="journalList-woche"></div>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <script>
+    const I18N = {
+      de: {
+        pageTitle: "Kompakt-Werkzeuge: Alltag, Gedanken & Halt",
+        backLink: "← Übersicht",
+        appTitle: "Kompakt-Werkzeuge",
+        appSubtitle: "5 Alltags- & Reflexionstools gebündelt",
+        btnPrint: "🖨️ Drucken",
+        btnBackup: "💾 Gesamt-Backup",
+        btnReset: "⟲ Standard",
+        btnClearFields: "⟲ Leeren",
+        btnCopy: "📋 Kopieren",
+        btnCopied: "✓ Kopiert",
+        btnClear: "Leeren",
+        noEntries: "Noch keine Einträge gespeichert.",
+        confirmClear: "Alle gespeicherten Einträge in diesem Bereich wirklich löschen?",
+        noCsvData: "Keine Einträge vorhanden.",
+        printMeta: "Ausdruck vom",
+
+        tabGedanken: "🧠 Gedanken- & Realitätscheck",
+        tabGrenzen: "🗣️ Gesprächs- & Grenz-Formulierer",
+        tabSchritte: "🪜 Kleinschritt- & Experiment-Planner",
+        tabAnker: "⚓ Stärken-, Halt- & Anker-Sammlung",
+        tabWoche: "🧭 Wochen- & Muster-Kompass",
+
+        // 1. Gedanken
+        gedankenTitle: "Gedanken- & Realitätscheck",
+        gCard1Title: "Gedanken & Belastung",
+        gConvBadge: (v) => `Überzeugung: ${v}/10`,
+        gRawLabel: "Belastender Gedanke / Kopfkino",
+        gRawPlaceholder: "Was schießt gerade durch den Kopf?",
+        gSliderLabel: "Wie stark fühlt sich der Gedanke gerade wahr an? (0–10)",
+        gCard2Title: "Realitäts-Abgleich",
+        gCard2Badge: "Klärung",
+        gFactLabel: "Reine Beobachtung / belegbare Fakten (ohne Bewertung)",
+        gFactPlaceholder: "Was würde eine Kamera neutral aufnehmen?",
+        gAltLabel: "Nüchterne oder hilfreiche Gegenperspektive",
+        gAltPlaceholder: "Welche andere Erklärung ist ebenfalls plausibel – und was hilft im Moment?",
+        gSide1Title: "Einordnung & Anker-Satz",
+        gSide1Badge: "Ruhe",
+        gCalmLabel: "Ruhiger Satz für jetzt gerade",
+        gCalmPlaceholder: "z. B. Ein Gedanke ist eine Hypothese, noch kein Fakt.",
+        gBtnSave: "✓ Check sichern",
+        gLogTitle: "Check-Verlauf",
+        gStatusHigh: (v) => `Hoher Druck durch den Gedanken (${v}/10). Trenne Beobachtung und Deutung besonders sauber, bevor du darauf reagierst.`,
+        gStatusMid: (v) => `Spürbarer Gedankendruck (${v}/10). Prüfe, welche Teile auf Tatsachen beruhen und welche auf Vermutungen.`,
+        gStatusLow: (v) => `Geringer Gedankendruck (${v}/10). Gute Ausgangslage, um eine sachliche Gegenperspektive festzuhalten.`,
+
+        // 2. Grenzen
+        grenzenTitle: "Gesprächs- & Grenz-Formulierer",
+        bCard1Title: "Bausteine für die Formulierung",
+        bToneLabel: "Gesprächston",
+        bToneKlar: "Ruhig & klar",
+        bToneKurz: "Sachlich & kurz",
+        bToneFreundlich: "Wertschätzend & bestimmt",
+        bToneBadgeMap: { klar: "Ton: Ruhig & klar", kurz: "Ton: Sachlich & kurz", freundlich: "Ton: Wertschätzend & bestimmt" },
+        bSitLabel: "1. Situation / Auslöser",
+        bSitPlaceholder: "z. B. wenn heute Abend noch weitere Aufgaben reinkommen",
+        bBoundLabel: "2. Eigene Grenze / Kapazität",
+        bBoundPlaceholder: "z. B. ist mein Energiebudget für heute ausgeschöpft",
+        bNextLabel: "3. Klare Bitte / nächster Schritt",
+        bNextPlaceholder: "z. B. ich schaue mir das morgen früh in Ruhe an",
+        bSide1Title: "Formulierungsvorschlag",
+        bSide1Badge: "Entwurf",
+        bNoteLabel: "Feinschliff / Kontextnotiz",
+        bNotePlaceholder: "Optional eigene Anpassungen oder Gesprächskontext notieren…",
+        bBtnSave: "✓ Entwurf sichern",
+        bLogTitle: "Gespeicherte Sätze",
+        bDraftTpl: (tone, sit, bou, nxt) => {
+          const s = sit || "[Situation / Auslöser]";
+          const b = bou || "[eigene Grenze / Kapazität]";
+          const n = nxt || "[nächster Schritt / Alternative]";
+          if (tone === "kurz") return `Bei ${s}: ${b}. Deshalb ${n}.`;
+          if (tone === "freundlich") return `Mir ist wichtig, dass es gut passt – und ${s} merke ich, dass ${b}. Darum schlage ich vor: ${n}.`;
+          return `Wenn ${s}, gilt für mich: ${b}. Als nächsten Schritt ${n}.`;
+        },
+
+        // 3. Kleinschritte
+        schritteTitle: "Kleinschritt- & Experiment-Planner",
+        sCard1Title: "Experiment-Rahmen",
+        sGoalLabel: "Vorhaben / gewünschte Veränderung",
+        sDefaultGoal: "Abends früher abschalten und einen klaren Übergang schaffen",
+        sFrictionLabel: "Reibung / Einstiegshürde (1=leicht)",
+        sMinsLabel: "Zeitfenster (Minuten)",
+        sCard2Title: "Kleinschritte & Testschleifen",
+        sProgress: (d, t) => `${d} / ${t} erledigt`,
+        sFallbackPrefix: "Ausweichplan",
+        sNewStepPlaceholder: "Kleinster nächster Schritt (z. B. Timer auf 10 Min. stellen)…",
+        sFallbackPlaceholder: "Ausweichplan bei Störung…",
+        sBtnAddStep: "+ Schritt",
+        sSide1Title: "Experiment-Einschätzung",
+        sSide1Badge: "Umsetzung",
+        sNoteLabel: "Beobachtung / Ergebnis nach dem Test",
+        sNotePlaceholder: "Was hat funktioniert, was war zu groß, was wird als Nächstes getestet?",
+        sBtnSave: "✓ Experiment sichern",
+        sLogTitle: "Gespeicherte Tests",
+        sFeasGood: "Gut startbar",
+        sFeasMid: "Moderater Schritt",
+        sFeasBig: "Ziemlich groß",
+        sAdvGood: (f, m) => `Geringer Einstiegswiderstand (${f}/10) bei ${m} Min. – ideal als reversibler Test ohne großen Anspruch an Perfektion.`,
+        sAdvMid: (f, m) => `Mittlere Hürde (${f}/10, ${m} Min.). Prüfe, ob du den allerersten Schritt noch weiter halbieren kannst, falls die Energie schwankt.`,
+        sAdvBig: (f, m) => `Hohe Hürde (${f}/10) oder langes Zeitfenster (${m} Min.). Zerlege den Schritt in einen 2-bis-5-Minuten-Startpunkt.`,
+        sDefaultSteps: [
+          { text: "5 Minuten vor Ende einen kurzen Abschluss-Satz notieren", fallback: "Falls knapp: nur offene Punkte stichwortartig sichern", done: false },
+          { text: "Benachrichtigungen für 30 Minuten stummschalten", fallback: "Nur dringende Kanäle offen lassen", done: false }
+        ],
+
+        // 4. Anker
+        ankerTitle: "Stärken-, Halt- & Anker-Sammlung",
+        aCard1Title: "Persönlicher Anker-Koffer",
+        aCatAll: "Alle Bereiche",
+        aCatQuick: "Schnell (≤5 Min.)",
+        aCatBody: "Körper & Ruhe",
+        aCatPeople: "Menschen & Halt",
+        aCatStrengths: "Eigene Stärken",
+        aCount: (n) => `${n} Einträge`,
+        aEmptyCat: "Keine Einträge in diesem Bereich.",
+        aNewTitlePlaceholder: "Anker, Stärke oder Halt-Quelle…",
+        aNewHintPlaceholder: "Wann besonders hilfreich…",
+        aBtnAdd: "+ Hinzufügen",
+        aSide1Title: "Schnell-Auswahl für jetzt",
+        aSide1Badge: "Halt",
+        aRandomDefault: "Klicke auf „Zufalls-Anker“, um sofort einen bewährten Halt zu ziehen.",
+        aNoteLabel: "Aktuelle Notiz / was gerade guttut",
+        aNotePlaceholder: "z. B. Heute hat ein kurzes Gespräch und ein Glas Wasser gereicht…",
+        aBtnPick: "🎲 Zufalls-Anker",
+        aBtnSave: "✓ Sichern",
+        aLogTitle: "Ressourcen-Log",
+        aDefaultItems: [
+          { title: "Fenster öffnen & 5 tiefe Atemzüge", cat: "quick", hint: "Bei innerer Enge oder Bildschirmmüdigkeit" },
+          { title: "Warmes Getränk & kurz hinsetzen", cat: "body", hint: "Wenn der Tag hektisch war" },
+          { title: "Vertraute Person kurz anpingen", cat: "people", hint: "Wenn Rückhalt gut tut" },
+          { title: "Durchhaltevermögen & Problemlöse-Ruhe", cat: "strengths", hint: "Auch wenn gerade wenig vorangeht" }
+        ],
+
+        // 5. Wochen-Kompass
+        wocheTitle: "Wochen- & Muster-Kompass",
+        wCard1Title: "Wochenbilanz (0–10)",
+        wAvgBadge: (a) => `Schnitt: ${a} / 10`,
+        wStabLabel: "Grundstabilität & Ruhe",
+        wEnergyLabel: "Energie-Haushalt",
+        wBoundLabel: "Grenzen gewahrt",
+        wFlowLabel: "Wirksamkeit / Fortschritt",
+        wCard2Title: "Wiederkehrende Muster diese Woche",
+        wPatBadge: (n) => `${n} gewählt`,
+        wFocusLabel: "Beobachtetes Muster & was geholfen hat",
+        wFocusPlaceholder: "z. B. Nach späten Terminen sinkt die Geduld am Folgetag; frühes Beenden hat spürbar entlastet…",
+        wSide1Title: "Kurs für die nächste Woche",
+        wSide1Badge: "Auswertung",
+        wAnchorLabel: "Ein Fokus-Anker für nächste Woche",
+        wAnchorPlaceholder: "z. B. Täglichen 15-Minuten-Puffer schützen",
+        wBtnSave: "✓ Review sichern",
+        wLogTitle: "Wochen-Verlauf",
+        wNoPatterns: "Keine Muster markiert",
+        wPatterns: [
+          "Übernahme fremder Aufgaben",
+          "Zu wenig Pausen zwischen Blöcken",
+          "Grübeln am Abend",
+          "Gute Selbstfürsorge / Anker genutzt",
+          "Klare Absagen / Grenzen gesetzt",
+          "Unerwartete Störungen / Sprünge"
+        ],
+        wDimNames: { stab: "Grundstabilität", energy: "Energie-Haushalt", bound: "Grenzen", flow: "Wirksamkeit" },
+        wSumHigh: (avg, name, val) => `Stabile Woche (Schnitt ${avg}/10). Der größte Hebel liegt aktuell bei „${name}“ (${val}/10) – dort reicht oft schon eine kleine Feinanpassung.`,
+        wSumMid: (avg, name, val) => `Durchmischte Woche (Schnitt ${avg}/10). Besonders „${name}“ (${val}/10) hat Aufmerksamkeit verdient, bevor sich Erschöpfung aufbaut.`,
+        wSumLow: (avg, name, val) => `Anspruchsvolle Woche (Schnitt ${avg}/10). Fokus sollte auf Entlastung und „${name}“ (${val}/10) liegen – weniger vornehmen, mehr stabilisieren.`
+      },
+
+      en: {
+        pageTitle: "Compact Tools: Everyday Life, Thoughts & Grounding",
+        backLink: "← Overview",
+        appTitle: "Compact Tools",
+        appSubtitle: "5 everyday & reflection tools combined",
+        btnPrint: "🖨️ Print",
+        btnBackup: "💾 Full Backup",
+        btnReset: "⟲ Default",
+        btnClearFields: "⟲ Clear",
+        btnCopy: "📋 Copy",
+        btnCopied: "✓ Copied",
+        btnClear: "Clear",
+        noEntries: "No saved entries yet.",
+        confirmClear: "Really delete all saved entries in this section?",
+        noCsvData: "No entries available.",
+        printMeta: "Printed on",
+
+        tabGedanken: "🧠 Thought & Reality Check",
+        tabGrenzen: "🗣️ Conversation & Boundary Builder",
+        tabSchritte: "🪜 Micro-Step & Experiment Planner",
+        tabAnker: "⚓ Strengths, Grounding & Anchor Kit",
+        tabWoche: "🧭 Weekly & Pattern Compass",
+
+        // 1. Thoughts
+        gedankenTitle: "Thought & Reality Check",
+        gCard1Title: "Thoughts & Strain",
+        gConvBadge: (v) => `Conviction: ${v}/10`,
+        gRawLabel: "Distressing thought / mental loop",
+        gRawPlaceholder: "What is racing through your mind right now?",
+        gSliderLabel: "How true does this thought feel right now? (0–10)",
+        gCard2Title: "Reality Check",
+        gCard2Badge: "Clarification",
+        gFactLabel: "Pure observation / verifiable facts (without judgment)",
+        gFactPlaceholder: "What would a camera record neutrally?",
+        gAltLabel: "Grounded or helpful alternative perspective",
+        gAltPlaceholder: "What other explanation is also plausible – and what helps right now?",
+        gSide1Title: "Assessment & Anchor Line",
+        gSide1Badge: "Calm",
+        gCalmLabel: "Calm sentence for right now",
+        gCalmPlaceholder: "e.g. A thought is a hypothesis, not yet a fact.",
+        gBtnSave: "✓ Save check",
+        gLogTitle: "Check History",
+        gStatusHigh: (v) => `High pressure from this thought (${v}/10). Separate observation from interpretation carefully before reacting.`,
+        gStatusMid: (v) => `Noticeable thought pressure (${v}/10). Check which parts are based on facts and which are assumptions.`,
+        gStatusLow: (v) => `Low thought pressure (${v}/10). A good starting point to note a calm counter-perspective.`,
+
+        // 2. Boundaries
+        grenzenTitle: "Conversation & Boundary Builder",
+        bCard1Title: "Building Blocks for Phrasing",
+        bToneLabel: "Conversation tone",
+        bToneKlar: "Calm & clear",
+        bToneKurz: "Factual & brief",
+        bToneFreundlich: "Appreciative & firm",
+        bToneBadgeMap: { klar: "Tone: Calm & clear", kurz: "Tone: Factual & brief", freundlich: "Tone: Appreciative & firm" },
+        bSitLabel: "1. Situation / trigger",
+        bSitPlaceholder: "e.g. when extra tasks come in this evening",
+        bBoundLabel: "2. Personal boundary / capacity",
+        bBoundPlaceholder: "e.g. my energy budget for today is spent",
+        bNextLabel: "3. Clear request / next step",
+        bNextPlaceholder: "e.g. I will take a calm look at it tomorrow morning",
+        bSide1Title: "Suggested Phrasing",
+        bSide1Badge: "Draft",
+        bNoteLabel: "Refinement / context note",
+        bNotePlaceholder: "Optionally add personal adjustments or conversation context…",
+        bBtnSave: "✓ Save draft",
+        bLogTitle: "Saved Phrases",
+        bDraftTpl: (tone, sit, bou, nxt) => {
+          const s = sit || "[situation / trigger]";
+          const b = bou || "[personal boundary / capacity]";
+          const n = nxt || "[next step / alternative]";
+          if (tone === "kurz") return `Regarding ${s}: ${b}. Therefore, ${n}.`;
+          if (tone === "freundlich") return `It matters to me that things work well – and with ${s}, I notice that ${b}. So I suggest: ${n}.`;
+          return `When ${s}, my boundary is: ${b}. As a next step, ${n}.`;
+        },
+
+        // 3. Micro-Steps
+        schritteTitle: "Micro-Step & Experiment Planner",
+        sCard1Title: "Experiment Scope",
+        sGoalLabel: "Intention / desired shift",
+        sDefaultGoal: "Switch off earlier in the evening and create a clear transition",
+        sFrictionLabel: "Friction / starting hurdle (1=easy)",
+        sMinsLabel: "Time window (minutes)",
+        sCard2Title: "Micro-Steps & Test Loops",
+        sProgress: (d, t) => `${d} / ${t} done`,
+        sFallbackPrefix: "Fallback plan",
+        sNewStepPlaceholder: "Smallest next step (e.g. set a 10-min timer)…",
+        sFallbackPlaceholder: "Fallback plan if interrupted…",
+        sBtnAddStep: "+ Step",
+        sSide1Title: "Experiment Assessment",
+        sSide1Badge: "Action",
+        sNoteLabel: "Observation / outcome after testing",
+        sNotePlaceholder: "What worked, what felt too big, what will you test next?",
+        sBtnSave: "✓ Save experiment",
+        sLogTitle: "Saved Tests",
+        sFeasGood: "Easy to start",
+        sFeasMid: "Moderate step",
+        sFeasBig: "Quite large",
+        sAdvGood: (f, m) => `Low starting friction (${f}/10) within ${m} min – ideal as a reversible test without perfectionism.`,
+        sAdvMid: (f, m) => `Medium hurdle (${f}/10, ${m} min). Check if you can cut the very first step in half in case energy fluctuates.`,
+        sAdvBig: (f, m) => `High hurdle (${f}/10) or long window (${m} min). Break the step down into a 2-to-5-minute entry point.`,
+        sDefaultSteps: [
+          { text: "Write down one brief wrap-up sentence 5 minutes before finishing", fallback: "If short on time: jot down open points as keywords only", done: false },
+          { text: "Mute notifications for 30 minutes", fallback: "Leave only urgent channels open", done: false }
+        ],
+
+        // 4. Anchors
+        ankerTitle: "Strengths, Grounding & Anchor Kit",
+        aCard1Title: "Personal Anchor Kit",
+        aCatAll: "All areas",
+        aCatQuick: "Quick (≤5 min)",
+        aCatBody: "Body & Calm",
+        aCatPeople: "People & Support",
+        aCatStrengths: "Personal Strengths",
+        aCount: (n) => `${n} items`,
+        aEmptyCat: "No items in this category.",
+        aNewTitlePlaceholder: "Anchor, strength, or source of grounding…",
+        aNewHintPlaceholder: "When especially helpful…",
+        aBtnAdd: "+ Add",
+        aSide1Title: "Quick Pick for Right Now",
+        aSide1Badge: "Grounding",
+        aRandomDefault: "Click “Random Anchor” to draw a proven source of grounding right away.",
+        aNoteLabel: "Current note / what feels supportive right now",
+        aNotePlaceholder: "e.g. Today a brief chat and a glass of water were enough…",
+        aBtnPick: "🎲 Random Anchor",
+        aBtnSave: "✓ Save",
+        aLogTitle: "Resource Log",
+        aDefaultItems: [
+          { title: "Open a window & take 5 deep breaths", cat: "quick", hint: "When feeling tight inside or screen-fatigued" },
+          { title: "Warm drink & sit down briefly", cat: "body", hint: "When the day has been hectic" },
+          { title: "Send a quick ping to a trusted person", cat: "people", hint: "When connection feels supportive" },
+          { title: "Perseverance & calm problem-solving", cat: "strengths", hint: "Even when progress feels slow" }
+        ],
+
+        // 5. Weekly Compass
+        wocheTitle: "Weekly & Pattern Compass",
+        wCard1Title: "Weekly Balance (0–10)",
+        wAvgBadge: (a) => `Avg: ${a} / 10`,
+        wStabLabel: "Baseline stability & calm",
+        wEnergyLabel: "Energy management",
+        wBoundLabel: "Boundaries maintained",
+        wFlowLabel: "Effectiveness / progress",
+        wCard2Title: "Recurring Patterns This Week",
+        wPatBadge: (n) => `${n} selected`,
+        wFocusLabel: "Observed pattern & what helped",
+        wFocusPlaceholder: "e.g. Patience drops the day after late appointments; wrapping up early brought noticeable relief…",
+        wSide1Title: "Course for Next Week",
+        wSide1Badge: "Review",
+        wAnchorLabel: "One focus anchor for next week",
+        wAnchorPlaceholder: "e.g. Protect a daily 15-minute buffer",
+        wBtnSave: "✓ Save review",
+        wLogTitle: "Weekly History",
+        wNoPatterns: "No patterns selected",
+        wPatterns: [
+          "Taking on others' tasks",
+          "Too few breaks between blocks",
+          "Evening rumination",
+          "Good self-care / anchors used",
+          "Clear refusals / boundaries set",
+          "Unexpected disruptions / jumps"
+        ],
+        wDimNames: { stab: "Baseline stability", energy: "Energy management", bound: "Boundaries", flow: "Effectiveness" },
+        wSumHigh: (avg, name, val) => `Steady week (avg ${avg}/10). The biggest lever right now is “${name}” (${val}/10) – a small tweak there is likely enough.`,
+        wSumMid: (avg, name, val) => `Mixed week (avg ${avg}/10). “${name}” (${val}/10) deserves extra attention before exhaustion builds up.`,
+        wSumLow: (avg, name, val) => `Demanding week (avg ${avg}/10). Focus on relief and “${name}” (${val}/10) – plan less, stabilize more.`
+      }
+    };
+
+    let currentLang = localStorage.getItem('kompakt_tools_lang_v1') || 'de';
+    let currentTab = localStorage.getItem('kompakt_tools_tab_v1') || 'gedanken';
+
+    const KEYS = {
+      gedanken: 'gedanken_realitaetscheck_v1',
+      grenzen: 'gespraechs_grenz_formulierer_v1',
+      schritte: 'kleinschritt_experiment_v1',
+      schritte_items: 'kleinschritt_experiment_steps_v1',
+      anker: 'staerken_halt_anker_v1',
+      anker_items: 'staerken_halt_anker_items_v1',
+      woche: 'wochen_muster_kompass_v1'
+    };
+
+    function t(key) {
+      return I18N[currentLang][key];
+    }
+
+    function formatNow() {
+      return new Date().toLocaleDateString(currentLang === 'de' ? 'de-DE' : 'en-US', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function updatePrintDates() {
+      const stamp = `${t('printMeta')} ${formatNow()}`;
+      ['gedanken', 'grenzen', 'schritte', 'anker', 'woche'].forEach(id => {
+        const el = document.getElementById(`printDate-${id}`);
+        if (el) el.textContent = stamp;
+      });
+    }
+
+    // Shared Journal Helpers
+    function loadEntries(key) {
+      try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
+    }
+    function saveEntries(toolId, key, entries) {
+      localStorage.setItem(key, JSON.stringify(entries));
+      renderJournal(toolId, key);
+    }
+
+    function renderJournal(toolId, key) {
+      const list = document.getElementById(`journalList-${toolId}`);
+      const countEl = document.getElementById(`entryCount-${toolId}`);
+      const entries = loadEntries(key);
+      if (countEl) countEl.textContent = entries.length;
+      if (!list) return;
+      if (!entries.length) {
+        list.innerHTML = `<div class="empty-state">${t('noEntries')}</div>`;
+        return;
+      }
+      list.innerHTML = '';
+      entries.forEach((e, idx) => {
+        const div = document.createElement('div');
+        div.className = 'journal-item';
+        const subMeta = e.stepsInfo || e.patterns || '';
+        div.innerHTML = `
+          <div class="journal-item-header">
+            <span class="journal-title"></span>
+            <div style="display:flex;align-items:center;gap:0.35rem;">
+              <span class="journal-meta">${e.date || ''}</span>
+              <button type="button" class="delete-entry" title="Delete">✕</button>
+            </div>
+          </div>
+          ${subMeta ? `<div class="journal-meta sub-meta"></div>` : ''}
+          ${e.note ? `<div class="journal-note"></div>` : ''}
+        `;
+        div.querySelector('.journal-title').textContent = e.summary || '';
+        if (subMeta) div.querySelector('.sub-meta').textContent = subMeta;
+        if (e.note) div.querySelector('.journal-note').textContent = e.note;
+        div.querySelector('.delete-entry').onclick = () => {
+          const u = loadEntries(key);
+          u.splice(idx, 1);
+          saveEntries(toolId, key, u);
+        };
+        list.appendChild(div);
+      });
+    }
+
+    function exportCsv(key, filename, headers, mapper) {
+      const entries = loadEntries(key);
+      if (!entries.length) { alert(t('noCsvData')); return; }
+      const rows = [headers];
+      entries.forEach(e => rows.push(mapper(e)));
+      const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== 1. GEDANKEN ====================
+    function updateCheck() {
+      const conv = Number(document.getElementById('sConv').value);
+      document.getElementById('vConv').textContent = conv;
+      document.getElementById('convictionBadge').textContent = t('gConvBadge')(conv);
+      const box = document.getElementById('checkSummaryBox');
+      if (conv >= 7) box.textContent = t('gStatusHigh')(conv);
+      else if (conv >= 4) box.textContent = t('gStatusMid')(conv);
+      else box.textContent = t('gStatusLow')(conv);
+    }
+    document.getElementById('sConv').oninput = updateCheck;
+    document.getElementById('resetCheckBtn').onclick = () => {
+      document.getElementById('sConv').value = 6;
+      updateCheck();
+    };
+    document.getElementById('saveCheckBtn').onclick = () => {
+      const conv = document.getElementById('sConv').value;
+      const thought = document.getElementById('rawThought').value.trim();
+      const summary = thought ? `${thought.slice(0, 48)}${thought.length > 48 ? '…' : ''} (${conv}/10)` : `Check (${conv}/10)`;
+      const facts = document.getElementById('factText').value.trim();
+      const alt = document.getElementById('altViewText').value.trim();
+      const calm = document.getElementById('calmSentence').value.trim();
+      const note = [
+        thought ? `${currentLang === 'de' ? 'Gedanke' : 'Thought'}: ${thought}` : '',
+        facts ? `${currentLang === 'de' ? 'Fakten' : 'Facts'}: ${facts}` : '',
+        alt ? `${currentLang === 'de' ? 'Gegenperspektive' : 'Counter-view'}: ${alt}` : '',
+        calm ? `${currentLang === 'de' ? 'Anker' : 'Anchor'}: ${calm}` : ''
+      ].filter(Boolean).join('\n');
+      const entries = loadEntries(KEYS.gedanken);
+      entries.unshift({ summary, note, date: formatNow() });
+      saveEntries('gedanken', KEYS.gedanken, entries);
+      document.getElementById('rawThought').value = '';
+      document.getElementById('factText').value = '';
+      document.getElementById('altViewText').value = '';
+      document.getElementById('calmSentence').value = '';
+    };
+    document.getElementById('copyCheckBtn').onclick = () => {
+      const txt = `${currentLang === 'de' ? 'Gedanke' : 'Thought'}: ${document.getElementById('rawThought').value.trim()}\n${currentLang === 'de' ? 'Fakten' : 'Facts'}: ${document.getElementById('factText').value.trim()}\n${currentLang === 'de' ? 'Gegenperspektive' : 'Counter-view'}: ${document.getElementById('altViewText').value.trim()}\n${currentLang === 'de' ? 'Anker' : 'Anchor'}: ${document.getElementById('calmSentence').value.trim()}`;
+      navigator.clipboard?.writeText(txt);
+      flashCopy('copyCheckBtn');
+    };
+    document.getElementById('clearEntriesBtn-gedanken').onclick = () => {
+      if (confirm(t('confirmClear'))) saveEntries('gedanken', KEYS.gedanken, []);
+    };
+    document.getElementById('exportCsvBtn-gedanken').onclick = () => {
+      exportCsv(KEYS.gedanken, 'gedanken-realitaetscheck.csv', ['Datum', 'Zusammenfassung', 'Details'], e => [e.date, e.summary, e.note]);
+    };
+
+    // ==================== 2. GRENZEN ====================
+    function buildDraft() {
+      const tone = document.getElementById('toneSelect').value;
+      const sit = document.getElementById('bSituation').value.trim();
+      const bou = document.getElementById('bBoundary').value.trim();
+      const nxt = document.getElementById('bNextStep').value.trim();
+      document.getElementById('toneBadge').textContent = t('bToneBadgeMap')[tone];
+      document.getElementById('draftBox').textContent = t('bDraftTpl')(tone, sit, bou, nxt);
+    }
+    ['toneSelect', 'bSituation', 'bBoundary', 'bNextStep'].forEach(id => {
+      document.getElementById(id).oninput = buildDraft;
+      document.getElementById(id).onchange = buildDraft;
+    });
+    document.getElementById('resetFormBtn').onclick = () => {
+      document.getElementById('bSituation').value = '';
+      document.getElementById('bBoundary').value = '';
+      document.getElementById('bNextStep').value = '';
+      document.getElementById('finalScriptNote').value = '';
+      buildDraft();
+    };
+    document.getElementById('saveScriptBtn').onclick = () => {
+      const draft = document.getElementById('draftBox').textContent;
+      const summary = document.getElementById('toneBadge').textContent;
+      const extra = document.getElementById('finalScriptNote').value.trim();
+      const note = extra ? `${draft}\n${currentLang === 'de' ? 'Kontext' : 'Context'}: ${extra}` : draft;
+      const entries = loadEntries(KEYS.grenzen);
+      entries.unshift({ summary, note, date: formatNow() });
+      saveEntries('grenzen', KEYS.grenzen, entries);
+      document.getElementById('finalScriptNote').value = '';
+    };
+    document.getElementById('copyScriptBtn').onclick = () => {
+      const extra = document.getElementById('finalScriptNote').value.trim();
+      const txt = document.getElementById('draftBox').textContent + (extra ? `\n${extra}` : '');
+      navigator.clipboard?.writeText(txt);
+      flashCopy('copyScriptBtn');
+    };
+    document.getElementById('clearEntriesBtn-grenzen').onclick = () => {
+      if (confirm(t('confirmClear'))) saveEntries('grenzen', KEYS.grenzen, []);
+    };
+    document.getElementById('exportCsvBtn-grenzen').onclick = () => {
+      exportCsv(KEYS.grenzen, 'grenz-formulierungen.csv', ['Datum', 'Ton', 'Formulierung'], e => [e.date, e.summary, e.note]);
+    };
+
+    // ==================== 3. KLEINSCHRITTE ====================
+    let steps = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEYS.schritte_items));
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch {}
+      return JSON.parse(JSON.stringify(I18N[currentLang].sDefaultSteps));
+    })();
+    if (!document.getElementById('expGoal').value) {
+      document.getElementById('expGoal').value = t('sDefaultGoal');
+    }
+
+    function persistSteps() {
+      localStorage.setItem(KEYS.schritte_items, JSON.stringify(steps));
+    }
+
+    function renderSteps() {
+      const wrap = document.getElementById('stepsContainer');
+      wrap.innerHTML = '';
+      let doneCount = 0;
+      steps.forEach((st, idx) => {
+        if (st.done) doneCount++;
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <div class="item-head">
+            <label class="step-check" style="flex:1; cursor:pointer;">
+              <input type="checkbox" ${st.done ? 'checked' : ''} />
+              <span class="step-label ${st.done ? 'done-text' : ''}"></span>
+            </label>
+            <button type="button" class="delete-entry" title="Remove">✕</button>
+          </div>
+          <div class="journal-meta fallback-meta"></div>
+        `;
+        card.querySelector('.step-label').textContent = st.text;
+        card.querySelector('.fallback-meta').textContent = `${t('sFallbackPrefix')}: ${st.fallback || '–'}`;
+        card.querySelector('input[type="checkbox"]').onchange = (e) => {
+          steps[idx].done = e.target.checked;
+          persistSteps();
+          renderSteps();
+          updateExp();
+        };
+        card.querySelector('.delete-entry').onclick = () => {
+          steps.splice(idx, 1);
+          persistSteps();
+          renderSteps();
+          updateExp();
+        };
+        wrap.appendChild(card);
+      });
+      document.getElementById('stepProgressBadge').textContent = t('sProgress')(doneCount, steps.length);
+    }
+
+    function updateExp() {
+      const friction = Number(document.getElementById('sFriction').value);
+      const mins = Number(document.getElementById('sMins').value);
+      document.getElementById('vFriction').textContent = friction;
+      document.getElementById('vMins').textContent = `${mins} min`;
+      const badge = document.getElementById('feasibilityBadge');
+      const box = document.getElementById('expAdviceBox');
+      if (friction <= 4 && mins <= 20) {
+        badge.textContent = t('sFeasGood');
+        box.textContent = t('sAdvGood')(friction, mins);
+      } else if (friction <= 7 && mins <= 40) {
+        badge.textContent = t('sFeasMid');
+        box.textContent = t('sAdvMid')(friction, mins);
+      } else {
+        badge.textContent = t('sFeasBig');
+        box.textContent = t('sAdvBig')(friction, mins);
+      }
+    }
+
+    document.getElementById('addStepBtn').onclick = () => {
+      const text = document.getElementById('newStepText').value.trim();
+      const fallback = document.getElementById('newStepFallback').value.trim();
+      if (!text) return;
+      steps.push({ text, fallback, done: false });
+      persistSteps();
+      document.getElementById('newStepText').value = '';
+      document.getElementById('newStepFallback').value = '';
+      renderSteps();
+      updateExp();
+    };
+    document.getElementById('sFriction').oninput = updateExp;
+    document.getElementById('sMins').oninput = updateExp;
+    document.getElementById('resetExpBtn').onclick = () => {
+      document.getElementById('expGoal').value = t('sDefaultGoal');
+      document.getElementById('sFriction').value = 3;
+      document.getElementById('sMins').value = 10;
+      steps = JSON.parse(JSON.stringify(t('sDefaultSteps')));
+      persistSteps();
+      renderSteps();
+      updateExp();
+    };
+    document.getElementById('saveExpBtn').onclick = () => {
+      const goal = document.getElementById('expGoal').value.trim() || 'Experiment';
+      const summary = `${goal} (${document.getElementById('vMins').textContent})`;
+      const stepsInfo = document.getElementById('stepProgressBadge').textContent;
+      const note = document.getElementById('expNote').value.trim();
+      const entries = loadEntries(KEYS.schritte);
+      entries.unshift({ summary, stepsInfo, note, date: formatNow() });
+      saveEntries('schritte', KEYS.schritte, entries);
+      document.getElementById('expNote').value = '';
+    };
+    document.getElementById('copyExpBtn').onclick = () => {
+      const txt = `${document.getElementById('expGoal').value.trim()} (${document.getElementById('vMins').textContent}) – ${document.getElementById('expAdviceBox').textContent}\n${currentLang === 'de' ? 'Notiz' : 'Note'}: ${document.getElementById('expNote').value.trim()}`;
+      navigator.clipboard?.writeText(txt);
+      flashCopy('copyExpBtn');
+    };
+    document.getElementById('clearEntriesBtn-schritte').onclick = () => {
+      if (confirm(t('confirmClear'))) saveEntries('schritte', KEYS.schritte, []);
+    };
+    document.getElementById('exportCsvBtn-schritte').onclick = () => {
+      exportCsv(KEYS.schritte, 'kleinschritt-experimente.csv', ['Datum', 'Experiment', 'Schritte', 'Notiz'], e => [e.date, e.summary, e.stepsInfo, e.note]);
+    };
+
+    // ==================== 4. ANKER ====================
+    function normalizeCat(cat) {
+      const map = {
+        "Schnell (≤5 Min.)": "quick",
+        "Körper & Ruhe": "body",
+        "Menschen & Halt": "people",
+        "Eigene Stärken": "strengths"
+      };
+      return map[cat] || cat;
+    }
+
+    let anchorItems = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEYS.anker_items));
+        if (Array.isArray(saved) && saved.length) {
+          return saved.map(it => ({ ...it, cat: normalizeCat(it.cat) }));
+        }
+      } catch {}
+      return JSON.parse(JSON.stringify(I18N[currentLang].aDefaultItems));
+    })();
+
+    function getCatLabel(catKey) {
+      const map = {
+        quick: t('aCatQuick'),
+        body: t('aCatBody'),
+        people: t('aCatPeople'),
+        strengths: t('aCatStrengths')
+      };
+      return map[catKey] || catKey;
+    }
+
+    function persistAnchors() {
+      localStorage.setItem(KEYS.anker_items, JSON.stringify(anchorItems));
+    }
+
+    function renderAnchors() {
+      const filter = document.getElementById('filterCat').value;
+      const wrap = document.getElementById('resList');
+      wrap.innerHTML = '';
+      const filtered = anchorItems.filter(it => filter === 'all' || it.cat === filter);
+      document.getElementById('resCountBadge').textContent = t('aCount')(filtered.length);
+
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="empty-state">${t('aEmptyCat')}</div>`;
+        return;
+      }
+
+      filtered.forEach(it => {
+        const realIdx = anchorItems.indexOf(it);
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <div class="item-head">
+            <span class="res-title"></span>
+            <div style="display:flex;align-items:center;gap:0.35rem;">
+              <span class="tag cat-tag"></span>
+              <button type="button" class="delete-entry" title="Remove">✕</button>
+            </div>
+          </div>
+          <div class="journal-meta hint-meta"></div>
+        `;
+        card.querySelector('.res-title').textContent = it.title;
+        card.querySelector('.cat-tag').textContent = getCatLabel(it.cat);
+        card.querySelector('.hint-meta').textContent = it.hint || '';
+        card.querySelector('.delete-entry').onclick = () => {
+          anchorItems.splice(realIdx, 1);
+          persistAnchors();
+          renderAnchors();
+        };
+        wrap.appendChild(card);
+      });
+    }
+
+    document.getElementById('filterCat').onchange = renderAnchors;
+    document.getElementById('addResBtn').onclick = () => {
+      const title = document.getElementById('newResTitle').value.trim();
+      const cat = document.getElementById('newResCat').value;
+      const hint = document.getElementById('newResHint').value.trim();
+      if (!title) return;
+      anchorItems.push({ title, cat, hint });
+      persistAnchors();
+      document.getElementById('newResTitle').value = '';
+      document.getElementById('newResHint').value = '';
+      renderAnchors();
+    };
+    document.getElementById('pickAnchorBtn').onclick = () => {
+      const filter = document.getElementById('filterCat').value;
+      const pool = anchorItems.filter(it => filter === 'all' || it.cat === filter);
+      if (!pool.length) return;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('randomAnchorBox').textContent = `${pick.title} [${getCatLabel(pick.cat)}]${pick.hint ? ' – ' + pick.hint : ''}`;
+    };
+    document.getElementById('resetResBtn').onclick = () => {
+      anchorItems = JSON.parse(JSON.stringify(t('aDefaultItems')));
+      persistAnchors();
+      document.getElementById('filterCat').value = 'all';
+      document.getElementById('randomAnchorBox').textContent = t('aRandomDefault');
+      renderAnchors();
+    };
+    document.getElementById('saveResBtn').onclick = () => {
+      const summary = document.getElementById('randomAnchorBox').textContent.slice(0, 60);
+      const note = document.getElementById('resNote').value.trim();
+      const entries = loadEntries(KEYS.anker);
+      entries.unshift({ summary, note, date: formatNow() });
+      saveEntries('anker', KEYS.anker, entries);
+      document.getElementById('resNote').value = '';
+    };
+    document.getElementById('clearEntriesBtn-anker').onclick = () => {
+      if (confirm(t('confirmClear'))) saveEntries('anker', KEYS.anker, []);
+    };
+    document.getElementById('exportCsvBtn-anker').onclick = () => {
+      exportCsv(KEYS.anker, 'staerken-halt-anker.csv', ['Datum', 'Anker', 'Notiz'], e => [e.date, e.summary, e.note]);
+    };
+
+    // ==================== 5. WOCHEN-KOMPASS ====================
+    let selectedPatternIndices = new Set();
+
+    function renderChips() {
+      const wrap = document.getElementById('patternChips');
+      wrap.innerHTML = '';
+      const patterns = t('wPatterns');
+      patterns.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip' + (selectedPatternIndices.has(idx) ? ' active' : '');
+        btn.textContent = p;
+        btn.onclick = () => {
+          if (selectedPatternIndices.has(idx)) selectedPatternIndices.delete(idx);
+          else selectedPatternIndices.add(idx);
+          renderChips();
+          updateWeek();
+        };
+        wrap.appendChild(btn);
+      });
+      document.getElementById('patternBadge').textContent = t('wPatBadge')(selectedPatternIndices.size);
+    }
+
+    function updateWeek() {
+      const stab = Number(document.getElementById('sStab').value);
+      const energy = Number(document.getElementById('sEnergy').value);
+      const bound = Number(document.getElementById('sBound').value);
+      const flow = Number(document.getElementById('sFlow').value);
+      document.getElementById('vStab').textContent = stab;
+      document.getElementById('vEnergy').textContent = energy;
+      document.getElementById('vBound').textContent = bound;
+      document.getElementById('vFlow').textContent = flow;
+
+      const avg = ((stab + energy + bound + flow) / 4).toFixed(1);
+      document.getElementById('weekScoreBadge').textContent = t('wAvgBadge')(avg);
+
+      const dims = t('wDimNames');
+      const lowest = [
+        [dims.stab, stab],
+        [dims.energy, energy],
+        [dims.bound, bound],
+        [dims.flow, flow]
+      ].sort((a, b) => a[1] - b[1])[0];
+
+      const box = document.getElementById('weekSummaryBox');
+      if (Number(avg) >= 7) box.textContent = t('wSumHigh')(avg, lowest[0], lowest[1]);
+      else if (Number(avg) >= 4.5) box.textContent = t('wSumMid')(avg, lowest[0], lowest[1]);
+      else box.textContent = t('wSumLow')(avg, lowest[0], lowest[1]);
+    }
+
+    ['sStab', 'sEnergy', 'sBound', 'sFlow'].forEach(id => {
+      document.getElementById(id).oninput = updateWeek;
+    });
+    document.getElementById('resetWeekBtn').onclick = () => {
+      document.getElementById('sStab').value = 6;
+      document.getElementById('sEnergy').value = 5;
+      document.getElementById('sBound').value = 6;
+      document.getElementById('sFlow').value = 7;
+      selectedPatternIndices.clear();
+      renderChips();
+      updateWeek();
+    };
+    document.getElementById('saveWeekBtn').onclick = () => {
+      const summary = document.getElementById('weekScoreBadge').textContent;
+      const patList = t('wPatterns');
+      const patterns = Array.from(selectedPatternIndices).map(i => patList[i]).join(', ');
+      const anchor = document.getElementById('nextWeekAnchor').value.trim();
+      const detail = document.getElementById('patternFocus').value.trim();
+      const note = [anchor ? `${currentLang === 'de' ? 'Anker nächste Woche' : 'Anchor next week'}: ${anchor}` : '', detail].filter(Boolean).join('\n');
+      const entries = loadEntries(KEYS.woche);
+      entries.unshift({ summary, patterns, note, date: formatNow() });
+      saveEntries('woche', KEYS.woche, entries);
+      document.getElementById('nextWeekAnchor').value = '';
+      document.getElementById('patternFocus').value = '';
+    };
+    document.getElementById('copyWeekBtn').onclick = () => {
+      const txt = `${document.getElementById('weekScoreBadge').textContent} – ${document.getElementById('weekSummaryBox').textContent}\n${currentLang === 'de' ? 'Anker' : 'Anchor'}: ${document.getElementById('nextWeekAnchor').value.trim()}\n${currentLang === 'de' ? 'Notiz' : 'Note'}: ${document.getElementById('patternFocus').value.trim()}`;
+      navigator.clipboard?.writeText(txt);
+      flashCopy('copyWeekBtn');
+    };
+    document.getElementById('clearEntriesBtn-woche').onclick = () => {
+      if (confirm(t('confirmClear'))) saveEntries('woche', KEYS.woche, []);
+    };
+    document.getElementById('exportCsvBtn-woche').onclick = () => {
+      exportCsv(KEYS.woche, 'wochen-muster-kompass.csv', ['Datum', 'Wochenstand', 'Muster', 'Notizen'], e => [e.date, e.summary, e.patterns, e.note]);
+    };
+
+    // ==================== GLOBAL CONTROLS ====================
+    function flashCopy(btnId) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.textContent = t('btnCopied');
+      setTimeout(() => (btn.textContent = t('btnCopy')), 1400);
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('kompakt_tools_lang_v1', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('langDeBtn').classList.toggle('active', lang === 'de');
+      document.getElementById('langEnBtn').classList.toggle('active', lang === 'en');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = I18N[lang][key];
+        if (typeof val === 'string') el.textContent = val;
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        const val = I18N[lang][key];
+        if (typeof val === 'string') el.placeholder = val;
+      });
+
+      document.getElementById('randomAnchorBox').textContent = t('aRandomDefault');
+      updatePrintDates();
+      updateCheck();
+      buildDraft();
+      renderSteps();
+      updateExp();
+      renderAnchors();
+      renderChips();
+      updateWeek();
+      renderJournal('gedanken', KEYS.gedanken);
+      renderJournal('grenzen', KEYS.grenzen);
+      renderJournal('schritte', KEYS.schritte);
+      renderJournal('anker', KEYS.anker);
+      renderJournal('woche', KEYS.woche);
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      localStorage.setItem('kompakt_tools_tab_v1', tabId);
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.tool-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === `panel-${tabId}`);
+      });
+      updatePrintDates();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+
+    document.getElementById('langDeBtn').onclick = () => applyLanguage('de');
+    document.getElementById('langEnBtn').onclick = () => applyLanguage('en');
+
+    document.getElementById('printBtn').onclick = () => {
+      updatePrintDates();
+      window.print();
+    };
+
+    document.getElementById('exportAllBtn').onclick = () => {
+      const dump = {
+        exportedAt: new Date().toISOString(),
+        gedanken: loadEntries(KEYS.gedanken),
+        grenzen: loadEntries(KEYS.grenzen),
+        schritte_tests: loadEntries(KEYS.schritte),
+        schritte_aktuell: steps,
+        anker_log: loadEntries(KEYS.anker),
+        anker_koffer: anchorItems,
+        woche: loadEntries(KEYS.woche)
+      };
+      const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kompakt-werkzeuge-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    const themeToggle = document.getElementById('themeToggle');
+    if (localStorage.getItem('kompakt_tools_dark_v1') === '1') {
+      document.body.classList.add('dark-mode');
+      themeToggle.textContent = '☀️';
+    }
+    themeToggle.onclick = () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      localStorage.setItem('kompakt_tools_dark_v1', isDark ? '1' : '0');
+      themeToggle.textContent = isDark ? '☀️' : '🌙';
+    };
+
+    // Init
+    switchTab(currentTab);
+    applyLanguage(currentLang);
+  </script>
+</body>
+</html>

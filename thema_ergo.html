@@ -518,7 +518,7 @@
     <section style="display: flex; flex-direction: column; gap: 0.85rem;">
       <div class="section-head">
         <h3 id="listHeading">Arbeitsblätter &amp; Module</h3>
-        <span id="listSubheading">Neue Ergo-Seiten lassen sich einfach im Array ERGO_ITEMS ergänzen</span>
+        <span id="listSubheading">2 Themen · Direkt im Browser nutzbar</span>
       </div>
       <div class="entries-grid" id="entriesGrid"></div>
     </section>
@@ -564,7 +564,9 @@
           'Skill-Training': 'Skill-Training'
         },
         listHeading: 'Arbeitsblätter & Module',
-        listSubheading: 'Neue Ergo-Seiten lassen sich einfach im Array ERGO_ITEMS ergänzen',
+        listSubheadingTemplate: '{count} {label} · Direkt im Browser nutzbar',
+        countSingular: 'Thema',
+        countPlural: 'Themen',
         openBtn: 'Öffnen →',
         plannedBtn: 'Noch nicht angelegt',
         placeholderHint: 'Platzhalter · folgt',
@@ -595,7 +597,9 @@
           'Skill-Training': 'Skills Training'
         },
         listHeading: 'Worksheets & Modules',
-        listSubheading: 'New occupational therapy pages can easily be added to the ERGO_ITEMS array',
+        listSubheadingTemplate: '{count} {label} · Ready to use directly in your browser',
+        countSingular: 'topic',
+        countPlural: 'topics',
         openBtn: 'Open →',
         plannedBtn: 'Not created yet',
         placeholderHint: 'Placeholder · coming soon',
@@ -681,7 +685,6 @@
       });
 
       document.getElementById('listHeading').textContent = t.listHeading;
-      document.getElementById('listSubheading').textContent = t.listSubheading;
       document.getElementById('relatedNote').innerHTML = t.relatedNote;
 
       document.getElementById('footerNote').textContent = t.footerNote;
@@ -699,6 +702,10 @@
       grid.innerHTML = '';
 
       const filtered = ERGO_ITEMS.filter(item => selectedArea === 'ALL' || item.area === selectedArea);
+      const countLabel = filtered.length === 1 ? t.countSingular : t.countPlural;
+      document.getElementById('listSubheading').textContent = t.listSubheadingTemplate
+        .replace('{count}', filtered.length)
+        .replace('{label}', countLabel);
 
       filtered.forEach(item => {
         const loc = item[currentLang] || item.de;
