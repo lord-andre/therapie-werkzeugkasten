@@ -87,6 +87,38 @@
       border: 1px solid var(--border);
     }
 
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.15rem;
+      gap: 0.15rem;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.32rem 0.6rem;
+      border-radius: 0.38rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
     button {
       background: var(--bg-subtle);
       border: 1px solid var(--border);
@@ -247,45 +279,32 @@
 <body>
   <header>
     <div class="brand">
-      <a class="back-link" href="./index.html">← Zurück zur Übersicht</a>
-      <h1>Angstbewältigung</h1>
-      <span class="badge">Themenschwerpunkt</span>
+      <a class="back-link" href="./index.html" data-i18n="backLink">← Zurück zur Übersicht</a>
+      <h1 data-i18n="pageHeaderTitle">Angstbewältigung</h1>
+      <span class="badge" data-i18n="badge">Themenschwerpunkt</span>
     </div>
-    <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+    <div class="header-controls">
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+    </div>
   </header>
 
   <main>
     <section class="hero-card">
       <div class="hero-top">
         <div class="hero-icon">🛟</div>
-        <h2>Angstbewältigung: Sicherheit gewinnen & Schritt für Schritt handeln</h2>
+        <h2 data-i18n="heroTitle">Angstbewältigung: Sicherheit gewinnen &amp; Schritt für Schritt handeln</h2>
       </div>
-      <p>Angst will schützen – schießt aber oft über das Ziel hinaus. Mit körperlicher Erdung, nüchternem Realitätscheck und kleinen Schritten lässt sich der Handlungsspielraum zurückgewinnen.</p>
+      <p data-i18n="heroDesc">Angst will schützen – schießt aber oft über das Ziel hinaus. Mit körperlicher Erdung, nüchternem Realitätscheck und kleinen Schritten lässt sich der Handlungsspielraum zurückgewinnen.</p>
     </section>
 
-    <section class="info-grid">
-      
-<article class="info-card">
-  <h3>1. Der Angst-Kreislauf</h3>
-  <p>Ein Auslöser oder Körpergefühl (z. B. Herzklopfen) wird als Gefahr bewertet → Angst steigt → Adrenalin verstärkt die Körpersymptome. Das System ist unangenehm, aber körperlich nicht gefährlich.</p>
-</article>
-<article class="info-card">
-  <h3>2. Warum Vermeidung kurzfristig hilft</h3>
-  <p>Ausweichen senkt die Angst im Moment sofort, bestätigt dem Gehirn aber langfristig: „Nur durch Flucht bin ich sicher.“ Kleine, geplante Schritte durchbrechen diese Schleife.</p>
-</article>
-<article class="info-card">
-  <h3>3. Erst regulieren, dann prüfen</h3>
-  <ul>
-    <li>Bei hoher Anspannung: zuerst Körper &amp; Atmung erden.</li>
-    <li>Bei mittlerer Unruhe: Katastrophengedanken realistisch prüfen.</li>
-    <li>Im Alltag: machbare Mini-Schritte statt Überforderung.</li>
-  </ul>
-</article>
-
-    </section>
+    <section class="info-grid" id="infoGrid"></section>
 
     <div class="section-heading">
-      <h2>Arbeitsmittel &amp; neue Werkzeuge zum Thema</h2>
+      <h2 data-i18n="toolsHeading">Arbeitsmittel &amp; neue Werkzeuge zum Thema</h2>
       <span id="itemCountLabel"></span>
     </div>
 
@@ -294,47 +313,255 @@
 
   <footer>
     <div class="footer-inner">
-      <span>© André Thielen 2026 · Ergänzende Arbeitshilfe im Rahmen des Therapie-Werkzeugkastens. Ersetzt keine Behandlung oder akute Krisenhilfe.</span>
+      <span data-i18n="footerNotice">© André Thielen 2026 · Ergänzende Arbeitshilfe im Rahmen des Therapie-Werkzeugkastens. Ersetzt keine Behandlung oder akute Krisenhilfe.</span>
       <nav class="footer-links" aria-label="Rechtliche Informationen">
-        <a href="./index.html">Startseite</a>
-        <a href="./impressum.html">Impressum</a>
-        <a href="./datenschutz.html">Datenschutz</a>
+        <a href="./index.html" data-i18n="footerHome">Startseite</a>
+        <a href="./impressum.html" data-i18n="footerImprint">Impressum</a>
+        <a href="./datenschutz.html" data-i18n="footerPrivacy">Datenschutz</a>
       </nav>
     </div>
   </footer>
 
   <script>
     // =========================================================================
+    // GEMEINSAMER LOCALSTORAGE-SCHLÜSSEL FÜR SEITENÜBERGREIFENDEN ZUSTAND
+    // =========================================================================
+    const TWK_SHARED_STORAGE_KEY = 'twk_shared_state_v1';
+
+    const twkSharedState = (function () {
+      const defaults = {
+        version: 1,
+        lang: 'de',
+        theme: 'light',
+        sharedNotes: {},
+        updatedAt: null
+      };
+
+      function read() {
+        try {
+          const raw = localStorage.getItem(TWK_SHARED_STORAGE_KEY);
+          if (!raw) return { ...defaults, sharedNotes: {} };
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaults,
+            ...(parsed && typeof parsed === 'object' ? parsed : {}),
+            sharedNotes: (parsed && typeof parsed.sharedNotes === 'object' && parsed.sharedNotes !== null)
+              ? parsed.sharedNotes
+              : {}
+          };
+        } catch (err) {
+          return { ...defaults, sharedNotes: {} };
+        }
+      }
+
+      function write(partial) {
+        const current = read();
+        const next = {
+          ...current,
+          ...partial,
+          sharedNotes: partial && partial.sharedNotes
+            ? { ...current.sharedNotes, ...partial.sharedNotes }
+            : current.sharedNotes,
+          updatedAt: new Date().toISOString()
+        };
+        try {
+          localStorage.setItem(TWK_SHARED_STORAGE_KEY, JSON.stringify(next));
+        } catch (err) {
+          // Ignore storage quota or private-mode errors
+        }
+        return next;
+      }
+
+      function setSharedNote(sectionKey, payload) {
+        const current = read();
+        return write({
+          sharedNotes: {
+            ...current.sharedNotes,
+            [sectionKey]: payload
+          }
+        });
+      }
+
+      function getSharedNote(sectionKey, fallback = null) {
+        const current = read();
+        return Object.prototype.hasOwnProperty.call(current.sharedNotes, sectionKey)
+          ? current.sharedNotes[sectionKey]
+          : fallback;
+      }
+
+      return { read, write, setSharedNote, getSharedNote };
+    })();
+
+    // =========================================================================
+    // ÜBERSETZUNGEN (DE / EN)
+    // =========================================================================
+    const I18N = {
+      de: {
+        pageTitle: 'Angstbewältigung – Therapie-Werkzeugkasten',
+        backLink: '← Zurück zur Übersicht',
+        pageHeaderTitle: 'Angstbewältigung',
+        badge: 'Themenschwerpunkt',
+        themeToDark: 'Dunkelmodus aktivieren',
+        themeToLight: 'Hellmodus aktivieren',
+        heroTitle: 'Angstbewältigung: Sicherheit gewinnen & Schritt für Schritt handeln',
+        heroDesc: 'Angst will schützen – schießt aber oft über das Ziel hinaus. Mit körperlicher Erdung, nüchternem Realitätscheck und kleinen Schritten lässt sich der Handlungsspielraum zurückgewinnen.',
+        infoCards: [
+          {
+            type: 'p',
+            title: '1. Der Angst-Kreislauf',
+            text: 'Ein Auslöser oder Körpergefühl (z. B. Herzklopfen) wird als Gefahr bewertet → Angst steigt → Adrenalin verstärkt die Körpersymptome. Das System ist unangenehm, aber körperlich nicht gefährlich.'
+          },
+          {
+            type: 'p',
+            title: '2. Warum Vermeidung kurzfristig hilft',
+            text: 'Ausweichen senkt die Angst im Moment sofort, bestätigt dem Gehirn aber langfristig: „Nur durch Flucht bin ich sicher.“ Kleine, geplante Schritte durchbrechen diese Schleife.'
+          },
+          {
+            type: 'ul',
+            title: '3. Erst regulieren, dann prüfen',
+            items: [
+              'Bei hoher Anspannung: zuerst Körper & Atmung erden.',
+              'Bei mittlerer Unruhe: Katastrophengedanken realistisch prüfen.',
+              'Im Alltag: machbare Mini-Schritte statt Überforderung.'
+            ]
+          }
+        ],
+        toolsHeading: 'Arbeitsmittel & neue Werkzeuge zum Thema',
+        countSuffix: 'Einträge · Direkt im Browser nutzbar',
+        openLabel: 'Öffnen →',
+        footerNotice: '© André Thielen 2026 · Ergänzende Arbeitshilfe im Rahmen des Therapie-Werkzeugkastens. Ersetzt keine Behandlung oder akute Krisenhilfe.',
+        footerHome: 'Startseite',
+        footerImprint: 'Impressum',
+        footerPrivacy: 'Datenschutz'
+      },
+      en: {
+        pageTitle: 'Coping with Anxiety – Therapy Toolbox',
+        backLink: '← Back to overview',
+        pageHeaderTitle: 'Coping with Anxiety',
+        badge: 'Focus Topic',
+        themeToDark: 'Enable dark mode',
+        themeToLight: 'Enable light mode',
+        heroTitle: 'Coping with Anxiety: Building Safety & Taking Step-by-Step Action',
+        heroDesc: 'Anxiety aims to protect—but often overshoots. Physical grounding, a sober reality check, and small steps help reclaim room for action.',
+        infoCards: [
+          {
+            type: 'p',
+            title: '1. The Anxiety Cycle',
+            text: 'A trigger or bodily sensation (e.g., a racing heart) is interpreted as danger → anxiety rises → adrenaline amplifies physical symptoms. The system feels uncomfortable, but is not physically dangerous.'
+          },
+          {
+            type: 'p',
+            title: '2. Why Avoidance Helps Short-Term',
+            text: 'Avoiding lowers anxiety right away, yet reinforces to the brain long-term: "I am only safe when I escape." Small, planned steps break this loop.'
+          },
+          {
+            type: 'ul',
+            title: '3. Regulate First, Then Check',
+            items: [
+              'During high tension: ground body & breath first.',
+              'During moderate restlessness: test catastrophic thoughts realistically.',
+              'In everyday life: take doable mini-steps instead of overdoing it.'
+            ]
+          }
+        ],
+        toolsHeading: 'Resources & New Tools for This Topic',
+        countSuffix: 'items · Usable directly in browser',
+        openLabel: 'Open →',
+        footerNotice: '© André Thielen 2026 · Supplementary resource within the Therapy Toolbox. Does not replace treatment or acute crisis support.',
+        footerHome: 'Home',
+        footerImprint: 'Imprint',
+        footerPrivacy: 'Privacy'
+      }
+    };
+
+    // =========================================================================
     // HIER EINFACH NEUE ARBEITSMITTEL / TOOLS EINTRAGEN ODER BEARBEITEN:
     // {
-    //   title: 'Titel des Arbeitsmittels',
-    //   role: 'z. B. Körper beruhigen',
+    //   title: { de: '...', en: '...' },
+    //   role: { de: '...', en: '...' },
     //   icon: '🧩',
     //   color: '#f59e0b',
     //   file: 'dateiname.html', // oder externe URL wie 'https://...'
-    //   description: 'Kurze Beschreibung, wofür das Arbeitsmittel hilfreich ist.',
-    //   tags: ['Schlagwort 1', 'Schlagwort 2']
+    //   description: { de: '...', en: '...' },
+    //   tags: [{ de: '...', en: '...' }]
     // }
     // =========================================================================
     const ANGST_TOOLS = [
       {
-        title: 'Psychoedukation "Angst"',
-        role: 'Psychoedukation "Angst"',
-        icon: '🎯',
-        color: '#3b82f6',
+        title: {
+          de: 'Psychoedukation "Angst"',
+          en: 'Psychoeducation "Anxiety"'
+        },
+        role: {
+          de: 'Psychoedukation "Angst"',
+          en: 'Psychoeducation "Anxiety"'
+        },
+        icon: '🛟',
+        color: '#f59e0b',
         file: 'angst.html',
-        description: 'Eine interaktive begleitende Psychoedukationsseite zum Thema Angst. Am besten nach dem Unterricht nutzen..',
-        tags: ['Psychoedukation', 'Angst']
-      },
+        description: {
+          de: 'Eine interaktive begleitende Psychoedukationsseite zum Thema Angst. Am besten nach dem Unterricht nutzen..',
+          en: 'An interactive accompanying psychoeducation page on anxiety. Best used after class.'
+        },
+        tags: [
+          { de: 'Psychoedukation', en: 'Psychoeducation' },
+          { de: 'Angst', en: 'Anxiety' }
+        ]
+      }
     ];
 
+    function pickText(val, lang) {
+      if (val && typeof val === 'object') {
+        return val[lang] || val.de || val.en || '';
+      }
+      return val || '';
+    }
+
+    function getCurrentLang() {
+      const state = twkSharedState.read();
+      return state.lang === 'en' ? 'en' : 'de';
+    }
+
+    function renderInfoCards(lang) {
+      const dict = I18N[lang] || I18N.de;
+      const grid = document.getElementById('infoGrid');
+      grid.innerHTML = '';
+
+      dict.infoCards.forEach(function (cardData) {
+        const article = document.createElement('article');
+        article.className = 'info-card';
+
+        const h3 = document.createElement('h3');
+        h3.textContent = cardData.title;
+        article.appendChild(h3);
+
+        if (cardData.type === 'ul' && Array.isArray(cardData.items)) {
+          const ul = document.createElement('ul');
+          cardData.items.forEach(function (entry) {
+            const li = document.createElement('li');
+            li.textContent = entry;
+            ul.appendChild(li);
+          });
+          article.appendChild(ul);
+        } else {
+          const p = document.createElement('p');
+          p.textContent = cardData.text;
+          article.appendChild(p);
+        }
+
+        grid.appendChild(article);
+      });
+    }
+
     function renderTopicItems() {
+      const lang = getCurrentLang();
+      const dict = I18N[lang] || I18N.de;
       const grid = document.getElementById('topicToolsGrid');
       const countLabel = document.getElementById('itemCountLabel');
       grid.innerHTML = '';
 
       const itemsList = Array.isArray(ANGST_TOOLS) ? ANGST_TOOLS : [];
-      countLabel.textContent = itemsList.length + ' Einträge · Direkt im Browser nutzbar';
+      countLabel.textContent = itemsList.length + ' ' + dict.countSuffix;
 
       itemsList.forEach(function (item) {
         const card = document.createElement('article');
@@ -344,36 +571,87 @@
         const href = isExternal ? item.file : ('./' + encodeURI(item.file || ''));
         const targetAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
         const tagsHtml = (item.tags || []).map(function (t) {
-          return '<span class="tag">' + t + '</span>';
+          return '<span class="tag">' + pickText(t, lang) + '</span>';
         }).join('');
 
         card.innerHTML =
           '<div class="tool-top">' +
             '<div class="tool-header">' +
               '<div class="tool-icon" style="background: ' + (item.color || '#f59e0b') + ';">' + (item.icon || '🧩') + '</div>' +
-              '<span class="tool-category">' + (item.role || '') + '</span>' +
+              '<span class="tool-category">' + pickText(item.role, lang) + '</span>' +
             '</div>' +
-            '<h3 class="tool-title">' + (item.title || '') + '</h3>' +
-            '<p class="tool-desc">' + (item.description || '') + '</p>' +
+            '<h3 class="tool-title">' + pickText(item.title, lang) + '</h3>' +
+            '<p class="tool-desc">' + pickText(item.description, lang) + '</p>' +
             '<div class="tool-meta">' + tagsHtml + '</div>' +
           '</div>' +
           '<div class="tool-actions">' +
             '<span class="file-hint" title="' + (item.file || '') + '">' + (item.file || '') + '</span>' +
-            '<a class="open-link" href="' + href + '"' + targetAttr + '>Öffnen →</a>' +
+            '<a class="open-link" href="' + href + '"' + targetAttr + '>' + dict.openLabel + '</a>' +
           '</div>';
 
         grid.appendChild(card);
       });
     }
 
+    function applyLanguage(lang) {
+      const normalized = lang === 'en' ? 'en' : 'de';
+      const dict = I18N[normalized];
+      document.documentElement.lang = normalized;
+      document.title = dict.pageTitle;
+
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        const key = el.getAttribute('data-i18n');
+        if (Object.prototype.hasOwnProperty.call(dict, key)) {
+          el.textContent = dict[key];
+        }
+      });
+
+      document.querySelectorAll('.lang-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-lang') === normalized);
+      });
+
+      const isDark = document.body.classList.contains('dark-mode');
+      themeToggle.title = isDark ? dict.themeToLight : dict.themeToDark;
+
+      renderInfoCards(normalized);
+      renderTopicItems();
+    }
+
     const themeToggle = document.getElementById('themeToggle');
+
+    function syncThemeFromState() {
+      const state = twkSharedState.read();
+      const isDark = state.theme === 'dark';
+      document.body.classList.toggle('dark-mode', isDark);
+      themeToggle.textContent = isDark ? '☀️' : '🌙';
+      const dict = I18N[getCurrentLang()] || I18N.de;
+      themeToggle.title = isDark ? dict.themeToLight : dict.themeToDark;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const nextLang = btn.getAttribute('data-lang') === 'en' ? 'en' : 'de';
+        twkSharedState.write({ lang: nextLang });
+        applyLanguage(nextLang);
+      });
+    });
+
     themeToggle.addEventListener('click', function () {
       document.body.classList.toggle('dark-mode');
       const dark = document.body.classList.contains('dark-mode');
-      themeToggle.textContent = dark ? '☀️' : '🌙';
+      twkSharedState.write({ theme: dark ? 'dark' : 'light' });
+      syncThemeFromState();
     });
 
-    renderTopicItems();
+    window.addEventListener('storage', function (event) {
+      if (event.key === TWK_SHARED_STORAGE_KEY) {
+        syncThemeFromState();
+        applyLanguage(getCurrentLang());
+      }
+    });
+
+    syncThemeFromState();
+    applyLanguage(getCurrentLang());
   </script>
 </body>
 </html>
