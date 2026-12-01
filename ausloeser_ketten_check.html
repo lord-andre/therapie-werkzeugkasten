@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auslöser-Ketten-Check (Modus-Umschalter)</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --border: #cbd5e1;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 16px 60px;
+    }
+
+    .container { max-width: 1060px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .btn-back:hover { background: var(--surface-soft); }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .lang-btn.active { background: var(--primary); color: #fff; }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    header.hero h1 { margin: 0 0 6px; font-size: 1.65rem; color: #0f172a; }
+    header.hero p { margin: 0; color: var(--text-muted); max-width: 78ch; }
+
+    /* 4-Stage Chain */
+    .chain-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 920px) { .chain-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .chain-grid { grid-template-columns: 1fr; } }
+
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stage-num {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid #fde68a;
+      margin-bottom: 6px;
+    }
+
+    .stage-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.03rem;
+      color: #0f172a;
+    }
+
+    .stage-card p {
+      margin: 0 0 10px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .mini-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .mini-chip:hover { border-color: var(--warn); }
+    .mini-chip.active { background: var(--warn); border-color: var(--warn); color: #fff; font-weight: 600; }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fff;
+      resize: vertical;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Interrupt & Reset Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 { margin: 0 0 8px; font-size: 1.15rem; color: #0f172a; }
+    .card-sub { margin: 0 0 14px; font-size: 0.9rem; color: var(--text-muted); }
+
+    .interrupt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 820px) { .interrupt-grid { grid-template-columns: 1fr; } }
+
+    .int-box {
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .int-box label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #115e59;
+      margin-bottom: 6px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.89rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .print-header { display: none; }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 8.3pt !important;
+        line-height: 1.28 !important;
+      }
+      .container { max-width: 100% !important; margin: 0 !important; }
+      .topbar, header.hero, .action-bar, .card-sub { display: none !important; }
+      .print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 1.5px solid #0f172a;
+        padding-bottom: 4px;
+        margin-bottom: 8px;
+      }
+      .chain-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 8px !important;
+        margin-bottom: 9px !important;
+      }
+      .stage-card {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 8px !important;
+        padding: 8px 9px !important;
+        break-inside: avoid;
+      }
+      .stage-num { font-size: 7pt !important; padding: 1px 6px !important; margin-bottom: 3px !important; }
+      .stage-card h2 { font-size: 9.2pt !important; margin-bottom: 3px !important; }
+      .stage-card p { font-size: 7.4pt !important; margin-bottom: 5px !important; }
+      .chip-wrap { gap: 4px !important; margin-bottom: 5px !important; }
+      .mini-chip { padding: 2px 6px !important; font-size: 7.2pt !important; }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 8px !important;
+        padding: 9px 11px !important;
+        break-inside: avoid;
+      }
+      .card h2 { font-size: 9.8pt !important; margin-bottom: 6px !important; }
+      .interrupt-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 8px !important;
+        margin-bottom: 0 !important;
+      }
+      .int-box { padding: 7px 9px !important; border-radius: 7px !important; }
+      .int-box label { font-size: 7.9pt !important; margin-bottom: 4px !important; }
+      textarea, input[type="text"] {
+        padding: 4px 6px !important;
+        font-size: 8pt !important;
+        border-radius: 5px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="btn-back" id="backLink">← Zurück zur Übersicht</a>
+      <div class="lang-switch" role="group" aria-label="Sprache wählen">
+        <button type="button" class="lang-btn active" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="print-header">
+      <strong id="printDocTitle" style="font-size:11.5pt;">Auslöser-Ketten-Check (Modus-Umschalter)</strong>
+      <span id="printDate" style="font-size:8.5pt; color:#475569;"></span>
+    </div>
+
+    <header class="hero">
+      <h1 id="pageTitle">Auslöser-Ketten-Check (Modus-Umschalter)</h1>
+      <p id="pageSubtitle">Verfolge die Kette vom äußeren Reiz über das erste Körpersignal bis zum gekippten Modus – und lege genau an den Frühwarnzeichen deine Unterbrecher-Anker fest.</p>
+    </header>
+
+    <!-- 4-Step Chain -->
+    <div class="chain-grid">
+      <section class="stage-card">
+        <div>
+          <span class="stage-num" id="st1Num">Glied 1 · Auslöser</span>
+          <h2 id="st1Title">Was hat den Kipppunkt gestartet?</h2>
+          <p id="st1Desc">Äußere Situation, Nachricht, Tonfall oder innerer Zustand (z. B. Müdigkeit, Hunger).</p>
+          <div class="chip-wrap" id="st1Chips"></div>
+        </div>
+        <textarea id="st1Input" rows="2"></textarea>
+      </section>
+
+      <section class="stage-card">
+        <div>
+          <span class="stage-num" id="st2Num">Glied 2 · Frühwarnzeichen</span>
+          <h2 id="st2Title">Erstes Signal im Körper</h2>
+          <p id="st2Desc">Wo meldet sich der Wechsel zuerst, noch bevor die Gedanken rasen?</p>
+          <div class="chip-wrap" id="st2Chips"></div>
+        </div>
+        <textarea id="st2Input" rows="2"></textarea>
+      </section>
+
+      <section class="stage-card">
+        <div>
+          <span class="stage-num" id="st3Num">Glied 3 · Kipppunkt</span>
+          <h2 id="st3Title">Erster automatischer Gedanke</h2>
+          <p id="st3Desc">Welcher Reflex-Satz schaltet jetzt das Programm um?</p>
+          <div class="chip-wrap" id="st3Chips"></div>
+        </div>
+        <textarea id="st3Input" rows="2"></textarea>
+      </section>
+
+      <section class="stage-card">
+        <div>
+          <span class="stage-num" id="st4Num">Glied 4 · Aktiver Modus</span>
+          <h2 id="st4Title">Welcher Modus übernimmt?</h2>
+          <p id="st4Desc">Wie verhalte ich mich dann automatisch (Rückzug, Angriff, Überanpassung, Grübeln)?</p>
+          <div class="chip-wrap" id="st4Chips"></div>
+        </div>
+        <textarea id="st4Input" rows="2"></textarea>
+      </section>
+    </div>
+
+    <!-- Interrupt Plan -->
+    <section class="card">
+      <h2 id="intTitle">Deine 3 Unterbrecher-Anker (wenn Glied 2 oder 3 auftaucht)</h2>
+      <p class="card-sub" id="intSub">Je früher du die Kette bemerkst, desto kleiner reicht der Impuls, um wieder ins Erwachsenen-Ich zurückzukommen:</p>
+
+      <div class="interrupt-grid">
+        <div class="int-box">
+          <label for="intBody" id="intBodyLabel">1. Körper-Reset (10–30 Sek.):</label>
+          <textarea id="intBody" rows="2"></textarea>
+        </div>
+        <div class="int-box">
+          <label for="intPhrase" id="intPhraseLabel">2. Benennungs-Satz (Abstand gewinnen):</label>
+          <textarea id="intPhrase" rows="2"></textarea>
+        </div>
+        <div class="int-box">
+          <label for="intAction" id="intActionLabel">3. Nächster klarer Mini-Schritt:</label>
+          <textarea id="intAction" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" class="btn" id="resetBtn">Kette zurücksetzen</button>
+        <button type="button" class="btn btn-primary" id="printBtn">Ketten-Plan als A4 drucken / PDF</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const I18N = {
+      de: {
+        back: "← Zurück zur Übersicht",
+        printDocTitle: "Auslöser-Ketten-Check (Modus-Umschalter)",
+        title: "Auslöser-Ketten-Check (Modus-Umschalter)",
+        subtitle: "Verfolge die Kette vom äußeren Reiz über das erste Körpersignal bis zum gekippten Modus – und lege genau an den Frühwarnzeichen deine Unterbrecher-Anker fest.",
+        st1Num: "Glied 1 · Auslöser",
+        st1Title: "Was hat den Kipppunkt gestartet?",
+        st1Desc: "Äußere Situation, Nachricht, Tonfall oder innerer Zustand (z. B. Müdigkeit, Hunger).",
+        st1Chips: ["Kritischer Tonfall", "Unklare Erwartung", "Reizüberflutung", "Müdigkeit / Hunger", "Zeitdruck"],
+        st1Ph: "Konkreter Auslöser…",
+        st2Num: "Glied 2 · Frühwarnzeichen",
+        st2Title: "Erstes Signal im Körper",
+        st2Desc: "Wo meldet sich der Wechsel zuerst, noch bevor die Gedanken rasen?",
+        st2Chips: ["Druck in Brust/Magen", "Kiefer / Schultern fest", "Flacher Atem", "Hitze / Unruhe", "Leere im Kopf"],
+        st2Ph: "Körpersignal notieren…",
+        st3Num: "Glied 3 · Kipppunkt",
+        st3Title: "Erster automatischer Gedanke",
+        st3Desc: "Welcher Reflex-Satz schaltet jetzt das Programm um?",
+        st3Chips: ["„Ich mache es falsch“", "„Ich muss sofort reagieren“", "„Niemand versteht das“", "„Ich halte das nicht aus“"],
+        st3Ph: "Typischer Kippsatz…",
+        st4Num: "Glied 4 · Aktiver Modus",
+        st4Title: "Welcher Modus übernimmt?",
+        st4Desc: "Wie verhalte ich mich dann automatisch (Rückzug, Angriff, Überanpassung, Grübeln)?",
+        st4Chips: ["Rückzug / Abschotten", "Überanpassung / Ja-Sagen", "Strenger Antreiber", "Gereizter Gegenangriff", "Endlos-Grübeln"],
+        st4Ph: "Modus & typisches Verhalten…",
+        intTitle: "Deine 3 Unterbrecher-Anker (wenn Glied 2 oder 3 auftaucht)",
+        intSub: "Je früher du die Kette bemerkst, desto kleiner reicht der Impuls, um wieder ins Erwachsenen-Ich zurückzukommen:",
+        intBodyLabel: "1. Körper-Reset (10–30 Sek.):",
+        intBodyPh: "z. B. Schultern sinken lassen, Füße spüren, 2x doppelt so lange ausatmen",
+        intPhraseLabel: "2. Benennungs-Satz (Abstand gewinnen):",
+        intPhrasePh: "z. B. „Aha, mein Schutz-Modus springt gerade an – ich bin aber jetzt in Sicherheit.“",
+        intActionLabel: "3. Nächster klarer Mini-Schritt:",
+        intActionPh: "z. B. Erst ein Glas Wasser trinken, Antwort 10 Minuten vertagen",
+        resetBtn: "Kette zurücksetzen",
+        printBtn: "Ketten-Plan als A4 drucken / PDF"
+      },
+      en: {
+        back: "← Back to Overview",
+        printDocTitle: "Trigger Chain Check (Mode Switcher)",
+        title: "Trigger Chain Check (Mode Switcher)",
+        subtitle: "Trace the chain from the initial trigger through the first body signal to the flipped mode—and place your circuit-breakers right at the early warning signs.",
+        st1Num: "Link 1 · Trigger",
+        st1Title: "What started the shift?",
+        st1Desc: "External event, message, tone of voice, or internal state (fatigue, hunger).",
+        st1Chips: ["Critical tone", "Unclear expectations", "Sensory overload", "Fatigue / hunger", "Time pressure"],
+        st1Ph: "Concrete trigger…",
+        st2Num: "Link 2 · Early Warning",
+        st2Title: "First signal in the body",
+        st2Desc: "Where does the shift show up first, before thoughts start racing?",
+        st2Chips: ["Chest/stomach tightness", "Clenched jaw / shoulders", "Shallow breathing", "Heat / restlessness", "Mental fog"],
+        st2Ph: "Note body signal…",
+        st3Num: "Link 3 · Tipping Point",
+        st3Title: "First automatic thought",
+        st3Desc: "Which reflex phrase flips the internal switch?",
+        st3Chips: ["'I'm messing this up'", "'I have to fix this right now'", "'Nobody gets it'", "'I can't handle this'"],
+        st3Ph: "Typical tipping thought…",
+        st4Num: "Link 4 · Active Mode",
+        st4Title: "Which mode takes over?",
+        st4Desc: "What is the automatic reaction (withdrawal, people-pleasing, attack, rumination)?",
+        st4Chips: ["Withdrawal / shutdown", "People-pleasing / over-complying", "Harsh taskmaster", "Irritable counter-attack", "Endless rumination"],
+        st4Ph: "Mode & automatic behavior…",
+        intTitle: "Your 3 Circuit-Breaker Anchors (at Link 2 or 3)",
+        intSub: "The earlier you spot the chain, the smaller the nudge needed to return to your Adult Self:",
+        intBodyLabel: "1. Body reset (10–30 sec):",
+        intBodyPh: "e.g., Drop shoulders, feel feet on floor, exhale twice as long as inhale",
+        intPhraseLabel: "2. Naming phrase (step back):",
+        intPhrasePh: "e.g., 'Aha, my protective mode just kicked in—I am safe right now.'",
+        intActionLabel: "3. Next clear micro-step:",
+        intActionPh: "e.g., Drink a glass of water first, delay replying for 10 minutes",
+        resetBtn: "Reset chain",
+        printBtn: "Print A4 Chain / PDF"
+      }
+    };
+
+    const STORAGE_KEY = "trigger_chain_mode_v1";
+    let state = {
+      lang: "de",
+      st1: "",
+      st2: "",
+      st3: "",
+      st4: "",
+      intBody: "",
+      intPhrase: "",
+      intAction: ""
+    };
+
+    const els = {
+      backLink: document.getElementById("backLink"),
+      printDocTitle: document.getElementById("printDocTitle"),
+      printDate: document.getElementById("printDate"),
+      pageTitle: document.getElementById("pageTitle"),
+      pageSubtitle: document.getElementById("pageSubtitle"),
+      st1Num: document.getElementById("st1Num"),
+      st1Title: document.getElementById("st1Title"),
+      st1Desc: document.getElementById("st1Desc"),
+      st1Chips: document.getElementById("st1Chips"),
+      st1Input: document.getElementById("st1Input"),
+      st2Num: document.getElementById("st2Num"),
+      st2Title: document.getElementById("st2Title"),
+      st2Desc: document.getElementById("st2Desc"),
+      st2Chips: document.getElementById("st2Chips"),
+      st2Input: document.getElementById("st2Input"),
+      st3Num: document.getElementById("st3Num"),
+      st3Title: document.getElementById("st3Title"),
+      st3Desc: document.getElementById("st3Desc"),
+      st3Chips: document.getElementById("st3Chips"),
+      st3Input: document.getElementById("st3Input"),
+      st4Num: document.getElementById("st4Num"),
+      st4Title: document.getElementById("st4Title"),
+      st4Desc: document.getElementById("st4Desc"),
+      st4Chips: document.getElementById("st4Chips"),
+      st4Input: document.getElementById("st4Input"),
+      intTitle: document.getElementById("intTitle"),
+      intSub: document.getElementById("intSub"),
+      intBodyLabel: document.getElementById("intBodyLabel"),
+      intBody: document.getElementById("intBody"),
+      intPhraseLabel: document.getElementById("intPhraseLabel"),
+      intPhrase: document.getElementById("intPhrase"),
+      intActionLabel: document.getElementById("intActionLabel"),
+      intAction: document.getElementById("intAction"),
+      resetBtn: document.getElementById("resetBtn"),
+      printBtn: document.getElementById("printBtn")
+    };
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function renderChips(container, items, targetInput, stateKey) {
+      container.innerHTML = "";
+      items.forEach(txt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isPresent = (state[stateKey] || "").includes(txt);
+        btn.className = "mini-chip" + (isPresent ? " active" : "");
+        btn.textContent = txt;
+        btn.addEventListener("click", () => {
+          const cur = (state[stateKey] || "").trim();
+          if (!cur) {
+            state[stateKey] = txt;
+          } else if (!cur.includes(txt)) {
+            state[stateKey] = `${cur} · ${txt}`;
+          }
+          targetInput.value = state[stateKey];
+          renderAllChips();
+          saveState();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderAllChips() {
+      const t = I18N[state.lang];
+      renderChips(els.st1Chips, t.st1Chips, els.st1Input, "st1");
+      renderChips(els.st2Chips, t.st2Chips, els.st2Input, "st2");
+      renderChips(els.st3Chips, t.st3Chips, els.st3Input, "st3");
+      renderChips(els.st4Chips, t.st4Chips, els.st4Input, "st4");
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+
+      document.querySelectorAll(".lang-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.lang === lang);
+      });
+
+      els.backLink.textContent = t.back;
+      els.printDocTitle.textContent = t.printDocTitle;
+      els.printDate.textContent = new Date().toLocaleDateString(lang === "de" ? "de-DE" : "en-US");
+      els.pageTitle.textContent = t.title;
+      els.pageSubtitle.textContent = t.subtitle;
+      els.st1Num.textContent = t.st1Num;
+      els.st1Title.textContent = t.st1Title;
+      els.st1Desc.textContent = t.st1Desc;
+      els.st1Input.placeholder = t.st1Ph;
+      els.st2Num.textContent = t.st2Num;
+      els.st2Title.textContent = t.st2Title;
+      els.st2Desc.textContent = t.st2Desc;
+      els.st2Input.placeholder = t.st2Ph;
+      els.st3Num.textContent = t.st3Num;
+      els.st3Title.textContent = t.st3Title;
+      els.st3Desc.textContent = t.st3Desc;
+      els.st3Input.placeholder = t.st3Ph;
+      els.st4Num.textContent = t.st4Num;
+      els.st4Title.textContent = t.st4Title;
+      els.st4Desc.textContent = t.st4Desc;
+      els.st4Input.placeholder = t.st4Ph;
+      els.intTitle.textContent = t.intTitle;
+      els.intSub.textContent = t.intSub;
+      els.intBodyLabel.textContent = t.intBodyLabel;
+      els.intBody.placeholder = t.intBodyPh;
+      els.intPhraseLabel.textContent = t.intPhraseLabel;
+      els.intPhrase.placeholder = t.intPhrasePh;
+      els.intActionLabel.textContent = t.intActionLabel;
+      els.intAction.placeholder = t.intActionPh;
+      els.resetBtn.textContent = t.resetBtn;
+      els.printBtn.textContent = t.printBtn;
+
+      els.st1Input.value = state.st1 || "";
+      els.st2Input.value = state.st2 || "";
+      els.st3Input.value = state.st3 || "";
+      els.st4Input.value = state.st4 || "";
+      els.intBody.value = state.intBody || "";
+      els.intPhrase.value = state.intPhrase || "";
+      els.intAction.value = state.intAction || "";
+
+      renderAllChips();
+      saveState();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    [
+      [els.st1Input, "st1"],
+      [els.st2Input, "st2"],
+      [els.st3Input, "st3"],
+      [els.st4Input, "st4"],
+      [els.intBody, "intBody"],
+      [els.intPhrase, "intPhrase"],
+      [els.intAction, "intAction"]
+    ].forEach(([el, key]) => {
+      el.addEventListener("input", () => {
+        state[key] = el.value;
+        renderAllChips();
+        saveState();
+      });
+    });
+
+    els.resetBtn.addEventListener("click", () => {
+      state.st1 = "";
+      state.st2 = "";
+      state.st3 = "";
+      state.st4 = "";
+      state.intBody = "";
+      state.intPhrase = "";
+      state.intAction = "";
+      applyLanguage(state.lang);
+    });
+
+    els.printBtn.addEventListener("click", () => window.print());
+
+    loadState();
+    applyLanguage(state.lang || "de");
+  </script>
+</body>
+</html>

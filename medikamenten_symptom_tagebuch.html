@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medikamenten- &amp; Symptom-Tagebuch (7-Tage-Tracker)</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --border: #cbd5e1;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .btn-back:hover { background: var(--surface-soft); }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      color: #0f172a;
+    }
+
+    header.hero p {
+      margin: 0;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.12rem;
+      color: #0f172a;
+    }
+
+    .week-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .week-meta > div {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    label.small-lbl {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    input[type="text"], input[type="date"], select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Medication List */
+    .med-add-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .med-add-row { grid-template-columns: 1fr; }
+    }
+
+    .med-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .med-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      color: #115e59;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .med-tag button {
+      background: none;
+      border: none;
+      color: #0f766e;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    /* 7-Day Grid Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.tracker-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.88rem;
+    }
+
+    table.tracker-table th, table.tracker-table td {
+      border: 1px solid var(--border);
+      padding: 8px 7px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    table.tracker-table th {
+      background: var(--surface-soft);
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    table.tracker-table td.row-label {
+      text-align: left;
+      font-weight: 600;
+      background: #f8fafc;
+      min-width: 165px;
+    }
+
+    table.tracker-table select {
+      padding: 5px 4px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    table.tracker-table input[type="text"] {
+      padding: 5px 6px;
+      font-size: 0.84rem;
+    }
+
+    table.tracker-table input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Summary Strip */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--surface-soft);
+    }
+
+    .stat-pill {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+    }
+
+    .stat-pill strong {
+      display: block;
+      font-size: 1.08rem;
+      color: var(--primary);
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .print-header { display: none; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body {
+        background: #fff;
+        padding: 0;
+        font-size: 9pt;
+      }
+      .topbar, header.hero, .med-add-row, .action-bar, .med-tag button {
+        display: none !important;
+      }
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 5px;
+        margin-bottom: 10px;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+      table.tracker-table { min-width: 100%; font-size: 8.5pt; }
+      table.tracker-table th, table.tracker-table td { padding: 5px 4px; }
+      select {
+        border: none;
+        appearance: none;
+        -webkit-appearance: none;
+        background: transparent;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="btn-back" id="backLink">← Zurück zur Übersicht</a>
+      <div class="lang-switch" role="group" aria-label="Sprache wählen">
+        <button type="button" class="lang-btn active" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="print-header">
+      <strong id="printDocTitle" style="font-size:12pt;">Medikamenten- &amp; Symptom-Tagebuch (7-Tage-Verlauf)</strong>
+      <span id="printDocSub" style="color:#475569;">Verlaufsblatt für Arzt- / Therapiegespräch</span>
+    </div>
+
+    <header class="hero">
+      <h1 id="pageTitle">Medikamenten- &amp; Symptom-Tagebuch</h1>
+      <p id="pageSubtitle">Übersichtlicher 7-Tage-Tracker für Einnahme, Schlaf, Stimmung, Antrieb und Nebenwirkungen – ideal als Verlaufsblatt für Arzttermin oder Visite.</p>
+    </header>
+
+    <!-- Medication Setup Card -->
+    <section class="card">
+      <h2 id="medCardTitle">Aktuelle Medikation / Einnahmeplan</h2>
+      <div class="med-add-row">
+        <input type="text" id="medNameInput" />
+        <input type="text" id="medDoseInput" />
+        <input type="text" id="medTimeInput" />
+        <button type="button" class="btn btn-primary" id="addMedBtn">+ Hinzufügen</button>
+      </div>
+      <div class="med-tags" id="medTagsContainer"></div>
+    </section>
+
+    <!-- 7-Day Tracker Card -->
+    <section class="card">
+      <div class="week-meta">
+        <div>
+          <label class="small-lbl" for="weekStartInput" id="weekStartLabel">Wochenbeginn (Tag 1)</label>
+          <input type="date" id="weekStartInput" />
+        </div>
+        <div>
+          <label class="small-lbl" for="weekNoteGeneral" id="generalNoteLabel">Besonderheiten dieser Woche (z. B. Dosisänderung, Stressoren)</label>
+          <input type="text" id="weekNoteGeneral" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tracker-table" id="trackerTable"></table>
+      </div>
+
+      <div class="summary-strip" id="summaryStrip"></div>
+
+      <div class="action-bar">
+        <button type="button" class="btn btn-primary" id="printBtn">Als A4-Querformat drucken / PDF</button>
+        <button type="button" class="btn" id="resetWeekBtn">Wochenwerte zurücksetzen</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const I18N = {
+      de: {
+        back: "← Zurück zur Übersicht",
+        printDocTitle: "Medikamenten- & Symptom-Tagebuch (7-Tage-Verlauf)",
+        printDocSub: "Verlaufsblatt für Arzt- / Therapiegespräch",
+        title: "Medikamenten- & Symptom-Tagebuch",
+        subtitle: "Übersichtlicher 7-Tage-Tracker für Einnahme, Schlaf, Stimmung, Antrieb und Nebenwirkungen – ideal als Verlaufsblatt für Arzttermin oder Visite.",
+        medCardTitle: "Aktuelle Medikation / Einnahmeplan",
+        medNamePh: "Präparat / Wirkstoff (z. B. Sertralin)",
+        medDosePh: "Dosis (z. B. 50 mg)",
+        medTimePh: "Zeitpunkt (z. B. morgens)",
+        addMedBtn: "+ Hinzufügen",
+        noMeds: "Noch keine Medikamente eingetragen (optional – du kannst auch nur Symptome tracken).",
+        weekStartLabel: "Wochenbeginn (Tag 1)",
+        generalNoteLabel: "Besonderheiten dieser Woche (z. B. Dosisänderung, Stressoren)",
+        generalNotePh: "z. B. Seit Mittwoch neue Dosis / viel Arbeit",
+        metricCol: "Bereich / Kriterium",
+        days: ["Tag 1", "Tag 2", "Tag 3", "Tag 4", "Tag 5", "Tag 6", "Tag 7"],
+        weekdaysShort: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"],
+        rows: {
+          medTaken: "Medikation wie geplant genommen",
+          mood: "Stimmung (1 = sehr tief, 10 = sehr gut)",
+          energy: "Antrieb / Energie (1–10)",
+          sleepHours: "Schlafdauer (ca. Std.)",
+          sleepQuality: "Schlafqualität (1–10)",
+          tension: "Innere Unruhe / Angst (1–10)",
+          sideEffects: "Nebenwirkungen / Körperliches",
+          note: "Kurze Tagesnotiz"
+        },
+        sideEffectPh: "z. B. Müde, Kopf",
+        notePh: "Kurznotiz",
+        avgMood: "Ø Stimmung",
+        avgEnergy: "Ø Antrieb",
+        avgSleep: "Ø Schlaf (Std.)",
+        medAdherence: "Einnahme-Tage",
+        printBtn: "Als A4-Querformat drucken / PDF",
+        resetWeekBtn: "Wochenwerte zurücksetzen"
+      },
+      en: {
+        back: "← Back to Overview",
+        printDocTitle: "Medication & Symptom Diary (7-Day Log)",
+        printDocSub: "Progress Sheet for Doctor / Therapy Visit",
+        title: "Medication & Symptom Diary",
+        subtitle: "Clear 7-day tracker for medication intake, sleep, mood, energy, and side effects—formatted as a printable handout for clinical appointments.",
+        medCardTitle: "Current Medication / Schedule",
+        medNamePh: "Medication / Compound (e.g., Sertraline)",
+        medDosePh: "Dose (e.g., 50 mg)",
+        medTimePh: "Timing (e.g., morning)",
+        addMedBtn: "+ Add",
+        noMeds: "No medications added yet (optional—you can also track symptoms alone).",
+        weekStartLabel: "Week Start (Day 1)",
+        generalNoteLabel: "Notes for this week (e.g., dose adjustment, major stressors)",
+        generalNotePh: "e.g., Adjusted dose on Wednesday / busy week",
+        metricCol: "Domain / Metric",
+        days: ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"],
+        weekdaysShort: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+        rows: {
+          medTaken: "Medication taken as planned",
+          mood: "Mood (1 = very low, 10 = very good)",
+          energy: "Energy / Drive (1–10)",
+          sleepHours: "Sleep duration (approx. hrs)",
+          sleepQuality: "Sleep quality (1–10)",
+          tension: "Inner restlessness / Anxiety (1–10)",
+          sideEffects: "Side effects / Physical symptoms",
+          note: "Brief daily note"
+        },
+        sideEffectPh: "e.g., Drowsy, headache",
+        notePh: "Note",
+        avgMood: "Avg Mood",
+        avgEnergy: "Avg Energy",
+        avgSleep: "Avg Sleep (hrs)",
+        medAdherence: "Days Taken",
+        printBtn: "Print A4 Landscape / Save PDF",
+        resetWeekBtn: "Reset week entries"
+      }
+    };
+
+    const STORAGE_KEY = "med_symptom_tracker_v1";
+    let currentLang = "de";
+
+    function createEmptyDays() {
+      return Array.from({ length: 7 }, () => ({
+        medTaken: false,
+        mood: "",
+        energy: "",
+        sleepHours: "",
+        sleepQuality: "",
+        tension: "",
+        sideEffects: "",
+        note: ""
+      }));
+    }
+
+    let state = {
+      lang: "de",
+      weekStart: new Date().toISOString().slice(0, 10),
+      generalNote: "",
+      meds: [],
+      days: createEmptyDays()
+    };
+
+    function saveState() {
+      state.lang = currentLang;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = {
+          lang: parsed.lang || "de",
+          weekStart: parsed.weekStart || new Date().toISOString().slice(0, 10),
+          generalNote: parsed.generalNote || "",
+          meds: Array.isArray(parsed.meds) ? parsed.meds : [],
+          days: Array.isArray(parsed.days) && parsed.days.length === 7 ? parsed.days : createEmptyDays()
+        };
+      } catch (e) {}
+    }
+
+    function getDayHeaders() {
+      const t = I18N[currentLang];
+      const base = state.weekStart ? new Date(state.weekStart + "T12:00:00") : null;
+      return Array.from({ length: 7 }, (_, i) => {
+        if (!base || isNaN(base.getTime())) return t.days[i];
+        const d = new Date(base);
+        d.setDate(base.getDate() + i);
+        const wd = t.weekdaysShort[d.getDay()];
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        return `${wd}, ${dd}.${mm}.`;
+      });
+    }
+
+    function renderMeds() {
+      const t = I18N[currentLang];
+      const container = document.getElementById("medTagsContainer");
+      container.innerHTML = "";
+      if (state.meds.length === 0) {
+        container.innerHTML = `<span style="font-size:0.86rem; color:var(--text-muted);">${t.noMeds}</span>`;
+        return;
+      }
+      state.meds.forEach((m, idx) => {
+        const span = document.createElement("span");
+        span.className = "med-tag";
+        const parts = [m.name, m.dose, m.time].filter(Boolean).join(" · ");
+        span.innerHTML = `<span>${escapeHtml(parts)}</span><button type="button" title="Entfernen">✕</button>`;
+        span.querySelector("button").addEventListener("click", () => {
+          state.meds.splice(idx, 1);
+          saveState();
+          renderMeds();
+        });
+        container.appendChild(span);
+      });
+    }
+
+    function makeScaleSelect(dayIdx, field, maxVal = 10, step = 1) {
+      const sel = document.createElement("select");
+      const emptyOpt = document.createElement("option");
+      emptyOpt.value = "";
+      emptyOpt.textContent = "–";
+      sel.appendChild(emptyOpt);
+
+      for (let v = 1; v <= maxVal; v += step) {
+        const opt = document.createElement("option");
+        opt.value = String(v);
+        opt.textContent = String(v);
+        if (state.days[dayIdx][field] === String(v)) opt.selected = true;
+        sel.appendChild(opt);
+      }
+      sel.addEventListener("change", () => {
+        state.days[dayIdx][field] = sel.value;
+        saveState();
+        renderSummary();
+      });
+      return sel;
+    }
+
+    function renderTable() {
+      const t = I18N[currentLang];
+      const table = document.getElementById("trackerTable");
+      table.innerHTML = "";
+
+      const headers = getDayHeaders();
+      const thead = document.createElement("thead");
+      const trHead = document.createElement("tr");
+      const th0 = document.createElement("th");
+      th0.textContent = t.metricCol;
+      th0.style.textAlign = "left";
+      trHead.appendChild(th0);
+      headers.forEach(h => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        trHead.appendChild(th);
+      });
+      thead.appendChild(trHead);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+
+      // Row 1: Med taken checkbox
+      const rMed = document.createElement("tr");
+      rMed.innerHTML = `<td class="row-label">${t.rows.medTaken}</td>`;
+      for (let i = 0; i < 7; i++) {
+        const td = document.createElement("td");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!state.days[i].medTaken;
+        cb.addEventListener("change", () => {
+          state.days[i].medTaken = cb.checked;
+          saveState();
+          renderSummary();
+        });
+        td.appendChild(cb);
+        rMed.appendChild(td);
+      }
+      tbody.appendChild(rMed);
+
+      // Scale rows
+      const scaleConfigs = [
+        { key: "mood", max: 10, step: 1 },
+        { key: "energy", max: 10, step: 1 },
+        { key: "sleepHours", max: 12, step: 1 },
+        { key: "sleepQuality", max: 10, step: 1 },
+        { key: "tension", max: 10, step: 1 }
+      ];
+
+      scaleConfigs.forEach(cfg => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="row-label">${t.rows[cfg.key]}</td>`;
+        for (let i = 0; i < 7; i++) {
+          const td = document.createElement("td");
+          td.appendChild(makeScaleSelect(i, cfg.key, cfg.max, cfg.step));
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      });
+
+      // Text rows: Side effects & Note
+      const textConfigs = [
+        { key: "sideEffects", ph: t.sideEffectPh },
+        { key: "note", ph: t.notePh }
+      ];
+
+      textConfigs.forEach(cfg => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="row-label">${t.rows[cfg.key]}</td>`;
+        for (let i = 0; i < 7; i++) {
+          const td = document.createElement("td");
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.placeholder = cfg.ph;
+          inp.value = state.days[i][cfg.key] || "";
+          inp.addEventListener("input", () => {
+            state.days[i][cfg.key] = inp.value;
+            saveState();
+          });
+          td.appendChild(inp);
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      renderSummary();
+    }
+
+    function calcAvg(field) {
+      const vals = state.days.map(d => parseFloat(d[field])).filter(n => !isNaN(n));
+      if (vals.length === 0) return "–";
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      return avg.toFixed(1).replace(".", currentLang === "de" ? "," : ".");
+    }
+
+    function renderSummary() {
+      const t = I18N[currentLang];
+      const takenCount = state.days.filter(d => d.medTaken).length;
+      const strip = document.getElementById("summaryStrip");
+      strip.innerHTML = `
+        <div class="stat-pill"><span>${t.medAdherence}</span><strong>${takenCount} / 7</strong></div>
+        <div class="stat-pill"><span>${t.avgMood}</span><strong>${calcAvg("mood")} / 10</strong></div>
+        <div class="stat-pill"><span>${t.avgEnergy}</span><strong>${calcAvg("energy")} / 10</strong></div>
+        <div class="stat-pill"><span>${t.avgSleep}</span><strong>${calcAvg("sleepHours")} h</strong></div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+
+      document.querySelectorAll(".lang-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.lang === lang);
+      });
+
+      document.getElementById("backLink").textContent = t.back;
+      document.getElementById("printDocTitle").textContent = t.printDocTitle;
+      document.getElementById("printDocSub").textContent = t.printDocSub;
+      document.getElementById("pageTitle").textContent = t.title;
+      document.getElementById("pageSubtitle").textContent = t.subtitle;
+      document.getElementById("medCardTitle").textContent = t.medCardTitle;
+      document.getElementById("medNameInput").placeholder = t.medNamePh;
+      document.getElementById("medDoseInput").placeholder = t.medDosePh;
+      document.getElementById("medTimeInput").placeholder = t.medTimePh;
+      document.getElementById("addMedBtn").textContent = t.addMedBtn;
+      document.getElementById("weekStartLabel").textContent = t.weekStartLabel;
+      document.getElementById("generalNoteLabel").textContent = t.generalNoteLabel;
+      document.getElementById("weekNoteGeneral").placeholder = t.generalNotePh;
+      document.getElementById("printBtn").textContent = t.printBtn;
+      document.getElementById("resetWeekBtn").textContent = t.resetWeekBtn;
+
+      renderMeds();
+      renderTable();
+      saveState();
+    }
+
+    // Events
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    document.getElementById("addMedBtn").addEventListener("click", () => {
+      const name = document.getElementById("medNameInput").value.trim();
+      const dose = document.getElementById("medDoseInput").value.trim();
+      const time = document.getElementById("medTimeInput").value.trim();
+      if (!name) return;
+      state.meds.push({ name, dose, time });
+      document.getElementById("medNameInput").value = "";
+      document.getElementById("medDoseInput").value = "";
+      document.getElementById("medTimeInput").value = "";
+      saveState();
+      renderMeds();
+    });
+
+    document.getElementById("weekStartInput").addEventListener("change", (e) => {
+      state.weekStart = e.target.value;
+      saveState();
+      renderTable();
+    });
+
+    document.getElementById("weekNoteGeneral").addEventListener("input", (e) => {
+      state.generalNote = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("resetWeekBtn").addEventListener("click", () => {
+      state.days = createEmptyDays();
+      state.generalNote = "";
+      document.getElementById("weekNoteGeneral").value = "";
+      saveState();
+      renderTable();
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    // Init
+    loadState();
+    document.getElementById("weekStartInput").value = state.weekStart;
+    document.getElementById("weekNoteGeneral").value = state.generalNote;
+    applyLanguage(state.lang || "de");
+  </script>
+</body>
+</html>

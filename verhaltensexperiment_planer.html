@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verhaltensexperiment-Planer – KVT-Werkzeug</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --border: #cbd5e1;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 16px 60px;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .btn-back:hover { background: var(--surface-soft); }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      color: #0f172a;
+    }
+
+    header.hero p {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 78ch;
+    }
+
+    /* Presets */
+    .presets-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .presets-card h2 {
+      margin: 0 0 10px;
+      font-size: 1.02rem;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.87rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Two-Phase Grid */
+    .phase-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 860px) {
+      .phase-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .phase-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .phase-before {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .phase-after {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #99f6e4;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.18rem;
+      color: #0f172a;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .field-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: -2px 0 6px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      color: var(--text);
+      background: #fff;
+      resize: vertical;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .slider-box {
+      background: var(--surface-soft);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.87rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .slider-header span.val {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    /* Comparison Banner */
+    .compare-banner {
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: #115e59;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-top: 8px;
+      min-height: 1.2em;
+      font-weight: 500;
+    }
+
+    /* Saved Experiments Log */
+    .log-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .log-card h2 {
+      margin: 0 0 12px;
+      font-size: 1.12rem;
+    }
+
+    .exp-item {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .exp-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .exp-details {
+      display: grid;
+      gap: 4px;
+    }
+
+    .exp-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .exp-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .exp-load {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .exp-load:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .exp-del {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .exp-del:hover { color: #dc2626; }
+
+    .print-header { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body {
+        background: #fff;
+        padding: 0;
+        font-size: 10pt;
+      }
+      .topbar, header.hero, .presets-card, .action-bar, .status-msg, .exp-del, .exp-load, .field-hint {
+        display: none !important;
+      }
+      .print-header {
+        display: block;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+      }
+      .phase-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .card, .log-card {
+        box-shadow: none;
+        border: 1px solid #94a3b8;
+        padding: 12px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="btn-back" id="backLink">← Zurück zur Übersicht</a>
+      <div class="lang-switch" role="group" aria-label="Sprache wählen">
+        <button type="button" class="lang-btn active" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="print-header">
+      <strong id="printDocTitle" style="font-size:13pt;">Verhaltensexperiment-Planer (KVT-Arbeitsblatt)</strong>
+    </div>
+
+    <header class="hero">
+      <h1 id="pageTitle">Verhaltensexperiment-Planer</h1>
+      <p id="pageSubtitle">Überprüfe Befürchtungen und innere Regeln wie ein Wissenschaftler in der Realität: Vorhersage festhalten, gezielt ausprobieren und anschließend nüchtern auswerten.</p>
+    </header>
+
+    <section class="presets-card">
+      <h2 id="presetsTitle">Beispiele für typische Experimente (anklicken zum Übernehmen)</h2>
+      <div class="preset-chips" id="presetChips"></div>
+    </section>
+
+    <div class="phase-grid">
+      <!-- Phase 1: Vor dem Experiment -->
+      <section class="card">
+        <span class="phase-badge phase-before" id="phase1Badge">Schritt 1 · Vor dem Experiment</span>
+        <h2 id="phase1Title">Hypothese &amp; Versuchsaufbau</h2>
+
+        <div class="field-group">
+          <label for="beliefInput" id="beliefLabel">1. Befürchtung / Gedanke, den ich prüfen möchte:</label>
+          <p class="field-hint" id="beliefHint">Was befürchtest du konkret, wenn du dich anders verhältst als gewohnt?</p>
+          <textarea id="beliefInput" rows="2"></textarea>
+          <div class="slider-box">
+            <div class="slider-header">
+              <span id="beliefBeforeLabel">Überzeugungsgrad vorher:</span>
+              <span class="val" id="beliefBeforeVal">80 %</span>
+            </div>
+            <input type="range" id="beliefBeforeRange" min="0" max="100" step="5" value="80" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="actionInput" id="actionLabel">2. Konkretes Experiment (Was genau tue ich wann/wo?):</label>
+          <textarea id="actionInput" rows="2"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="predictionInput" id="predictionLabel">3. Konkrete Vorhersage (Woran würde ich merken, dass die Befürchtung eintritt?):</label>
+          <textarea id="predictionInput" rows="2"></textarea>
+        </div>
+
+        <div class="field-group" style="margin-bottom:0;">
+          <label for="safetyInput" id="safetyLabel">4. Sicherheitsverhalten weglassen (Worauf verzichte ich bewusst?):</label>
+          <p class="field-hint" id="safetyHint">z. B. mich nicht 5-mal entschuldigen, nicht sofort flüchten, nicht endlos grübeln</p>
+          <input type="text" id="safetyInput" />
+        </div>
+      </section>
+
+      <!-- Phase 2: Nach dem Experiment -->
+      <section class="card">
+        <span class="phase-badge phase-after" id="phase2Badge">Schritt 2 · Nach der Durchführung</span>
+        <h2 id="phase2Title">Beobachtung &amp; Auswertung</h2>
+
+        <div class="field-group">
+          <label for="outcomeInput" id="outcomeLabel">5. Was ist tatsächlich passiert? (Nüchterne Beobachtung):</label>
+          <textarea id="outcomeInput" rows="3"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="copingInput" id="copingLabel">6. Falls etwas Unangenehmes passiert ist: Wie bin ich damit klargekommen?</label>
+          <textarea id="copingInput" rows="2"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="takeawayInput" id="takeawayLabel">7. Neues Fazit / Realistischere Sichtweise:</label>
+          <textarea id="takeawayInput" rows="2"></textarea>
+          <div class="slider-box">
+            <div class="slider-header">
+              <span id="beliefAfterLabel">Überzeugungsgrad der alten Befürchtung danach:</span>
+              <span class="val" id="beliefAfterVal">35 %</span>
+            </div>
+            <input type="range" id="beliefAfterRange" min="0" max="100" step="5" value="35" />
+          </div>
+        </div>
+
+        <div class="compare-banner" id="compareBanner"></div>
+
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary" id="saveExpBtn">Experiment speichern</button>
+          <button type="button" class="btn" id="printBtn">Als A4 drucken / PDF</button>
+          <button type="button" class="btn" id="clearBtn">Felder leeren</button>
+        </div>
+        <div class="status-msg" id="statusMsg" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="log-card">
+      <h2 id="logTitle">Gespeicherte Verhaltensexperimente (lokal im Browser)</h2>
+      <div id="logList"></div>
+    </section>
+  </div>
+
+  <script>
+    const I18N = {
+      de: {
+        back: "← Zurück zur Übersicht",
+        printDocTitle: "Verhaltensexperiment-Planer (KVT-Arbeitsblatt)",
+        title: "Verhaltensexperiment-Planer",
+        subtitle: "Überprüfe Befürchtungen und innere Regeln wie ein Wissenschaftler in der Realität: Vorhersage festhalten, gezielt ausprobieren und anschließend nüchtern auswerten.",
+        presetsTitle: "Beispiele für typische Experimente (anklicken zum Übernehmen)",
+        phase1Badge: "Schritt 1 · Vor dem Experiment",
+        phase1Title: "Hypothese & Versuchsaufbau",
+        beliefLabel: "1. Befürchtung / Gedanke, den ich prüfen möchte:",
+        beliefHint: "Was befürchtest du konkret, wenn du dich anders verhältst als gewohnt?",
+        beliefPh: "z. B. Wenn ich eine Bitte ablehne, wird die andere Person sauer und wendet sich ab.",
+        beliefBeforeLabel: "Überzeugungsgrad vorher:",
+        actionLabel: "2. Konkretes Experiment (Was genau tue ich wann/wo?):",
+        actionPh: "z. B. Heute Nachmittag auf die Anfrage freundlich aber klar Nein sagen.",
+        predictionLabel: "3. Konkrete Vorhersage (Woran würde ich merken, dass die Befürchtung eintritt?):",
+        predictionPh: "z. B. Die Person reagiert genervt, bricht das Gespräch ab oder meldet sich tagelang nicht.",
+        safetyLabel: "4. Sicherheitsverhalten weglassen (Worauf verzichte ich bewusst?):",
+        safetyHint: "z. B. mich nicht 5-mal entschuldigen, nicht sofort flüchten, nicht endlos grübeln",
+        safetyPh: "z. B. Keine lange Rechtfertigung nachschieben",
+        phase2Badge: "Schritt 2 · Nach der Durchführung",
+        phase2Title: "Beobachtung & Auswertung",
+        outcomeLabel: "5. Was ist tatsächlich passiert? (Nüchterne Beobachtung):",
+        outcomePh: "z. B. Die Person hat kurz überlegt, „Okay, kein Problem“ gesagt und wir haben normal weitergeplant.",
+        copingLabel: "6. Falls etwas Unangenehmes passiert ist: Wie bin ich damit klargekommen?",
+        copingPh: "z. B. Mein Puls war kurz hoch, ging aber nach 2 Minuten wieder runter.",
+        takeawayLabel: "7. Neues Fazit / Realistischere Sichtweise:",
+        takeawayPh: "z. B. Ein freundliches Nein führt nicht automatisch zu Ablehnung.",
+        beliefAfterLabel: "Überzeugungsgrad der alten Befürchtung danach:",
+        saveExpBtn: "Experiment speichern",
+        printBtn: "Als A4 drucken / PDF",
+        clearBtn: "Felder leeren",
+        savedMsg: "Experiment im Verlauf gespeichert.",
+        loadedMsg: "Eintrag in die Formularfelder geladen.",
+        logTitle: "Gespeicherte Verhaltensexperimente (lokal im Browser)",
+        emptyLog: "Noch keine abgeschlossenen Experimente gespeichert.",
+        loadBtn: "In Formular laden",
+        lblAction: "2. Experiment",
+        lblPrediction: "3. Vorhersage",
+        lblSafety: "4. Sicherheitsverhalten weggelassen",
+        lblOutcome: "5. Tatsächliches Ergebnis",
+        lblCoping: "6. Bewältigung",
+        lblTakeaway: "7. Fazit",
+        diffText: (b, a) => {
+          const diff = b - a;
+          if (diff > 0) return `Veränderung der Befürchtung: von ${b} % auf ${a} % (−${diff} Prozentpunkte).`;
+          if (diff === 0) return `Überzeugungsgrad aktuell unverändert bei ${b} %.`;
+          return `Überzeugungsgrad von ${b} % auf ${a} % (+${Math.abs(diff)} Prozentpunkte) – prüfe, ob noch Sicherheitsverhalten im Spiel war.`;
+        },
+        presets: [
+          {
+            label: "Freundlich Nein sagen ohne lange Ausrede",
+            belief: "Wenn ich ohne lange Begründung Nein sage, hält man mich für egoistisch oder unhöflich.",
+            before: 85,
+            action: "Bei der nächsten kleinen Anfrage im Alltag freundlich absagen („Das passt für mich diese Woche leider nicht.“).",
+            prediction: "Mein Gegenüber reagiert verärgert, bohrt nach oder distanziert sich spürbar.",
+            safety: "Keine Rechtfertigung erfinden und nicht sofort eine Ersatzleistung anbieten."
+          },
+          {
+            label: "Kurzer Spaziergang trotz Erschöpfung",
+            belief: "Wenn ich erschöpft bin, kostet mich 15 Minuten Rausgehen meine letzte Kraft und mir geht es danach noch schlechter.",
+            before: 75,
+            action: "Heute Nachmittag für exakt 15 Minuten ohne Kopfhörer um den Block gehen – unabhängig von der aktuellen Lust.",
+            prediction: "Ich fühle mich danach komplett ausgelaugt und muss mich sofort hinlegen.",
+            safety: "Nicht vorher schon absagen, sondern die 15 Minuten testen."
+          },
+          {
+            label: "Unperfekte Nachricht / Aufgabe abschicken",
+            belief: "Wenn ich eine E-Mail nicht fünfmal kontrolliere, mache ich einen peinlichen Fehler.",
+            before: 80,
+            action: "Eine alltägliche Nachricht einmal gegenlesen und direkt absenden.",
+            prediction: "Es passiert ein gravierender Fehler und ich bekomme eine negative Rückmeldung.",
+            safety: "Nicht noch ein zweites oder drittes Mal Korrektur lesen."
+          },
+          {
+            label: "Um kleine Hilfe / Rückmeldung bitten",
+            belief: "Wenn ich zeige, dass ich etwas nicht allein schaffe, wirke ich schwach und belaste andere.",
+            before: 70,
+            action: "Eine vertraute Person konkret um eine kleine Unterstützung oder Einschätzung bitten.",
+            prediction: "Die Person wirkt genervt oder lehnt ab.",
+            safety: "Die Bitte nicht schon im selben Satz wieder zurücknehmen („Ist aber nicht so wichtig…“)."
+          }
+        ]
+      },
+      en: {
+        back: "← Back to Overview",
+        printDocTitle: "Behavioral Experiment Planner (CBT Worksheet)",
+        title: "Behavioral Experiment Planner",
+        subtitle: "Test fears and rigid assumptions like a scientist in real life: record your prediction, run a concrete test, and evaluate what actually happened.",
+        presetsTitle: "Sample Experiments (click to load)",
+        phase1Badge: "Step 1 · Before the Experiment",
+        phase1Title: "Hypothesis & Setup",
+        beliefLabel: "1. Fear / Belief I want to test:",
+        beliefHint: "What specifically do you expect to happen if you act differently than usual?",
+        beliefPh: "e.g., If I decline a request, the other person will get angry and pull away.",
+        beliefBeforeLabel: "Belief rating before:",
+        actionLabel: "2. Concrete Experiment (What will I do, when & where?):",
+        actionPh: "e.g., Say a friendly, clear 'no' to today's afternoon request.",
+        predictionLabel: "3. Observable Prediction (How would I know the fear came true?):",
+        predictionPh: "e.g., They sound annoyed, cut the conversation short, or stop texting for days.",
+        safetyLabel: "4. Drop Safety Behaviors (What will I intentionally skip?):",
+        safetyHint: "e.g., not apologizing 5 times, not rushing away, not over-explaining",
+        safetyPh: "e.g., No lengthy excuse after saying no",
+        phase2Badge: "Step 2 · After Running It",
+        phase2Title: "Observation & Debrief",
+        outcomeLabel: "5. What actually happened? (Objective facts):",
+        outcomePh: "e.g., They paused, said 'Okay, no problem,' and we moved on normally.",
+        copingLabel: "6. If something uncomfortable happened: How did I cope?",
+        copingPh: "e.g., My heart raced briefly, then settled after 2 minutes.",
+        takeawayLabel: "7. Updated Takeaway / More Realistic View:",
+        takeawayPh: "e.g., A polite 'no' does not automatically cause rejection.",
+        beliefAfterLabel: "Belief rating in the old fear afterward:",
+        saveExpBtn: "Save experiment",
+        printBtn: "Print A4 / Save PDF",
+        clearBtn: "Clear fields",
+        savedMsg: "Experiment saved to log.",
+        loadedMsg: "Loaded entry into form fields.",
+        logTitle: "Saved Behavioral Experiments (stored locally in browser)",
+        emptyLog: "No completed experiments saved yet.",
+        loadBtn: "Load into form",
+        lblAction: "2. Experiment",
+        lblPrediction: "3. Prediction",
+        lblSafety: "4. Safety behaviors dropped",
+        lblOutcome: "5. Actual outcome",
+        lblCoping: "6. Coping",
+        lblTakeaway: "7. Takeaway",
+        diffText: (b, a) => {
+          const diff = b - a;
+          if (diff > 0) return `Belief shift: from ${b}% down to ${a}% (−${diff} percentage points).`;
+          if (diff === 0) return `Belief rating currently unchanged at ${b}%.`;
+          return `Belief rating shifted from ${b}% to ${a}% (+${Math.abs(diff)} points)—check if subtle safety behaviors remained.`;
+        },
+        presets: [
+          {
+            label: "Say a polite 'no' without long excuses",
+            belief: "If I say no without a long explanation, people will think I'm selfish or rude.",
+            before: 85,
+            action: "Politely decline the next minor request ('That doesn't work for me this week.').",
+            prediction: "The other person reacts angrily, pushes back, or distances themselves.",
+            safety: "Don't invent an excuse or immediately offer a compensatory favor."
+          },
+          {
+            label: "15-minute walk despite low energy",
+            belief: "When I feel exhausted, going outside for 15 minutes drains my last energy and makes me feel worse.",
+            before: 75,
+            action: "Walk around the block for 15 minutes this afternoon regardless of motivation.",
+            prediction: "I feel completely depleted afterward and have to lie down right away.",
+            safety: "Don't cancel beforehand—test the 15 minutes directly."
+          },
+          {
+            label: "Send an email after checking it once",
+            belief: "If I don't proofread an email five times, I'll make an embarrassing mistake.",
+            before: 80,
+            action: "Read a routine message once and hit send.",
+            prediction: "A major mistake slips through and draws criticism.",
+            safety: "No second or third reread."
+          },
+          {
+            label: "Ask for a small favor or feedback",
+            belief: "Showing I can't handle everything alone makes me look weak and burdens others.",
+            before: 70,
+            action: "Ask a trusted person for one specific small piece of help or feedback.",
+            prediction: "They act annoyed or refuse.",
+            safety: "Don't take the request back in the same breath ('Never mind, it's not important...')."
+          }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "behavioral_experiment_v1";
+    let currentLang = "de";
+    let savedList = [];
+
+    const els = {
+      backLink: document.getElementById("backLink"),
+      printDocTitle: document.getElementById("printDocTitle"),
+      pageTitle: document.getElementById("pageTitle"),
+      pageSubtitle: document.getElementById("pageSubtitle"),
+      presetsTitle: document.getElementById("presetsTitle"),
+      presetChips: document.getElementById("presetChips"),
+      phase1Badge: document.getElementById("phase1Badge"),
+      phase1Title: document.getElementById("phase1Title"),
+      beliefLabel: document.getElementById("beliefLabel"),
+      beliefHint: document.getElementById("beliefHint"),
+      beliefInput: document.getElementById("beliefInput"),
+      beliefBeforeLabel: document.getElementById("beliefBeforeLabel"),
+      beliefBeforeVal: document.getElementById("beliefBeforeVal"),
+      beliefBeforeRange: document.getElementById("beliefBeforeRange"),
+      actionLabel: document.getElementById("actionLabel"),
+      actionInput: document.getElementById("actionInput"),
+      predictionLabel: document.getElementById("predictionLabel"),
+      predictionInput: document.getElementById("predictionInput"),
+      safetyLabel: document.getElementById("safetyLabel"),
+      safetyHint: document.getElementById("safetyHint"),
+      safetyInput: document.getElementById("safetyInput"),
+      phase2Badge: document.getElementById("phase2Badge"),
+      phase2Title: document.getElementById("phase2Title"),
+      outcomeLabel: document.getElementById("outcomeLabel"),
+      outcomeInput: document.getElementById("outcomeInput"),
+      copingLabel: document.getElementById("copingLabel"),
+      copingInput: document.getElementById("copingInput"),
+      takeawayLabel: document.getElementById("takeawayLabel"),
+      takeawayInput: document.getElementById("takeawayInput"),
+      beliefAfterLabel: document.getElementById("beliefAfterLabel"),
+      beliefAfterVal: document.getElementById("beliefAfterVal"),
+      beliefAfterRange: document.getElementById("beliefAfterRange"),
+      compareBanner: document.getElementById("compareBanner"),
+      saveExpBtn: document.getElementById("saveExpBtn"),
+      printBtn: document.getElementById("printBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      statusMsg: document.getElementById("statusMsg"),
+      logTitle: document.getElementById("logTitle"),
+      logList: document.getElementById("logList")
+    };
+
+    function updateRatings() {
+      const b = parseInt(els.beliefBeforeRange.value, 10);
+      const a = parseInt(els.beliefAfterRange.value, 10);
+      els.beliefBeforeVal.textContent = `${b} %`;
+      els.beliefAfterVal.textContent = `${a} %`;
+      els.compareBanner.textContent = I18N[currentLang].diffText(b, a);
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: currentLang,
+          draft: {
+            belief: els.beliefInput.value,
+            before: els.beliefBeforeRange.value,
+            action: els.actionInput.value,
+            prediction: els.predictionInput.value,
+            safety: els.safetyInput.value,
+            outcome: els.outcomeInput.value,
+            coping: els.copingInput.value,
+            takeaway: els.takeawayInput.value,
+            after: els.beliefAfterRange.value
+          },
+          savedList
+        }));
+      } catch (e) {}
+    }
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function renderPresets() {
+      const presets = I18N[currentLang].presets;
+      els.presetChips.innerHTML = "";
+      presets.forEach(p => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn";
+        btn.textContent = p.label;
+        btn.addEventListener("click", () => {
+          els.beliefInput.value = p.belief;
+          els.beliefBeforeRange.value = p.before;
+          els.actionInput.value = p.action;
+          els.predictionInput.value = p.prediction;
+          els.safetyInput.value = p.safety;
+          updateRatings();
+          saveStorage();
+        });
+        els.presetChips.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderLog() {
+      const t = I18N[currentLang];
+      els.logList.innerHTML = "";
+      if (savedList.length === 0) {
+        els.logList.innerHTML = `<p style="font-size:0.88rem; color:var(--text-muted); margin:0;">${t.emptyLog}</p>`;
+        return;
+      }
+      savedList.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "exp-item";
+        div.innerHTML = `
+          <div class="exp-item-top">
+            <span>${escapeHtml(item.belief || "-")}</span>
+            <div class="exp-actions">
+              <span class="exp-badge">${item.before}% → ${item.after}%</span>
+              <span style="font-weight:400; color:var(--text-muted); font-size:0.8rem;">${escapeHtml(item.date || "")}</span>
+              <button type="button" class="exp-load">${t.loadBtn}</button>
+              <button type="button" class="exp-del" title="Löschen">✕</button>
+            </div>
+          </div>
+          <div class="exp-details">
+            ${item.action ? `<div><strong>${t.lblAction}:</strong> ${escapeHtml(item.action)}</div>` : ""}
+            ${item.prediction ? `<div><strong>${t.lblPrediction}:</strong> ${escapeHtml(item.prediction)}</div>` : ""}
+            ${item.safety ? `<div><strong>${t.lblSafety}:</strong> ${escapeHtml(item.safety)}</div>` : ""}
+            ${item.outcome ? `<div><strong>${t.lblOutcome}:</strong> ${escapeHtml(item.outcome)}</div>` : ""}
+            ${item.coping ? `<div><strong>${t.lblCoping}:</strong> ${escapeHtml(item.coping)}</div>` : ""}
+            ${item.takeaway ? `<div><strong>${t.lblTakeaway}:</strong> ${escapeHtml(item.takeaway)}</div>` : ""}
+          </div>
+        `;
+        div.querySelector(".exp-load").addEventListener("click", () => {
+          els.beliefInput.value = item.belief || "";
+          els.beliefBeforeRange.value = item.before ?? 80;
+          els.actionInput.value = item.action || "";
+          els.predictionInput.value = item.prediction || "";
+          els.safetyInput.value = item.safety || "";
+          els.outcomeInput.value = item.outcome || "";
+          els.copingInput.value = item.coping || "";
+          els.takeawayInput.value = item.takeaway || "";
+          els.beliefAfterRange.value = item.after ?? 35;
+          updateRatings();
+          saveStorage();
+          els.statusMsg.textContent = I18N[currentLang].loadedMsg;
+          setTimeout(() => { els.statusMsg.textContent = ""; }, 2500);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        div.querySelector(".exp-del").addEventListener("click", () => {
+          savedList.splice(idx, 1);
+          saveStorage();
+          renderLog();
+        });
+        els.logList.appendChild(div);
+      });
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+
+      document.querySelectorAll(".lang-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.lang === lang);
+      });
+
+      els.backLink.textContent = t.back;
+      els.printDocTitle.textContent = t.printDocTitle;
+      els.pageTitle.textContent = t.title;
+      els.pageSubtitle.textContent = t.subtitle;
+      els.presetsTitle.textContent = t.presetsTitle;
+      els.phase1Badge.textContent = t.phase1Badge;
+      els.phase1Title.textContent = t.phase1Title;
+      els.beliefLabel.textContent = t.beliefLabel;
+      els.beliefHint.textContent = t.beliefHint;
+      els.beliefInput.placeholder = t.beliefPh;
+      els.beliefBeforeLabel.textContent = t.beliefBeforeLabel;
+      els.actionLabel.textContent = t.actionLabel;
+      els.actionInput.placeholder = t.actionPh;
+      els.predictionLabel.textContent = t.predictionLabel;
+      els.predictionInput.placeholder = t.predictionPh;
+      els.safetyLabel.textContent = t.safetyLabel;
+      els.safetyHint.textContent = t.safetyHint;
+      els.safetyInput.placeholder = t.safetyPh;
+      els.phase2Badge.textContent = t.phase2Badge;
+      els.phase2Title.textContent = t.phase2Title;
+      els.outcomeLabel.textContent = t.outcomeLabel;
+      els.outcomeInput.placeholder = t.outcomePh;
+      els.copingLabel.textContent = t.copingLabel;
+      els.copingInput.placeholder = t.copingPh;
+      els.takeawayLabel.textContent = t.takeawayLabel;
+      els.takeawayInput.placeholder = t.takeawayPh;
+      els.beliefAfterLabel.textContent = t.beliefAfterLabel;
+      els.saveExpBtn.textContent = t.saveExpBtn;
+      els.printBtn.textContent = t.printBtn;
+      els.clearBtn.textContent = t.clearBtn;
+      els.logTitle.textContent = t.logTitle;
+
+      renderPresets();
+      updateRatings();
+      renderLog();
+      saveStorage();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    [els.beliefBeforeRange, els.beliefAfterRange].forEach(r => {
+      r.addEventListener("input", () => {
+        updateRatings();
+        saveStorage();
+      });
+    });
+
+    [els.beliefInput, els.actionInput, els.predictionInput, els.safetyInput, els.outcomeInput, els.copingInput, els.takeawayInput].forEach(el => {
+      el.addEventListener("input", saveStorage);
+    });
+
+    els.saveExpBtn.addEventListener("click", () => {
+      const belief = els.beliefInput.value.trim();
+      const action = els.actionInput.value.trim();
+      const prediction = els.predictionInput.value.trim();
+      const safety = els.safetyInput.value.trim();
+      const outcome = els.outcomeInput.value.trim();
+      const coping = els.copingInput.value.trim();
+      const takeaway = els.takeawayInput.value.trim();
+
+      if (!belief && !action && !prediction && !outcome) return;
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString(currentLang === "de" ? "de-DE" : "en-US", {
+        day: "2-digit", month: "2-digit", year: "numeric"
+      });
+      savedList.unshift({
+        belief,
+        before: els.beliefBeforeRange.value,
+        action,
+        prediction,
+        safety,
+        outcome,
+        coping,
+        takeaway,
+        after: els.beliefAfterRange.value,
+        date: dateStr
+      });
+      if (savedList.length > 20) savedList.pop();
+      saveStorage();
+      renderLog();
+      els.statusMsg.textContent = I18N[currentLang].savedMsg;
+      setTimeout(() => { els.statusMsg.textContent = ""; }, 2500);
+    });
+
+    els.clearBtn.addEventListener("click", () => {
+      els.beliefInput.value = "";
+      els.beliefBeforeRange.value = 80;
+      els.actionInput.value = "";
+      els.predictionInput.value = "";
+      els.safetyInput.value = "";
+      els.outcomeInput.value = "";
+      els.copingInput.value = "";
+      els.takeawayInput.value = "";
+      els.beliefAfterRange.value = 35;
+      updateRatings();
+      saveStorage();
+    });
+
+    els.printBtn.addEventListener("click", () => window.print());
+
+    // Init
+    const stored = loadStorage();
+    if (stored) {
+      const d = stored.draft || {};
+      els.beliefInput.value = d.belief || "";
+      els.beliefBeforeRange.value = d.before ?? 80;
+      els.actionInput.value = d.action || "";
+      els.predictionInput.value = d.prediction || "";
+      els.safetyInput.value = d.safety || "";
+      els.outcomeInput.value = d.outcome || "";
+      els.copingInput.value = d.coping || "";
+      els.takeawayInput.value = d.takeaway || "";
+      els.beliefAfterRange.value = d.after ?? 35;
+      savedList = Array.isArray(stored.savedList) ? stored.savedList : [];
+      applyLanguage(stored.lang || "de");
+    } else {
+      applyLanguage("de");
+    }
+  </script>
+</body>
+</html>

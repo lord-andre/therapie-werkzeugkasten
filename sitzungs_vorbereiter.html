@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sitzungs-Vorbereiter – Therapie-Check-in</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --border: #cbd5e1;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+
+    .btn-back:hover { background: var(--surface-soft); }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      color: #0f172a;
+    }
+
+    header.hero p {
+      margin: 0;
+      color: var(--text-muted);
+    }
+
+    .sheet-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--surface-soft);
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 5px;
+      color: #0f172a;
+    }
+
+    .field-hint {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin: -2px 0 7px;
+    }
+
+    input[type="text"], input[type="date"], textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #fff;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    /* Mood / Energy Sliders */
+    .scale-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      background: var(--surface-soft);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .scale-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .scale-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    /* Wish Chips */
+    .wish-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .wish-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.89rem;
+      cursor: pointer;
+    }
+
+    .wish-item input[type="checkbox"] {
+      accent-color: var(--accent);
+    }
+
+    .priority-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--surface-soft);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-top: 8px;
+      min-height: 1.2em;
+      font-weight: 500;
+    }
+
+    .print-title-bar { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body {
+        background: #fff;
+        padding: 0;
+        font-size: 10pt;
+        line-height: 1.38;
+      }
+      .topbar, header.hero, .action-bar, .status-msg, .field-hint {
+        display: none !important;
+      }
+      .print-title-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+      }
+      .sheet-card {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+      }
+      .meta-row { margin-bottom: 10px; padding-bottom: 8px; }
+      .scale-grid {
+        padding: 8px 12px;
+        margin-bottom: 10px;
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .field-group { margin-bottom: 10px; }
+      textarea, input[type="text"], input[type="date"] {
+        border: 1px solid #94a3b8;
+        padding: 6px 8px;
+        font-size: 9.5pt;
+      }
+      .priority-box {
+        background: #f1f5f9 !important;
+        border-left: 4px solid #0f172a !important;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .wish-item {
+        padding: 5px 8px;
+        font-size: 9pt;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="btn-back" id="backLink">← Zurück zur Übersicht</a>
+      <div class="lang-switch" role="group" aria-label="Sprache wählen">
+        <button type="button" class="lang-btn active" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <header class="hero">
+      <h1 id="pageTitle">Sitzungs-Vorbereiter (Session-Check-in)</h1>
+      <p id="pageSubtitle">Strukturiere in 5–10 Minuten vor dem Therapie- oder Arzttermin die letzten Tage – optimiert als einseitiges A4-Blatt zum Mitnehmen.</p>
+    </header>
+
+    <main class="sheet-card">
+      <div class="print-title-bar">
+        <strong id="printHeading" style="font-size:13pt;">Sitzungs-Vorbereiter – Therapie-Check-in</strong>
+        <span id="printSub" style="font-size:9pt; color:#475569;">Persönliche Gesprächsnotiz</span>
+      </div>
+
+      <div class="meta-row">
+        <div>
+          <label for="sessionDate" id="dateLabel" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:4px;">Datum des Termins</label>
+          <input type="date" id="sessionDate" />
+        </div>
+        <div>
+          <label for="sessionWith" id="withLabel" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:4px;">Termin bei / Setting</label>
+          <input type="text" id="sessionWith" />
+        </div>
+      </div>
+
+      <div class="scale-grid">
+        <div class="scale-item">
+          <label for="moodRange"><span id="moodLabel">Stimmung insgesamt</span> <span id="moodVal">5 / 10</span></label>
+          <input type="range" id="moodRange" min="1" max="10" value="5" />
+        </div>
+        <div class="scale-item">
+          <label for="energyRange"><span id="energyLabel">Energie &amp; Antrieb</span> <span id="energyVal">5 / 10</span></label>
+          <input type="range" id="energyRange" min="1" max="10" value="5" />
+        </div>
+        <div class="scale-item">
+          <label for="stressRange"><span id="stressLabel">Innere Anspannung</span> <span id="stressVal">5 / 10</span></label>
+          <input type="range" id="stressRange" min="1" max="10" value="5" />
+        </div>
+      </div>
+
+      <div class="priority-box">
+        <div class="field-group" style="margin-bottom:0;">
+          <label for="mainTopic" id="mainTopicLabel">1. Mein wichtigstes Thema heute (Wenn wir nur eine Sache schaffen):</label>
+          <p class="field-hint" id="mainTopicHint">Was liegt dir am meisten auf dem Herzen oder blockiert dich aktuell?</p>
+          <textarea id="mainTopic" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field-group">
+          <label for="wentWell" id="wentWellLabel">2. Was lief seit dem letzten Termin gut?</label>
+          <p class="field-hint" id="wentWellHint">Kleine Erfolge, hilfreiche Skills, gute Momente.</p>
+          <textarea id="wentWell" rows="3"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="difficulties" id="difficultiesLabel">3. Wo hing es / Was war schwierig?</label>
+          <p class="field-hint" id="difficultiesHint">Auslöser, Rückschläge, Grübelschleifen oder Konflikte.</p>
+          <textarea id="difficulties" rows="3"></textarea>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="homeworkReview" id="homeworkLabel">4. Rückblick auf letzte Vereinbarung / Übung:</label>
+        <input type="text" id="homeworkReview" />
+      </div>
+
+      <div class="field-group">
+        <label id="wishesLabel">5. Was wünsche ich mir heute besonders in der Sitzung?</label>
+        <div class="wish-grid" id="wishGrid"></div>
+      </div>
+
+      <div class="field-group" style="margin-bottom:0;">
+        <label for="medQuestions" id="medQuestionsLabel">6. Offene Fragen (z. B. Medikamente, Schlaf, Organisation):</label>
+        <textarea id="medQuestions" rows="2"></textarea>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" class="btn btn-primary" id="printBtn">Als A4 drucken / PDF</button>
+        <button type="button" class="btn" id="copyBtn">Als Text kopieren</button>
+        <button type="button" class="btn" id="clearBtn">Felder leeren</button>
+      </div>
+      <div class="status-msg" id="statusMsg" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script>
+    const I18N = {
+      de: {
+        back: "← Zurück zur Übersicht",
+        title: "Sitzungs-Vorbereiter (Session-Check-in)",
+        subtitle: "Strukturiere in 5–10 Minuten vor dem Therapie- oder Arzttermin die letzten Tage – optimiert als einseitiges A4-Blatt zum Mitnehmen.",
+        printHeading: "Sitzungs-Vorbereiter – Therapie-Check-in",
+        printSub: "Persönliche Gesprächsnotiz",
+        dateLabel: "Datum des Termins",
+        withLabel: "Termin bei / Setting",
+        withPlaceholder: "z. B. Einzeltherapie / Psychiater / Bezugspflege",
+        moodLabel: "Stimmung insgesamt",
+        energyLabel: "Energie & Antrieb",
+        stressLabel: "Innere Anspannung",
+        mainTopicLabel: "1. Mein wichtigstes Thema heute (Wenn wir nur eine Sache schaffen):",
+        mainTopicHint: "Was liegt dir am meisten auf dem Herzen oder blockiert dich aktuell?",
+        mainTopicPlaceholder: "z. B. Umgang mit Erschöpfung nach der Arbeit / Schwieriges Gespräch vorbereiten",
+        wentWellLabel: "2. Was lief seit dem letzten Termin gut?",
+        wentWellHint: "Kleine Erfolge, hilfreiche Skills, gute Momente.",
+        wentWellPlaceholder: "z. B. Zweimal spazieren gewesen, rechtzeitig Nein gesagt",
+        difficultiesLabel: "3. Wo hing es / Was war schwierig?",
+        difficultiesHint: "Auslöser, Rückschläge, Grübelschleifen oder Konflikte.",
+        difficultiesPlaceholder: "z. B. Abends viel gegrübelt, schlecht eingeschlafen",
+        homeworkLabel: "4. Rückblick auf letzte Vereinbarung / Übung:",
+        homeworkPlaceholder: "z. B. Hat teilweise geklappt – an zwei Tagen umgesetzt",
+        wishesLabel: "5. Was wünsche ich mir heute besonders in der Sitzung?",
+        medQuestionsLabel: "6. Offene Fragen (z. B. Medikamente, Schlaf, Organisation):",
+        medQuestionsPlaceholder: "z. B. Müdigkeit am Vormittag ansprechen, Folgerezept",
+        printBtn: "Als A4 drucken / PDF",
+        copyBtn: "Als Text kopieren",
+        clearBtn: "Felder leeren",
+        copiedMsg: "Check-in in die Zwischenablage kopiert.",
+        wishes: [
+          "Einfach mal loswerden & gehört werden",
+          "Gemeinsam sortieren & Struktur finden",
+          "Konkrete Strategien / Übungen für den Alltag",
+          "Ehrliches Feedback & andere Perspektive",
+          "Gefühle einordnen & entlasten",
+          "Tempo heute etwas ruhiger halten"
+        ]
+      },
+      en: {
+        back: "← Back to Overview",
+        title: "Therapy Session Prep (Check-in)",
+        subtitle: "Organize the past few days in 5–10 minutes before your therapy or doctor's appointment—formatted as a clean one-page A4 sheet.",
+        printHeading: "Therapy Session Prep – Check-in Sheet",
+        printSub: "Personal Session Notes",
+        dateLabel: "Appointment Date",
+        withLabel: "Provider / Setting",
+        withPlaceholder: "e.g., Individual therapy / Psychiatrist / Care team",
+        moodLabel: "Overall Mood",
+        energyLabel: "Energy & Drive",
+        stressLabel: "Inner Tension",
+        mainTopicLabel: "1. My #1 Priority Today (If we only cover one thing):",
+        mainTopicHint: "What weighs on you most or feels stuck right now?",
+        mainTopicPlaceholder: "e.g., Managing exhaustion after work / Preparing a tough conversation",
+        wentWellLabel: "2. What went well since the last session?",
+        wentWellHint: "Small wins, helpful skills, good moments.",
+        wentWellPlaceholder: "e.g., Went for two walks, said no when needed",
+        difficultiesLabel: "3. Where did I get stuck / What was hard?",
+        difficultiesHint: "Triggers, setbacks, rumination loops, or conflicts.",
+        difficultiesPlaceholder: "e.g., Heavy rumination at night, trouble falling asleep",
+        homeworkLabel: "4. Review of last agreement / practice:",
+        homeworkPlaceholder: "e.g., Worked partly—practiced on two days",
+        wishesLabel: "5. What would help me most in today's session?",
+        medQuestionsLabel: "6. Open Questions (e.g., medication, sleep, logistics):",
+        medQuestionsPlaceholder: "e.g., Mention morning fatigue, prescription refill",
+        printBtn: "Print A4 / Save PDF",
+        copyBtn: "Copy as text",
+        clearBtn: "Clear fields",
+        copiedMsg: "Session prep copied to clipboard.",
+        wishes: [
+          "Just vent & feel heard",
+          "Sort thoughts & find structure together",
+          "Concrete everyday strategies / tools",
+          "Honest feedback & a fresh perspective",
+          "Make sense of emotions & decompress",
+          "Keep today's pace gentle"
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "session_prep_v1";
+    let currentLang = "de";
+    let selectedWishes = new Set();
+
+    const els = {
+      backLink: document.getElementById("backLink"),
+      pageTitle: document.getElementById("pageTitle"),
+      pageSubtitle: document.getElementById("pageSubtitle"),
+      printHeading: document.getElementById("printHeading"),
+      printSub: document.getElementById("printSub"),
+      dateLabel: document.getElementById("dateLabel"),
+      sessionDate: document.getElementById("sessionDate"),
+      withLabel: document.getElementById("withLabel"),
+      sessionWith: document.getElementById("sessionWith"),
+      moodLabel: document.getElementById("moodLabel"),
+      moodRange: document.getElementById("moodRange"),
+      moodVal: document.getElementById("moodVal"),
+      energyLabel: document.getElementById("energyLabel"),
+      energyRange: document.getElementById("energyRange"),
+      energyVal: document.getElementById("energyVal"),
+      stressLabel: document.getElementById("stressLabel"),
+      stressRange: document.getElementById("stressRange"),
+      stressVal: document.getElementById("stressVal"),
+      mainTopicLabel: document.getElementById("mainTopicLabel"),
+      mainTopicHint: document.getElementById("mainTopicHint"),
+      mainTopic: document.getElementById("mainTopic"),
+      wentWellLabel: document.getElementById("wentWellLabel"),
+      wentWellHint: document.getElementById("wentWellHint"),
+      wentWell: document.getElementById("wentWell"),
+      difficultiesLabel: document.getElementById("difficultiesLabel"),
+      difficultiesHint: document.getElementById("difficultiesHint"),
+      difficulties: document.getElementById("difficulties"),
+      homeworkLabel: document.getElementById("homeworkLabel"),
+      homeworkReview: document.getElementById("homeworkReview"),
+      wishesLabel: document.getElementById("wishesLabel"),
+      wishGrid: document.getElementById("wishGrid"),
+      medQuestionsLabel: document.getElementById("medQuestionsLabel"),
+      medQuestions: document.getElementById("medQuestions"),
+      printBtn: document.getElementById("printBtn"),
+      copyBtn: document.getElementById("copyBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      statusMsg: document.getElementById("statusMsg")
+    };
+
+    function updateSliderDisplays() {
+      els.moodVal.textContent = `${els.moodRange.value} / 10`;
+      els.energyVal.textContent = `${els.energyRange.value} / 10`;
+      els.stressVal.textContent = `${els.stressRange.value} / 10`;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: currentLang,
+          date: els.sessionDate.value,
+          with: els.sessionWith.value,
+          mood: els.moodRange.value,
+          energy: els.energyRange.value,
+          stress: els.stressRange.value,
+          mainTopic: els.mainTopic.value,
+          wentWell: els.wentWell.value,
+          difficulties: els.difficulties.value,
+          homework: els.homeworkReview.value,
+          medQuestions: els.medQuestions.value,
+          wishes: Array.from(selectedWishes)
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function renderWishes() {
+      const list = I18N[currentLang].wishes;
+      els.wishGrid.innerHTML = "";
+      list.forEach((label, idx) => {
+        const lbl = document.createElement("label");
+        lbl.className = "wish-item";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = selectedWishes.has(idx);
+        cb.addEventListener("change", () => {
+          if (cb.checked) selectedWishes.add(idx);
+          else selectedWishes.delete(idx);
+          saveState();
+        });
+        const span = document.createElement("span");
+        span.textContent = label;
+        lbl.appendChild(cb);
+        lbl.appendChild(span);
+        els.wishGrid.appendChild(lbl);
+      });
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+
+      document.querySelectorAll(".lang-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.lang === lang);
+      });
+
+      els.backLink.textContent = t.back;
+      els.pageTitle.textContent = t.title;
+      els.pageSubtitle.textContent = t.subtitle;
+      els.printHeading.textContent = t.printHeading;
+      els.printSub.textContent = t.printSub;
+      els.dateLabel.textContent = t.dateLabel;
+      els.withLabel.textContent = t.withLabel;
+      els.sessionWith.placeholder = t.withPlaceholder;
+      els.moodLabel.textContent = t.moodLabel;
+      els.energyLabel.textContent = t.energyLabel;
+      els.stressLabel.textContent = t.stressLabel;
+      els.mainTopicLabel.textContent = t.mainTopicLabel;
+      els.mainTopicHint.textContent = t.mainTopicHint;
+      els.mainTopic.placeholder = t.mainTopicPlaceholder;
+      els.wentWellLabel.textContent = t.wentWellLabel;
+      els.wentWellHint.textContent = t.wentWellHint;
+      els.wentWell.placeholder = t.wentWellPlaceholder;
+      els.difficultiesLabel.textContent = t.difficultiesLabel;
+      els.difficultiesHint.textContent = t.difficultiesHint;
+      els.difficulties.placeholder = t.difficultiesPlaceholder;
+      els.homeworkLabel.textContent = t.homeworkLabel;
+      els.homeworkReview.placeholder = t.homeworkPlaceholder;
+      els.wishesLabel.textContent = t.wishesLabel;
+      els.medQuestionsLabel.textContent = t.medQuestionsLabel;
+      els.medQuestions.placeholder = t.medQuestionsPlaceholder;
+      els.printBtn.textContent = t.printBtn;
+      els.copyBtn.textContent = t.copyBtn;
+      els.clearBtn.textContent = t.clearBtn;
+
+      renderWishes();
+      saveState();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    [els.moodRange, els.energyRange, els.stressRange].forEach(r => {
+      r.addEventListener("input", () => {
+        updateSliderDisplays();
+        saveState();
+      });
+    });
+
+    [els.sessionDate, els.sessionWith, els.mainTopic, els.wentWell, els.difficulties, els.homeworkReview, els.medQuestions].forEach(el => {
+      el.addEventListener("input", saveState);
+    });
+
+    els.printBtn.addEventListener("click", () => window.print());
+
+    els.copyBtn.addEventListener("click", async () => {
+      const t = I18N[currentLang];
+      const chosenWishes = Array.from(selectedWishes).map(i => t.wishes[i]).filter(Boolean);
+      const lines = [
+        `${t.printHeading} (${els.sessionDate.value || "-"})`,
+        els.sessionWith.value ? `${t.withLabel}: ${els.sessionWith.value}` : "",
+        `${t.moodLabel}: ${els.moodRange.value}/10 | ${t.energyLabel}: ${els.energyRange.value}/10 | ${t.stressLabel}: ${els.stressRange.value}/10`,
+        "",
+        `${t.mainTopicLabel}
+${els.mainTopic.value || "-"}`,
+        "",
+        `${t.wentWellLabel}
+${els.wentWell.value || "-"}`,
+        "",
+        `${t.difficultiesLabel}
+${els.difficulties.value || "-"}`,
+        "",
+        `${t.homeworkLabel} ${els.homeworkReview.value || "-"}`,
+        chosenWishes.length ? `${t.wishesLabel} ${chosenWishes.join(", ")}` : "",
+        els.medQuestions.value ? `${t.medQuestionsLabel}
+${els.medQuestions.value}` : ""
+      ].filter(Boolean).join("\n");
+
+      try {
+        await navigator.clipboard.writeText(lines);
+        els.statusMsg.textContent = t.copiedMsg;
+        setTimeout(() => { els.statusMsg.textContent = ""; }, 2500);
+      } catch (e) {}
+    });
+
+    els.clearBtn.addEventListener("click", () => {
+      els.sessionWith.value = "";
+      els.moodRange.value = 5;
+      els.energyRange.value = 5;
+      els.stressRange.value = 5;
+      updateSliderDisplays();
+      els.mainTopic.value = "";
+      els.wentWell.value = "";
+      els.difficulties.value = "";
+      els.homeworkReview.value = "";
+      els.medQuestions.value = "";
+      selectedWishes.clear();
+      renderWishes();
+      saveState();
+    });
+
+    // Init
+    const saved = loadState();
+    if (saved) {
+      els.sessionDate.value = saved.date || new Date().toISOString().slice(0, 10);
+      els.sessionWith.value = saved.with || "";
+      els.moodRange.value = saved.mood || 5;
+      els.energyRange.value = saved.energy || 5;
+      els.stressRange.value = saved.stress || 5;
+      els.mainTopic.value = saved.mainTopic || "";
+      els.wentWell.value = saved.wentWell || "";
+      els.difficulties.value = saved.difficulties || "";
+      els.homeworkReview.value = saved.homework || "";
+      els.medQuestions.value = saved.medQuestions || "";
+      selectedWishes = new Set(Array.isArray(saved.wishes) ? saved.wishes : []);
+      updateSliderDisplays();
+      applyLanguage(saved.lang || "de");
+    } else {
+      els.sessionDate.value = new Date().toISOString().slice(0, 10);
+      updateSliderDisplays();
+      applyLanguage("de");
+    }
+  </script>
+</body>
+</html>

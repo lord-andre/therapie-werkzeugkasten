@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konflikt-Dialog zweier Anteile</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --part-a: #0369a1;
+      --part-a-soft: #f0f9ff;
+      --part-b: #b45309;
+      --part-b-soft: #fffbeb;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --border: #cbd5e1;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 16px 60px;
+    }
+
+    .container { max-width: 1060px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .btn-back:hover { background: var(--surface-soft); }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .lang-btn.active { background: var(--primary); color: #fff; }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    header.hero h1 { margin: 0 0 6px; font-size: 1.65rem; color: #0f172a; }
+    header.hero p { margin: 0; color: var(--text-muted); max-width: 78ch; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card h2 { margin: 0 0 8px; font-size: 1.15rem; color: #0f172a; }
+    .card-sub { margin: 0 0 12px; font-size: 0.9rem; color: var(--text-muted); }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover { border-color: var(--primary); }
+    .preset-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 860px) { .grid-two { grid-template-columns: 1fr; } }
+
+    .card-a { border-top: 4px solid var(--part-a); }
+    .card-b { border-top: 4px solid var(--part-b); }
+    .card-mod { border-top: 4px solid var(--accent); }
+
+    .badge-a, .badge-b {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .badge-a { background: var(--part-a-soft); color: var(--part-a); border: 1px solid #bae6fd; }
+    .badge-b { background: var(--part-b-soft); color: var(--part-b); border: 1px solid #fde68a; }
+
+    .field-group { margin-bottom: 11px; }
+    .field-group label { display: block; font-weight: 600; font-size: 0.89rem; margin-bottom: 4px; }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.91rem;
+      color: var(--text);
+      background: #fff;
+      resize: vertical;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .mod-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 720px) { .mod-grid { grid-template-columns: 1fr; } }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.89rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .print-header { display: none; }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 8.3pt !important;
+        line-height: 1.28 !important;
+      }
+      .container { max-width: 100% !important; margin: 0 !important; }
+      .topbar, header.hero, .action-bar, .card-sub { display: none !important; }
+      .print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 1.5px solid #0f172a;
+        padding-bottom: 4px;
+        margin-bottom: 8px;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 8px !important;
+        padding: 8px 10px !important;
+        margin-bottom: 8px !important;
+        break-inside: avoid;
+      }
+      .card h2 { font-size: 9.6pt !important; margin-bottom: 5px !important; }
+      .preset-row { gap: 5px !important; margin-bottom: 7px !important; }
+      .preset-btn { padding: 3px 8px !important; font-size: 7.5pt !important; }
+      .grid-two {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+        margin-bottom: 8px !important;
+      }
+      .mod-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+        margin-bottom: 7px !important;
+      }
+      .badge-a, .badge-b { font-size: 7pt !important; padding: 1px 6px !important; margin-bottom: 3px !important; }
+      .field-group { margin-bottom: 6px !important; }
+      .field-group label { font-size: 7.9pt !important; margin-bottom: 2px !important; }
+      textarea, input[type="text"] {
+        padding: 4px 6px !important;
+        font-size: 8pt !important;
+        border-radius: 5px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="btn-back" id="backLink">← Zurück zur Übersicht</a>
+      <div class="lang-switch" role="group" aria-label="Sprache wählen">
+        <button type="button" class="lang-btn active" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="print-header">
+      <strong id="printDocTitle" style="font-size:11.5pt;">Konflikt-Dialog zweier Anteile</strong>
+      <span id="printDate" style="font-size:8.5pt; color:#475569;"></span>
+    </div>
+
+    <header class="hero">
+      <h1 id="pageTitle">Konflikt-Dialog zweier Anteile</h1>
+      <p id="pageSubtitle">Wenn zwei innere Seiten in entgegengesetzte Richtungen ziehen: Beide Stimmen getrennt anhören, ihre Sorge würdigen und vom Erwachsenen-Ich aus einen tragfähigen Kompromiss verhandeln.</p>
+    </header>
+
+    <!-- Topic & Presets -->
+    <section class="card">
+      <h2 id="topicTitle">1. Worum geht es im inneren Tauziehen?</h2>
+      <p class="card-sub" id="topicSub">Wähle ein typisches Konflikt-Muster als Startpunkt oder formuliere dein eigenes Thema:</p>
+      <div class="preset-row" id="presetRow"></div>
+      <div class="field-group" style="margin-bottom:0;">
+        <label for="topicInput" id="topicLabel">Konkrete Entscheidung / Zwickmühle:</label>
+        <input type="text" id="topicInput" />
+      </div>
+    </section>
+
+    <!-- Two Parts -->
+    <div class="grid-two">
+      <section class="card card-a" style="margin-bottom:0;">
+        <span class="badge-a" id="badgeA">Seite A · Vorwärts / Impuls</span>
+        <div class="field-group">
+          <label for="nameA" id="nameALabel">Name dieses Anteils:</label>
+          <input type="text" id="nameA" />
+        </div>
+        <div class="field-group">
+          <label for="voiceA" id="voiceALabel">Was fordert oder wünscht sich Seite A?</label>
+          <textarea id="voiceA" rows="2"></textarea>
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label for="needA" id="needALabel">Welches Bedürfnis / welche Sorge steckt dahinter?</label>
+          <input type="text" id="needA" />
+        </div>
+      </section>
+
+      <section class="card card-b" style="margin-bottom:0;">
+        <span class="badge-b" id="badgeB">Seite B · Schutz / Bremse</span>
+        <div class="field-group">
+          <label for="nameB" id="nameBLabel">Name dieses Anteils:</label>
+          <input type="text" id="nameB" />
+        </div>
+        <div class="field-group">
+          <label for="voiceB" id="voiceBLabel">Was befürchtet oder bremst Seite B?</label>
+          <textarea id="voiceB" rows="2"></textarea>
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label for="needB" id="needBLabel">Welches Bedürfnis / welche Sorge steckt dahinter?</label>
+          <input type="text" id="needB" />
+        </div>
+      </section>
+    </div>
+
+    <!-- Moderator / Adult Self -->
+    <section class="card card-mod" style="margin-bottom:0;">
+      <h2 id="modTitle">2. Moderation durch das Erwachsenen-Ich (Brücke &amp; Experiment)</h2>
+      <div class="mod-grid">
+        <div class="field-group" style="margin-bottom:0;">
+          <label for="commonInput" id="commonLabel">Was wollen BEIDE Seiten im Kern für mich? (gemeinsames Ziel):</label>
+          <textarea id="commonInput" rows="2"></textarea>
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label for="bridgeInput" id="bridgeLabel">Tragfähiger Kompromiss / Test-Schritt (für die nächsten 24–48 Std.):</label>
+          <textarea id="bridgeInput" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="action-bar">
+        <button type="button" class="btn" id="resetBtn">Felder leeren</button>
+        <button type="button" class="btn btn-primary" id="printBtn">Dialog als A4 drucken / PDF</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const I18N = {
+      de: {
+        back: "← Zurück zur Übersicht",
+        printDocTitle: "Konflikt-Dialog zweier Anteile",
+        title: "Konflikt-Dialog zweier Anteile",
+        subtitle: "Wenn zwei innere Seiten in entgegengesetzte Richtungen ziehen: Beide Stimmen getrennt anhören, ihre Sorge würdigen und vom Erwachsenen-Ich aus einen tragfähigen Kompromiss verhandeln.",
+        topicTitle: "1. Worum geht es im inneren Tauziehen?",
+        topicSub: "Wähle ein typisches Konflikt-Muster als Startpunkt oder formuliere dein eigenes Thema:",
+        presets: [
+          {
+            label: "Anpacken vs. Rückzug",
+            topic: "Soll ich das Projekt / den Termin heute angehen oder absagen?",
+            nameA: "Der Macher / Vorwärts-Teil",
+            voiceA: "„Wenn wir es jetzt nicht anpacken, bleibt es wieder liegen und baut noch mehr Druck auf.“",
+            needA: "Wirksamkeit, Fortschritt und das gute Gefühl, dran zu bleiben.",
+            nameB: "Der Erschöpfte / Rückzugs-Teil",
+            voiceB: "„Mir ist gerade alles zu viel – ich brauche Ruhe und will keine weiteren Reize.“",
+            needB: "Erholung, Reizschutz und keine Überforderung."
+          },
+          {
+            label: "Nein sagen vs. Harmonie",
+            topic: "Eine Bitte ablehnen, obwohl ich weiß, dass der andere enttäuscht sein könnte.",
+            nameA: "Der Grenz-Wächter",
+            voiceA: "„Meine Batterie ist fast leer. Wenn ich jetzt Zusage, zahle ich morgen drauf.“",
+            needA: "Selbstfürsorge, Energie-Schutz und Ehrlichkeit.",
+            nameB: "Der Harmonie-Bewahrer",
+            voiceB: "„Wenn ich Nein sage, gibt es Ärger oder ich wirke unzuverlässig.“",
+            needB: "Zugehörigkeit, Frieden und Wertschätzung."
+          },
+          {
+            label: "Neues wagen vs. Sicherheit",
+            topic: "Etwas Ungewohntes ausprobieren trotz Unsicherheit.",
+            nameA: "Der Neugierige / Entdecker",
+            voiceA: "„Ich will nicht stehen bleiben – ein kleiner Versuch bringt uns weiter.“",
+            needA: "Entwicklung, Lebendigkeit und Selbstvertrauen.",
+            nameB: "Der Sicherheits-Prüfer",
+            voiceB: "„Wir kennen das Risiko noch nicht. Besser im gewohnten Rahmen bleiben.“",
+            needB: "Sicherheit, Berechenbarkeit und Schutz vor Blamage."
+          }
+        ],
+        topicLabel: "Konkrete Entscheidung / Zwickmühle:",
+        topicPh: "z. B. Abendtermin zusagen oder zu Hause bleiben?",
+        badgeA: "Seite A · Vorwärts / Impuls",
+        nameALabel: "Name dieses Anteils:",
+        voiceALabel: "Was fordert oder wünscht sich Seite A?",
+        needALabel: "Welches Bedürfnis / welche Sorge steckt dahinter?",
+        badgeB: "Seite B · Schutz / Bremse",
+        nameBLabel: "Name dieses Anteils:",
+        voiceBLabel: "Was befürchtet oder bremst Seite B?",
+        needBLabel: "Welches Bedürfnis / welche Sorge steckt dahinter?",
+        modTitle: "2. Moderation durch das Erwachsenen-Ich (Brücke & Experiment)",
+        commonLabel: "Was wollen BEIDE Seiten im Kern für mich? (gemeinsames Ziel):",
+        commonPh: "z. B. Beide wollen, dass es mir langfristig gut geht und ich handlungsfähig bleibe.",
+        bridgeLabel: "Tragfähiger Kompromiss / Test-Schritt (für die nächsten 24–48 Std.):",
+        bridgePh: "z. B. Ich gehe für 60 Minuten hin, fahre dann aber bewusst nach Hause (klarer Zeitrahmen).",
+        resetBtn: "Felder leeren",
+        printBtn: "Dialog als A4 drucken / PDF"
+      },
+      en: {
+        back: "← Back to Overview",
+        printDocTitle: "Two-Part Conflict Dialogue",
+        title: "Two-Part Conflict Dialogue",
+        subtitle: "When two inner sides pull in opposite directions: hear both voices separately, validate their underlying concern, and negotiate a workable bridge from your Adult Self.",
+        topicTitle: "1. What Is the Inner Tug-of-War About?",
+        topicSub: "Pick a common conflict pattern as a starting point or enter your own dilemma:",
+        presets: [
+          {
+            label: "Push Forward vs. Withdraw",
+            topic: "Should I tackle this task/event today or cancel and rest?",
+            nameA: "The Doer / Forward Part",
+            voiceA: "'If we don't start now, it will pile up and create even more pressure later.'",
+            needA: "Momentum, agency, and relief from unfinished business.",
+            nameB: "The Exhausted / Retreat Part",
+            voiceB: "'Everything feels like too much right now—I need quiet and zero extra demands.'",
+            needB: "Recovery, sensory rest, and protection from burnout."
+          },
+          {
+            label: "Say No vs. Keep Harmony",
+            topic: "Declining a request even though someone might feel disappointed.",
+            nameA: "The Boundary Keeper",
+            voiceA: "'My battery is nearly empty. Saying yes now means crashing tomorrow.'",
+            needA: "Self-care, energy protection, and honesty.",
+            nameB: "The Harmony Keeper",
+            voiceB: "'If I say no, there might be tension or I'll seem unreliable.'",
+            needB: "Belonging, peace, and connection."
+          },
+          {
+            label: "Try Something New vs. Stay Safe",
+            topic: "Stepping into an unfamiliar situation despite uncertainty.",
+            nameA: "The Explorer",
+            voiceA: "'I don't want to stay stuck—one small experiment will teach us a lot.'",
+            needA: "Growth, aliveness, and self-trust.",
+            nameB: "The Safety Inspector",
+            voiceB: "'We can't predict the outcome yet. Staying in familiar territory is safer.'",
+            needB: "Predictability, safety, and protection from embarrassment."
+          }
+        ],
+        topicLabel: "Concrete decision / dilemma:",
+        topicPh: "e.g., Attend tonight's gathering or stay home to recharge?",
+        badgeA: "Side A · Forward / Impulse",
+        nameALabel: "Name of this part:",
+        voiceALabel: "What is Side A pushing for or wanting?",
+        needALabel: "What core need or concern sits underneath?",
+        badgeB: "Side B · Protection / Brake",
+        nameBLabel: "Name of this part:",
+        voiceBLabel: "What is Side B worried about or holding back?",
+        needBLabel: "What core need or concern sits underneath?",
+        modTitle: "2. Adult Self Moderation (Bridge & Experiment)",
+        commonLabel: "What do BOTH sides want for me at their core? (shared goal):",
+        commonPh: "e.g., Both want me to stay well, safe, and capable over the long run.",
+        bridgeLabel: "Workable compromise / small test (for the next 24–48 hrs):",
+        bridgePh: "e.g., Go for 60 minutes with my own ride home so Side B knows there's a clear exit.",
+        resetBtn: "Clear fields",
+        printBtn: "Print A4 Dialogue / PDF"
+      }
+    };
+
+    const STORAGE_KEY = "part_conflict_dialogue_v1";
+    let state = {
+      lang: "de",
+      presetIdx: 0,
+      topic: "",
+      nameA: "",
+      voiceA: "",
+      needA: "",
+      nameB: "",
+      voiceB: "",
+      needB: "",
+      common: "",
+      bridge: ""
+    };
+
+    const els = {
+      backLink: document.getElementById("backLink"),
+      printDocTitle: document.getElementById("printDocTitle"),
+      printDate: document.getElementById("printDate"),
+      pageTitle: document.getElementById("pageTitle"),
+      pageSubtitle: document.getElementById("pageSubtitle"),
+      topicTitle: document.getElementById("topicTitle"),
+      topicSub: document.getElementById("topicSub"),
+      presetRow: document.getElementById("presetRow"),
+      topicLabel: document.getElementById("topicLabel"),
+      topicInput: document.getElementById("topicInput"),
+      badgeA: document.getElementById("badgeA"),
+      nameALabel: document.getElementById("nameALabel"),
+      nameA: document.getElementById("nameA"),
+      voiceALabel: document.getElementById("voiceALabel"),
+      voiceA: document.getElementById("voiceA"),
+      needALabel: document.getElementById("needALabel"),
+      needA: document.getElementById("needA"),
+      badgeB: document.getElementById("badgeB"),
+      nameBLabel: document.getElementById("nameBLabel"),
+      nameB: document.getElementById("nameB"),
+      voiceBLabel: document.getElementById("voiceBLabel"),
+      voiceB: document.getElementById("voiceB"),
+      needBLabel: document.getElementById("needBLabel"),
+      needB: document.getElementById("needB"),
+      modTitle: document.getElementById("modTitle"),
+      commonLabel: document.getElementById("commonLabel"),
+      commonInput: document.getElementById("commonInput"),
+      bridgeLabel: document.getElementById("bridgeLabel"),
+      bridgeInput: document.getElementById("bridgeInput"),
+      resetBtn: document.getElementById("resetBtn"),
+      printBtn: document.getElementById("printBtn")
+    };
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function applyPreset(idx) {
+      const p = I18N[state.lang].presets[idx];
+      if (!p) return;
+      state.presetIdx = idx;
+      state.topic = p.topic;
+      state.nameA = p.nameA;
+      state.voiceA = p.voiceA;
+      state.needA = p.needA;
+      state.nameB = p.nameB;
+      state.voiceB = p.voiceB;
+      state.needB = p.needB;
+      syncInputs();
+      renderPresets();
+      saveState();
+    }
+
+    function syncInputs() {
+      els.topicInput.value = state.topic || "";
+      els.nameA.value = state.nameA || "";
+      els.voiceA.value = state.voiceA || "";
+      els.needA.value = state.needA || "";
+      els.nameB.value = state.nameB || "";
+      els.voiceB.value = state.voiceB || "";
+      els.needB.value = state.needB || "";
+      els.commonInput.value = state.common || "";
+      els.bridgeInput.value = state.bridge || "";
+    }
+
+    function renderPresets() {
+      const t = I18N[state.lang];
+      els.presetRow.innerHTML = "";
+      t.presets.forEach((p, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-btn" + (idx === state.presetIdx ? " active" : "");
+        btn.textContent = p.label;
+        btn.addEventListener("click", () => applyPreset(idx));
+        els.presetRow.appendChild(btn);
+      });
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+
+      document.querySelectorAll(".lang-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.lang === lang);
+      });
+
+      els.backLink.textContent = t.back;
+      els.printDocTitle.textContent = t.printDocTitle;
+      els.printDate.textContent = new Date().toLocaleDateString(lang === "de" ? "de-DE" : "en-US");
+      els.pageTitle.textContent = t.title;
+      els.pageSubtitle.textContent = t.subtitle;
+      els.topicTitle.textContent = t.topicTitle;
+      els.topicSub.textContent = t.topicSub;
+      els.topicLabel.textContent = t.topicLabel;
+      els.topicInput.placeholder = t.topicPh;
+      els.badgeA.textContent = t.badgeA;
+      els.nameALabel.textContent = t.nameALabel;
+      els.voiceALabel.textContent = t.voiceALabel;
+      els.needALabel.textContent = t.needALabel;
+      els.badgeB.textContent = t.badgeB;
+      els.nameBLabel.textContent = t.nameBLabel;
+      els.voiceBLabel.textContent = t.voiceBLabel;
+      els.needBLabel.textContent = t.needBLabel;
+      els.modTitle.textContent = t.modTitle;
+      els.commonLabel.textContent = t.commonLabel;
+      els.commonInput.placeholder = t.commonPh;
+      els.bridgeLabel.textContent = t.bridgeLabel;
+      els.bridgeInput.placeholder = t.bridgePh;
+      els.resetBtn.textContent = t.resetBtn;
+      els.printBtn.textContent = t.printBtn;
+
+      if (!state.nameA && !state.nameB && state.presetIdx >= 0) {
+        const p = t.presets[state.presetIdx] || t.presets[0];
+        state.topic = p.topic;
+        state.nameA = p.nameA;
+        state.voiceA = p.voiceA;
+        state.needA = p.needA;
+        state.nameB = p.nameB;
+        state.voiceB = p.voiceB;
+        state.needB = p.needB;
+      }
+
+      syncInputs();
+      renderPresets();
+      saveState();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    [
+      [els.topicInput, "topic"],
+      [els.nameA, "nameA"],
+      [els.voiceA, "voiceA"],
+      [els.needA, "needA"],
+      [els.nameB, "nameB"],
+      [els.voiceB, "voiceB"],
+      [els.needB, "needB"],
+      [els.commonInput, "common"],
+      [els.bridgeInput, "bridge"]
+    ].forEach(([el, key]) => {
+      el.addEventListener("input", () => {
+        state[key] = el.value;
+        saveState();
+      });
+    });
+
+    els.resetBtn.addEventListener("click", () => {
+      state.presetIdx = -1;
+      state.topic = "";
+      state.nameA = "";
+      state.voiceA = "";
+      state.needA = "";
+      state.nameB = "";
+      state.voiceB = "";
+      state.needB = "";
+      state.common = "";
+      state.bridge = "";
+      syncInputs();
+      renderPresets();
+      saveState();
+    });
+
+    els.printBtn.addEventListener("click", () => window.print());
+
+    loadState();
+    applyLanguage(state.lang || "de");
+  </script>
+</body>
+</html>

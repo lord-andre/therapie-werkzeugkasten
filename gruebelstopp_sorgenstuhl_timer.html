@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grübelstopp- &amp; Sorgenstuhl-Timer</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --border: #cbd5e1;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 16px 60px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .btn-back:hover { background: var(--surface-soft); }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      color: #0f172a;
+    }
+
+    header.hero p {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 78ch;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.18rem;
+      color: #0f172a;
+    }
+
+    /* Timer Display */
+    .timer-shell {
+      text-align: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 16px;
+      margin: 14px 0;
+    }
+
+    .timer-display {
+      font-size: 3.2rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      color: #0f172a;
+      margin: 4px 0 12px;
+    }
+
+    .timer-display.done {
+      color: var(--accent);
+    }
+
+    .duration-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .dur-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dur-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Post-Timer Closure Box */
+    .closure-box {
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+
+    .closure-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      color: #115e59;
+    }
+
+    .reorient-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .reorient-chip {
+      background: #fff;
+      border: 1px solid #99f6e4;
+      color: #115e59;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+
+    .reorient-chip.picked {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Triage & Parking Lot */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .triage-choice {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .triage-choice { grid-template-columns: 1fr; }
+    }
+
+    .triage-option {
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 9px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .triage-option.selected-solvable {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .triage-option.selected-unsolvable {
+      border-color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .triage-option strong {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 2px;
+    }
+
+    .triage-option span {
+      display: block;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    .worry-list {
+      margin-top: 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .worry-item {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .worry-item.done-item {
+      opacity: 0.62;
+      text-decoration: line-through;
+    }
+
+    .worry-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .badge-type {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-bottom: 4px;
+    }
+
+    .badge-solvable {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #99f6e4;
+    }
+
+    .badge-parked {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid #fcd34d;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      padding: 2px 5px;
+    }
+
+    .icon-btn:hover { color: #0f172a; }
+
+    @media print {
+      .topbar, header.hero, .timer-controls, .duration-pills, .action-row, .icon-btn {
+        display: none !important;
+      }
+      body { background: #fff; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #94a3b8; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="btn-back" id="backLink">← Zurück zur Übersicht</a>
+      <div class="lang-switch" role="group" aria-label="Sprache wählen">
+        <button type="button" class="lang-btn active" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <header class="hero">
+      <h1 id="pageTitle">Grübelstopp- &amp; Sorgenstuhl-Timer</h1>
+      <p id="pageSubtitle">Begrenze endloses Kreisen auf ein festes Zeitfenster (z. B. 15 Minuten) und trenne lösbare Probleme von Gedanken, die du bewusst auf die Sorgenzeit vertagst.</p>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left: Worry Chair Timer -->
+      <section class="card">
+        <h2 id="timerCardTitle">1. Sorgenstuhl-Fokus-Timer</h2>
+        <p style="margin:0; font-size:0.9rem; color:var(--text-muted);" id="timerCardDesc">Setze dich bewusst an einen festen Platz. Solange der Timer läuft, darfst du sortieren und aufschreiben – danach schließt du das Thema für heute ab.</p>
+
+        <div class="timer-shell">
+          <div class="duration-pills" id="durationPills"></div>
+          <div class="timer-display" id="timerDisplay">15:00</div>
+          <div class="timer-controls">
+            <button type="button" class="btn btn-primary" id="startPauseBtn">Start</button>
+            <button type="button" class="btn" id="resetTimerBtn">Zurücksetzen</button>
+          </div>
+        </div>
+
+        <div class="closure-box">
+          <h3 id="closureTitle">2. Abschluss-Ritual &amp; Umlenkung danach</h3>
+          <p style="margin:0; font-size:0.87rem;" id="closureDesc">Wenn der Timer klingelt: Aufstehen, Platz wechseln und Aufmerksamkeit auf eine konkrete Tätigkeit im Jetzt lenken:</p>
+          <div class="reorient-chips" id="reorientChips"></div>
+        </div>
+      </section>
+
+      <!-- Right: Triage & Parking Lot -->
+      <section class="card">
+        <h2 id="triageTitle">Grübel-Triage &amp; Gedanken-Parkplatz</h2>
+        <p style="margin:0 0 14px; font-size:0.9rem; color:var(--text-muted);" id="triageDesc">Taucht tagsüber oder abends eine Grübelschleife auf? Kurz notieren, einordnen und den Kopf wieder freimachen.</p>
+
+        <div class="form-group">
+          <label for="worryInput" id="worryLabel">Was kreist gerade im Kopf?</label>
+          <input type="text" id="worryInput" />
+        </div>
+
+        <div class="form-group">
+          <label id="solvableQuestion">Ist das Problem gerade konkret lösbar?</label>
+          <div class="triage-choice">
+            <button type="button" class="triage-option selected-solvable" id="optSolvable">
+              <strong id="optSolvableTitle">Ja – lösbar</strong>
+              <span id="optSolvableSub">Ich lege einen kleinen nächsten Schritt fest.</span>
+            </button>
+            <button type="button" class="triage-option" id="optUnsolvable">
+              <strong id="optUnsolvableTitle">Nein / Nicht jetzt</strong>
+              <span id="optUnsolvableSub">Hypothetisch („Was wäre wenn…“) → Auf Sorgenzeit vertagen.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group" id="nextStepWrap">
+          <label for="stepInput" id="stepLabel">Nächster konkreter Mini-Schritt (und wann):</label>
+          <input type="text" id="stepInput" />
+        </div>
+
+        <div class="action-row" style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-accent" id="addWorryBtn">Eintrag festhalten</button>
+          <button type="button" class="btn" id="clearDoneBtn">Erledigte entfernen</button>
+        </div>
+
+        <div class="worry-list" id="worryList"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      de: {
+        back: "← Zurück zur Übersicht",
+        title: "Grübelstopp- & Sorgenstuhl-Timer",
+        subtitle: "Begrenze endloses Kreisen auf ein festes Zeitfenster (z. B. 15 Minuten) und trenne lösbare Probleme von Gedanken, die du bewusst auf die Sorgenzeit vertagst.",
+        timerCardTitle: "1. Sorgenstuhl-Fokus-Timer",
+        timerCardDesc: "Setze dich bewusst an einen festen Platz. Solange der Timer läuft, darfst du sortieren und aufschreiben – danach schließt du das Thema für heute ab.",
+        durations: [
+          { min: 5, label: "5 Min (Kurz-Check)" },
+          { min: 10, label: "10 Min" },
+          { min: 15, label: "15 Min (Standard)" },
+          { min: 20, label: "20 Min" }
+        ],
+        start: "Start",
+        pause: "Pause",
+        resume: "Weiter",
+        reset: "Zurücksetzen",
+        timeUp: "Zeit um – Sorgenzeit beendet!",
+        closureTitle: "2. Abschluss-Ritual & Umlenkung danach",
+        closureDesc: "Wenn der Timer klingelt: Aufstehen, Platz wechseln und Aufmerksamkeit auf eine konkrete Tätigkeit im Jetzt lenken:",
+        reorientItems: [
+          "5-4-3-2-1 Sinnes-Check im Raum",
+          "Glas Wasser trinken / kaltes Wasser ins Gesicht",
+          "Kurze Bewegung / Strecken",
+          "Musik oder Hörbuch anmachen",
+          "Eine kleine Alltagsaufgabe (5 Min) starten"
+        ],
+        triageTitle: "Grübel-Triage & Gedanken-Parkplatz",
+        triageDesc: "Taucht tagsüber oder abends eine Grübelschleife auf? Kurz notieren, einordnen und den Kopf wieder freimachen.",
+        worryLabel: "Was kreist gerade im Kopf?",
+        worryPh: "z. B. Was ist, wenn der Termin nächste Woche schiefgeht? / Ich muss noch die Unterlagen raussuchen.",
+        solvableQuestion: "Ist das Problem gerade konkret lösbar?",
+        optSolvableTitle: "Ja – lösbar",
+        optSolvableSub: "Ich lege einen kleinen nächsten Schritt fest.",
+        optUnsolvableTitle: "Nein / Nicht jetzt",
+        optUnsolvableSub: "Hypothetisch („Was wäre wenn…“) → Auf Sorgenzeit vertagen.",
+        stepLabel: "Nächster konkreter Mini-Schritt (und wann):",
+        stepPh: "z. B. Morgen um 10:00 Uhr 10 Minuten lang die Unterlagen sortieren",
+        addWorryBtn: "Eintrag festhalten",
+        clearDoneBtn: "Erledigte entfernen",
+        badgeSolvable: "Lösbar → Mini-Schritt",
+        badgeParked: "Vertagt auf Sorgenzeit",
+        emptyList: "Dein Gedanken-Parkplatz ist aktuell leer."
+      },
+      en: {
+        back: "← Back to Overview",
+        title: "Rumination Stop & Worry-Time Timer",
+        subtitle: "Contain endless overthinking inside a fixed window (e.g., 15 minutes) and separate solvable problems from 'what-if' worries parked for later.",
+        timerCardTitle: "1. Worry-Chair Focus Timer",
+        timerCardDesc: "Sit in a dedicated spot. While the timer runs, you may sort and write down worries—when it ends, close the topic for today.",
+        durations: [
+          { min: 5, label: "5 min (Quick)" },
+          { min: 10, label: "10 min" },
+          { min: 15, label: "15 min (Standard)" },
+          { min: 20, label: "20 min" }
+        ],
+        start: "Start",
+        pause: "Pause",
+        resume: "Resume",
+        reset: "Reset",
+        timeUp: "Time's up – Worry window closed!",
+        closureTitle: "2. Closing Ritual & Re-orienting",
+        closureDesc: "When the timer finishes: stand up, leave the chair, and shift focus to a concrete action in the present:",
+        reorientItems: [
+          "5-4-3-2-1 sensory grounding in the room",
+          "Drink a glass of water / splash cool water",
+          "Stretch or take a brisk 3-minute walk",
+          "Put on music or a podcast",
+          "Start one small 5-minute household task"
+        ],
+        triageTitle: "Worry Triage & Thought Parking Lot",
+        triageDesc: "Caught in a loop during the day or at night? Jot it down, classify it, and free up mental space.",
+        worryLabel: "What thought is looping right now?",
+        worryPh: "e.g., What if next week's meeting goes badly? / I still need to gather those documents.",
+        solvableQuestion: "Is this problem concretely solvable right now?",
+        optSolvableTitle: "Yes – solvable",
+        optSolvableSub: "Define one small next action.",
+        optUnsolvableTitle: "No / Not right now",
+        optUnsolvableSub: "Hypothetical ('What if...') → Park until worry time.",
+        stepLabel: "Next concrete mini-step (and when):",
+        stepPh: "e.g., Tomorrow at 10:00 AM spend 10 minutes sorting the folder",
+        addWorryBtn: "Park / Save thought",
+        clearDoneBtn: "Clear completed",
+        badgeSolvable: "Solvable → Mini-step",
+        badgeParked: "Parked for worry time",
+        emptyList: "Your thought parking lot is currently clear."
+      }
+    };
+
+    const STORAGE_KEY = "worry_timer_triage_v1";
+    let currentLang = "de";
+    let selectedMinutes = 15;
+    let remainingSeconds = 15 * 60;
+    let timerInterval = null;
+    let isRunning = false;
+    let isSolvable = true;
+    let worries = [];
+
+    const els = {
+      backLink: document.getElementById("backLink"),
+      pageTitle: document.getElementById("pageTitle"),
+      pageSubtitle: document.getElementById("pageSubtitle"),
+      timerCardTitle: document.getElementById("timerCardTitle"),
+      timerCardDesc: document.getElementById("timerCardDesc"),
+      durationPills: document.getElementById("durationPills"),
+      timerDisplay: document.getElementById("timerDisplay"),
+      startPauseBtn: document.getElementById("startPauseBtn"),
+      resetTimerBtn: document.getElementById("resetTimerBtn"),
+      closureTitle: document.getElementById("closureTitle"),
+      closureDesc: document.getElementById("closureDesc"),
+      reorientChips: document.getElementById("reorientChips"),
+      triageTitle: document.getElementById("triageTitle"),
+      triageDesc: document.getElementById("triageDesc"),
+      worryLabel: document.getElementById("worryLabel"),
+      worryInput: document.getElementById("worryInput"),
+      solvableQuestion: document.getElementById("solvableQuestion"),
+      optSolvable: document.getElementById("optSolvable"),
+      optSolvableTitle: document.getElementById("optSolvableTitle"),
+      optSolvableSub: document.getElementById("optSolvableSub"),
+      optUnsolvable: document.getElementById("optUnsolvable"),
+      optUnsolvableTitle: document.getElementById("optUnsolvableTitle"),
+      optUnsolvableSub: document.getElementById("optUnsolvableSub"),
+      nextStepWrap: document.getElementById("nextStepWrap"),
+      stepLabel: document.getElementById("stepLabel"),
+      stepInput: document.getElementById("stepInput"),
+      addWorryBtn: document.getElementById("addWorryBtn"),
+      clearDoneBtn: document.getElementById("clearDoneBtn"),
+      worryList: document.getElementById("worryList")
+    };
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(528, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.2);
+      } catch (e) {}
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateTimerUI() {
+      const t = I18N[currentLang];
+      if (remainingSeconds <= 0) {
+        els.timerDisplay.textContent = "00:00";
+        els.timerDisplay.classList.add("done");
+        els.startPauseBtn.textContent = t.start;
+      } else {
+        els.timerDisplay.textContent = formatTime(remainingSeconds);
+        els.timerDisplay.classList.remove("done");
+        if (isRunning) {
+          els.startPauseBtn.textContent = t.pause;
+        } else if (remainingSeconds < selectedMinutes * 60) {
+          els.startPauseBtn.textContent = t.resume;
+        } else {
+          els.startPauseBtn.textContent = t.start;
+        }
+      }
+    }
+
+    function stopTimer() {
+      isRunning = false;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      if (isRunning) {
+        stopTimer();
+        return;
+      }
+      if (remainingSeconds <= 0) {
+        remainingSeconds = selectedMinutes * 60;
+      }
+      isRunning = true;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        remainingSeconds -= 1;
+        if (remainingSeconds <= 0) {
+          remainingSeconds = 0;
+          stopTimer();
+          playChime();
+          els.timerDisplay.textContent = I18N[currentLang].timeUp;
+          els.timerDisplay.style.fontSize = "1.45rem";
+        } else {
+          els.timerDisplay.style.fontSize = "3.2rem";
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    function renderDurations() {
+      const durs = I18N[currentLang].durations;
+      els.durationPills.innerHTML = "";
+      durs.forEach(d => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dur-btn" + (d.min === selectedMinutes ? " active" : "");
+        btn.textContent = d.label;
+        btn.addEventListener("click", () => {
+          stopTimer();
+          selectedMinutes = d.min;
+          remainingSeconds = d.min * 60;
+          els.timerDisplay.style.fontSize = "3.2rem";
+          renderDurations();
+          updateTimerUI();
+        });
+        els.durationPills.appendChild(btn);
+      });
+    }
+
+    function renderReorientChips() {
+      const items = I18N[currentLang].reorientItems;
+      els.reorientChips.innerHTML = "";
+      items.forEach(txt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "reorient-chip";
+        btn.textContent = txt;
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".reorient-chip").forEach(c => c.classList.remove("picked"));
+          btn.classList.add("picked");
+        });
+        els.reorientChips.appendChild(btn);
+      });
+    }
+
+    function updateTriageSelection() {
+      els.optSolvable.classList.toggle("selected-solvable", isSolvable);
+      els.optUnsolvable.classList.toggle("selected-unsolvable", !isSolvable);
+      els.nextStepWrap.style.display = isSolvable ? "block" : "none";
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: currentLang,
+          worries
+        }));
+      } catch (e) {}
+    }
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        currentLang = parsed.lang || "de";
+        worries = Array.isArray(parsed.worries) ? parsed.worries : [];
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderWorries() {
+      const t = I18N[currentLang];
+      els.worryList.innerHTML = "";
+      if (worries.length === 0) {
+        els.worryList.innerHTML = `<p style="font-size:0.86rem; color:var(--text-muted); margin:6px 0 0;">${t.emptyList}</p>`;
+        return;
+      }
+      worries.forEach((w, idx) => {
+        const div = document.createElement("div");
+        div.className = "worry-item" + (w.done ? " done-item" : "");
+        const badgeCls = w.solvable ? "badge-solvable" : "badge-parked";
+        const badgeTxt = w.solvable ? t.badgeSolvable : t.badgeParked;
+        div.innerHTML = `
+          <div class="worry-item-head">
+            <div>
+              <span class="badge-type ${badgeCls}">${badgeTxt}</span>
+              <div style="font-weight:600;">${escapeHtml(w.text)}</div>
+              ${w.solvable && w.step ? `<div style="font-size:0.84rem; color:#0f766e; margin-top:3px;">→ ${escapeHtml(w.step)}</div>` : ""}
+            </div>
+            <div style="display:flex; gap:4px; flex-shrink:0;">
+              <button type="button" class="icon-btn" title="Abhaken">✓</button>
+              <button type="button" class="icon-btn" title="Löschen">✕</button>
+            </div>
+          </div>
+        `;
+        const btns = div.querySelectorAll(".icon-btn");
+        btns[0].addEventListener("click", () => {
+          worries[idx].done = !worries[idx].done;
+          saveStorage();
+          renderWorries();
+        });
+        btns[1].addEventListener("click", () => {
+          worries.splice(idx, 1);
+          saveStorage();
+          renderWorries();
+        });
+        els.worryList.appendChild(div);
+      });
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+
+      document.querySelectorAll(".lang-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.lang === lang);
+      });
+
+      els.backLink.textContent = t.back;
+      els.pageTitle.textContent = t.title;
+      els.pageSubtitle.textContent = t.subtitle;
+      els.timerCardTitle.textContent = t.timerCardTitle;
+      els.timerCardDesc.textContent = t.timerCardDesc;
+      els.resetTimerBtn.textContent = t.reset;
+      els.closureTitle.textContent = t.closureTitle;
+      els.closureDesc.textContent = t.closureDesc;
+      els.triageTitle.textContent = t.triageTitle;
+      els.triageDesc.textContent = t.triageDesc;
+      els.worryLabel.textContent = t.worryLabel;
+      els.worryInput.placeholder = t.worryPh;
+      els.solvableQuestion.textContent = t.solvableQuestion;
+      els.optSolvableTitle.textContent = t.optSolvableTitle;
+      els.optSolvableSub.textContent = t.optSolvableSub;
+      els.optUnsolvableTitle.textContent = t.optUnsolvableTitle;
+      els.optUnsolvableSub.textContent = t.optUnsolvableSub;
+      els.stepLabel.textContent = t.stepLabel;
+      els.stepInput.placeholder = t.stepPh;
+      els.addWorryBtn.textContent = t.addWorryBtn;
+      els.clearDoneBtn.textContent = t.clearDoneBtn;
+
+      renderDurations();
+      renderReorientChips();
+      updateTimerUI();
+      renderWorries();
+      saveStorage();
+    }
+
+    // Events
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    els.startPauseBtn.addEventListener("click", toggleTimer);
+
+    els.resetTimerBtn.addEventListener("click", () => {
+      stopTimer();
+      remainingSeconds = selectedMinutes * 60;
+      els.timerDisplay.style.fontSize = "3.2rem";
+      updateTimerUI();
+    });
+
+    els.optSolvable.addEventListener("click", () => {
+      isSolvable = true;
+      updateTriageSelection();
+    });
+
+    els.optUnsolvable.addEventListener("click", () => {
+      isSolvable = false;
+      updateTriageSelection();
+    });
+
+    els.addWorryBtn.addEventListener("click", () => {
+      const text = els.worryInput.value.trim();
+      if (!text) return;
+      worries.unshift({
+        text,
+        solvable: isSolvable,
+        step: isSolvable ? els.stepInput.value.trim() : "",
+        done: false
+      });
+      els.worryInput.value = "";
+      els.stepInput.value = "";
+      saveStorage();
+      renderWorries();
+    });
+
+    els.clearDoneBtn.addEventListener("click", () => {
+      worries = worries.filter(w => !w.done);
+      saveStorage();
+      renderWorries();
+    });
+
+    // Init
+    loadStorage();
+    updateTriageSelection();
+    applyLanguage(currentLang);
+  </script>
+</body>
+</html>

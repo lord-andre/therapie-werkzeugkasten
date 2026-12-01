@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selbstmitgefühl-Pause (3-Minuten-Übung)</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warm: #9a3412;
+      --warm-soft: #fff7ed;
+      --border: #cbd5e1;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 16px 60px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .btn-back:hover { background: var(--surface-soft); }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      color: #0f172a;
+    }
+
+    header.hero p {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 78ch;
+    }
+
+    /* 3-Step Interactive Cards */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 880px) {
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .step-card.active-step {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
+    }
+
+    .step-num {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #99f6e4;
+      margin-bottom: 8px;
+    }
+
+    .step-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      color: #0f172a;
+    }
+
+    .step-card p.desc {
+      margin: 0 0 12px;
+      font-size: 0.89rem;
+      color: var(--text-muted);
+    }
+
+    .phrase-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .phrase-btn {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .phrase-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .phrase-btn.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fff;
+      resize: vertical;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    /* Guided Audio/Visual Pause Bar + Friend Perspective */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .summary-card-box {
+      background: var(--warm-soft);
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 12px 0;
+      font-size: 0.95rem;
+      color: #7c2d12;
+    }
+
+    .summary-card-box p {
+      margin: 0 0 6px;
+    }
+
+    .summary-card-box p:last-child { margin-bottom: 0; }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .timer-readout {
+      font-size: 1.55rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #0f172a;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover { opacity: 0.92; }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+
+    .print-header { display: none; }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 8.6pt !important;
+        line-height: 1.32 !important;
+      }
+      .container {
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+      .topbar, header.hero, .timer-row, .action-bar, .status-msg, #mantraSub, #friendSub {
+        display: none !important;
+      }
+      .print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 1.5px solid #0f172a;
+        padding-bottom: 4px;
+        margin-bottom: 8px;
+      }
+      .steps-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 8px !important;
+        margin-bottom: 10px !important;
+      }
+      .step-card {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 8px !important;
+        padding: 8px 9px !important;
+        break-inside: avoid;
+      }
+      .step-num {
+        font-size: 7pt !important;
+        padding: 2px 6px !important;
+        margin-bottom: 4px !important;
+      }
+      .step-card h2 {
+        font-size: 9.2pt !important;
+        margin-bottom: 4px !important;
+      }
+      .step-card p.desc {
+        font-size: 7.5pt !important;
+        margin-bottom: 6px !important;
+        line-height: 1.25 !important;
+      }
+      .phrase-pills {
+        gap: 4px !important;
+        margin-bottom: 6px !important;
+      }
+      .phrase-btn {
+        padding: 4px 6px !important;
+        font-size: 7.5pt !important;
+        line-height: 1.22 !important;
+        border-radius: 5px !important;
+      }
+      .bottom-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 8px !important;
+        padding: 9px 11px !important;
+        break-inside: avoid;
+      }
+      .card h2 {
+        font-size: 9.8pt !important;
+        margin-bottom: 6px !important;
+      }
+      .summary-card-box {
+        padding: 8px 10px !important;
+        margin: 0 !important;
+        font-size: 8.4pt !important;
+      }
+      .summary-card-box p {
+        margin-bottom: 4px !important;
+      }
+      .field-group {
+        margin-bottom: 7px !important;
+      }
+      .field-group label {
+        font-size: 8pt !important;
+        margin-bottom: 2px !important;
+      }
+      textarea, input[type="text"] {
+        padding: 4px 6px !important;
+        font-size: 8pt !important;
+        border-radius: 5px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="btn-back" id="backLink">← Zurück zur Übersicht</a>
+      <div class="lang-switch" role="group" aria-label="Sprache wählen">
+        <button type="button" class="lang-btn active" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="print-header">
+      <strong id="printDocTitle" style="font-size:11.5pt;">Selbstmitgefühl-Pause (3-Schritte-Übung)</strong>
+      <span id="printDate" style="font-size:8.5pt; color:#475569;"></span>
+    </div>
+
+    <header class="hero">
+      <h1 id="pageTitle">Selbstmitgefühl-Pause</h1>
+      <p id="pageSubtitle">Ein kurzer Boxenstopp bei Selbstkritik, Fehlern oder Überforderung: benennen, was wehtut, dich mit dem Menschsein verbinden und dir selbst freundlich begegnen – statt auf dich einzuschlagen.</p>
+    </header>
+
+    <!-- 3 Pillars -->
+    <div class="steps-grid">
+      <!-- Step 1 -->
+      <section class="step-card" id="cardStep1">
+        <div>
+          <span class="step-num" id="s1Badge">Schritt 1 · Achtsamkeit</span>
+          <h2 id="s1Title">Nüchtern anerkennen, was ist</h2>
+          <p class="desc" id="s1Desc">Ohne Drama und ohne Schönreden benennen: „Gerade ist es schwer.“</p>
+          <div class="phrase-pills" id="s1Pills"></div>
+        </div>
+        <div>
+          <input type="text" id="s1Custom" />
+        </div>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="step-card" id="cardStep2">
+        <div>
+          <span class="step-num" id="s2Badge">Schritt 2 · Verbundenheit</span>
+          <h2 id="s2Title">Du bist damit nicht allein</h2>
+          <p class="desc" id="s2Desc">Schwierige Momente und Fehler gehören zum Menschsein – sie sind kein Beweis, dass mit dir etwas nicht stimmt.</p>
+          <div class="phrase-pills" id="s2Pills"></div>
+        </div>
+        <div>
+          <input type="text" id="s2Custom" />
+        </div>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="step-card" id="cardStep3">
+        <div>
+          <span class="step-num" id="s3Badge">Schritt 3 · Freundlichkeit</span>
+          <h2 id="s3Title">Wohlwollende Haltung zu dir</h2>
+          <p class="desc" id="s3Desc">Optional eine Hand auf Brust, Schulter oder Bauch legen und dir einen hilfreichen Satz zusprechen.</p>
+          <div class="phrase-pills" id="s3Pills"></div>
+        </div>
+        <div>
+          <input type="text" id="s3Custom" />
+        </div>
+      </section>
+    </div>
+
+    <div class="bottom-grid">
+      <!-- Left: Personal Mantra Card & 3-Min Timer -->
+      <section class="card">
+        <h2 id="mantraTitle">Deine persönliche 3-Satz-Pause</h2>
+        <p style="margin:0; font-size:0.89rem; color:var(--text-muted);" id="mantraSub">Klicke oben jeweils einen Satz an (oder schreibe einen eigenen) und nimm dir 3 ruhige Atemzüge oder den 3-Minuten-Timer dafür.</p>
+
+        <div class="summary-card-box" id="summaryBox"></div>
+
+        <div class="timer-row">
+          <div>
+            <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600;" id="timerHint">3-Minuten-Pause (1 Min je Schritt)</div>
+            <div class="timer-readout" id="timerReadout">03:00</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-accent" id="timerToggleBtn">Pause starten</button>
+            <button type="button" class="btn" id="timerResetBtn">Reset</button>
+          </div>
+        </div>
+
+        <div class="action-bar" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+          <button type="button" class="btn" id="copyBtn">3 Sätze kopieren</button>
+          <button type="button" class="btn" id="printBtn">Als A4 drucken / PDF</button>
+        </div>
+        <div class="status-msg" id="statusMsg" aria-live="polite"></div>
+      </section>
+
+      <!-- Right: Perspective Shift (Inner Critic vs. Good Friend) -->
+      <section class="card">
+        <h2 id="friendTitle">Perspektivwechsel: Der gute Freund</h2>
+        <p style="margin:0 0 12px; font-size:0.89rem; color:var(--text-muted);" id="friendSub">Wenn der innere Kritiker laut wird, hilft der Blick von außen:</p>
+
+        <div class="field-group">
+          <label for="criticInput" id="criticLabel">1. Was wirft mir mein innerer Kritiker gerade vor?</label>
+          <textarea id="criticInput" rows="2"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="friendInput" id="friendLabel">2. Was würde ich einem guten Freund sagen, der in exakt derselben Lage steckt?</label>
+          <textarea id="friendInput" rows="3"></textarea>
+        </div>
+
+        <div class="field-group" style="margin-bottom:0;">
+          <label for="needInput" id="needLabel">3. Was brauche ich jetzt konkret, um mir selbst den Rücken zu stärken?</label>
+          <input type="text" id="needInput" />
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      de: {
+        back: "← Zurück zur Übersicht",
+        printDocTitle: "Selbstmitgefühl-Pause (3-Schritte-Übung)",
+        title: "Selbstmitgefühl-Pause",
+        subtitle: "Ein kurzer Boxenstopp bei Selbstkritik, Fehlern oder Überforderung: benennen, was wehtut, dich mit dem Menschsein verbinden und dir selbst freundlich begegnen – statt auf dich einzuschlagen.",
+        s1Badge: "Schritt 1 · Achtsamkeit",
+        s1Title: "Nüchtern anerkennen, was ist",
+        s1Desc: "Ohne Drama und ohne Schönreden benennen: „Gerade ist es schwer.“",
+        s1CustomPh: "Oder eigener Satz für Schritt 1…",
+        s1Options: [
+          "Das ist gerade ein wirklich schwieriger Moment.",
+          "Es tut weh und überfordert mich im Moment.",
+          "Hier ist gerade viel Druck und Anspannung spürbar."
+        ],
+        s2Badge: "Schritt 2 · Verbundenheit",
+        s2Title: "Du bist damit nicht allein",
+        s2Desc: "Schwierige Momente und Fehler gehören zum Menschsein – sie sind kein Beweis, dass mit dir etwas nicht stimmt.",
+        s2CustomPh: "Oder eigener Satz für Schritt 2…",
+        s2Options: [
+          "Schwierige Gefühle und Fehler gehören zum Menschsein dazu.",
+          "Auch andere Menschen kämpfen genau mit solchen Situationen.",
+          "Ich muss nicht perfekt funktionieren, um okay zu sein."
+        ],
+        s3Badge: "Schritt 3 · Freundlichkeit",
+        s3Title: "Wohlwollende Haltung zu dir",
+        s3Desc: "Optional eine Hand auf Brust, Schulter oder Bauch legen und dir einen hilfreichen Satz zusprechen.",
+        s3CustomPh: "Oder eigener Satz für Schritt 3…",
+        s3Options: [
+          "Möge ich jetzt freundlich und geduldig mit mir sein.",
+          "Ich darf mir jetzt das geben, was ich gerade brauche.",
+          "Ich nehme den Druck raus und mache einen kleinen Schritt nach dem anderen."
+        ],
+        mantraTitle: "Deine persönliche 3-Satz-Pause",
+        mantraSub: "Klicke oben jeweils einen Satz an (oder schreibe einen eigenen) und nimm dir 3 ruhige Atemzüge oder den 3-Minuten-Timer dafür.",
+        timerHint: "3-Minuten-Pause (1 Min je Schritt)",
+        timerStart: "Pause starten",
+        timerPause: "Anhalten",
+        timerResume: "Weiter",
+        timerReset: "Reset",
+        timerDone: "Geschafft – tief durchatmen.",
+        copyBtn: "3 Sätze kopieren",
+        printBtn: "Als A4 drucken / PDF",
+        copiedMsg: "In die Zwischenablage kopiert.",
+        friendTitle: "Perspektivwechsel: Der gute Freund",
+        friendSub: "Wenn der innere Kritiker laut wird, hilft der Blick von außen:",
+        criticLabel: "1. Was wirft mir mein innerer Kritiker gerade vor?",
+        criticPh: "z. B. „Du kriegst mal wieder nichts auf die Reihe und enttäuschst alle.“",
+        friendLabel: "2. Was würde ich einem guten Freund sagen, der in exakt derselben Lage steckt?",
+        friendPh: "z. B. „Du trägst gerade verdammt viel auf einmal. Es ist normal, dass deine Energie begrenzt ist.“",
+        needLabel: "3. Was brauche ich jetzt konkret, um mir selbst den Rücken zu stärken?",
+        needPh: "z. B. 10 Minuten Pause machen, etwas trinken, Aufgaben für heute halbieren"
+      },
+      en: {
+        back: "← Back to Overview",
+        printDocTitle: "Self-Compassion Break (3-Step Practice)",
+        title: "Self-Compassion Break",
+        subtitle: "A brief pit stop during self-criticism, mistakes, or overwhelm: acknowledge what hurts, connect with common humanity, and respond with kindness instead of self-attack.",
+        s1Badge: "Step 1 · Mindfulness",
+        s1Title: "Acknowledge what is here",
+        s1Desc: "Name it clearly without exaggeration or suppression: 'This is hard right now.'",
+        s1CustomPh: "Or write your own phrase for Step 1…",
+        s1Options: [
+          "This is a genuinely difficult moment right now.",
+          "This hurts and feels overwhelming at the moment.",
+          "There is a lot of pressure and tension here right now."
+        ],
+        s2Badge: "Step 2 · Common Humanity",
+        s2Title: "You are not alone in this",
+        s2Desc: "Struggle and mistakes are part of being human—not proof that something is wrong with you.",
+        s2CustomPh: "Or write your own phrase for Step 2…",
+        s2Options: [
+          "Painful moments and mistakes are part of being human.",
+          "Other people struggle with situations just like this too.",
+          "I don't have to perform flawlessly to be worthy of kindness."
+        ],
+        s3Badge: "Step 3 · Self-Kindness",
+        s3Title: "Offer yourself warmth & support",
+        s3Desc: "Optionally place a hand over your chest, shoulder, or stomach and offer a supportive phrase.",
+        s3CustomPh: "Or write your own phrase for Step 3…",
+        s3Options: [
+          "May I be kind and patient with myself right now.",
+          "May I give myself the support I need in this moment.",
+          "I can ease off the pressure and take one small step at a time."
+        ],
+        mantraTitle: "Your Personal 3-Phrase Break",
+        mantraSub: "Pick one phrase per step above (or write your own), then take 3 slow breaths or run the 3-minute guided timer.",
+        timerHint: "3-Minute Break (1 min per step)",
+        timerStart: "Start break",
+        timerPause: "Pause",
+        timerResume: "Resume",
+        timerReset: "Reset",
+        timerDone: "Complete – take a slow breath.",
+        copyBtn: "Copy 3 phrases",
+        printBtn: "Print A4 / Save PDF",
+        copiedMsg: "Copied to clipboard.",
+        friendTitle: "Perspective Shift: A Good Friend",
+        friendSub: "When the inner critic gets loud, step outside your own head:",
+        criticLabel: "1. What is my inner critic accusing me of right now?",
+        criticPh: "e.g., 'You're failing again and letting everyone down.'",
+        friendLabel: "2. What would I say to a close friend in this exact situation?",
+        friendPh: "e.g., 'You're carrying a lot at once right now. It makes sense that your battery is low.'",
+        needLabel: "3. What do I concretely need right now to support myself?",
+        needPh: "e.g., Take a 10-minute breather, drink water, cut today's task list in half"
+      }
+    };
+
+    const STORAGE_KEY = "self_compassion_break_v1";
+    let state = {
+      lang: "de",
+      s1Idx: 0,
+      s2Idx: 0,
+      s3Idx: 0,
+      s1Custom: "",
+      s2Custom: "",
+      s3Custom: "",
+      critic: "",
+      friend: "",
+      need: ""
+    };
+
+    let remainingSec = 180;
+    let timerId = null;
+    let running = false;
+
+    const els = {
+      backLink: document.getElementById("backLink"),
+      printDocTitle: document.getElementById("printDocTitle"),
+      printDate: document.getElementById("printDate"),
+      pageTitle: document.getElementById("pageTitle"),
+      pageSubtitle: document.getElementById("pageSubtitle"),
+      cardStep1: document.getElementById("cardStep1"),
+      cardStep2: document.getElementById("cardStep2"),
+      cardStep3: document.getElementById("cardStep3"),
+      s1Badge: document.getElementById("s1Badge"),
+      s1Title: document.getElementById("s1Title"),
+      s1Desc: document.getElementById("s1Desc"),
+      s1Pills: document.getElementById("s1Pills"),
+      s1Custom: document.getElementById("s1Custom"),
+      s2Badge: document.getElementById("s2Badge"),
+      s2Title: document.getElementById("s2Title"),
+      s2Desc: document.getElementById("s2Desc"),
+      s2Pills: document.getElementById("s2Pills"),
+      s2Custom: document.getElementById("s2Custom"),
+      s3Badge: document.getElementById("s3Badge"),
+      s3Title: document.getElementById("s3Title"),
+      s3Desc: document.getElementById("s3Desc"),
+      s3Pills: document.getElementById("s3Pills"),
+      s3Custom: document.getElementById("s3Custom"),
+      mantraTitle: document.getElementById("mantraTitle"),
+      mantraSub: document.getElementById("mantraSub"),
+      summaryBox: document.getElementById("summaryBox"),
+      timerHint: document.getElementById("timerHint"),
+      timerReadout: document.getElementById("timerReadout"),
+      timerToggleBtn: document.getElementById("timerToggleBtn"),
+      timerResetBtn: document.getElementById("timerResetBtn"),
+      copyBtn: document.getElementById("copyBtn"),
+      printBtn: document.getElementById("printBtn"),
+      statusMsg: document.getElementById("statusMsg"),
+      friendTitle: document.getElementById("friendTitle"),
+      friendSub: document.getElementById("friendSub"),
+      criticLabel: document.getElementById("criticLabel"),
+      criticInput: document.getElementById("criticInput"),
+      friendLabel: document.getElementById("friendLabel"),
+      friendInput: document.getElementById("friendInput"),
+      needLabel: document.getElementById("needLabel"),
+      needInput: document.getElementById("needInput")
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state = { ...state, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+    }
+
+    function getActivePhrases() {
+      const t = I18N[state.lang];
+      const p1 = state.s1Custom.trim() || t.s1Options[state.s1Idx] || t.s1Options[0];
+      const p2 = state.s2Custom.trim() || t.s2Options[state.s2Idx] || t.s2Options[0];
+      const p3 = state.s3Custom.trim() || t.s3Options[state.s3Idx] || t.s3Options[0];
+      return [p1, p2, p3];
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderSummary() {
+      const [p1, p2, p3] = getActivePhrases();
+      els.summaryBox.innerHTML = `
+        <p><strong>1.</strong> „${escapeHtml(p1)}“</p>
+        <p><strong>2.</strong> „${escapeHtml(p2)}“</p>
+        <p><strong>3.</strong> „${escapeHtml(p3)}“</p>
+      `;
+    }
+
+    function renderStepPills(container, options, selectedIdx, onSelect) {
+      container.innerHTML = "";
+      options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "phrase-btn" + (idx === selectedIdx ? " selected" : "");
+        btn.textContent = opt;
+        btn.addEventListener("click", () => onSelect(idx));
+        container.appendChild(btn);
+      });
+    }
+
+    function renderAllPills() {
+      const t = I18N[state.lang];
+      renderStepPills(els.s1Pills, t.s1Options, state.s1Custom.trim() ? -1 : state.s1Idx, idx => {
+        state.s1Idx = idx;
+        state.s1Custom = "";
+        els.s1Custom.value = "";
+        renderAllPills();
+        renderSummary();
+        saveState();
+      });
+      renderStepPills(els.s2Pills, t.s2Options, state.s2Custom.trim() ? -1 : state.s2Idx, idx => {
+        state.s2Idx = idx;
+        state.s2Custom = "";
+        els.s2Custom.value = "";
+        renderAllPills();
+        renderSummary();
+        saveState();
+      });
+      renderStepPills(els.s3Pills, t.s3Options, state.s3Custom.trim() ? -1 : state.s3Idx, idx => {
+        state.s3Idx = idx;
+        state.s3Custom = "";
+        els.s3Custom.value = "";
+        renderAllPills();
+        renderSummary();
+        saveState();
+      });
+    }
+
+    function playSoftTone() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(432, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.3);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.3);
+      } catch (e) {}
+    }
+
+    function highlightStepCard() {
+      [els.cardStep1, els.cardStep2, els.cardStep3].forEach(c => c.classList.remove("active-step"));
+      if (!running || remainingSec <= 0) return;
+      if (remainingSec > 120) els.cardStep1.classList.add("active-step");
+      else if (remainingSec > 60) els.cardStep2.classList.add("active-step");
+      else els.cardStep3.classList.add("active-step");
+    }
+
+    function updateTimerDisplay() {
+      const t = I18N[state.lang];
+      const m = Math.floor(remainingSec / 60);
+      const s = remainingSec % 60;
+      if (remainingSec <= 0) {
+        els.timerReadout.textContent = t.timerDone;
+        els.timerReadout.style.fontSize = "1.05rem";
+        els.timerToggleBtn.textContent = t.timerStart;
+      } else {
+        els.timerReadout.style.fontSize = "1.55rem";
+        els.timerReadout.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        if (running) els.timerToggleBtn.textContent = t.timerPause;
+        else if (remainingSec < 180) els.timerToggleBtn.textContent = t.timerResume;
+        else els.timerToggleBtn.textContent = t.timerStart;
+      }
+      highlightStepCard();
+    }
+
+    function stopTimer() {
+      running = false;
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      updateTimerDisplay();
+    }
+
+    function toggleTimer() {
+      if (running) {
+        stopTimer();
+        return;
+      }
+      if (remainingSec <= 0) remainingSec = 180;
+      running = true;
+      updateTimerDisplay();
+      timerId = setInterval(() => {
+        remainingSec -= 1;
+        if (remainingSec === 120 || remainingSec === 60) {
+          playSoftTone();
+        }
+        if (remainingSec <= 0) {
+          remainingSec = 0;
+          playSoftTone();
+          stopTimer();
+        } else {
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+
+      document.querySelectorAll(".lang-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.lang === lang);
+      });
+
+      els.backLink.textContent = t.back;
+      els.printDocTitle.textContent = t.printDocTitle;
+      els.printDate.textContent = new Date().toLocaleDateString(lang === "de" ? "de-DE" : "en-US");
+      els.pageTitle.textContent = t.title;
+      els.pageSubtitle.textContent = t.subtitle;
+      els.s1Badge.textContent = t.s1Badge;
+      els.s1Title.textContent = t.s1Title;
+      els.s1Desc.textContent = t.s1Desc;
+      els.s1Custom.placeholder = t.s1CustomPh;
+      els.s2Badge.textContent = t.s2Badge;
+      els.s2Title.textContent = t.s2Title;
+      els.s2Desc.textContent = t.s2Desc;
+      els.s2Custom.placeholder = t.s2CustomPh;
+      els.s3Badge.textContent = t.s3Badge;
+      els.s3Title.textContent = t.s3Title;
+      els.s3Desc.textContent = t.s3Desc;
+      els.s3Custom.placeholder = t.s3CustomPh;
+      els.mantraTitle.textContent = t.mantraTitle;
+      els.mantraSub.textContent = t.mantraSub;
+      els.timerHint.textContent = t.timerHint;
+      els.timerResetBtn.textContent = t.timerReset;
+      els.copyBtn.textContent = t.copyBtn;
+      els.printBtn.textContent = t.printBtn;
+      els.friendTitle.textContent = t.friendTitle;
+      els.friendSub.textContent = t.friendSub;
+      els.criticLabel.textContent = t.criticLabel;
+      els.criticInput.placeholder = t.criticPh;
+      els.friendLabel.textContent = t.friendLabel;
+      els.friendInput.placeholder = t.friendPh;
+      els.needLabel.textContent = t.needLabel;
+      els.needInput.placeholder = t.needPh;
+
+      els.s1Custom.value = state.s1Custom || "";
+      els.s2Custom.value = state.s2Custom || "";
+      els.s3Custom.value = state.s3Custom || "";
+      els.criticInput.value = state.critic || "";
+      els.friendInput.value = state.friend || "";
+      els.needInput.value = state.need || "";
+
+      renderAllPills();
+      renderSummary();
+      updateTimerDisplay();
+      saveState();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    els.s1Custom.addEventListener("input", () => {
+      state.s1Custom = els.s1Custom.value;
+      renderAllPills();
+      renderSummary();
+      saveState();
+    });
+
+    els.s2Custom.addEventListener("input", () => {
+      state.s2Custom = els.s2Custom.value;
+      renderAllPills();
+      renderSummary();
+      saveState();
+    });
+
+    els.s3Custom.addEventListener("input", () => {
+      state.s3Custom = els.s3Custom.value;
+      renderAllPills();
+      renderSummary();
+      saveState();
+    });
+
+    els.criticInput.addEventListener("input", () => { state.critic = els.criticInput.value; saveState(); });
+    els.friendInput.addEventListener("input", () => { state.friend = els.friendInput.value; saveState(); });
+    els.needInput.addEventListener("input", () => { state.need = els.needInput.value; saveState(); });
+
+    els.timerToggleBtn.addEventListener("click", toggleTimer);
+    els.timerResetBtn.addEventListener("click", () => {
+      stopTimer();
+      remainingSec = 180;
+      updateTimerDisplay();
+    });
+
+    els.copyBtn.addEventListener("click", async () => {
+      const [p1, p2, p3] = getActivePhrases();
+      const text = `1. ${p1}
+2. ${p2}
+3. ${p3}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        els.statusMsg.textContent = I18N[state.lang].copiedMsg;
+        setTimeout(() => { els.statusMsg.textContent = ""; }, 2200);
+      } catch (e) {}
+    });
+
+    els.printBtn.addEventListener("click", () => window.print());
+
+    loadState();
+    applyLanguage(state.lang || "de");
+  </script>
+</body>
+</html>

@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schlafhygiene- &amp; Abendroutinen-Check</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --border: #cbd5e1;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 16px 60px;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .btn-back:hover { background: var(--surface-soft); }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      color: #0f172a;
+    }
+
+    header.hero p {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 78ch;
+    }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-two { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.16rem;
+      color: #0f172a;
+    }
+
+    .card-sub {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Checklist */
+    .cat-block {
+      margin-bottom: 14px;
+    }
+
+    .cat-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .check-row:hover {
+      border-color: var(--primary);
+    }
+
+    .check-row.checked {
+      background: var(--accent-soft);
+      border-color: #99f6e4;
+    }
+
+    .check-row input[type="checkbox"] {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .check-text strong {
+      display: block;
+      font-size: 0.93rem;
+      color: var(--text);
+    }
+
+    .check-text span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Score & Lever */
+    .score-box {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #dbeafe;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .score-note {
+      font-size: 0.86rem;
+      color: #1e3a8a;
+      margin: 0;
+    }
+
+    .lever-box {
+      background: var(--warn-soft);
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .lever-box label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #92400e;
+      margin-bottom: 6px;
+    }
+
+    select, input[type="time"], input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Wind-down Routine Builder */
+    .time-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .time-field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tl-step {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .tl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .tl-time-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 20-Min Rule Box */
+    .rule20-box {
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      color: #115e59;
+    }
+
+    .rule20-box strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.96rem;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.89rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .print-header { display: none; }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 8.2pt !important;
+        line-height: 1.28 !important;
+      }
+      .container {
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+      .topbar, header.hero, .action-bar, .card-sub {
+        display: none !important;
+      }
+      .print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 1.5px solid #0f172a;
+        padding-bottom: 4px;
+        margin-bottom: 8px;
+      }
+      .grid-two {
+        display: grid !important;
+        grid-template-columns: 1.12fr 0.88fr !important;
+        gap: 10px !important;
+        margin-bottom: 0 !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 8px !important;
+        padding: 8px 10px !important;
+        margin-bottom: 8px !important;
+        break-inside: avoid;
+      }
+      .card h2 {
+        font-size: 9.8pt !important;
+        margin: 0 0 6px !important;
+      }
+      .cat-block {
+        margin-bottom: 7px !important;
+      }
+      .cat-block:last-child {
+        margin-bottom: 0 !important;
+      }
+      .cat-title {
+        font-size: 7.4pt !important;
+        margin-bottom: 3px !important;
+      }
+      .check-row {
+        padding: 4px 7px !important;
+        margin-bottom: 3px !important;
+        gap: 7px !important;
+        border-radius: 5px !important;
+      }
+      .check-row input[type="checkbox"] {
+        width: 12px !important;
+        height: 12px !important;
+        margin-top: 2px !important;
+      }
+      .check-text strong {
+        font-size: 8.1pt !important;
+        line-height: 1.2 !important;
+      }
+      .check-text span {
+        font-size: 7.2pt !important;
+        line-height: 1.18 !important;
+      }
+      .score-box {
+        padding: 7px 9px !important;
+        margin-bottom: 8px !important;
+      }
+      .score-top {
+        font-size: 8.4pt !important;
+        margin-bottom: 4px !important;
+      }
+      .progress-track {
+        height: 6px !important;
+        margin-bottom: 4px !important;
+      }
+      .score-note {
+        font-size: 7.4pt !important;
+      }
+      .lever-box {
+        padding: 7px 9px !important;
+        margin-bottom: 0 !important;
+      }
+      .lever-box label {
+        font-size: 8pt !important;
+        margin-bottom: 4px !important;
+      }
+      select, input[type="time"], input[type="text"] {
+        padding: 4px 6px !important;
+        font-size: 8pt !important;
+        border-radius: 5px !important;
+      }
+      #customLeverInput {
+        margin-top: 5px !important;
+      }
+      .time-row {
+        gap: 8px !important;
+        margin-bottom: 7px !important;
+      }
+      .time-field label {
+        font-size: 7.5pt !important;
+        margin-bottom: 2px !important;
+      }
+      .timeline {
+        gap: 6px !important;
+        margin-bottom: 7px !important;
+      }
+      .tl-step {
+        padding: 6px 8px !important;
+        border-radius: 6px !important;
+      }
+      .tl-head {
+        font-size: 7.8pt !important;
+        margin-bottom: 3px !important;
+      }
+      .tl-time-badge {
+        padding: 1px 6px !important;
+        font-size: 7.6pt !important;
+      }
+      .rule20-box {
+        padding: 7px 9px !important;
+        font-size: 7.4pt !important;
+        line-height: 1.25 !important;
+      }
+      .rule20-box strong {
+        font-size: 7.9pt !important;
+        margin-bottom: 2px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="btn-back" id="backLink">← Zurück zur Übersicht</a>
+      <div class="lang-switch" role="group" aria-label="Sprache wählen">
+        <button type="button" class="lang-btn active" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="print-header">
+      <strong id="printDocTitle" style="font-size:11.5pt;">Schlafhygiene- &amp; Abendroutinen-Check (Wochenplan)</strong>
+      <span id="printDate" style="font-size:8.5pt; color:#475569;"></span>
+    </div>
+
+    <header class="hero">
+      <h1 id="pageTitle">Schlafhygiene- &amp; Abendroutinen-Check</h1>
+      <p id="pageSubtitle">Prüfe deine aktuellen Schlafgewohnheiten ohne Perfektionsdruck, wähle genau einen wirksamen Hebel für diese Woche und baue dir eine verlässliche Runterfahr-Routine.</p>
+    </header>
+
+    <div class="grid-two">
+      <!-- Left: Checklist -->
+      <section class="card" style="margin-bottom:0;">
+        <h2 id="checkTitle">1. Bestandsaufnahme: Was klappt schon gut?</h2>
+        <p class="card-sub" id="checkSub">Hake an, was in den letzten 7 Tagen meistens umgesetzt wurde. Nicht erledigte Punkte sind keine „Fehler“, sondern mögliche Stellschrauben.</p>
+
+        <div id="checklistContainer"></div>
+
+        <div class="action-bar">
+          <button type="button" class="btn" id="resetChecksBtn">Häkchen zurücksetzen</button>
+          <button type="button" class="btn btn-primary" id="printBtn">Plan als A4 drucken / PDF</button>
+        </div>
+      </section>
+
+      <!-- Right: Score, Weekly Lever & Wind-Down Builder -->
+      <div>
+        <section class="card">
+          <h2 id="evalTitle">2. Auswertung &amp; Wochen-Hebel</h2>
+
+          <div class="score-box">
+            <div class="score-top">
+              <span id="scoreLabel">Aktuelle Basis:</span>
+              <span id="scoreCount">0 / 10</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p class="score-note" id="scoreNote"></p>
+          </div>
+
+          <div class="lever-box">
+            <label for="leverSelect" id="leverLabel">Mein 1 Fokus-Hebel für diese Woche (klein &amp; machbar):</label>
+            <select id="leverSelect"></select>
+            <input type="text" id="customLeverInput" style="margin-top:8px;" />
+          </div>
+        </section>
+
+        <section class="card" style="margin-bottom:0;">
+          <h2 id="routineTitle">3. Persönliche Abend- &amp; Runterfahr-Routine</h2>
+          <p class="card-sub" id="routineSub">Lege Ziel-Schlafenszeit und Aufstehzeit fest – die Zeiten für deine 3 Puffer-Phasen berechnen sich automatisch.</p>
+
+          <div class="time-row">
+            <div class="time-field">
+              <label for="bedTimeInput" id="bedTimeLabel">Ziel-Schlafenszeit:</label>
+              <input type="time" id="bedTimeInput" value="23:00" />
+            </div>
+            <div class="time-field">
+              <label for="wakeTimeInput" id="wakeTimeLabel">Feste Aufstehzeit (Anker):</label>
+              <input type="time" id="wakeTimeInput" value="07:00" />
+            </div>
+          </div>
+
+          <div class="timeline" id="timelineContainer"></div>
+
+          <div class="rule20-box">
+            <strong id="rule20Title">Notfall-Regel bei Wachliegen (Stimuluskontrolle):</strong>
+            <span id="rule20Text">Wenn du nach ca. 20 Minuten (ohne auf die Uhr zu starren!) noch hellwach bist oder grübelst: Kurz aufstehen, gedimmtes Licht, etwas Ruhiges tun (lesen, Tee, Hörbuch) und erst bei spürbarer Müdigkeit zurück ins Bett.</span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      de: {
+        back: "← Zurück zur Übersicht",
+        printDocTitle: "Schlafhygiene- & Abendroutinen-Check (Wochenplan)",
+        title: "Schlafhygiene- & Abendroutinen-Check",
+        subtitle: "Prüfe deine aktuellen Schlafgewohnheiten ohne Perfektionsdruck, wähle genau einen wirksamen Hebel für diese Woche und baue dir eine verlässliche Runterfahr-Routine.",
+        checkTitle: "1. Bestandsaufnahme: Was klappt schon gut?",
+        checkSub: "Hake an, was in den letzten 7 Tagen meistens umgesetzt wurde. Nicht erledigte Punkte sind keine „Fehler“, sondern mögliche Stellschrauben.",
+        resetChecksBtn: "Häkchen zurücksetzen",
+        printBtn: "Plan als A4 drucken / PDF",
+        evalTitle: "2. Auswertung & Wochen-Hebel",
+        scoreLabel: "Aktuelle Basis:",
+        scoreNotes: [
+          "Viele Stellschrauben offen – perfekt, um mit genau EINEM kleinen Anker zu starten.",
+          "Solide erste Bausteine vorhanden. Wähle eine gezielte Ergänzung für diese Woche.",
+          "Starke Schlafhygiene-Basis! Halte deine Anker stabil und vermeide unnötigen Schlafdruck."
+        ],
+        leverLabel: "Mein 1 Fokus-Hebel für diese Woche (klein & machbar):",
+        customLeverPh: "Eigene Konkretisierung (z. B. Ab 22:00 Uhr Handy im Flur laden)",
+        routineTitle: "3. Persönliche Abend- & Runterfahr-Routine",
+        routineSub: "Lege Ziel-Schlafenszeit und Aufstehzeit fest – die Zeiten für deine 3 Puffer-Phasen berechnen sich automatisch.",
+        bedTimeLabel: "Ziel-Schlafenszeit:",
+        wakeTimeLabel: "Feste Aufstehzeit (Anker):",
+        rule20Title: "Notfall-Regel bei Wachliegen (Stimuluskontrolle):",
+        rule20Text: "Wenn du nach ca. 20 Minuten (ohne auf die Uhr zu starren!) noch hellwach bist oder grübelst: Kurz aufstehen, gedimmtes Licht, etwas Ruhiges tun (lesen, Tee, Hörbuch) und erst bei spürbarer Müdigkeit zurück ins Bett.",
+        categories: [
+          {
+            name: "Rhythmus & Tagsüber",
+            items: [
+              { id: "wake", title: "Feste Aufstehzeit (±30 Min)", desc: "Auch am Wochenende ein ähnlicher Anker für die innere Uhr." },
+              { id: "daylight", title: "Tageslicht am Vormittag", desc: "10–20 Minuten draußen oder am hellen Fenster nach dem Aufstehen." },
+              { id: "caffeine", title: "Koffein-Stopp 6–8 Std. vor dem Schlafen", desc: "Kaffee, Energy-Drinks, Schwarz-/Grüntee oder Cola rechtzeitig beenden." },
+              { id: "nap", title: "Kein langer Tagschlaf (max. 20 Min vor 15 Uhr)", desc: "Erhält den natürlichen Schlafdruck für den Abend." }
+            ]
+          },
+          {
+            name: "Abend & Runterfahren",
+            items: [
+              { id: "buffer", title: "30–60 Min Pufferzeit vor dem Bett", desc: "Keine Arbeit, keine Mails und keine aufwühlenden Diskussionen kurz vor Schluss." },
+              { id: "screens", title: "Bildschirme dimmen / Blaulicht reduzieren", desc: "Nachtmodus aktivieren oder Display 30 Min vorher weglegen." },
+              { id: "substances", title: "Kein Alkohol als „Schlafhilfe“ & kein schweres Essen spät", desc: "Alkohol stört den Tief- und REM-Schlaf in der zweiten Nachthälfte." }
+            ]
+          },
+          {
+            name: "Schlafumgebung & Bett",
+            items: [
+              { id: "room", title: "Kühl, dunkel und ruhig (ca. 16–19 °C)", desc: "Kurz stoßlüften und Lichtquellen im Raum minimieren." },
+              { id: "bed_assoc", title: "Bett = Schlafen & Ruhe (kein Dauer-Grübeln/Arbeiten)", desc: "Stärkt die Verknüpfung zwischen Bett und Entspannung." },
+              { id: "clock", title: "Kein nächtliches Auf-die-Uhr-Schauen", desc: "Wecker wegdrehen verhindert Rechnen („Nur noch 3 Stunden…“)." }
+            ]
+          }
+        ],
+        levers: [
+          "Feste Aufstehzeit halten (wichtigster Rhythmus-Anker)",
+          "Koffein-Stopp spätestens ab 14:00 / 15:00 Uhr",
+          "30 Minuten bildschirmfreie Pufferzeit vor dem Schlafen",
+          "Gedanken-Parkplatz / To-Do-Liste 1 Std. vorher aufschreiben",
+          "Uhr nachts umdrehen / Handy außer Reichweite legen",
+          "Schlafzimmer vor dem Zubettgehen 5 Min lüften & abdunkeln"
+        ],
+        steps: [
+          { offsetMin: -90, title: "90 Min vorher · Tagesabschluss & Kopf leeren", ph: "z. B. Offene Punkte für morgen notieren, Küche aufräumen" },
+          { offsetMin: -45, title: "45 Min vorher · Reize & Licht runterfahren", ph: "z. B. Licht dimmen, Handy auf Nicht-Stören, warmen Tee machen" },
+          { offsetMin: -15, title: "15 Min vorher · Ruhiges Einschlafritual", ph: "z. B. 10 Seiten lesen, Atemübung, lüften & ab ins Bett" }
+        ]
+      },
+      en: {
+        back: "← Back to Overview",
+        printDocTitle: "Sleep Hygiene & Evening Routine Check (Weekly Plan)",
+        title: "Sleep Hygiene & Evening Routine Check",
+        subtitle: "Review your current sleep habits without perfectionism, pick just one high-impact lever for this week, and build a reliable wind-down routine.",
+        checkTitle: "1. Baseline Check: What already works well?",
+        checkSub: "Check off what you practiced most days over the past week. Unchecked items aren't failures—just optional levers.",
+        resetChecksBtn: "Reset checkboxes",
+        printBtn: "Print A4 Plan / PDF",
+        evalTitle: "2. Summary & Weekly Lever",
+        scoreLabel: "Current baseline:",
+        scoreNotes: [
+          "Plenty of open levers—ideal for starting with just ONE small daily anchor.",
+          "Solid foundation in place. Pick one targeted addition for this week.",
+          "Strong sleep-hygiene baseline! Keep your anchors steady and avoid forcing sleep."
+        ],
+        leverLabel: "My 1 focus lever for this week (small & realistic):",
+        customLeverPh: "Specific plan (e.g., Charge phone in hallway from 10:00 PM)",
+        routineTitle: "3. Personal Evening Wind-Down Routine",
+        routineSub: "Set your target bedtime and wake-up time—the timestamps for your 3 wind-down stages update automatically.",
+        bedTimeLabel: "Target bedtime:",
+        wakeTimeLabel: "Fixed wake-up time (anchor):",
+        rule20Title: "20-Minute Awake Rule (Stimulus Control):",
+        rule20Text: "If you are wide awake or ruminating after ~20 minutes (without clock-watching!): get up briefly, keep lights dim, do something calm (read, tea, audiobook), and return to bed only when sleepy.",
+        categories: [
+          {
+            name: "Rhythm & Daytime",
+            items: [
+              { id: "wake", title: "Consistent wake-up time (±30 min)", desc: "Anchors your circadian rhythm even on weekends." },
+              { id: "daylight", title: "Morning daylight exposure", desc: "10–20 minutes outdoors or by a bright window after waking." },
+              { id: "caffeine", title: "Caffeine cutoff 6–8 hrs before bed", desc: "Stop coffee, energy drinks, black/green tea, or cola early enough." },
+              { id: "nap", title: "No long daytime naps (max 20 min before 3 PM)", desc: "Preserves natural sleep drive for the evening." }
+            ]
+          },
+          {
+            name: "Evening Wind-Down",
+            items: [
+              { id: "buffer", title: "30–60 min buffer before bed", desc: "No work, emails, or heated discussions right before sleep." },
+              { id: "screens", title: "Dim screens / reduce blue light", desc: "Use night shift or put screens away 30 minutes early." },
+              { id: "substances", title: "No alcohol as a 'sleep aid' or heavy late meals", desc: "Alcohol fragments deep and REM sleep in the second half of the night." }
+            ]
+          },
+          {
+            name: "Bedroom & Bed Association",
+            items: [
+              { id: "room", title: "Cool, dark, and quiet (approx. 16–19 °C / 60–66 °F)", desc: "Air out the room briefly and minimize light sources." },
+              { id: "bed_assoc", title: "Bed = sleep & rest (no working or long rumination)", desc: "Strengthens the mental link between bed and relaxation." },
+              { id: "clock", title: "No clock-watching at night", desc: "Turn clocks away to avoid mental countdown stress." }
+            ]
+          }
+        ],
+        levers: [
+          "Keep a fixed wake-up time (strongest circadian anchor)",
+          "Caffeine cutoff by 2:00 / 3:00 PM at the latest",
+          "30-minute screen-free buffer before bedtime",
+          "Brain-dump / tomorrow's to-do list 1 hour before bed",
+          "Turn clock away / keep phone out of arm's reach at night",
+          "Air out and darken bedroom 5 minutes before getting in"
+        ],
+        steps: [
+          { offsetMin: -90, title: "90 min before · Close the day & brain dump", ph: "e.g., Jot down tomorrow's tasks, tidy kitchen" },
+          { offsetMin: -45, title: "45 min before · Lower lights & stimulation", ph: "e.g., Dim lamps, enable Do Not Disturb, herbal tea" },
+          { offsetMin: -15, title: "15 min before · Calm pre-sleep ritual", ph: "e.g., Read 10 pages, slow breathing, fresh air & into bed" }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "sleep_hygiene_routine_v1";
+    let state = {
+      lang: "de",
+      checked: {},
+      leverIdx: 0,
+      customLever: "",
+      bedTime: "23:00",
+      wakeTime: "07:00",
+      stepNotes: ["", "", ""]
+    };
+
+    const els = {
+      backLink: document.getElementById("backLink"),
+      printDocTitle: document.getElementById("printDocTitle"),
+      printDate: document.getElementById("printDate"),
+      pageTitle: document.getElementById("pageTitle"),
+      pageSubtitle: document.getElementById("pageSubtitle"),
+      checkTitle: document.getElementById("checkTitle"),
+      checkSub: document.getElementById("checkSub"),
+      checklistContainer: document.getElementById("checklistContainer"),
+      resetChecksBtn: document.getElementById("resetChecksBtn"),
+      printBtn: document.getElementById("printBtn"),
+      evalTitle: document.getElementById("evalTitle"),
+      scoreLabel: document.getElementById("scoreLabel"),
+      scoreCount: document.getElementById("scoreCount"),
+      progressFill: document.getElementById("progressFill"),
+      scoreNote: document.getElementById("scoreNote"),
+      leverLabel: document.getElementById("leverLabel"),
+      leverSelect: document.getElementById("leverSelect"),
+      customLeverInput: document.getElementById("customLeverInput"),
+      routineTitle: document.getElementById("routineTitle"),
+      routineSub: document.getElementById("routineSub"),
+      bedTimeLabel: document.getElementById("bedTimeLabel"),
+      bedTimeInput: document.getElementById("bedTimeInput"),
+      wakeTimeLabel: document.getElementById("wakeTimeLabel"),
+      wakeTimeInput: document.getElementById("wakeTimeInput"),
+      timelineContainer: document.getElementById("timelineContainer"),
+      rule20Title: document.getElementById("rule20Title"),
+      rule20Text: document.getElementById("rule20Text")
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function shiftTime(hhmm, deltaMinutes) {
+      const parts = (hhmm || "23:00").split(":");
+      const h = parseInt(parts[0], 10) || 0;
+      const m = parseInt(parts[1], 10) || 0;
+      let total = (h * 60 + m + deltaMinutes) % 1440;
+      if (total < 0) total += 1440;
+      const nh = Math.floor(total / 60);
+      const nm = total % 60;
+      return `${String(nh).padStart(2, "0")}:${String(nm).padStart(2, "0")}`;
+    }
+
+    function updateScore() {
+      const t = I18N[state.lang];
+      const allIds = t.categories.flatMap(c => c.items.map(i => i.id));
+      const done = allIds.filter(id => !!state.checked[id]).length;
+      const total = allIds.length;
+      els.scoreCount.textContent = `${done} / ${total}`;
+      els.progressFill.style.width = `${Math.round((done / total) * 100)}%`;
+      if (done <= 3) els.scoreNote.textContent = t.scoreNotes[0];
+      else if (done <= 7) els.scoreNote.textContent = t.scoreNotes[1];
+      else els.scoreNote.textContent = t.scoreNotes[2];
+    }
+
+    function renderChecklist() {
+      const t = I18N[state.lang];
+      els.checklistContainer.innerHTML = "";
+      t.categories.forEach(cat => {
+        const block = document.createElement("div");
+        block.className = "cat-block";
+        const h = document.createElement("div");
+        h.className = "cat-title";
+        h.textContent = cat.name;
+        block.appendChild(h);
+
+        cat.items.forEach(item => {
+          const isChecked = !!state.checked[item.id];
+          const row = document.createElement("label");
+          row.className = "check-row" + (isChecked ? " checked" : "");
+          row.innerHTML = `
+            <input type="checkbox" ${isChecked ? "checked" : ""} />
+            <div class="check-text">
+              <strong>${item.title}</strong>
+              <span>${item.desc}</span>
+            </div>
+          `;
+          const cb = row.querySelector("input");
+          cb.addEventListener("change", () => {
+            state.checked[item.id] = cb.checked;
+            row.classList.toggle("checked", cb.checked);
+            updateScore();
+            saveState();
+          });
+          block.appendChild(row);
+        });
+        els.checklistContainer.appendChild(block);
+      });
+      updateScore();
+    }
+
+    function renderLevers() {
+      const t = I18N[state.lang];
+      els.leverSelect.innerHTML = "";
+      t.levers.forEach((txt, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = txt;
+        els.leverSelect.appendChild(opt);
+      });
+      els.leverSelect.value = state.leverIdx;
+      els.customLeverInput.placeholder = t.customLeverPh;
+      els.customLeverInput.value = state.customLever || "";
+    }
+
+    function renderTimeline() {
+      const t = I18N[state.lang];
+      els.timelineContainer.innerHTML = "";
+      t.steps.forEach((st, idx) => {
+        const stamp = shiftTime(state.bedTime, st.offsetMin);
+        const div = document.createElement("div");
+        div.className = "tl-step";
+        div.innerHTML = `
+          <div class="tl-head">
+            <span>${st.title}</span>
+            <span class="tl-time-badge">${stamp}</span>
+          </div>
+          <input type="text" placeholder="${st.ph}" />
+        `;
+        const inp = div.querySelector("input");
+        inp.value = state.stepNotes[idx] || "";
+        inp.addEventListener("input", () => {
+          state.stepNotes[idx] = inp.value;
+          saveState();
+        });
+        els.timelineContainer.appendChild(div);
+      });
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+
+      document.querySelectorAll(".lang-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.lang === lang);
+      });
+
+      els.backLink.textContent = t.back;
+      els.printDocTitle.textContent = t.printDocTitle;
+      els.printDate.textContent = new Date().toLocaleDateString(lang === "de" ? "de-DE" : "en-US");
+      els.pageTitle.textContent = t.title;
+      els.pageSubtitle.textContent = t.subtitle;
+      els.checkTitle.textContent = t.checkTitle;
+      els.checkSub.textContent = t.checkSub;
+      els.resetChecksBtn.textContent = t.resetChecksBtn;
+      els.printBtn.textContent = t.printBtn;
+      els.evalTitle.textContent = t.evalTitle;
+      els.scoreLabel.textContent = t.scoreLabel;
+      els.leverLabel.textContent = t.leverLabel;
+      els.routineTitle.textContent = t.routineTitle;
+      els.routineSub.textContent = t.routineSub;
+      els.bedTimeLabel.textContent = t.bedTimeLabel;
+      els.wakeTimeLabel.textContent = t.wakeTimeLabel;
+      els.rule20Title.textContent = t.rule20Title;
+      els.rule20Text.textContent = t.rule20Text;
+
+      els.bedTimeInput.value = state.bedTime;
+      els.wakeTimeInput.value = state.wakeTime;
+
+      renderChecklist();
+      renderLevers();
+      renderTimeline();
+      saveState();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    els.resetChecksBtn.addEventListener("click", () => {
+      state.checked = {};
+      renderChecklist();
+      saveState();
+    });
+
+    els.leverSelect.addEventListener("change", () => {
+      state.leverIdx = parseInt(els.leverSelect.value, 10) || 0;
+      saveState();
+    });
+
+    els.customLeverInput.addEventListener("input", () => {
+      state.customLever = els.customLeverInput.value;
+      saveState();
+    });
+
+    els.bedTimeInput.addEventListener("input", () => {
+      state.bedTime = els.bedTimeInput.value || "23:00";
+      renderTimeline();
+      saveState();
+    });
+
+    els.wakeTimeInput.addEventListener("input", () => {
+      state.wakeTime = els.wakeTimeInput.value || "07:00";
+      saveState();
+    });
+
+    els.printBtn.addEventListener("click", () => window.print());
+
+    loadState();
+    applyLanguage(state.lang || "de");
+  </script>
+</body>
+</html>

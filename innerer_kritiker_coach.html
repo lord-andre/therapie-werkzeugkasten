@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Innerer Kritiker vs. Innerer Coach</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --critic: #b91c1c;
+      --critic-soft: #fef2f2;
+      --border: #cbd5e1;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 16px 60px;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .btn-back:hover { background: var(--surface-soft); }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      color: #0f172a;
+    }
+
+    header.hero p {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 78ch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      color: #0f172a;
+    }
+
+    .card-sub {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .type-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .type-pill:hover { border-color: var(--critic); }
+
+    .type-pill.active {
+      background: var(--critic);
+      border-color: var(--critic);
+      color: #fff;
+    }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-two { grid-template-columns: 1fr; }
+    }
+
+    .critic-card {
+      border-top: 4px solid var(--critic);
+    }
+
+    .coach-card {
+      border-top: 4px solid var(--accent);
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.91rem;
+      color: var(--text);
+      background: #fff;
+      resize: vertical;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--critic-soft);
+      border: 1px solid #fecaca;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .range-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--critic);
+    }
+
+    .range-badge {
+      font-weight: 800;
+      color: var(--critic);
+      min-width: 3.4em;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .question-box {
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.87rem;
+      color: #115e59;
+      margin-bottom: 12px;
+    }
+
+    .question-box ul {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+
+    .anchor-banner {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .anchor-text {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.89rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 1.2em;
+    }
+
+    .print-header { display: none; }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 8.4pt !important;
+        line-height: 1.3 !important;
+      }
+      .container { max-width: 100% !important; margin: 0 !important; }
+      .topbar, header.hero, .action-bar, .card-sub, .status-msg { display: none !important; }
+      .print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 1.5px solid #0f172a;
+        padding-bottom: 4px;
+        margin-bottom: 8px;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 8px !important;
+        padding: 9px 11px !important;
+        margin-bottom: 8px !important;
+        break-inside: avoid;
+      }
+      .card h2 { font-size: 9.8pt !important; margin-bottom: 5px !important; }
+      .pill-row { gap: 5px !important; margin-bottom: 8px !important; }
+      .type-pill { padding: 3px 8px !important; font-size: 7.6pt !important; }
+      .grid-two {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+        margin-bottom: 8px !important;
+      }
+      .field-group { margin-bottom: 7px !important; }
+      .field-group label { font-size: 8pt !important; margin-bottom: 2px !important; }
+      textarea, input[type="text"] {
+        padding: 4px 6px !important;
+        font-size: 8pt !important;
+        border-radius: 5px !important;
+      }
+      .range-wrap { padding: 4px 8px !important; }
+      .question-box { padding: 6px 8px !important; font-size: 7.6pt !important; margin-bottom: 7px !important; }
+      .anchor-banner { padding: 8px 10px !important; }
+      .anchor-text { font-size: 8.6pt !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="btn-back" id="backLink">← Zurück zur Übersicht</a>
+      <div class="lang-switch" role="group" aria-label="Sprache wählen">
+        <button type="button" class="lang-btn active" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="print-header">
+      <strong id="printDocTitle" style="font-size:11.5pt;">Innerer Kritiker vs. Innerer Coach</strong>
+      <span id="printDate" style="font-size:8.5pt; color:#475569;"></span>
+    </div>
+
+    <header class="hero">
+      <h1 id="pageTitle">Innerer Kritiker vs. Innerer Coach</h1>
+      <p id="pageSubtitle">Erkenne den typischen Antreiber- oder Kritiker-Modus, prüfe die gute Absicht hinter dem Druck und formuliere eine realistische, stärkende Gegenstimme.</p>
+    </header>
+
+    <!-- Step 1: Identify Critic Type -->
+    <section class="card">
+      <h2 id="typeTitle">1. Welcher Kritiker- / Antreiber-Modus meldet sich gerade?</h2>
+      <p class="card-sub" id="typeSub">Wähle das Muster aus, das gerade am ehesten das Steuer übernimmt:</p>
+      <div class="pill-row" id="typePills"></div>
+      <div class="field-group" style="margin-bottom:0;">
+        <label for="situationInput" id="situationLabel">Auslösende Situation (kurz &amp; konkret):</label>
+        <input type="text" id="situationInput" />
+      </div>
+    </section>
+
+    <!-- Step 2: Two Columns -->
+    <div class="grid-two">
+      <!-- Left: Critic -->
+      <section class="card critic-card" style="margin-bottom:0;">
+        <h2 id="criticColTitle">2. Was der innere Kritiker sagt (Automatik-Modus)</h2>
+
+        <div class="field-group">
+          <label for="criticQuote" id="criticQuoteLabel">Wörtlicher Satz im Kopf („Du musst… / Du bist…“):</label>
+          <textarea id="criticQuote" rows="2"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="criticIntent" id="criticIntentLabel">Wovor will mich dieser Teil eigentlich schützen? (gute Absicht):</label>
+          <input type="text" id="criticIntent" />
+        </div>
+
+        <div class="field-group" style="margin-bottom:0;">
+          <label for="criticCost" id="criticCostLabel">Preis dieses Tons (was passiert, wenn ich ihm blind folge?):</label>
+          <input type="text" id="criticCost" />
+        </div>
+
+        <div style="margin-top:10px;">
+          <div style="font-size:0.83rem; font-weight:600; margin-bottom:4px;" id="beliefLabel">Wie wahr fühlt sich der Satz gerade an?</div>
+          <div class="range-wrap">
+            <input type="range" id="beliefRange" min="0" max="100" step="5" value="75" />
+            <span class="range-badge" id="beliefVal">75 %</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Coach -->
+      <section class="card coach-card" style="margin-bottom:0;">
+        <h2 id="coachColTitle">3. Antwort des inneren Coaches (realistisch &amp; fair)</h2>
+
+        <div class="question-box">
+          <strong id="coachHintsTitle">Realitäts-Check für den Coach:</strong>
+          <ul id="coachHintsList"></ul>
+        </div>
+
+        <div class="field-group">
+          <label for="coachReply" id="coachReplyLabel">Was antwortet ein fairer, erfahrener Coach auf diesen Vorwurf?</label>
+          <textarea id="coachReply" rows="3"></textarea>
+        </div>
+
+        <div class="field-group" style="margin-bottom:0;">
+          <label for="nextAction" id="nextActionLabel">Konkreter, machbarer nächster Schritt (ohne Überforderung):</label>
+          <input type="text" id="nextAction" />
+        </div>
+      </section>
+    </div>
+
+    <!-- Step 3: Anchor Summary -->
+    <section class="card" style="margin-bottom:0;">
+      <h2 id="anchorTitle">4. Dein Gegenanker für die Hosentasche</h2>
+      <div class="anchor-banner">
+        <div class="anchor-text" id="anchorPreview"></div>
+        <div class="action-bar">
+          <button type="button" class="btn" id="copyBtn">Gegenanker kopieren</button>
+          <button type="button" class="btn" id="resetBtn">Zurücksetzen</button>
+          <button type="button" class="btn btn-primary" id="printBtn">Als A4 drucken / PDF</button>
+        </div>
+      </div>
+      <div class="status-msg" id="statusMsg" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <script>
+    const I18N = {
+      de: {
+        back: "← Zurück zur Übersicht",
+        printDocTitle: "Innerer Kritiker vs. Innerer Coach",
+        title: "Innerer Kritiker vs. Innerer Coach",
+        subtitle: "Erkenne den typischen Antreiber- oder Kritiker-Modus, prüfe die gute Absicht hinter dem Druck und formuliere eine realistische, stärkende Gegenstimme.",
+        typeTitle: "1. Welcher Kritiker- / Antreiber-Modus meldet sich gerade?",
+        typeSub: "Wähle das Muster aus, das gerade am ehesten das Steuer übernimmt:",
+        types: [
+          {
+            label: "Der Perfektionist („Nicht gut genug“)",
+            quote: "„Wenn es nicht 100 % fehlerfrei ist, ist es komplett wertlos.“",
+            intent: "Will vor Fehlern, Blamage oder Kritik von außen schützen."
+          },
+          {
+            label: "Der Antreiber („Mach schneller / mehr“)",
+            quote: "„Du darfst erst Pause machen, wenn wirklich alles erledigt ist.“",
+            intent: "Will Kontrolle behalten und vermeiden, dass Dinge liegen bleiben."
+          },
+          {
+            label: "Der Vergleicher („Alle anderen sind weiter“)",
+            quote: "„Andere kriegen das mühelos hin – nur du stellst dich so an.“",
+            intent: "Will Orientierung finden, vergleicht aber Äpfel mit Birnen."
+          },
+          {
+            label: "Der Schwarzmaler („Das geht schief“)",
+            quote: "„Versuch es gar nicht erst, am Ende blamierst du dich sowieso.“",
+            intent: "Will vor Enttäuschung, Ablehnung oder Überforderung bewahren."
+          },
+          {
+            label: "Der Schuld-Richter („Du enttäuschst alle“)",
+            quote: "„Wenn du jetzt Nein sagst, bist du egoistisch.“",
+            intent: "Will Zugehörigkeit und Harmonie mit wichtigen Menschen sichern."
+          }
+        ],
+        situationLabel: "Auslösende Situation (kurz & konkret):",
+        situationPh: "z. B. Aufgabe dauert länger als geplant / Einladung abgesagt",
+        criticColTitle: "2. Was der innere Kritiker sagt (Automatik-Modus)",
+        criticQuoteLabel: "Wörtlicher Satz im Kopf („Du musst… / Du bist…“):",
+        criticIntentLabel: "Wovor will mich dieser Teil eigentlich schützen? (gute Absicht):",
+        criticCostLabel: "Preis dieses Tons (was passiert, wenn ich ihm blind folge?):",
+        criticCostPh: "z. B. Blockade, Erschöpfung, Aufschieben, innere Anspannung",
+        beliefLabel: "Wie wahr fühlt sich der Satz gerade an?",
+        coachColTitle: "3. Antwort des inneren Coaches (realistisch & fair)",
+        coachHintsTitle: "Realitäts-Check für den Coach:",
+        coachHints: [
+          "Was sind nüchterne Fakten – und was ist pauschale Übertreibung („immer“, „nie“, „komplett“)?",
+          "Würde dieser Ton einen Teamkollegen motivieren oder lähmen?",
+          "Was ist heute mit der aktuellen Energie realistisch machbar?"
+        ],
+        coachReplyLabel: "Was antwortet ein fairer, erfahrener Coach auf diesen Vorwurf?",
+        coachReplyPh: "z. B. „Danke für den Hinweis, aber Pauschal-Kritik hilft nicht. 80 % reichen heute völlig aus.“",
+        nextActionLabel: "Konkreter, machbarer nächster Schritt (ohne Überforderung):",
+        nextActionPh: "z. B. 15 Minuten am wichtigsten Punkt arbeiten, danach 5 Min Pause",
+        anchorTitle: "4. Dein Gegenanker für die Hosentasche",
+        anchorFallback: "„Ich bemerke meinen Kritiker-Modus – und entscheide mich für einen fairen, machbaren Schritt.“",
+        copyBtn: "Gegenanker kopieren",
+        resetBtn: "Zurücksetzen",
+        printBtn: "Als A4 drucken / PDF",
+        copiedMsg: "Gegenanker in die Zwischenablage kopiert."
+      },
+      en: {
+        back: "← Back to Overview",
+        printDocTitle: "Inner Critic vs. Inner Coach",
+        title: "Inner Critic vs. Inner Coach",
+        subtitle: "Spot your active critic or taskmaster mode, recognize the protective intent behind the pressure, and craft a realistic, supportive counter-voice.",
+        typeTitle: "1. Which Critic / Taskmaster Mode Is Active Right Now?",
+        typeSub: "Select the pattern currently grabbing the steering wheel:",
+        types: [
+          {
+            label: "The Perfectionist ('Not good enough')",
+            quote: "'If it isn't 100% flawless, it's completely worthless.'",
+            intent: "Tries to protect against mistakes, embarrassment, or external criticism."
+          },
+          {
+            label: "The Taskmaster ('Push harder / faster')",
+            quote: "'You're only allowed to rest once every single thing is finished.'",
+            intent: "Tries to stay in control and prevent tasks from piling up."
+          },
+          {
+            label: "The Comparer ('Everyone else is ahead')",
+            quote: "'Others handle this effortlessly—why are you struggling?'",
+            intent: "Looks for a benchmark, but compares someone else's highlight reel to your behind-the-scenes."
+          },
+          {
+            label: "The Doom-Caster ('It will go wrong')",
+            quote: "'Don't even try; you'll just fail or embarrass yourself anyway.'",
+            intent: "Tries to shield you from disappointment, rejection, or overwhelm."
+          },
+          {
+            label: "The Guilt-Judge ('You're letting people down')",
+            quote: "'If you say no right now, you're being selfish.'",
+            intent: "Tries to preserve belonging and harmony with people you care about."
+          }
+        ],
+        situationLabel: "Triggering situation (brief & concrete):",
+        situationPh: "e.g., Task is taking longer than planned / Declined an invitation",
+        criticColTitle: "2. What the Inner Critic Says (Autopilot)",
+        criticQuoteLabel: "Exact thought in your head ('You must… / You are…'):",
+        criticIntentLabel: "What is this part trying to protect me from? (positive intent):",
+        criticCostLabel: "Cost of this tone (what happens if I obey it blindly?):",
+        criticCostPh: "e.g., Freeze response, exhaustion, procrastination, tension",
+        beliefLabel: "How true does this statement feel right now?",
+        coachColTitle: "3. Response from Your Inner Coach (Realistic & Fair)",
+        coachHintsTitle: "Reality check for your Coach:",
+        coachHints: [
+          "What are the sober facts vs. all-or-nothing words ('always', 'never', 'ruined')?",
+          "Would this harsh tone motivate a teammate—or shut them down?",
+          "What is realistically doable today given your actual energy?"
+        ],
+        coachReplyLabel: "How does a fair, experienced coach answer this accusation?",
+        coachReplyPh: "e.g., 'I hear the concern, but harsh judgment slows me down. Done at 80% is plenty today.'",
+        nextActionLabel: "Concrete, doable next step (without overwhelm):",
+        nextActionPh: "e.g., Spend 15 minutes on the top priority, then take a 5-min break",
+        anchorTitle: "4. Your Pocket Counter-Anchor",
+        anchorFallback: "'I notice my inner critic is loud—and I choose one fair, manageable step instead.'",
+        copyBtn: "Copy counter-anchor",
+        resetBtn: "Reset",
+        printBtn: "Print A4 / Save PDF",
+        copiedMsg: "Counter-anchor copied to clipboard."
+      }
+    };
+
+    const STORAGE_KEY = "inner_critic_coach_v1";
+    let state = {
+      lang: "de",
+      typeIdx: 0,
+      situation: "",
+      criticQuote: "",
+      criticIntent: "",
+      criticCost: "",
+      belief: 75,
+      coachReply: "",
+      nextAction: ""
+    };
+
+    const els = {
+      backLink: document.getElementById("backLink"),
+      printDocTitle: document.getElementById("printDocTitle"),
+      printDate: document.getElementById("printDate"),
+      pageTitle: document.getElementById("pageTitle"),
+      pageSubtitle: document.getElementById("pageSubtitle"),
+      typeTitle: document.getElementById("typeTitle"),
+      typeSub: document.getElementById("typeSub"),
+      typePills: document.getElementById("typePills"),
+      situationLabel: document.getElementById("situationLabel"),
+      situationInput: document.getElementById("situationInput"),
+      criticColTitle: document.getElementById("criticColTitle"),
+      criticQuoteLabel: document.getElementById("criticQuoteLabel"),
+      criticQuote: document.getElementById("criticQuote"),
+      criticIntentLabel: document.getElementById("criticIntentLabel"),
+      criticIntent: document.getElementById("criticIntent"),
+      criticCostLabel: document.getElementById("criticCostLabel"),
+      criticCost: document.getElementById("criticCost"),
+      beliefLabel: document.getElementById("beliefLabel"),
+      beliefRange: document.getElementById("beliefRange"),
+      beliefVal: document.getElementById("beliefVal"),
+      coachColTitle: document.getElementById("coachColTitle"),
+      coachHintsTitle: document.getElementById("coachHintsTitle"),
+      coachHintsList: document.getElementById("coachHintsList"),
+      coachReplyLabel: document.getElementById("coachReplyLabel"),
+      coachReply: document.getElementById("coachReply"),
+      nextActionLabel: document.getElementById("nextActionLabel"),
+      nextAction: document.getElementById("nextAction"),
+      anchorTitle: document.getElementById("anchorTitle"),
+      anchorPreview: document.getElementById("anchorPreview"),
+      copyBtn: document.getElementById("copyBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      printBtn: document.getElementById("printBtn"),
+      statusMsg: document.getElementById("statusMsg")
+    };
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function updateAnchor() {
+      const t = I18N[state.lang];
+      const reply = state.coachReply.trim();
+      const step = state.nextAction.trim();
+      if (reply && step) {
+        els.anchorPreview.textContent = `„${reply}“ → ${step}`;
+      } else if (reply) {
+        els.anchorPreview.textContent = `„${reply}“`;
+      } else {
+        els.anchorPreview.textContent = t.anchorFallback;
+      }
+    }
+
+    function renderPills() {
+      const t = I18N[state.lang];
+      els.typePills.innerHTML = "";
+      t.types.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "type-pill" + (idx === state.typeIdx ? " active" : "");
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          state.typeIdx = idx;
+          state.criticQuote = item.quote;
+          state.criticIntent = item.intent;
+          els.criticQuote.value = state.criticQuote;
+          els.criticIntent.value = state.criticIntent;
+          renderPills();
+          saveState();
+        });
+        els.typePills.appendChild(btn);
+      });
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+
+      document.querySelectorAll(".lang-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.lang === lang);
+      });
+
+      els.backLink.textContent = t.back;
+      els.printDocTitle.textContent = t.printDocTitle;
+      els.printDate.textContent = new Date().toLocaleDateString(lang === "de" ? "de-DE" : "en-US");
+      els.pageTitle.textContent = t.title;
+      els.pageSubtitle.textContent = t.subtitle;
+      els.typeTitle.textContent = t.typeTitle;
+      els.typeSub.textContent = t.typeSub;
+      els.situationLabel.textContent = t.situationLabel;
+      els.situationInput.placeholder = t.situationPh;
+      els.criticColTitle.textContent = t.criticColTitle;
+      els.criticQuoteLabel.textContent = t.criticQuoteLabel;
+      els.criticIntentLabel.textContent = t.criticIntentLabel;
+      els.criticCostLabel.textContent = t.criticCostLabel;
+      els.criticCost.placeholder = t.criticCostPh;
+      els.beliefLabel.textContent = t.beliefLabel;
+      els.coachColTitle.textContent = t.coachColTitle;
+      els.coachHintsTitle.textContent = t.coachHintsTitle;
+      els.coachHintsList.innerHTML = t.coachHints.map(h => `<li>${h}</li>`).join("");
+      els.coachReplyLabel.textContent = t.coachReplyLabel;
+      els.coachReply.placeholder = t.coachReplyPh;
+      els.nextActionLabel.textContent = t.nextActionLabel;
+      els.nextAction.placeholder = t.nextActionPh;
+      els.anchorTitle.textContent = t.anchorTitle;
+      els.copyBtn.textContent = t.copyBtn;
+      els.resetBtn.textContent = t.resetBtn;
+      els.printBtn.textContent = t.printBtn;
+
+      const preset = t.types[state.typeIdx] || t.types[0];
+      if (!state.criticQuote) state.criticQuote = preset.quote;
+      if (!state.criticIntent) state.criticIntent = preset.intent;
+
+      els.situationInput.value = state.situation || "";
+      els.criticQuote.value = state.criticQuote;
+      els.criticIntent.value = state.criticIntent;
+      els.criticCost.value = state.criticCost || "";
+      els.beliefRange.value = state.belief;
+      els.beliefVal.textContent = `${state.belief} %`;
+      els.coachReply.value = state.coachReply || "";
+      els.nextAction.value = state.nextAction || "";
+
+      renderPills();
+      updateAnchor();
+      saveState();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    els.situationInput.addEventListener("input", () => { state.situation = els.situationInput.value; saveState(); });
+    els.criticQuote.addEventListener("input", () => { state.criticQuote = els.criticQuote.value; saveState(); });
+    els.criticIntent.addEventListener("input", () => { state.criticIntent = els.criticIntent.value; saveState(); });
+    els.criticCost.addEventListener("input", () => { state.criticCost = els.criticCost.value; saveState(); });
+    els.beliefRange.addEventListener("input", () => {
+      state.belief = parseInt(els.beliefRange.value, 10) || 0;
+      els.beliefVal.textContent = `${state.belief} %`;
+      saveState();
+    });
+    els.coachReply.addEventListener("input", () => {
+      state.coachReply = els.coachReply.value;
+      updateAnchor();
+      saveState();
+    });
+    els.nextAction.addEventListener("input", () => {
+      state.nextAction = els.nextAction.value;
+      updateAnchor();
+      saveState();
+    });
+
+    els.copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(els.anchorPreview.textContent);
+        els.statusMsg.textContent = I18N[state.lang].copiedMsg;
+        setTimeout(() => { els.statusMsg.textContent = ""; }, 2200);
+      } catch (e) {}
+    });
+
+    els.resetBtn.addEventListener("click", () => {
+      const t = I18N[state.lang];
+      state.typeIdx = 0;
+      state.situation = "";
+      state.criticQuote = t.types[0].quote;
+      state.criticIntent = t.types[0].intent;
+      state.criticCost = "";
+      state.belief = 75;
+      state.coachReply = "";
+      state.nextAction = "";
+      applyLanguage(state.lang);
+    });
+
+    els.printBtn.addEventListener("click", () => window.print());
+
+    loadState();
+    applyLanguage(state.lang || "de");
+  </script>
+</body>
+</html>

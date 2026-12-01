@@ -117,7 +117,8 @@
 
     .download-menu { position: relative; }
     .download-menu summary,
-    .header-nav-link {
+    .header-nav-link,
+    button#printListBtn {
       list-style: none;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
@@ -136,7 +137,8 @@
     }
     .download-menu summary::-webkit-details-marker { display: none; }
     .download-menu summary:hover,
-    .header-nav-link:hover { border-color: var(--accent); }
+    .header-nav-link:hover,
+    button#printListBtn:hover { border-color: var(--accent); }
     .download-menu[open] summary { border-color: var(--accent); }
     .download-panel {
       position: absolute;
@@ -223,6 +225,10 @@
       display: flex;
       flex-direction: column;
       gap: 1.25rem;
+    }
+
+    .print-header-info {
+      display: none;
     }
 
     .intro-box {
@@ -573,6 +579,148 @@
       color: var(--text-muted);
       font-size: 0.9rem;
     }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm;
+      }
+
+      body,
+      body.dark-mode {
+        --bg-app: #ffffff;
+        --bg-panel: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-main: #0f172a;
+        --text-muted: #475569;
+        --border: #cbd5e1;
+        --accent: #0284c7;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10pt;
+      }
+
+      header,
+      .topics-section,
+      .filter-bar,
+      .open-link,
+      .download-menu,
+      .header-nav-link,
+      .controls,
+      .footer-links {
+        display: none !important;
+      }
+
+      .print-header-info {
+        display: block !important;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 6pt;
+        margin-bottom: 8pt;
+      }
+
+      .print-header-info h1 {
+        font-size: 14.5pt;
+        font-weight: 700;
+        margin-bottom: 2pt;
+      }
+
+      .print-header-meta {
+        font-size: 8.5pt;
+        color: #475569;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6pt;
+      }
+
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        gap: 7pt !important;
+      }
+
+      .intro-box {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 5pt 8pt !important;
+        border-radius: 4pt !important;
+      }
+
+      .intro-box p {
+        font-size: 8.2pt !important;
+        line-height: 1.32 !important;
+      }
+
+      .compact-groups {
+        gap: 8pt !important;
+      }
+
+      .tool-group {
+        gap: 3.5pt !important;
+        break-inside: auto;
+      }
+
+      .group-header {
+        break-after: avoid;
+        page-break-after: avoid;
+        border-bottom: 1px solid #94a3b8 !important;
+        padding-bottom: 2pt !important;
+      }
+
+      .group-title {
+        font-size: 8.8pt !important;
+        color: #0f172a !important;
+      }
+
+      .compact-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 4pt 7pt !important;
+      }
+
+      .compact-row {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 4pt !important;
+        padding: 3.8pt 6pt !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        transform: none !important;
+      }
+
+      .row-icon {
+        width: 19px !important;
+        height: 19px !important;
+        font-size: 0.76rem !important;
+        border-radius: 4px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .row-title {
+        font-size: 8.6pt !important;
+      }
+
+      .row-tag {
+        font-size: 6.6pt !important;
+        padding: 0.5pt 3pt !important;
+        border-color: #cbd5e1 !important;
+      }
+
+      .row-desc {
+        font-size: 7.4pt !important;
+        line-height: 1.25 !important;
+        -webkit-line-clamp: unset !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+
+      footer {
+        border-top: 1px solid #cbd5e1 !important;
+        padding: 5pt 0 0 !important;
+        margin-top: 6pt !important;
+        font-size: 7pt !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -893,13 +1041,14 @@
       </details>
       <a class="header-nav-link" id="linkListNav" href="./linkliste.html" aria-label="Linksammlung öffnen">🔗 Linksammlung</a>
       <h1 id="headerTitle">Therapie-Werkzeugkasten</h1>
-      <span class="badge" id="toolCountBadge">13 aktive Tools</span>
+      <span class="badge" id="toolCountBadge">22 aktive Tools</span>
     </div>
 
     <div class="controls">
       <div class="search-box">
         <input type="text" id="searchInput" placeholder="Werkzeug oder Schwerpunkt suchen..." autocomplete="off" />
       </div>
+      <button type="button" id="printListBtn" title="Modul-Übersicht drucken oder als PDF speichern" aria-label="Modul-Übersicht drucken">🖨️ Liste drucken</button>
       <div class="lang-switch" role="group" aria-label="Sprache / Language">
         <button type="button" class="lang-btn active" data-lang="de">DE</button>
         <button type="button" class="lang-btn" data-lang="en">EN</button>
@@ -909,6 +1058,14 @@
   </header>
 
   <main>
+    <div class="print-header-info" aria-hidden="true">
+      <h1 id="printDocTitle">Therapie-Werkzeugkasten – Modulübersicht</h1>
+      <div class="print-header-meta">
+        <span id="printDocUrl">https://lord-andre.github.io/therapie-werkzeugkasten/</span>
+        <span id="printDocMeta"></span>
+      </div>
+    </div>
+
     <section class="intro-box">
       <p id="introText">
         Zentrale Startseite für die interaktiven HTML-Arbeitsmittel zur Selbstreflexion, Emotions- und Körperwahrnehmung sowie Krisenvorbereitung.<br />
@@ -998,6 +1155,7 @@
       <div class="filter-pills" id="categoryPills">
         <button type="button" class="pill active" data-cat="ALL">Alle</button>
         <button type="button" class="pill" data-cat="Emotionen">Emotionen</button>
+        <button type="button" class="pill" data-cat="Anteile & Modi">Anteile &amp; Modi</button>
         <button type="button" class="pill" data-cat="Körper & Skills">Körper &amp; Skills</button>
         <button type="button" class="pill" data-cat="Klärung & Werte">Klärung &amp; Werte</button>
         <button type="button" class="pill" data-cat="Alltag & Struktur">Alltag &amp; Struktur</button>
@@ -1023,6 +1181,7 @@
 
     const CATEGORY_ORDER = [
       'Emotionen',
+      'Anteile & Modi',
       'Körper & Skills',
       'Klärung & Werte',
       'Alltag & Struktur',
@@ -1039,6 +1198,12 @@
         linkListNav: '🔗 Linksammlung',
         linkListAria: 'Linksammlung öffnen',
         headerTitle: 'Therapie-Werkzeugkasten',
+        printBtn: '🖨️ Liste drucken',
+        printBtnTitle: 'Modul-Übersicht drucken oder als PDF speichern',
+        printDocTitle: 'Therapie-Werkzeugkasten – Modulübersicht',
+        printFilterAll: 'Alle Kategorien',
+        printFilterPrefix: 'Filter:',
+        printDatePrefix: 'Stand:',
         activeToolsSuffix: 'aktive Tools',
         searchPlaceholder: 'Werkzeug oder Schwerpunkt suchen...',
         themeTitle: 'Hell / Dunkel umschalten',
@@ -1063,6 +1228,7 @@
         categories: {
           ALL: 'Alle',
           'Emotionen': 'Emotionen',
+          'Anteile & Modi': 'Anteile & Modi',
           'Körper & Skills': 'Körper & Skills',
           'Klärung & Werte': 'Klärung & Werte',
           'Alltag & Struktur': 'Alltag & Struktur',
@@ -1084,6 +1250,12 @@
         linkListNav: '🔗 Link Directory',
         linkListAria: 'Open link directory',
         headerTitle: 'Therapy Toolbox',
+        printBtn: '🖨️ Print List',
+        printBtnTitle: 'Print module overview or save as PDF',
+        printDocTitle: 'Therapy Toolbox – Module Overview',
+        printFilterAll: 'All Categories',
+        printFilterPrefix: 'Filter:',
+        printDatePrefix: 'Printed:',
         activeToolsSuffix: 'active tools',
         searchPlaceholder: 'Search tool or focus area...',
         themeTitle: 'Toggle light / dark mode',
@@ -1108,6 +1280,7 @@
         categories: {
           ALL: 'All',
           'Emotionen': 'Emotions',
+          'Anteile & Modi': 'Parts & Modes',
           'Körper & Skills': 'Body & Skills',
           'Klärung & Werte': 'Clarity & Values',
           'Alltag & Struktur': 'Daily Life & Structure',
@@ -1139,6 +1312,76 @@
           title: 'Interactive Emotion Wheel',
           description: 'Three-tier wheel with 7 core emotions, 41 subcategories, and 82 fine nuances including search, zoom, and check-in history.',
           badge: '82 Nuances'
+        }
+      },
+
+      // Anteile & Modi
+      {
+        category: 'Anteile & Modi',
+        icon: '🧩',
+        color: '#7c3aed',
+        file: 'innere_anteile.html',
+        status: 'active',
+        de: {
+          title: 'Innere Anteile & Schemamodi',
+          description: 'Schnell-Check und Übersicht zu sechs Schemamodi mit Signalen, Grundbedürfnissen, Gegenstrategien und Erwachsenen-Sätzen.',
+          badge: 'Schemamodi'
+        },
+        en: {
+          title: 'Inner Parts & Schema Modes',
+          description: 'Quick check and overview of six schema modes with warning signals, core needs, counter-strategies, and Healthy Adult statements.',
+          badge: 'Schema Modes'
+        }
+      },
+      {
+        category: 'Anteile & Modi',
+        icon: '🛡️',
+        color: '#dc2626',
+        file: 'innerer_kritiker_coach.html',
+        status: 'active',
+        de: {
+          title: 'Innerer Kritiker vs. Innerer Coach',
+          description: 'Antreiber- und Kritiker-Muster erkennen, gute Schutzabsicht prüfen und eine realistische Coach-Gegenstimme als Anker formulieren.',
+          badge: 'Gegenanker'
+        },
+        en: {
+          title: 'Inner Critic vs. Inner Coach',
+          description: 'Spot critic and taskmaster patterns, examine protective intent, and craft a realistic counter-anchor from your Inner Coach.',
+          badge: 'Counter-Anchor'
+        }
+      },
+      {
+        category: 'Anteile & Modi',
+        icon: '⚖️',
+        color: '#0369a1',
+        file: 'konflikt_dialog_anteile.html',
+        status: 'active',
+        de: {
+          title: 'Konflikt-Dialog zweier Anteile',
+          description: 'Zwei-Spalten-Dialog für innere Zerrissenheit (Impuls vs. Schutz) mit Moderation durch das Erwachsenen-Ich und Kompromiss-Schritt.',
+          badge: '2-Spalten-Dialog'
+        },
+        en: {
+          title: 'Two-Part Conflict Dialogue',
+          description: 'Two-column dialogue for inner tug-of-war (impulse vs. protection) moderated by the Adult Self toward a workable bridge.',
+          badge: '2-Column Dialogue'
+        }
+      },
+      {
+        category: 'Anteile & Modi',
+        icon: '🔗',
+        color: '#d97706',
+        file: 'ausloeser_ketten_check.html',
+        status: 'active',
+        de: {
+          title: 'Auslöser-Ketten-Check (Modus-Umschalter)',
+          description: '4-gliedrige Kette von Auslöser und Körpersignal bis Kippsatz und aktivem Modus samt drei Unterbrecher-Ankern.',
+          badge: 'Modus-Wechsel'
+        },
+        en: {
+          title: 'Trigger Chain Check (Mode Switcher)',
+          description: '4-link chain from trigger and body warning sign to tipping thought and active mode with three circuit-breaker anchors.',
+          badge: 'Mode Switch'
         }
       },
 
@@ -1175,6 +1418,40 @@
           title: 'Body Map / Tension Wheel',
           description: '84 stress and tension signals across 7 body regions with immediate relief prompts and before/after check-ins.',
           badge: '7 Body Regions'
+        }
+      },
+      {
+        category: 'Körper & Skills',
+        icon: '💛',
+        color: '#ec4899',
+        file: 'selbstmitgefuehl_pause.html',
+        status: 'active',
+        de: {
+          title: 'Selbstmitgefühl-Pause (3 Schritte)',
+          description: 'Geführte Kurzübung aus Achtsamkeit, gemeinsamer Menschlichkeit und freundlicher Selbstzuwendung bei akutem Druck.',
+          badge: '3 Schritte'
+        },
+        en: {
+          title: 'Self-Compassion Break (3 Steps)',
+          description: 'Guided short practice combining mindfulness, common humanity, and self-kindness during moments of acute pressure.',
+          badge: '3 Steps'
+        }
+      },
+      {
+        category: 'Körper & Skills',
+        icon: '🌙',
+        color: '#4f46e5',
+        file: 'schlafhygiene_abendroutine.html',
+        status: 'active',
+        de: {
+          title: 'Schlafhygiene & Abendroutine',
+          description: 'Checkliste für abendliches Runterfahren, Reizreduktion und ein persönliches Einschlafritual.',
+          badge: 'Abend-Check'
+        },
+        en: {
+          title: 'Sleep Hygiene & Evening Routine',
+          description: 'Checklist for winding down in the evening, reducing stimulation, and building a personal bedtime routine.',
+          badge: 'Evening Check'
         }
       },
       {
@@ -1249,6 +1526,40 @@
       },
       {
         category: 'Klärung & Werte',
+        icon: '⏳',
+        color: '#0284c7',
+        file: 'gruebelstopp_sorgenstuhl_timer.html',
+        status: 'active',
+        de: {
+          title: 'Grübelstopp & Sorgenstuhl-Timer',
+          description: 'Gedanken parken, zeitlich begrenztes Sorgenfenster mit Timer nutzen und Aufmerksamkeit gezielt ins Hier und Jetzt lenken.',
+          badge: 'Timer & Stopp'
+        },
+        en: {
+          title: 'Rumination Stop & Worry Chair Timer',
+          description: 'Park recurring thoughts, use a time-boxed worry window with timer, and refocus attention back to the present moment.',
+          badge: 'Timer & Stop'
+        }
+      },
+      {
+        category: 'Klärung & Werte',
+        icon: '🧪',
+        color: '#0d9488',
+        file: 'verhaltensexperiment_planer.html',
+        status: 'active',
+        de: {
+          title: 'Verhaltensexperiment-Planer',
+          description: 'Befürchtung und Vorhersage festhalten, realistischen Test im Alltag durchführen und Ergebnis nüchtern auswerten.',
+          badge: 'KVT-Test'
+        },
+        en: {
+          title: 'Behavioral Experiment Planner',
+          description: 'Define a fear-based prediction, run a safe real-world test, and evaluate the actual outcome objectively.',
+          badge: 'CBT Test'
+        }
+      },
+      {
+        category: 'Klärung & Werte',
         icon: '⚖️',
         color: '#8b5cf6',
         file: 'ambivalenz_entscheidungs_matrix.html',
@@ -1281,23 +1592,6 @@
           badge: 'DBT Skill'
         }
       },
-      {
-        category: 'Klärung & Werte',
-        icon: '🧩',
-        color: '#7c3aed',
-        file: 'innere_anteile.html',
-        status: 'active',
-        de: {
-          title: 'Innere Anteile & Schemamodi',
-          description: 'Schnell-Check und Übersicht zu sechs Schemamodi mit Signalen, Grundbedürfnissen, Gegenstrategien und Erwachsenen-Sätzen.',
-          badge: 'Schemamodi'
-        },
-        en: {
-          title: 'Inner Parts & Schema Modes',
-          description: 'Quick check and overview of six schema modes with warning signals, core needs, counter-strategies, and Healthy Adult statements.',
-          badge: 'Schema Modes'
-        }
-      },
 
       // Alltag & Struktur
       {
@@ -1315,6 +1609,40 @@
           title: 'Boundaries, Roles & Energy Budget Calculator',
           description: 'Live calculator for energy drains, boosters, and role distribution with daily traffic light and boundary checklist.',
           badge: 'Energy Budget'
+        }
+      },
+      {
+        category: 'Alltag & Struktur',
+        icon: '📋',
+        color: '#2563eb',
+        file: 'sitzungs_vorbereiter.html',
+        status: 'active',
+        de: {
+          title: 'Sitzungs-Vorbereiter',
+          description: 'Strukturierte Vorbereitung für Therapie- oder Arztgespräche mit Rückblick, wichtigen Themen, Fragen und Mitnahme-Notiz.',
+          badge: 'Gesprächs-Notiz'
+        },
+        en: {
+          title: 'Session Prep Sheet',
+          description: 'Structured preparation for therapy or doctor appointments covering review, key topics, questions, and takeaways.',
+          badge: 'Session Prep'
+        }
+      },
+      {
+        category: 'Alltag & Struktur',
+        icon: '💊',
+        color: '#0891b2',
+        file: 'medikamenten_symptom_tagebuch.html',
+        status: 'active',
+        de: {
+          title: 'Medikamenten- & Symptom-Tagebuch',
+          description: 'Verlaufsprotokoll für Einnahme, Stimmung, Energie, Schlaf und Nebenwirkungen als übersichtliche Druck- und Gesprächsgrundlage.',
+          badge: 'Verlaufs-Check'
+        },
+        en: {
+          title: 'Medication & Symptom Log',
+          description: 'Tracking log for medication intake, mood, energy, sleep, and side effects ready to print for clinical check-ins.',
+          badge: 'Progress Log'
         }
       },
       {
@@ -1390,6 +1718,12 @@
       document.getElementById('searchInput').placeholder = t.searchPlaceholder;
       document.getElementById('introText').innerHTML = t.introHtml;
 
+      const printBtn = document.getElementById('printListBtn');
+      printBtn.textContent = t.printBtn;
+      printBtn.title = t.printBtnTitle;
+      printBtn.setAttribute('aria-label', t.printBtnTitle);
+      document.getElementById('printDocTitle').textContent = t.printDocTitle;
+
       document.getElementById('topicsHeading').textContent = t.topicsHeading;
       document.getElementById('topicsSubheading').textContent = t.topicsSubheading;
       document.getElementById('topic1Title').textContent = t.topic1Title;
@@ -1461,16 +1795,9 @@
       return row;
     }
 
-    function renderTools() {
-      const t = UI_TEXT[currentLang] || UI_TEXT.de;
-      const container = document.getElementById('toolGroups');
-      const badge = document.getElementById('toolCountBadge');
+    function getFilteredTools() {
       const q = searchQuery.trim().toLowerCase();
-
-      const activeCount = TOOLS.filter(tool => tool.status === 'active').length;
-      badge.textContent = `${activeCount} ${t.activeToolsSuffix}`;
-
-      const matchesFilter = (tool) => {
+      return TOOLS.filter((tool) => {
         const matchesCat = selectedCategory === 'ALL' || tool.category === selectedCategory;
         if (!q) return matchesCat;
         const localized = tool[currentLang] || tool.de;
@@ -1485,9 +1812,18 @@
             otherLang.description.toLowerCase().includes(q)
           ));
         return matchesCat && matchesQuery;
-      };
+      });
+    }
 
-      const filteredTools = TOOLS.filter(matchesFilter);
+    function renderTools() {
+      const t = UI_TEXT[currentLang] || UI_TEXT.de;
+      const container = document.getElementById('toolGroups');
+      const badge = document.getElementById('toolCountBadge');
+
+      const activeCount = TOOLS.filter(tool => tool.status === 'active').length;
+      badge.textContent = `${activeCount} ${t.activeToolsSuffix}`;
+
+      const filteredTools = getFilteredTools();
       container.innerHTML = '';
 
       if (filteredTools.length === 0) {
@@ -1568,6 +1904,24 @@
       renderDownloads();
       renderTools();
     }
+
+    function updatePrintMeta() {
+      const t = UI_TEXT[currentLang] || UI_TEXT.de;
+      const dateStr = new Date().toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'de-DE');
+      const visibleCount = getFilteredTools().filter(tool => tool.status === 'active').length;
+      const filterText = selectedCategory === 'ALL'
+        ? t.printFilterAll
+        : `${t.printFilterPrefix} ${t.categories[selectedCategory] || selectedCategory}`;
+      document.getElementById('printDocMeta').textContent =
+        `${filterText} · ${visibleCount} ${t.activeToolsSuffix} · ${t.printDatePrefix} ${dateStr}`;
+    }
+
+    window.addEventListener('beforeprint', updatePrintMeta);
+
+    document.getElementById('printListBtn').addEventListener('click', () => {
+      updatePrintMeta();
+      window.print();
+    });
 
     document.querySelectorAll('.lang-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
