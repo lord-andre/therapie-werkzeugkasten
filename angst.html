@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Psychoedukation: Angst – Therapie-Werkzeugkasten</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f0f4f8;
+      --text: #1f2933;
+      --text-muted: #52606d;
+      --primary: #2b6cb0;
+      --primary-dark: #1e4e8c;
+      --primary-soft: #ebf4ff;
+      --accent: #0d9488;
+      --accent-soft: #e6fffa;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --border: #d9e2ec;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+      border-color: #bcccdc;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent-soft);
+      color: #0f766e;
+      border-color: #99f6e4;
+    }
+
+    .btn-accent:hover {
+      background: #ccfbf1;
+    }
+
+    .btn-danger-outline {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-soft);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-switch button {
+      border: none;
+      background: var(--surface);
+      padding: 0.4rem 0.7rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .lang-switch button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.65rem;
+      color: #102a43;
+    }
+
+    .hero p {
+      margin: 0 0 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      background: var(--accent-soft);
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .module-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.55rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .nav-pill {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .nav-pill:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .nav-pill.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.15);
+      font-weight: 600;
+    }
+
+    .nav-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.8rem;
+      margin-top: 1px;
+    }
+
+    .nav-pill.active .nav-num {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .module-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+
+    .module-card.hidden {
+      display: none;
+    }
+
+    .module-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .module-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+
+    .module-header h2 {
+      margin: 0.15rem 0 0;
+      font-size: 1.35rem;
+      color: #102a43;
+    }
+
+    .core-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 0.85rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 1.1rem;
+      font-weight: 500;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .info-block {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.95rem 1rem;
+    }
+
+    .info-block h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1rem;
+      color: #102a43;
+    }
+
+    .info-block ul, .info-block ol {
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+
+    .info-block li {
+      margin-bottom: 0.35rem;
+    }
+
+    .related-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.88rem;
+    }
+
+    .tool-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: var(--accent-soft);
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .tool-chip:hover {
+      background: #ccfbf1;
+    }
+
+    .widget-box {
+      border: 1px solid #cbd5e1;
+      background: #fbfdff;
+      border-radius: 12px;
+      padding: 1.15rem;
+      margin-top: 1rem;
+    }
+
+    .widget-title {
+      margin: 0 0 0.35rem;
+      font-size: 1.05rem;
+      color: #102a43;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .widget-desc {
+      margin: 0 0 0.95rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Widget 1: Cycle */
+    .cycle-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .cycle-node {
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 0.75rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .cycle-node.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .cycle-node strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      color: #102a43;
+    }
+
+    .interrupt-panel {
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      color: #134e4a;
+    }
+
+    /* Widget 2: 3-Factor Sliders */
+    .slider-row {
+      margin-bottom: 0.75rem;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .meter-bar {
+      height: 16px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.6rem 0;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 45%;
+      background: var(--accent);
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    /* Widget 3: Anxiety Curve SVG */
+    .curve-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .curve-svg {
+      width: 100%;
+      max-height: 240px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+
+    /* Forms & Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: #334e68;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    /* Widget 5: Thinking Traps */
+    .trap-list {
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .trap-item {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .trap-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .trap-reveal {
+      margin-top: 0.55rem;
+      padding-top: 0.55rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.9rem;
+      color: #0f766e;
+      display: none;
+    }
+
+    .trap-reveal.open {
+      display: block;
+    }
+
+    /* Widget 6: Safety Behavior Checklist */
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    /* Widget 7: Exposure Ladder */
+    .ladder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .ladder-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+    }
+
+    .sud-badge {
+      background: var(--warn-soft);
+      color: #92400e;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .module-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1.25rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .status-toast {
+      font-size: 0.82rem;
+      color: #0f766e;
+      margin-left: 0.5rem;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #fff;
+        font-size: 11pt;
+      }
+      .topbar, .module-nav, .module-footer-nav, .no-print {
+        display: none !important;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .module-card {
+        display: block !important;
+        box-shadow: none;
+        border: 1px solid #999;
+        page-break-inside: avoid;
+        margin-bottom: 1rem;
+      }
+      .hero {
+        box-shadow: none;
+        border: 1px solid #999;
+      }
+      .trap-reveal {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="btn" id="backLink">← Zurück zur Übersicht</a>
+      <button type="button" class="btn" id="toggleAllBtn">Alle Module anzeigen</button>
+    </div>
+    <div class="topbar-right">
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button type="button" id="langDe" class="active">DE</button>
+        <button type="button" id="langEn">EN</button>
+      </div>
+      <button type="button" class="btn btn-primary" id="printBtn">🖨️ Drucken / PDF</button>
+      <button type="button" class="btn btn-danger-outline" id="resetDataBtn">Eingaben löschen</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1 id="pageTitle">Psychoedukation: Angst verstehen &amp; bewältigen</h1>
+      <p id="pageSubtitle">8 kompakte Bausteine mit interaktiven Übungen für den Alltag – vom Angstkreislauf bis zum persönlichen Notfallplan.</p>
+      <div class="privacy-badge" id="privacyNote">
+        🔒 Alle Eingaben werden ausschließlich lokal in deinem Browser (localStorage) gespeichert und nicht übertragen.
+      </div>
+    </section>
+
+    <nav class="module-nav" id="moduleNav" aria-label="Module"></nav>
+
+    <div id="modulesContainer"></div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "werkzeugkasten_angst_v1";
+
+    const UI_TEXT = {
+      de: {
+        back: "← Zurück zur Übersicht",
+        showAll: "Alle Module anzeigen",
+        showSingle: "Einzelansicht",
+        print: "🖨️ Drucken / PDF",
+        reset: "Eingaben löschen",
+        resetConfirm: "Möchtest du wirklich alle gespeicherten Eingaben auf dieser Seite löschen?",
+        title: "Psychoedukation: Angst verstehen & bewältigen",
+        subtitle: "8 kompakte Bausteine mit interaktiven Übungen für den Alltag – vom Angstkreislauf bis zum persönlichen Notfallplan.",
+        privacy: "🔒 Alle Eingaben werden ausschließlich lokal in deinem Browser (localStorage) gespeichert und nicht übertragen.",
+        moduleLabel: "Modul",
+        prev: "← Vorheriges Modul",
+        next: "Nächstes Modul →",
+        relatedLabel: "Passende Werkzeuge:",
+        savedHint: "Lokal gespeichert"
+      },
+      en: {
+        back: "← Back to Overview",
+        showAll: "Show All Modules",
+        showSingle: "Single Module View",
+        print: "🖨️ Print / PDF",
+        reset: "Clear Inputs",
+        resetConfirm: "Do you really want to clear all locally saved inputs on this page?",
+        title: "Psychoeducation: Understanding & Managing Anxiety",
+        subtitle: "8 compact modules with interactive exercises for daily life – from the anxiety cycle to your personal emergency plan.",
+        privacy: "🔒 All inputs are stored locally in your browser (localStorage) only and are never transmitted.",
+        moduleLabel: "Module",
+        prev: "← Previous Module",
+        next: "Next Module →",
+        relatedLabel: "Related Tools:",
+        savedHint: "Saved locally"
+      }
+    };
+
+    const ANGST_MODULES = [
+      {
+        id: "m1",
+        num: 1,
+        title: {
+          de: "Was ist Angst? (Der Angst-Teufelskreis)",
+          en: "What Is Anxiety? (The Vicious Cycle of Anxiety)"
+        },
+        core: {
+          de: "Angst ist kein Defekt im Kopf, sondern ein uraltes Schutzprogramm. Belastend wird sie dann, wenn der Alarm losgeht, obwohl keine akute Lebensgefahr besteht.",
+          en: "Anxiety is not a defect in your mind, but an ancient protective program. It becomes distressing when the alarm goes off without immediate physical danger."
+        },
+        blocks: [
+          {
+            heading: { de: "Wie der Kreislauf läuft", en: "How the Cycle Works" },
+            listType: "ol",
+            items: {
+              de: [
+                "<strong>Auslöser:</strong> Eine Situation, ein Gedanke, ein Körpergefühl oder ein Ort stößt den Prozess an.",
+                "<strong>Wahrnehmung &amp; Bewertung:</strong> Das Gehirn deutet das Signal als potenzielle Gefahr.",
+                "<strong>Körperreaktion:</strong> Stresshormone (wie Adrenalin) werden ausgeschüttet – Puls, Atem oder Muskelspannung steigen.",
+                "<strong>Verhalten &amp; Verstärkung:</strong> Flucht oder Ausweichen senkt die Anspannung kurz – das Gehirn merkt sich: „Gut, dass wir gewarnt waren“ und schlägt beim nächsten Mal schneller an."
+              ],
+              en: [
+                "<strong>Trigger:</strong> A situation, thought, bodily sensation, or place initiates the process.",
+                "<strong>Perception &amp; Appraisal:</strong> The brain interprets the signal as a potential threat.",
+                "<strong>Physical Response:</strong> Stress hormones (such as adrenaline) are released – heart rate, breathing, or muscle tension increase.",
+                "<strong>Behavior &amp; Reinforcement:</strong> Escape or avoidance briefly lowers tension – the brain learns 'Good thing we sounded the alarm' and reacts even faster next time."
+              ]
+            }
+          },
+          {
+            heading: { de: "Schutzfunktion vs. Fehlalarm", en: "Protection vs. False Alarm" },
+            listType: "ul",
+            items: {
+              de: [
+                "Bei echter Gefahr (z. B. ein herannahendes Auto) rettet die schnelle Reaktion Leben.",
+                "Bei einem Fehlalarm (z. B. im Supermarkt oder vor einem Gespräch) reagiert der Körper genauso heftig, obwohl keine reale Gefahr droht.",
+                "Der Kreislauf lässt sich an mehreren Stellen unterbrechen – oft reicht ein kleiner Perspektivwechsel oder ruhiges Ausatmen."
+              ],
+              en: [
+                "In real danger (e.g., an oncoming car), a rapid stress response saves lives.",
+                "In a false alarm (e.g., in a supermarket or before a conversation), the body reacts just as intensely without real danger.",
+                "The cycle can be interrupted at several points – often a small shift in perspective or slow breathing is enough."
+              ]
+            }
+          }
+        ],
+        tools: [
+          { label: { de: "Emotionsrad", en: "Emotion Wheel" }, href: "interaktives_emotionsrad.html" }
+        ],
+        widgetType: "cycle"
+      },
+      {
+        id: "m2",
+        num: 2,
+        title: {
+          de: "Wie entsteht Angst? (Dreifaktoren-Modell & Angstformen)",
+          en: "How Does Anxiety Develop? (Three-Factor Model & Types)"
+        },
+        core: {
+          de: "Angst entsteht selten durch eine einzige Ursache. Meist treffen mehrere Faktoren zusammen, bis die persönliche Belastungsschwelle überschritten wird.",
+          en: "Anxiety rarely stems from a single cause. Usually, several factors interact until your personal stress threshold is exceeded."
+        },
+        blocks: [
+          {
+            heading: { de: "Das Dreifaktoren-Modell", en: "The Three-Factor Model" },
+            listType: "ul",
+            items: {
+              de: [
+                "<strong>Veranlagung &amp; Biologie:</strong> Manche Menschen reagieren von Natur aus empfindlicher auf innere Reize oder Stress.",
+                "<strong>Lerngeschichte &amp; Prägung:</strong> Frühere Erfahrungen, Vorbilder oder anhaltende Überlastung prägen unsere Gefahrenerwartung.",
+                "<strong>Aktuelle Auslöser &amp; Belastung:</strong> Schlafmangel, Konflikte, Veränderungen oder Dauerstress senken die Toleranzschwelle."
+              ],
+              en: [
+                "<strong>Predisposition &amp; Biology:</strong> Some people naturally react more sensitively to internal sensations or stress.",
+                "<strong>Learning History &amp; Experience:</strong> Past experiences, role models, or prolonged overload shape threat expectations.",
+                "<strong>Current Triggers &amp; Stress:</strong> Lack of sleep, conflicts, life changes, or chronic stress lower your tolerance threshold."
+              ]
+            }
+          },
+          {
+            heading: { de: "Wichtige Formen von Angst", en: "Common Forms of Anxiety" },
+            listType: "ul",
+            items: {
+              de: [
+                "<strong>Realangst:</strong> Sinnvolle Reaktion auf eine tatsächliche, akute Gefahr.",
+                "<strong>Panik:</strong> Plötzliche, intensive Angstwellen mit starken Körperreaktionen.",
+                "<strong>Phobien:</strong> Starke Angst vor bestimmten Orten, Situationen oder Objekten (z. B. Höhen, Menschenmengen, enge Räume).",
+                "<strong>Generalisierte &amp; soziale Angst:</strong> Anhaltendes Grübeln über viele Alltagsbereiche oder starke Sorge vor Bewertung durch andere."
+              ],
+              en: [
+                "<strong>Realistic Fear:</strong> Helpful response to an actual, immediate threat.",
+                "<strong>Panic:</strong> Sudden, intense waves of fear accompanied by strong physical symptoms.",
+                "<strong>Phobias:</strong> Intense fear of specific places, situations, or objects (e.g., heights, crowds, enclosed spaces).",
+                "<strong>Generalized &amp; Social Anxiety:</strong> Persistent worry across many daily areas or strong fear of negative evaluation by others."
+              ]
+            }
+          }
+        ],
+        tools: [
+          { label: { de: "Ressourcen- & Schutzrad", en: "Resources & Protection Wheel" }, href: "index.html" }
+        ],
+        widgetType: "threeFactor"
+      },
+      {
+        id: "m3",
+        num: 3,
+        title: {
+          de: "Körperliche Strategien, Medikamente & Angstverlaufskurve",
+          en: "Physical Strategies, Medication & the Anxiety Curve"
+        },
+        core: {
+          de: "Wenn der Körper auf Alarm schaltet, fühlt sich das bedrohlich an – ist physiologisch aber ein normaler, zeitlich begrenzter Schutzmodus.",
+          en: "When the body switches to alarm mode, it feels threatening – yet physiologically it is a normal, time-limited protective response."
+        },
+        blocks: [
+          {
+            heading: { de: "Körpermodell & Angstverlaufskurve", en: "Body Model & Anxiety Curve" },
+            listType: "ul",
+            items: {
+              de: [
+                "Herzrasen, Schwindel, Engegefühl oder Zittern sind unangenehm, bedeuten aber nicht, dass etwas Gefährliches passiert.",
+                "<strong>Angst steigt nicht unendlich:</strong> Bleibt man in der Situation ohne Katastrophen-Futter, flacht die Kurve durch Gewöhnung (Habituation) wieder ab.",
+                "Verlängertes Ausatmen und sanfte Körperregulation signalisieren dem Nervensystem Entwarnung."
+              ],
+              en: [
+                "Racing heart, dizziness, tightness, or trembling are uncomfortable, but do not mean something dangerous is happening.",
+                "<strong>Anxiety does not rise infinitely:</strong> If you stay in the situation without fueling catastrophe thoughts, the curve naturally flattens through habituation.",
+                "Extended exhalation and gentle body regulation signal safety to your nervous system."
+              ]
+            }
+          },
+          {
+            heading: { de: "Medikamente (kurz & sachlich)", en: "Medication (Brief & Objective)" },
+            listType: "ul",
+            items: {
+              de: [
+                "Medikamente können Symptome dämpfen und den Einstieg in Veränderung erleichtern, ersetzen aber nicht das Umlernen.",
+                "Schnell wirksame Beruhigungsmittel (z. B. Benzodiazepine) bergen bei regelmäßiger Einnahme ein Abhängigkeitsrisiko und können das eigene Sicherheitslernen blockieren.",
+                "Änderungen bei Medikamenten immer ärztlich besprechen."
+              ],
+              en: [
+                "Medication can dampen symptoms and ease the start of therapy, but does not replace behavioral and cognitive learning.",
+                "Fast-acting sedatives (e.g., benzodiazepines) carry a risk of dependence with regular use and can block natural habituation learning.",
+                "Always discuss any medication changes with a physician."
+              ]
+            }
+          }
+        ],
+        tools: [
+          { label: { de: "Somatisches Regulationsrad", en: "Somatic Regulation Wheel" }, href: "index.html" },
+          { label: { de: "Körper-Landkarte", en: "Body Map" }, href: "index.html" }
+        ],
+        widgetType: "curve"
+      },
+      {
+        id: "m4",
+        num: 4,
+        title: {
+          de: "Gedankliche Strategien (Teil 1) – Einführung & ABC-Modell",
+          en: "Cognitive Strategies (Part 1) – Introduction & ABC Model"
+        },
+        core: {
+          de: "Zwischen dem, was passiert, und dem, wie wir uns fühlen, steht immer unsere Bewertung der Situation.",
+          en: "Between what happens and how we feel, there is always our appraisal of the situation."
+        },
+        blocks: [
+          {
+            heading: { de: "Die drei Schritte im ABC-Modell", en: "The Three Steps of the ABC Model" },
+            listType: "ul",
+            items: {
+              de: [
+                "<strong>A – Auslöser / Situation:</strong> Was ist konkret passiert oder steht an? (Möglichst sachlich beschreiben.)",
+                "<strong>B – Bewertung / Gedanken:</strong> Was geht mir durch den Kopf? Welche Bedeutung gebe ich dem Ereignis?",
+                "<strong>C – Konsequenz (Gefühl &amp; Verhalten):</strong> Wie fühle ich mich und wie handle ich daraufhin?"
+              ],
+              en: [
+                "<strong>A – Activating Event / Situation:</strong> What concretely happened or is coming up? (Describe objectively.)",
+                "<strong>B – Beliefs / Appraisal:</strong> What goes through my mind? What meaning do I assign to the event?",
+                "<strong>C – Consequence (Emotion &amp; Behavior):</strong> How do I feel and how do I act as a result?"
+              ]
+            }
+          },
+          {
+            heading: { de: "Warum das im Alltag hilft", en: "Why This Helps in Daily Life" },
+            listType: "ul",
+            items: {
+              de: [
+                "Oft erleben wir scheinbar einen direkten Sprung von <strong>A</strong> nach <strong>C</strong> – die Gedanken (<strong>B</strong>) laufen blitzschnell im Hintergrund.",
+                "Wer <strong>B</strong> sichtbar macht, kann prüfen, ob der Gedanke realistisch und hilfreich ist oder die Angst unnötig anheizt."
+              ],
+              en: [
+                "We often experience an apparent jump straight from <strong>A</strong> to <strong>C</strong> – thoughts (<strong>B</strong>) run automatically in the background.",
+                "Making <strong>B</strong> visible allows you to check whether the thought is realistic and helpful or unnecessarily fueling anxiety."
+              ]
+            }
+          }
+        ],
+        tools: [],
+        widgetType: "abc"
+      },
+      {
+        id: "m5",
+        num: 5,
+        title: {
+          de: "Gedankliche Strategien (Teil 2) – Typische Denkmuster",
+          en: "Cognitive Strategies (Part 2) – Typical Thinking Patterns"
+        },
+        core: {
+          de: "Unter Stress verzerrt das Gehirn oft die Realität – nicht aus Bosheit, sondern um uns schnell vor möglichen Gefahren zu warnen.",
+          en: "Under stress, the brain often distorts reality – not out of malice, but to quickly warn us of potential danger."
+        },
+        blocks: [
+          {
+            heading: { de: "Häufige Angst-Denkfallen", en: "Common Anxiety Thinking Traps" },
+            listType: "ul",
+            items: {
+              de: [
+                "<strong>Katastrophisieren:</strong> Das schlimmste denkbare Szenario als wahrscheinlich oder unvermeidbar annehmen.",
+                "<strong>Schwarz-Weiß-Denken:</strong> Alles wirkt entweder völlig sicher oder komplett gefährlich.",
+                "<strong>Gedankenlesen:</strong> Annehmen, genau zu wissen, was andere denken oder wie sie uns bewerten.",
+                "<strong>Emotionale Beweisführung:</strong> Ein starkes Angstgefühl als Beweis für tatsächliche Gefahr nehmen."
+              ],
+              en: [
+                "<strong>Catastrophizing:</strong> Assuming the worst-case scenario is likely or inevitable.",
+                "<strong>All-or-Nothing Thinking:</strong> Everything feels either completely safe or totally dangerous.",
+                "<strong>Mind Reading:</strong> Assuming you know exactly what others are thinking or how they judge you.",
+                "<strong>Emotional Reasoning:</strong> Treating a strong feeling of fear as proof of actual danger."
+              ]
+            }
+          },
+          {
+            heading: { de: "Realitätscheck im Alltag", en: "Daily Reality Check" },
+            listType: "ul",
+            items: {
+              de: [
+                "Gedanken sind Hypothesen, keine Tatsachen.",
+                "Hilfreiche Prüffragen: <em>Welche Fakten sprechen dafür, welche dagegen? Was würde ich einem guten Freund raten?</em>"
+              ],
+              en: [
+                "Thoughts are hypotheses, not facts.",
+                "Helpful questions: <em>What facts support this, and what facts speak against it? What would I tell a close friend?</em>"
+              ]
+            }
+          }
+        ],
+        tools: [
+          { label: { de: "Kognitive Verzerrungen & Denkmuster", en: "Cognitive Distortions" }, href: "index.html" }
+        ],
+        widgetType: "traps"
+      },
+      {
+        id: "m6",
+        num: 6,
+        title: {
+          de: "Vermeidungsverhalten überwinden (Teil 1) – Erkennen & Verstehen",
+          en: "Overcoming Avoidance (Part 1) – Recognizing & Understanding"
+        },
+        core: {
+          de: "Vermeidung entlastet im ersten Moment, hält die Angst aber langfristig am Leben – weil das Gehirn nie lernt, dass die Situation auch ohne Flucht bewältigbar ist.",
+          en: "Avoidance brings immediate relief, yet keeps anxiety alive long-term – because the brain never learns the situation is manageable without escape."
+        },
+        blocks: [
+          {
+            heading: { de: "Offene Vermeidung & Sicherheitsverhalten", en: "Overt Avoidance & Safety Behaviors" },
+            listType: "ul",
+            items: {
+              de: [
+                "<strong>Offene Vermeidung:</strong> Situationen komplett auslassen (z. B. Bahnfahrten, Einkäufe, Termine).",
+                "<strong>Verstecktes Sicherheitsverhalten:</strong> In der Situation bleiben, aber heimlich absichern (z. B. Wasserflasche oder Notfalltablette dabeihaben, nur am Ausgang sitzen, ständig Puls messen, aufs Handy schauen).",
+                "Langfristig schrumpft durch beide Formen der eigene Bewegungsraum."
+              ],
+              en: [
+                "<strong>Overt Avoidance:</strong> Skipping situations altogether (e.g., train rides, shopping, appointments).",
+                "<strong>Subtle Safety Behaviors:</strong> Staying in the situation while secretly safeguarding (e.g., carrying water or emergency pills, sitting near exits only, checking pulse constantly, staring at your phone).",
+                "Over time, both patterns shrink your personal radius of freedom."
+              ]
+            }
+          },
+          {
+            heading: { de: "Beobachten ohne Selbstvorwurf", en: "Observing Without Self-Blame" },
+            listType: "ul",
+            items: {
+              de: [
+                "Sicherheitsverhalten ist ein verständlicher Versuch, Kontrolle zu behalten.",
+                "Erst wenn wir unsere persönlichen „Krücken“ kennen, können wir sie schrittweise abbauen."
+              ],
+              en: [
+                "Safety behaviors are an understandable attempt to maintain control.",
+                "Once we recognize our personal 'crutches', we can gradually let them go."
+              ]
+            }
+          }
+        ],
+        tools: [],
+        widgetType: "safety"
+      },
+      {
+        id: "m7",
+        num: 7,
+        title: {
+          de: "Vermeidungsverhalten überwinden (Teil 2) – Exposition",
+          en: "Overcoming Avoidance (Part 2) – Exposure"
+        },
+        core: {
+          de: "Exposition bedeutet, sich angstauslösenden Situationen schrittweise, geplant und ohne Sicherheitsverhalten auszusetzen, um neue Erfahrungen zu sammeln.",
+          en: "Exposure means facing anxiety-provoking situations gradually, intentionally, and without safety behaviors to build new corrective experiences."
+        },
+        blocks: [
+          {
+            heading: { de: "Schrittweise statt Überforderung", en: "Step-by-Step Instead of Overwhelm" },
+            listType: "ul",
+            items: {
+              de: [
+                "Eine gute Vorbereitung startet mit einer <strong>Angsthierarchie</strong> (von leichter bis starker Anspannung, 0–100).",
+                "Niemand muss mit der schwersten Stufe starten – kleine, wiederholbare Schritte bauen Vertrauen auf."
+              ],
+              en: [
+                "Good preparation starts with an <strong>anxiety hierarchy</strong> (from mild to strong tension, 0–100).",
+                "You do not have to start with the hardest step – small, repeatable steps build lasting confidence."
+              ]
+            }
+          },
+          {
+            heading: { de: "Goldene Regeln der Exposition", en: "Golden Rules of Exposure" },
+            listType: "ul",
+            items: {
+              de: [
+                "<strong>Dabeibleiben:</strong> In der Situation bleiben, bis die Anspannung spürbar abflacht.",
+                "<strong>Sicherheitsverhalten weglassen:</strong> Ohne heimliche Absicherung erleben, dass die Katastrophe ausbleibt.",
+                "<strong>Keine Ablenkung:</strong> Bewusst wahrnehmen, was passiert, damit das Gehirn wirklich umlernen kann."
+              ],
+              en: [
+                "<strong>Stay present:</strong> Remain in the situation until tension noticeably subsides.",
+                "<strong>Drop safety behaviors:</strong> Experience without hidden crutches that the feared catastrophe does not happen.",
+                "<strong>Avoid distraction:</strong> Stay aware of what happens so your brain truly updates its threat prediction."
+              ]
+            }
+          }
+        ],
+        tools: [
+          { label: { de: "Ambivalenz- & Entscheidungsmatrix", en: "Ambivalence & Decision Matrix" }, href: "index.html" }
+        ],
+        widgetType: "ladder"
+      },
+      {
+        id: "m8",
+        num: 8,
+        title: {
+          de: "Der Notfallkoffer & Rückfallprophylaxe",
+          en: "The Emergency Kit & Relapse Prevention"
+        },
+        core: {
+          de: "Nach Fortschritten gehören schwierige Tage oder einzelne Rückschritte dazu – entscheidend ist, Frühwarnzeichen zu erkennen und klare Schritte griffbereit zu haben.",
+          en: "After progress, difficult days or occasional setbacks are normal – what matters is spotting early warning signs and keeping clear steps ready."
+        },
+        blocks: [
+          {
+            heading: { de: "Ausrutscher vs. Rückfall", en: "Lapse vs. Relapse" },
+            listType: "ul",
+            items: {
+              de: [
+                "<strong>Ausrutscher:</strong> Ein einzelner angstvoller Tag oder ein kurzes Ausweichen – normal und kein Scheitern.",
+                "<strong>Rückfall:</strong> Wenn alte Vermeidungs- und Rückzugsmuster über längere Zeit wieder den Alltag bestimmen.",
+                "Frühwarnzeichen (z. B. schlechter Schlaf, mehr Grübeln, erste Ausreden) helfen, rechtzeitig gegenzusteuern."
+              ],
+              en: [
+                "<strong>Lapse:</strong> A single anxious day or brief avoidance – completely normal and not failure.",
+                "<strong>Relapse:</strong> When old avoidance and withdrawal patterns dominate daily life again over time.",
+                "Early warning signs (e.g., poor sleep, increased rumination, new excuses) help you course-correct early."
+              ]
+            }
+          },
+          {
+            heading: { de: "4 Schritte für akute Momente", en: "4 Steps for Acute Moments" },
+            listType: "ol",
+            items: {
+              de: [
+                "<strong>Innehalten &amp; atmen:</strong> Langsam ausatmen und den Körper spüren.",
+                "<strong>Gedanken prüfen:</strong> „Das ist ein Angst-Alarm, keine akute Gefahr.“",
+                "<strong>Kleinen Schritt gehen:</strong> Nicht flüchten, sondern bewusst bleiben oder einen mini-nächsten Schritt tun.",
+                "<strong>Werkzeuge &amp; Kontakte nutzen:</strong> Notfallkarte lesen oder vertraute Person anrufen."
+              ],
+              en: [
+                "<strong>Pause &amp; breathe:</strong> Exhale slowly and ground yourself in your body.",
+                "<strong>Check thoughts:</strong> 'This is an anxiety alarm, not immediate danger.'",
+                "<strong>Take one small step:</strong> Do not flee; stay present or take one tiny next step.",
+                "<strong>Use tools &amp; contacts:</strong> Read your emergency card or call a trusted person."
+              ]
+            }
+          }
+        ],
+        tools: [
+          { label: { de: "Krisen- & Stresstoleranz-Koffer", en: "Crisis & Stress Tolerance Kit" }, href: "index.html" },
+          { label: { de: "Trigger- & Frühwarn-Timeline", en: "Trigger & Early Warning Timeline" }, href: "index.html" }
+        ],
+        widgetType: "emergency"
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      lang: "de",
+      activeModule: "m1",
+      showAll: false,
+      cycleStep: 0,
+      factors: { bio: 45, learn: 40, stress: 50 },
+      curveMode: "stay",
+      abc: {
+        a: "",
+        b1: "",
+        c1: "",
+        b2: "",
+        c2: ""
+      },
+      safetyChecks: [],
+      safetyCustom: "",
+      ladder: [
+        { text: "5 Minuten allein im kleinen Supermarkt einkaufen", sud: 35 },
+        { text: "Zwei Stationen mit dem Bus fahren", sud: 55 },
+        { text: "Im vollen Café einen Kaffee trinken (nicht am Ausgang)", sud: 75 }
+      ],
+      emergency: {
+        warnings: "",
+        thoughts: "",
+        bodySkill: "",
+        contacts: ""
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          factors: { ...DEFAULT_STATE.factors, ...(parsed.factors || {}) },
+          abc: { ...DEFAULT_STATE.abc, ...(parsed.abc || {}) },
+          emergency: { ...DEFAULT_STATE.emergency, ...(parsed.emergency || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("localStorage unavailable", e);
+      }
+    }
+
+    function t(obj) {
+      if (!obj) return "";
+      return obj[state.lang] || obj.de || "";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderUI() {
+      const ui = UI_TEXT[state.lang];
+      document.documentElement.lang = state.lang;
+      document.getElementById("backLink").textContent = ui.back;
+      document.getElementById("toggleAllBtn").textContent = state.showAll ? ui.showSingle : ui.showAll;
+      document.getElementById("printBtn").textContent = ui.print;
+      document.getElementById("resetDataBtn").textContent = ui.reset;
+      document.getElementById("pageTitle").textContent = ui.title;
+      document.getElementById("pageSubtitle").textContent = ui.subtitle;
+      document.getElementById("privacyNote").textContent = ui.privacy;
+
+      document.getElementById("langDe").classList.toggle("active", state.lang === "de");
+      document.getElementById("langEn").classList.toggle("active", state.lang === "en");
+
+      renderNav();
+      renderModules();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("moduleNav");
+      nav.innerHTML = "";
+      ANGST_MODULES.forEach((mod) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-pill" + (!state.showAll && state.activeModule === mod.id ? " active" : "");
+        btn.innerHTML = `<span class="nav-num">${mod.num}</span><span>${escapeHtml(t(mod.title))}</span>`;
+        btn.addEventListener("click", () => {
+          state.activeModule = mod.id;
+          state.showAll = false;
+          saveState();
+          renderUI();
+        });
+        nav.appendChild(btn);
+      });
+    }
+
+    function renderModules() {
+      const container = document.getElementById("modulesContainer");
+      const ui = UI_TEXT[state.lang];
+      container.innerHTML = "";
+
+      ANGST_MODULES.forEach((mod, idx) => {
+        const card = document.createElement("article");
+        const isVisible = state.showAll || state.activeModule === mod.id;
+        card.className = "module-card" + (isVisible ? "" : " hidden");
+        card.id = mod.id;
+
+        const blocksHtml = mod.blocks.map((blk) => {
+          const tag = blk.listType === "ol" ? "ol" : "ul";
+          const items = (blk.items[state.lang] || blk.items.de)
+            .map((item) => `<li>${item}</li>`)
+            .join("");
+          return `
+            <div class="info-block">
+              <h3>${escapeHtml(t(blk.heading))}</h3>
+              <${tag}>${items}</${tag}>
+            </div>
+          `;
+        }).join("");
+
+        const toolsHtml = mod.tools && mod.tools.length
+          ? `<div class="related-tools">
+              <strong>${escapeHtml(ui.relatedLabel)}</strong>
+              ${mod.tools.map((tool) => `<a class="tool-chip" href="${tool.href}">🔗 ${escapeHtml(t(tool.label))}</a>`).join("")}
+            </div>`
+          : "";
+
+        const prevMod = idx > 0 ? ANGST_MODULES[idx - 1] : null;
+        const nextMod = idx < ANGST_MODULES.length - 1 ? ANGST_MODULES[idx + 1] : null;
+
+        card.innerHTML = `
+          <div class="module-header">
+            <div>
+              <div class="module-tag">${escapeHtml(ui.moduleLabel)} ${mod.num} / 8</div>
+              <h2>${escapeHtml(t(mod.title))}</h2>
+            </div>
+          </div>
+          <div class="core-box">${escapeHtml(t(mod.core))}</div>
+          <div class="content-grid">${blocksHtml}</div>
+          ${toolsHtml}
+          <div class="widget-slot" data-widget="${mod.widgetType}"></div>
+          <div class="module-footer-nav">
+            <div>
+              ${prevMod ? `<button type="button" class="btn nav-jump" data-target="${prevMod.id}">${escapeHtml(ui.prev)}</button>` : ""}
+            </div>
+            <div>
+              ${nextMod ? `<button type="button" class="btn btn-primary nav-jump" data-target="${nextMod.id}">${escapeHtml(ui.next)}</button>` : ""}
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+        mountWidget(card.querySelector(".widget-slot"), mod.widgetType);
+      });
+
+      container.querySelectorAll(".nav-jump").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeModule = btn.dataset.target;
+          state.showAll = false;
+          saveState();
+          renderUI();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    function mountWidget(slot, type) {
+      const isDe = state.lang === "de";
+
+      if (type === "cycle") {
+        const steps = isDe
+          ? [
+              {
+                name: "1. Auslöser",
+                short: "Herz stolpert / voller Bus",
+                stop: "Unterbrechung: Kurz innehalten und benennen: „Das ist nur ein Reiz, noch keine Gefahr.“"
+              },
+              {
+                name: "2. Gedanke",
+                short: "„Ich kippe gleich um!“",
+                stop: "Unterbrechung: Realitätscheck: „Mein Körper schüttet Adrenalin aus – das ist unangenehm, aber harmlos.“"
+              },
+              {
+                name: "3. Körperreaktion",
+                short: "Puls steigt, Atem wird flach",
+                stop: "Unterbrechung: 4 Sekunden einatmen, 6–8 Sekunden ruhig ausatmen – Schultern sinken lassen."
+              },
+              {
+                name: "4. Vermeidung / Flucht",
+                short: "Sofort aussteigen / abbrechen",
+                stop: "Unterbrechung: Statt sofort zu fliehen, 3 Minuten bleiben und erleben, wie die Welle abflacht."
+              }
+            ]
+          : [
+              {
+                name: "1. Trigger",
+                short: "Heart skips / crowded bus",
+                stop: "Interrupt: Pause briefly and label it: 'This is just a sensation, not danger.'"
+              },
+              {
+                name: "2. Thought",
+                short: "'I am going to faint!'",
+                stop: "Interrupt: Reality check: 'My body is releasing adrenaline – uncomfortable, yet harmless.'"
+              },
+              {
+                name: "3. Physical Response",
+                short: "Pulse rises, shallow breathing",
+                stop: "Interrupt: Inhale for 4 seconds, exhale slowly for 6–8 seconds – drop your shoulders."
+              },
+              {
+                name: "4. Avoidance / Escape",
+                short: "Leave immediately",
+                stop: "Interrupt: Instead of fleeing right away, stay for 3 minutes and watch the wave subside."
+              }
+            ];
+
+        slot.innerHTML = `
+          <div class="widget-box">
+            <h3 class="widget-title">🔄 ${isDe ? "Interaktiver Angst-Teufelskreis" : "Interactive Anxiety Vicious Cycle"}</h3>
+            <p class="widget-desc">${isDe ? "Klicke eine Station an, um zu sehen, wie du den Kreislauf dort gezielt unterbrechen kannst:" : "Click any stage to see how you can interrupt the cycle right there:"}</p>
+            <div class="cycle-steps">
+              ${steps.map((s, i) => `
+                <button type="button" class="cycle-node ${state.cycleStep === i ? "selected" : ""}" data-step="${i}">
+                  <strong>${escapeHtml(s.name)}</strong>
+                  <span>${escapeHtml(s.short)}</span>
+                </button>
+              `).join("")}
+            </div>
+            <div class="interrupt-panel" id="cycleStopText">
+              💡 ${escapeHtml(steps[state.cycleStep].stop)}
+            </div>
+          </div>
+        `;
+
+        slot.querySelectorAll(".cycle-node").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.cycleStep = Number(btn.dataset.step);
+            saveState();
+            mountWidget(slot, "cycle");
+          });
+        });
+      }
+
+      if (type === "threeFactor") {
+        const f = state.factors;
+        const total = Math.round((Number(f.bio) + Number(f.learn) + Number(f.stress)) / 3);
+        let statusText = "";
+        let barColor = "#0d9488";
+        if (total < 45) {
+          statusText = isDe
+            ? "Unterhalb der Alarmschwelle: Das System hat genug Puffer für Alltagsreize."
+            : "Below alarm threshold: Your system has enough buffer for daily stressors.";
+          barColor = "#0d9488";
+        } else if (total < 70) {
+          statusText = isDe
+            ? "Erhöhte Grundspannung: Schon kleinere Auslöser können jetzt spürbare Angst auslösen."
+            : "Elevated baseline tension: Even minor triggers can now spark noticeable anxiety.";
+          barColor = "#d97706";
+        } else {
+          statusText = isDe
+            ? "Alarmschwelle überschritten: Das Fass läuft schnell über – Entlastung & Selbstfürsorge sind jetzt besonders wichtig."
+            : "Alarm threshold exceeded: The bucket overflows easily – relief and self-care are especially important now.";
+          barColor = "#dc2626";
+        }
+
+        slot.innerHTML = `
+          <div class="widget-box">
+            <h3 class="widget-title">🎚️ ${isDe ? "Dreifaktoren-Regler: Wann läuft das Fass über?" : "Three-Factor Sliders: When Does the Bucket Overflow?"}</h3>
+            <p class="widget-desc">${isDe ? "Bewege die Regler, um das Zusammenspiel aus Veranlagung, Erfahrung und aktuellem Stress zu testen:" : "Move the sliders to explore how biology, learning history, and current stress interact:"}</p>
+            <div class="slider-row">
+              <div class="slider-label"><span>${isDe ? "1. Veranlagung & Sensibilität" : "1. Biology & Sensitivity"}</span><span>${f.bio}%</span></div>
+              <input type="range" min="0" max="100" value="${f.bio}" data-fkey="bio" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span>${isDe ? "2. Lerngeschichte & Prägung" : "2. Learning History"}</span><span>${f.learn}%</span></div>
+              <input type="range" min="0" max="100" value="${f.learn}" data-fkey="learn" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span>${isDe ? "3. Aktueller Stress & Schlafmangel" : "3. Current Stress & Fatigue"}</span><span>${f.stress}%</span></div>
+              <input type="range" min="0" max="100" value="${f.stress}" data-fkey="stress" />
+            </div>
+            <div class="meter-bar"><div class="meter-fill" style="width:${total}%; background:${barColor};"></div></div>
+            <div class="interrupt-panel" style="background:#f8fafc; border-color:#cbd5e1; color:#1e293b;">
+              <strong>${isDe ? "Gesamtbelastung" : "Combined Load"}: ${total}%</strong> – ${escapeHtml(statusText)}
+            </div>
+          </div>
+        `;
+
+        slot.querySelectorAll("input[type='range']").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            state.factors[inp.dataset.fkey] = Number(inp.value);
+            saveState();
+            mountWidget(slot, "threeFactor");
+          });
+        });
+      }
+
+      if (type === "curve") {
+        const isStay = state.curveMode === "stay";
+        const pathStay = "M 40 190 Q 95 35, 145 55 T 270 115 T 440 175";
+        const pathFlee = "M 40 190 Q 85 35, 115 45 L 130 185 L 180 185 Q 225 35, 255 45 L 270 185 L 320 185 Q 365 35, 395 45 L 410 185";
+
+        slot.innerHTML = `
+          <div class="widget-box">
+            <h3 class="widget-title">📈 ${isDe ? "Interaktive Angstverlaufskurve" : "Interactive Anxiety Curve"}</h3>
+            <p class="widget-desc">${isDe ? "Vergleiche, was bei Flucht/Vermeidung passiert vs. wenn du in der Situation bleibst:" : "Compare what happens when you escape vs. when you remain in the situation:"}</p>
+            <div class="curve-controls">
+              <button type="button" class="btn ${isStay ? "btn-primary" : ""}" data-cmode="stay">
+                ${isDe ? "Kurve A: Aushalten ohne Flucht (Gewöhnung)" : "Curve A: Staying Without Escape (Habituation)"}
+              </button>
+              <button type="button" class="btn ${!isStay ? "btn-primary" : ""}" data-cmode="flee">
+                ${isDe ? "Kurve B: Sofortige Flucht / Vermeidung" : "Curve B: Immediate Escape / Avoidance"}
+              </button>
+            </div>
+            <svg class="curve-svg" viewBox="0 0 480 220" role="img" aria-label="Angstverlaufskurve">
+              <line x1="40" y1="20" x2="40" y2="195" stroke="#94a3b8" stroke-width="2" />
+              <line x1="40" y1="195" x2="455" y2="195" stroke="#94a3b8" stroke-width="2" />
+              <text x="12" y="32" font-size="11" fill="#475569">${isDe ? "Angst" : "Fear"}</text>
+              <text x="415" y="212" font-size="11" fill="#475569">${isDe ? "Zeit" : "Time"}</text>
+              <path d="${isStay ? pathStay : pathFlee}" fill="none" stroke="${isStay ? "#0d9488" : "#dc2626"}" stroke-width="3.5" stroke-linecap="round" />
+            </svg>
+            <div class="interrupt-panel" style="margin-top:0.75rem;">
+              ${isStay
+                ? (isDe
+                    ? "✅ <strong>Mit Dabeibleiben:</strong> Die Angst erreicht ein Plateau und sinkt dann von selbst ab. Beim nächsten Mal steigt sie weniger hoch."
+                    : "✅ <strong>Staying present:</strong> Anxiety reaches a plateau and drops naturally. Next time, the peak is noticeably lower.")
+                : (isDe
+                    ? "⚠️ <strong>Mit Flucht:</strong> Die Angst fällt sofort ab – aber das Gehirn lernt nicht, dass die Situation ungefährlich war. Beim nächsten Mal steigt sie genauso steil wieder an."
+                    : "⚠️ <strong>With escape:</strong> Anxiety drops immediately – yet your brain never learns the situation was safe, so it spikes just as high next time.")}
+            </div>
+          </div>
+        `;
+
+        slot.querySelectorAll("[data-cmode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.curveMode = btn.dataset.cmode;
+            saveState();
+            mountWidget(slot, "curve");
+          });
+        });
+      }
+
+      if (type === "abc") {
+        const a = state.abc;
+        slot.innerHTML = `
+          <div class="widget-box">
+            <h3 class="widget-title">🧩 ${isDe ? "ABC-Gedankenprotokoll (lokal gespeichert)" : "ABC Thought Log (saved locally)"}</h3>
+            <p class="widget-desc">${isDe ? "Stelle einer automatischen Angst-Bewertung (B1) eine realistischere Sichtweise (B2) gegenüber:" : "Contrast an automatic anxious appraisal (B1) with a more balanced perspective (B2):"}</p>
+            <div style="margin-bottom:0.75rem;">
+              <button type="button" class="btn btn-accent" id="fillAbcExampleBtn">
+                ${isDe ? "Beispiel einfügen" : "Load Example"}
+              </button>
+            </div>
+            <div style="margin-bottom:0.75rem;">
+              <label class="field-label">${isDe ? "A – Auslöser / Situation (sachlich)" : "A – Activating Situation (objective)"}</label>
+              <input type="text" data-abc="a" value="${escapeHtml(a.a)}" placeholder="${isDe ? "z. B. Mein Herz schlägt auf der Treppe plötzlich schneller." : "e.g., My heart suddenly beats faster on the stairs."}" />
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="field-label">${isDe ? "B1 – Automatischer Angst-Gedanke" : "B1 – Automatic Anxious Thought"}</label>
+                <textarea data-abc="b1" placeholder="${isDe ? "z. B. Mit meinem Herzen stimmt etwas nicht, ich bekomme Panik." : "e.g., Something is wrong with my heart, I'm going to panic."}">${escapeHtml(a.b1)}</textarea>
+                <label class="field-label" style="margin-top:0.5rem;">${isDe ? "C1 – Folge (Gefühl & Verhalten)" : "C1 – Consequence (Feeling & Action)"}</label>
+                <input type="text" data-abc="c1" value="${escapeHtml(a.c1)}" placeholder="${isDe ? "z. B. Starke Angst, sofort hinsetzen, Puls messen" : "e.g., Intense fear, sit down immediately, check pulse"}" />
+              </div>
+              <div>
+                <label class="field-label">${isDe ? "B2 – Hilfreiche / realistische Bewertung" : "B2 – Balanced / Realistic Appraisal"}</label>
+                <textarea data-abc="b2" placeholder="${isDe ? "z. B. Treppensteigen erhöht den Puls ganz normal. Ich bin ärztlich abgeklärt." : "e.g., Climbing stairs naturally raises heart rate. I am medically cleared."}">${escapeHtml(a.b2)}</textarea>
+                <label class="field-label" style="margin-top:0.5rem;">${isDe ? "C2 – Neue Folge" : "C2 – New Consequence"}</label>
+                <input type="text" data-abc="c2" value="${escapeHtml(a.c2)}" placeholder="${isDe ? "z. B. Ruhiger weitergehen, Anspannung sinkt" : "e.g., Keep walking calmly, tension drops"}" />
+              </div>
+            </div>
+          </div>
+        `;
+
+        slot.querySelectorAll("[data-abc]").forEach((el) => {
+          el.addEventListener("input", () => {
+            state.abc[el.dataset.abc] = el.value;
+            saveState();
+          });
+        });
+
+        const exBtn = slot.querySelector("#fillAbcExampleBtn");
+        if (exBtn) {
+          exBtn.addEventListener("click", () => {
+            state.abc = isDe
+              ? {
+                  a: "Einladung zum Geburtstag einer Kollegin am Wochenende.",
+                  b1: "Ich werde kein Gesprächsthema finden und alle halten mich für komisch.",
+                  c1: "Bauchschmerzen, Ausrede suchen und absagen.",
+                  b2: "Ich muss niemanden unterhalten. 45 Minuten vorbeischauen und zuhören reicht völlig.",
+                  c2: "Aufregung bleibt aushaltbar, ich gehe kurz hin."
+                }
+              : {
+                  a: "Invitation to a colleague's birthday party this weekend.",
+                  b1: "I won't find anything to say and everyone will think I'm awkward.",
+                  c1: "Stomach ache, make an excuse and cancel.",
+                  b2: "I don't have to entertain anyone. Dropping by for 45 minutes and listening is plenty.",
+                  c2: "Nervousness stays manageable, I attend briefly."
+                };
+            saveState();
+            mountWidget(slot, "abc");
+          });
+        }
+      }
+
+      if (type === "traps") {
+        const traps = isDe
+          ? [
+              {
+                quote: "„Wenn mir schwindelig wird, falle ich garantiert vor allen Leuten um.“",
+                name: "Katastrophisieren",
+                check: "Realitätscheck: Schwindel bei Angst entsteht meist durch flaches Atmen – dabei steigt der Blutdruck eher leicht an, statt zu einer Ohnmacht zu führen."
+              },
+              {
+                quote: "„Alle im Raum merken sofort, dass meine Hände zittern.“",
+                name: "Gedankenlesen & Scheinwerfer-Effekt",
+                check: "Realitätscheck: Innere Anspannung fühlt sich viel größer an, als sie von außen sichtbar ist. Die meisten Menschen sind mit sich selbst beschäftigt."
+              },
+              {
+                quote: "„Es fühlt sich gerade total bedrohlich an – also muss die Situation gefährlich sein.“",
+                name: "Emotionale Beweisführung",
+                check: "Realitätscheck: Ein starkes Gefühl ist ein Signal des Nervensystems, aber kein Beweis für reale äußere Gefahr."
+              }
+            ]
+          : [
+              {
+                quote: "'If I feel dizzy, I will definitely collapse in front of everyone.'",
+                name: "Catastrophizing",
+                check: "Reality check: Dizziness during anxiety usually comes from shallow breathing – blood pressure typically rises slightly rather than causing fainting."
+              },
+              {
+                quote: "'Everyone in the room immediately notices my hands shaking.'",
+                name: "Mind Reading & Spotlight Effect",
+                check: "Reality check: Internal tension feels much larger than it looks from the outside. Most people are focused on themselves."
+              },
+              {
+                quote: "'This feels deeply threatening right now – so the situation must be dangerous.'",
+                name: "Emotional Reasoning",
+                check: "Reality check: A strong emotion is a nervous system signal, not proof of real external danger."
+              }
+            ];
+
+        slot.innerHTML = `
+          <div class="widget-box">
+            <h3 class="widget-title">🔍 ${isDe ? "Denkfallen-Detektor" : "Thinking Trap Detector"}</h3>
+            <p class="widget-desc">${isDe ? "Klicke auf „Denkfalle & Gegenfrage aufdecken“, um typische Angst-Sätze zu entlarven:" : "Click 'Reveal Trap & Counter-Question' to unpack common anxious statements:"}</p>
+            <div class="trap-list">
+              ${traps.map((tr, i) => `
+                <div class="trap-item">
+                  <div class="trap-header">
+                    <span>${escapeHtml(tr.quote)}</span>
+                    <button type="button" class="btn btn-accent toggle-trap" data-tidx="${i}">
+                      ${isDe ? "Denkfalle aufdecken" : "Reveal Trap"}
+                    </button>
+                  </div>
+                  <div class="trap-reveal" id="trap-rev-${i}">
+                    <strong>🏷️ ${escapeHtml(tr.name)}:</strong> ${escapeHtml(tr.check)}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        slot.querySelectorAll(".toggle-trap").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const rev = slot.querySelector(`#trap-rev-${btn.dataset.tidx}`);
+            rev.classList.toggle("open");
+          });
+        });
+      }
+
+      if (type === "safety") {
+        const options = isDe
+          ? [
+              "Immer Wasserflasche, Traubenzucker oder Notfallmedikament griffbereit halten",
+              "In Räumen, Bahnen oder Kinos nur ganz außen am Ausgang sitzen",
+              "Regelmäßig Puls, Blutdruck oder Atmung kontrollieren",
+              "Auf das Smartphone starren oder Kopfhörer tragen, um Blickkontakt zu meiden",
+              "Nur in Begleitung einer vertrauten Person bestimmte Orte aufsuchen",
+              "Vorab Fluchtwege und Toiletten checken"
+            ]
+          : [
+              "Always keeping a water bottle, glucose tablets, or emergency medication within reach",
+              "Sitting only near exits in rooms, trains, or cinemas",
+              "Repeatedly checking pulse, blood pressure, or breathing",
+              "Staring at a smartphone or wearing headphones to avoid eye contact",
+              "Only visiting certain places when accompanied by a trusted person",
+              "Checking escape routes and restrooms in advance"
+            ];
+
+        slot.innerHTML = `
+          <div class="widget-box">
+            <h3 class="widget-title">🛡️ ${isDe ? "Selbst-Check: Mein Sicherheitsverhalten" : "Self-Check: My Safety Behaviors"}</h3>
+            <p class="widget-desc">${isDe ? "Hake an, was dir bekannt vorkommt – als Ausgangspunkt für kleine Experimente ohne Absicherung:" : "Check what feels familiar – as a starting point for small experiments without crutches:"}</p>
+            <div class="check-grid">
+              ${options.map((opt, idx) => {
+                const checked = state.safetyChecks.includes(idx) ? "checked" : "";
+                return `
+                  <label class="check-item">
+                    <input type="checkbox" data-sidx="${idx}" ${checked} />
+                    <span>${escapeHtml(opt)}</span>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+            <label class="field-label">${isDe ? "Mein eigenes Sicherheitsverhalten / Notizen:" : "My own safety behaviors / notes:"}</label>
+            <input type="text" id="safetyCustomInput" value="${escapeHtml(state.safetyCustom)}" placeholder="${isDe ? "z. B. Immer das Auto direkt vor der Tür parken" : "e.g., Always parking right next to the entrance"}" />
+          </div>
+        `;
+
+        slot.querySelectorAll("input[type='checkbox']").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const idx = Number(cb.dataset.sidx);
+            if (cb.checked && !state.safetyChecks.includes(idx)) {
+              state.safetyChecks.push(idx);
+            } else if (!cb.checked) {
+              state.safetyChecks = state.safetyChecks.filter((item) => item !== idx);
+            }
+            saveState();
+          });
+        });
+
+        slot.querySelector("#safetyCustomInput").addEventListener("input", (e) => {
+          state.safetyCustom = e.target.value;
+          saveState();
+        });
+      }
+
+      if (type === "ladder") {
+        const sorted = [...state.ladder].sort((a, b) => a.sud - b.sud);
+        slot.innerHTML = `
+          <div class="widget-box">
+            <h3 class="widget-title">🪜 ${isDe ? "Meine persönliche Angstleiter (0–100)" : "My Personal Anxiety Ladder (0–100)"}</h3>
+            <p class="widget-desc">${isDe ? "Trage eigene Übungsschritte mit geschätzter Anspannung (0 = ruhig, 100 = maximale Panik) ein:" : "Add your own practice steps with estimated tension (0 = calm, 100 = peak panic):"}</p>
+            <div class="form-grid">
+              <div>
+                <label class="field-label">${isDe ? "Situation / Übungsschritt" : "Situation / Practice Step"}</label>
+                <input type="text" id="newLadderText" placeholder="${isDe ? "z. B. 10 Minuten allein durch die Innenstadt gehen" : "e.g., Walk downtown alone for 10 minutes"}" />
+              </div>
+              <div>
+                <label class="field-label">${isDe ? "Erwartete Anspannung (0–100)" : "Expected Tension (0–100)"}</label>
+                <div style="display:flex; gap:0.5rem;">
+                  <input type="number" id="newLadderSud" min="0" max="100" value="50" style="max-width:100px; padding:0.5rem; border:1px solid #cbd5e1; border-radius:8px;" />
+                  <button type="button" class="btn btn-primary" id="addLadderBtn">${isDe ? "+ Hinzufügen" : "+ Add"}</button>
+                </div>
+              </div>
+            </div>
+            <div class="ladder-list">
+              ${sorted.map((item, idx) => `
+                <div class="ladder-row">
+                  <span><strong>${idx + 1}.</strong> ${escapeHtml(item.text)}</span>
+                  <div style="display:flex; align-items:center; gap:0.5rem;">
+                    <span class="sud-badge">${item.sud} / 100</span>
+                    <button type="button" class="btn btn-danger-outline del-ladder" data-ltext="${escapeHtml(item.text)}" data-lsud="${item.sud}" style="padding:0.25rem 0.55rem;">✕</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        slot.querySelector("#addLadderBtn").addEventListener("click", () => {
+          const textEl = slot.querySelector("#newLadderText");
+          const sudEl = slot.querySelector("#newLadderSud");
+          const txt = textEl.value.trim();
+          const sud = Math.max(0, Math.min(100, Number(sudEl.value) || 0));
+          if (!txt) return;
+          state.ladder.push({ text: txt, sud });
+          saveState();
+          mountWidget(slot, "ladder");
+        });
+
+        slot.querySelectorAll(".del-ladder").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetText = btn.dataset.ltext;
+            const targetSud = Number(btn.dataset.lsud);
+            const idx = state.ladder.findIndex((x) => x.text === targetText && x.sud === targetSud);
+            if (idx > -1) {
+              state.ladder.splice(idx, 1);
+              saveState();
+              mountWidget(slot, "ladder");
+            }
+          });
+        });
+      }
+
+      if (type === "emergency") {
+        const em = state.emergency;
+        slot.innerHTML = `
+          <div class="widget-box">
+            <h3 class="widget-title">🧰 ${isDe ? "Meine persönliche Notfallkarte (druckfertig)" : "My Personal Emergency Card (print-ready)"}</h3>
+            <p class="widget-desc">${isDe ? "Halte hier deine wichtigsten Sätze, Körperübungen und Kontakte fest:" : "Record your key grounding thoughts, physical skills, and contacts here:"}</p>
+            <div class="form-grid">
+              <div>
+                <label class="field-label">${isDe ? "1. Meine Frühwarnzeichen" : "1. My Early Warning Signs"}</label>
+                <textarea data-em="warnings" placeholder="${isDe ? "z. B. Schlechter Schlaf, häufiges Absagen, innere Unruhe" : "e.g., Poor sleep, frequent cancellations, restlessness"}">${escapeHtml(em.warnings)}</textarea>
+              </div>
+              <div>
+                <label class="field-label">${isDe ? "2. Meine Top-Hilfsgedanken" : "2. My Top Grounding Thoughts"}</label>
+                <textarea data-em="thoughts" placeholder="${isDe ? "z. B. Die Welle flacht wieder ab. Ich muss nichts sofort lösen." : "e.g., This wave will subside. I don't need to fix everything right now."}">${escapeHtml(em.thoughts)}</textarea>
+              </div>
+              <div>
+                <label class="field-label">${isDe ? "3. Körperübung / Sofort-Skill" : "3. Physical Exercise / Immediate Skill"}</label>
+                <textarea data-em="bodySkill" placeholder="${isDe ? "z. B. 4-6 Atemrhythmus, kaltes Wasser über die Handgelenke" : "e.g., 4-6 breathing rhythm, cold water on wrists"}">${escapeHtml(em.bodySkill)}</textarea>
+              </div>
+              <div>
+                <label class="field-label">${isDe ? "4. Wichtige Kontakte & Anlaufstellen" : "4. Key Contacts & Support Numbers"}</label>
+                <textarea data-em="contacts" placeholder="${isDe ? "z. B. Vertrauensperson, Therapeut/in, ärztlicher Bereitschaftsdienst 116 117" : "e.g., Trusted friend, therapist, medical on-call service"}">${escapeHtml(em.contacts)}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
+
+        slot.querySelectorAll("[data-em]").forEach((el) => {
+          el.addEventListener("input", () => {
+            state.emergency[el.dataset.em] = el.value;
+            saveState();
+          });
+        });
+      }
+    }
+
+    document.getElementById("langDe").addEventListener("click", () => {
+      state.lang = "de";
+      saveState();
+      renderUI();
+    });
+
+    document.getElementById("langEn").addEventListener("click", () => {
+      state.lang = "en";
+      saveState();
+      renderUI();
+    });
+
+    document.getElementById("toggleAllBtn").addEventListener("click", () => {
+      state.showAll = !state.showAll;
+      saveState();
+      renderUI();
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("resetDataBtn").addEventListener("click", () => {
+      const ui = UI_TEXT[state.lang];
+      if (window.confirm(ui.resetConfirm)) {
+        const currentLang = state.lang;
+        localStorage.removeItem(STORAGE_KEY);
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        state.lang = currentLang;
+        saveState();
+        renderUI();
+      }
+    });
+
+    renderUI();
+  </script>
+</body>
+</html>
