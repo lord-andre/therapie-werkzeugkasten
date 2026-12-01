@@ -188,22 +188,22 @@
       font-size: 1.05rem;
     }
 
-    .spiral-layout {
+    .widget-split {
       display: grid;
-      grid-template-columns: minmax(240px, 340px) 1fr;
+      grid-template-columns: minmax(240px, 350px) 1fr;
       gap: 1rem;
       align-items: center;
     }
 
-    @media (max-width: 700px) {
-      .spiral-layout {
+    @media (max-width: 720px) {
+      .widget-split {
         grid-template-columns: 1fr;
       }
     }
 
-    .spiral-svg {
+    .diagram-svg {
       width: 100%;
-      max-width: 340px;
+      max-width: 350px;
       display: block;
       margin: 0 auto;
     }
@@ -213,7 +213,6 @@
       stroke: var(--accent);
       stroke-width: 3;
       cursor: pointer;
-      transition: transform 0.15s ease, fill 0.15s ease;
     }
 
     .spiral-node-circle.is-active {
@@ -230,6 +229,32 @@
 
     .spiral-node-text.is-active {
       fill: var(--accent);
+      font-weight: 700;
+    }
+
+    .tri-node-group {
+      cursor: pointer;
+    }
+
+    .tri-circle {
+      fill: var(--surface);
+      stroke: var(--accent);
+      stroke-width: 2.5;
+    }
+
+    .tri-circle.is-active {
+      fill: var(--accent);
+    }
+
+    .tri-label {
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--text);
+      user-select: none;
+    }
+
+    .tri-label.is-active {
+      fill: #ffffff;
       font-weight: 700;
     }
 
@@ -632,14 +657,14 @@
 
     const TRIANGLE_DATA = {
       de: {
-        denken: { title: "Ansatzpunkt Denken", body: "Automatische Gedanken prüfen: Stimmt das zu 100 %, oder gibt es ein faireres Bild?" },
-        handeln: { title: "Ansatzpunkt Handeln", body: "Kleiner Schritt ohne Warten auf Motivation: z. B. Tageslicht, Wasser, kurze Bewegung." },
-        fuehlen: { title: "Ansatzpunkt Fühlen", body: "Gefühle benennen ('Da ist gerade Schwere') statt sie zu verurteilen oder wegzudrücken." }
+        denken: { label: "Denken", title: "Ansatzpunkt Denken", body: "Automatische Gedanken prüfen: Stimmt das zu 100 %, oder gibt es ein faireres Bild?" },
+        handeln: { label: "Handeln", title: "Ansatzpunkt Handeln", body: "Kleiner Schritt ohne Warten auf Motivation: z. B. Tageslicht, Wasser, kurze Bewegung." },
+        fuehlen: { label: "Fühlen", title: "Ansatzpunkt Fühlen", body: "Gefühle benennen ('Da ist gerade Schwere') statt sie zu verurteilen oder wegzudrücken." }
       },
       en: {
-        denken: { title: "Entry Point: Thinking", body: "Test automatic thoughts: is that 100% true, or is there a fairer view?" },
-        handeln: { title: "Entry Point: Acting", body: "Take a small step without waiting for motivation: daylight, water, brief movement." },
-        fuehlen: { title: "Entry Point: Feeling", body: "Name the feeling ('Heaviness is here right now') instead of judging or fighting it." }
+        denken: { label: "Thinking", title: "Entry Point: Thinking", body: "Test automatic thoughts: is that 100% true, or is there a fairer view?" },
+        handeln: { label: "Acting", title: "Entry Point: Acting", body: "Take a small step without waiting for motivation: daylight, water, brief movement." },
+        fuehlen: { label: "Feeling", title: "Entry Point: Feeling", body: "Name the feeling ('Heaviness is here right now') instead of judging or fighting it." }
       }
     };
 
@@ -691,6 +716,7 @@
     let energyLevel = "low";
     let relativesRole = "affected";
     let mod7Subtab = "thought";
+    let synapseInhibited = false;
     const customActivities = { de: { low: [], mid: [], high: [] }, en: { low: [], mid: [], high: [] } };
 
     function renderAll() {
@@ -799,8 +825,8 @@
             <div class="btn-row">
               ${steps.map((s, i) => `<button type="button" data-spiral-idx="${i}" class="${i === spiralStep ? "active" : ""}">${s.short}</button>`).join("")}
             </div>
-            <div class="spiral-layout">
-              <svg viewBox="0 0 360 286" class="spiral-svg" role="img" aria-label="${lang === "de" ? "Depressionsspirale" : "Depression spiral"}">
+            <div class="widget-split">
+              <svg viewBox="0 0 360 286" class="diagram-svg" role="img" aria-label="${lang === "de" ? "Depressionsspirale" : "Depression spiral"}">
                 <path
                   d="M 170 40
                      C 242 40, 286 88, 286 144
@@ -830,16 +856,39 @@
       if (type === "triangle") {
         const map = TRIANGLE_DATA[lang];
         const cur = map[triangleKey] || map.denken;
-        const labels = lang === "de"
-          ? [["denken", "Denken"], ["handeln", "Handeln"], ["fuehlen", "Fühlen"]]
-          : [["denken", "Thinking"], ["handeln", "Acting"], ["fuehlen", "Feeling"]];
+        const nodes = [
+          { key: "denken", cx: 170, cy: 46, ty: 50 },
+          { key: "fuehlen", cx: 68, cy: 196, ty: 200 },
+          { key: "handeln", cx: 272, cy: 196, ty: 200 }
+        ];
+        const triSvgNodes = nodes.map(n => {
+          const active = n.key === triangleKey ? "is-active" : "";
+          return `
+            <g class="tri-node-group" data-tri-key="${n.key}">
+              <circle cx="${n.cx}" cy="${n.cy}" r="30" class="tri-circle ${active}" />
+              <text x="${n.cx}" y="${n.ty}" text-anchor="middle" class="tri-label ${active}">${map[n.key].label}</text>
+            </g>
+          `;
+        }).join("");
+
         return `
           <div class="tool-box">
-            <h3>${lang === "de" ? "Dreieck: Ansatzpunkt wählen" : "Triangle: Choose an Entry Point"}</h3>
+            <h3>${lang === "de" ? "Fühlen – Denken – Handeln: Ansatzpunkt wählen" : "Feeling – Thinking – Acting: Choose an Entry Point"}</h3>
             <div class="btn-row">
-              ${labels.map(([k, lbl]) => `<button type="button" data-tri-key="${k}" class="${k === triangleKey ? "active" : ""}">${lbl}</button>`).join("")}
+              ${nodes.map(n => `<button type="button" data-tri-key="${n.key}" class="${n.key === triangleKey ? "active" : ""}">${map[n.key].label}</button>`).join("")}
             </div>
-            <p><strong>${cur.title}:</strong> ${cur.body}</p>
+            <div class="widget-split">
+              <svg viewBox="0 0 340 240" class="diagram-svg" role="img" aria-label="${lang === "de" ? "Fühlen-Denken-Handeln-Dreieck" : "Feeling-Thinking-Acting triangle"}">
+                <line x1="170" y1="46" x2="68" y2="196" stroke="#94a3b8" stroke-width="2.5" />
+                <line x1="170" y1="46" x2="272" y2="196" stroke="#94a3b8" stroke-width="2.5" />
+                <line x1="68" y1="196" x2="272" y2="196" stroke="#94a3b8" stroke-width="2.5" />
+                <text x="170" y="148" text-anchor="middle" font-size="11" fill="#526071">${lang === "de" ? "Wechselwirkung" : "Interaction"}</text>
+                ${triSvgNodes}
+              </svg>
+              <div>
+                <p><strong>${cur.title}:</strong> ${cur.body}</p>
+              </div>
+            </div>
           </div>
         `;
       }
@@ -847,17 +896,30 @@
       if (type === "vulnerability") {
         return `
           <div class="tool-box">
-            <h3>${lang === "de" ? "Vulnerabilitäts- & Belastungs-Check" : "Vulnerability & Load Check"}</h3>
-            <label>${lang === "de" ? "Empfindlichkeit / Vorbelastung" : "Sensitivity / vulnerability"} (<span id="v-num">5</span>/10)
-              <input type="range" id="v-slider" min="1" max="10" value="5" />
-            </label>
-            <label>${lang === "de" ? "Aktuelle Belastung / Stress" : "Current stress / load"} (<span id="s-num">5</span>/10)
-              <input type="range" id="s-slider" min="1" max="10" value="5" />
-            </label>
-            <label>${lang === "de" ? "Schutzfaktoren & Entlastung" : "Protective factors & relief"} (<span id="p-num">5</span>/10)
-              <input type="range" id="p-slider" min="0" max="10" value="5" />
-            </label>
-            <p id="vuln-result" style="margin-top:0.75rem;"></p>
+            <h3>${lang === "de" ? "Vulnerabilitäts- & Belastungs-Pegel" : "Vulnerability & Load Gauge"}</h3>
+            <div class="widget-split">
+              <svg viewBox="0 0 340 210" class="diagram-svg" role="img" aria-label="${lang === "de" ? "Vulnerabilitäts- und Belastungs-Pegel" : "Vulnerability and load gauge"}">
+                <rect x="85" y="20" width="90" height="170" rx="8" fill="#ffffff" stroke="#18222f" stroke-width="2.2" />
+                <rect id="svg-vuln-base" x="87" y="130" width="86" height="58" fill="#93c5fd" />
+                <rect id="svg-stress-fill" x="87" y="90" width="86" height="40" fill="#fca5a5" />
+                <line id="svg-threshold-line" x1="72" y1="65" x2="188" y2="65" stroke="#1d5d7a" stroke-width="3" stroke-dasharray="6 4" />
+                <text x="196" y="164" font-size="11" fill="#18222f">${lang === "de" ? "Vulnerabilität" : "Vulnerability"}</text>
+                <text x="196" y="114" font-size="11" fill="#18222f">${lang === "de" ? "Aktueller Stress" : "Current stress"}</text>
+                <text id="svg-threshold-label" x="196" y="69" font-size="11" font-weight="700" fill="#1d5d7a">${lang === "de" ? "Belastungsgrenze" : "Load limit"}</text>
+              </svg>
+              <div>
+                <label>${lang === "de" ? "Empfindlichkeit / Vorbelastung" : "Sensitivity / vulnerability"} (<span id="v-num">5</span>/10)
+                  <input type="range" id="v-slider" min="1" max="10" value="5" />
+                </label>
+                <label>${lang === "de" ? "Aktuelle Belastung / Stress" : "Current stress / load"} (<span id="s-num">5</span>/10)
+                  <input type="range" id="s-slider" min="1" max="10" value="5" />
+                </label>
+                <label>${lang === "de" ? "Schutzfaktoren & Entlastung" : "Protective factors & relief"} (<span id="p-num">5</span>/10)
+                  <input type="range" id="p-slider" min="0" max="10" value="5" />
+                </label>
+                <p id="vuln-result" style="margin-top:0.75rem;"></p>
+              </div>
+            </div>
           </div>
         `;
       }
@@ -865,9 +927,40 @@
       if (type === "synapse") {
         return `
           <div class="tool-box">
-            <h3>${lang === "de" ? "Synapsenmodell (vereinfacht)" : "Synapse Model (Simplified)"}</h3>
+            <h3>${lang === "de" ? "Synaptischer Spalt (vereinfachtes Modell)" : "Synaptic Gap (Simplified Model)"}</h3>
             <button type="button" id="syn-toggle" class="primary">${lang === "de" ? "Wiederaufnahme-Hemmung umschalten" : "Toggle reuptake inhibition"}</button>
-            <p id="syn-text" style="margin-top:0.75rem;"></p>
+            <div class="widget-split" style="margin-top:0.75rem;">
+              <svg viewBox="0 0 360 170" class="diagram-svg" role="img" aria-label="${lang === "de" ? "Synaptischer Spalt" : "Synaptic gap"}">
+                <path d="M 15 30 H 95 C 122 30, 122 135, 95 135 H 15 Z" fill="#e3f0f6" stroke="#1d5d7a" stroke-width="2.5" />
+                <text x="64" y="78" text-anchor="middle" font-size="11" font-weight="600" fill="#18222f">${lang === "de" ? "Sendende" : "Sending"}</text>
+                <text x="64" y="93" text-anchor="middle" font-size="11" font-weight="600" fill="#18222f">${lang === "de" ? "Zelle" : "Neuron"}</text>
+
+                <path d="M 345 30 H 265 C 238 30, 238 135, 265 135 H 345 Z" fill="#eef2f6" stroke="#18222f" stroke-width="2.5" />
+                <text x="296" y="78" text-anchor="middle" font-size="11" font-weight="600" fill="#18222f">${lang === "de" ? "Empfänger-" : "Receiving"}</text>
+                <text x="296" y="93" text-anchor="middle" font-size="11" font-weight="600" fill="#18222f">${lang === "de" ? "zelle" : "Neuron"}</text>
+
+                <path d="M 244 52 H 236 V 64 H 244" fill="none" stroke="#18222f" stroke-width="2.2" />
+                <path d="M 241 78 H 233 V 90 H 241" fill="none" stroke="#18222f" stroke-width="2.2" />
+                <path d="M 244 104 H 236 V 116 H 244" fill="none" stroke="#18222f" stroke-width="2.2" />
+
+                <circle cx="155" cy="58" r="5" fill="#1d5d7a" />
+                <circle cx="176" cy="84" r="5" fill="#1d5d7a" />
+                <circle cx="160" cy="110" r="5" fill="#1d5d7a" />
+
+                <g id="svg-extra-messengers" opacity="0">
+                  <circle cx="198" cy="58" r="5" fill="#1d5d7a" />
+                  <circle cx="214" cy="84" r="5" fill="#1d5d7a" />
+                  <circle cx="202" cy="110" r="5" fill="#1d5d7a" />
+                </g>
+
+                <path d="M 150 126 Q 130 140 112 122" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3" />
+                <line id="svg-reuptake-block" x1="124" y1="120" x2="134" y2="136" stroke="#b91c1c" stroke-width="3" opacity="0" />
+                <text id="svg-syn-caption" x="180" y="158" text-anchor="middle" font-size="10.5" fill="#526071"></text>
+              </svg>
+              <div>
+                <p id="syn-text"></p>
+              </div>
+            </div>
           </div>
         `;
       }
@@ -973,7 +1066,7 @@
       return "";
     }
 
-    function updateVulnerabilityText() {
+    function updateVulnerabilityGauge() {
       const vEl = document.getElementById("v-slider");
       const sEl = document.getElementById("s-slider");
       const pEl = document.getElementById("p-slider");
@@ -986,6 +1079,34 @@
       document.getElementById("v-num").textContent = v;
       document.getElementById("s-num").textContent = s;
       document.getElementById("p-num").textContent = p;
+
+      const bottomY = 188;
+      const baseH = Math.round((v / 10) * 65);
+      const baseTopY = bottomY - baseH;
+      const stressH = Math.round((s / 10) * 65);
+      const stressTopY = Math.max(24, baseTopY - stressH);
+      const thresholdY = Math.max(26, 95 - Math.round((p / 10) * 65));
+
+      const baseRect = document.getElementById("svg-vuln-base");
+      const stressRect = document.getElementById("svg-stress-fill");
+      const lineEl = document.getElementById("svg-threshold-line");
+      const lblEl = document.getElementById("svg-threshold-label");
+
+      if (baseRect) {
+        baseRect.setAttribute("y", String(baseTopY));
+        baseRect.setAttribute("height", String(baseH));
+      }
+      if (stressRect) {
+        stressRect.setAttribute("y", String(stressTopY));
+        stressRect.setAttribute("height", String(Math.max(0, baseTopY - stressTopY)));
+      }
+      if (lineEl) {
+        lineEl.setAttribute("y1", String(thresholdY));
+        lineEl.setAttribute("y2", String(thresholdY));
+      }
+      if (lblEl) {
+        lblEl.setAttribute("y", String(thresholdY + 4));
+      }
 
       const score = v + s - p;
       if (lang === "de") {
@@ -1003,9 +1124,21 @@
       }
     }
 
-    let synapseInhibited = false;
-    function updateSynapseText() {
+    function updateSynapseDisplay() {
       const out = document.getElementById("syn-text");
+      const extra = document.getElementById("svg-extra-messengers");
+      const block = document.getElementById("svg-reuptake-block");
+      const cap = document.getElementById("svg-syn-caption");
+
+      if (extra) extra.setAttribute("opacity", synapseInhibited ? "1" : "0");
+      if (block) block.setAttribute("opacity", synapseInhibited ? "1" : "0");
+
+      if (cap) {
+        cap.textContent = lang === "de"
+          ? (synapseInhibited ? "Synaptischer Spalt (Wiederaufnahme gebremst)" : "Synaptischer Spalt (Grundzustand)")
+          : (synapseInhibited ? "Synaptic gap (reuptake slowed)" : "Synaptic gap (baseline state)");
+      }
+
       if (!out) return;
       if (lang === "de") {
         out.textContent = synapseInhibited
@@ -1026,24 +1159,33 @@
         });
       });
 
-      document.querySelectorAll("[data-tri-key]").forEach(b => {
-        b.addEventListener("click", () => { triangleKey = b.dataset.triKey; renderAll(); });
+      document.querySelectorAll("[data-tri-key]").forEach(el => {
+        el.addEventListener("click", () => {
+          triangleKey = el.dataset.triKey;
+          renderAll();
+        });
       });
 
       ["v-slider", "s-slider", "p-slider"].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener("input", updateVulnerabilityText);
+        if (el) el.addEventListener("input", updateVulnerabilityGauge);
       });
-      updateVulnerabilityText();
+      updateVulnerabilityGauge();
 
       const synBtn = document.getElementById("syn-toggle");
       if (synBtn) {
-        synBtn.addEventListener("click", () => { synapseInhibited = !synapseInhibited; updateSynapseText(); });
+        synBtn.addEventListener("click", () => {
+          synapseInhibited = !synapseInhibited;
+          updateSynapseDisplay();
+        });
       }
-      updateSynapseText();
+      updateSynapseDisplay();
 
       document.querySelectorAll("[data-eng]").forEach(b => {
-        b.addEventListener("click", () => { energyLevel = b.dataset.eng; renderAll(); });
+        b.addEventListener("click", () => {
+          energyLevel = b.dataset.eng;
+          renderAll();
+        });
       });
 
       const addActBtn = document.getElementById("add-act-btn");
@@ -1058,11 +1200,17 @@
       }
 
       document.querySelectorAll("[data-m7-tab]").forEach(b => {
-        b.addEventListener("click", () => { mod7Subtab = b.dataset.m7Tab; renderAll(); });
+        b.addEventListener("click", () => {
+          mod7Subtab = b.dataset.m7Tab;
+          renderAll();
+        });
       });
 
       document.querySelectorAll("[data-rel-role]").forEach(b => {
-        b.addEventListener("click", () => { relativesRole = b.dataset.relRole; renderAll(); });
+        b.addEventListener("click", () => {
+          relativesRole = b.dataset.relRole;
+          renderAll();
+        });
       });
 
       const saveCrisis = document.getElementById("save-crisis");
