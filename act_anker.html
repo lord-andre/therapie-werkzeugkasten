@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACT Anker werfen (Dropping Anchor – ACE)</title>
+<style>
+
+:root {
+  --bg: #f6f8fa;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --primary: #2563eb;
+  --primary-soft: #eff6ff;
+  --accent: #0d9488;
+  --accent-soft: #f0fdfa;
+  --warn: #d97706;
+  --warn-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+.container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 18px 60px;
+}
+header.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  padding: 18px 22px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  margin-bottom: 22px;
+}
+.title-group h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  color: var(--text);
+}
+.title-group p {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+button {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 9px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  transition: all 0.15s ease;
+}
+button:hover { background: #f3f4f6; }
+button.primary {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+button.primary:hover { background: #1d4ed8; }
+button.accent {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+button.accent:hover { background: #0f766e; }
+button.danger-outline {
+  color: var(--danger);
+  border-color: #fecaca;
+  background: var(--danger-soft);
+}
+button.danger-outline:hover { background: #fee2e2; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+.card h2 {
+  margin-top: 0;
+  font-size: 1.18rem;
+}
+.info-banner {
+  background: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  margin-bottom: 18px;
+}
+input[type="text"], textarea, select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: #fff;
+}
+input[type="text"]:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  background: #f3f4f6;
+  border: 1px solid var(--border);
+}
+.chip button {
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+}
+.chip button:hover { color: var(--danger); background: transparent; }
+
+@media print {
+  body { background: #fff; }
+  .container { max-width: 100%; padding: 0; }
+  .no-print { display: none !important; }
+  .card, header.topbar { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+}
+
+.ace-step {
+  border-left: 5px solid var(--primary);
+  padding-left: 16px;
+  margin-bottom: 18px;
+}
+.ace-step.step-c { border-left-color: var(--accent); }
+.ace-step.step-e { border-left-color: #7c3aed; }
+
+.pill-toggle {
+  display: inline-block;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #f9fafb;
+  margin: 4px 4px 4px 0;
+  cursor: pointer;
+  font-size: 0.88rem;
+  user-select: none;
+}
+.pill-toggle.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.timer-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: var(--accent-soft);
+  padding: 14px 16px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+.timer-display {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.sense-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div class="title-group">
+      <h1 data-i18n="title">Anker werfen (Dropping Anchor)</h1>
+      <p data-i18n="subtitle">Die 3-Schritt-ACE-Übung bei emotionalen Stürmen · Gegenwart & Erdung</p>
+    </div>
+    <div class="controls no-print">
+      <button id="langBtn" onclick="toggleLang()">EN</button>
+      <button onclick="window.print()" data-i18n="btnPrint">Drucken / PDF</button>
+    </div>
+  </header>
+
+  <div class="info-banner" data-i18n="intro">
+    Wenn ein starkes Gefühl oder Gedankenkarussell aufzieht, ist das wie ein <strong>emotionaler Sturm</strong> auf dem Meer. Ein Anker macht den Sturm nicht weg – aber er hält dein Boot stabil, bis der Sturm vorüberzieht. Nutze die <strong>ACE-Formel</strong> (nach Russ Harris): <strong>A</strong>cknowledge · <strong>C</strong>ome back into your body · <strong>E</strong>ngage.
+  </div>
+
+  <div class="card">
+    <div class="ace-step">
+      <h2 data-i18n="aTitle">A – Acknowledge (Wahrnehmen & Benennen)</h2>
+      <p style="font-size:0.92rem; color:var(--muted);" data-i18n="aDesc">
+        Erkenne freundlich und ohne Bewertung an, was gerade in deinem Inneren auftaucht. Wähle aus oder ergänze selbst:
+      </p>
+      <div id="feelingPills"></div>
+      <div style="margin-top:10px;">
+        <input type="text" id="ackSentence" readonly style="background:#f9fafb; font-weight:600;">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ace-step step-c">
+      <h2 data-i18n="cTitle">C – Come back into your body (In den Körper zurückkehren)</h2>
+      <p style="font-size:0.92rem; color:var(--muted);" data-i18n="cDesc">
+        Du bist nicht den Gedanken ausgeliefert – du kannst deinen Körper aktiv steuern. Probiere 2–3 dieser Impulse während des 30-Sekunden-Timers:
+      </p>
+      <ul style="font-size:0.92rem; padding-left:20px;">
+        <li data-i18n="cItem1">Drücke beide Fußsohlen fest in den Boden und spüre den Halt.</li>
+        <li data-i18n="cItem2">Richte deine Wirbelsäule langsam auf und senke die Schultern bewusst ab.</li>
+        <li data-i18n="cItem3">Drücke deine Handflächen 5 Sekunden lang kräftig gegeneinander.</li>
+        <li data-i18n="cItem4">Atme ruhig aus – etwas länger als du einatmest.</li>
+      </ul>
+      <div class="timer-box no-print">
+        <div class="timer-display" id="timerDisplay">00:30</div>
+        <button class="accent" onclick="startTimer(30)" data-i18n="btnTimer30">30s Erdungs-Timer starten</button>
+        <button onclick="resetTimer()" data-i18n="btnTimerReset">Reset</button>
+        <span id="timerStatus" style="font-size:0.88rem; color:var(--muted);"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ace-step step-e">
+      <h2 data-i18n="eTitle">E – Engage in what you’re doing (Sich der Umgebung zuwenden)</h2>
+      <p style="font-size:0.92rem; color:var(--muted);" data-i18n="eDesc">
+        Richte deine Aufmerksamkeit bewusst nach außen in den Raum und wähle eine kleine, sinnvolle Handlung für jetzt:
+      </p>
+      <div class="sense-grid">
+        <div>
+          <label style="font-size:0.85rem; font-weight:600;" data-i18n="lblSee">👀 3 Dinge, die ich gerade sehe:</label>
+          <input type="text" id="senseSee" data-i18n-ph="phSee" placeholder="z. B. Lampe, Tasse, Fenster...">
+        </div>
+        <div>
+          <label style="font-size:0.85rem; font-weight:600;" data-i18n="lblHear">👂 2 Geräusche, die ich höre:</label>
+          <input type="text" id="senseHear" data-i18n-ph="phHear" placeholder="z. B. Lüfter, Vögel draußen...">
+        </div>
+        <div>
+          <label style="font-size:0.85rem; font-weight:600;" data-i18n="lblTouch">✋ 1 Berührung, die ich spüre:</label>
+          <input type="text" id="senseTouch" data-i18n-ph="phTouch" placeholder="z. B. Boden unter den Füßen...">
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <label style="font-size:0.88rem; font-weight:700;" data-i18n="lblAction">Mein nächster kleiner Schritt im Hier & Jetzt:</label>
+        <input type="text" id="anchorAction" data-i18n-ph="phAction" placeholder="z. B. Ein Glas Wasser trinken, eine Aufgabe öffnen...">
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const I18N = {
+  de: {
+    title: "Anker werfen (Dropping Anchor)",
+    subtitle: "Die 3-Schritt-ACE-Übung bei emotionalen Stürmen · Gegenwart & Erdung",
+    btnPrint: "Drucken / PDF",
+    intro: "Wenn ein starkes Gefühl oder Gedankenkarussell aufzieht, ist das wie ein <strong>emotionaler Sturm</strong> auf dem Meer. Ein Anker macht den Sturm nicht weg – aber er hält dein Boot stabil, bis der Sturm vorüberzieht. Nutze die <strong>ACE-Formel</strong> (nach Russ Harris): <strong>A</strong>cknowledge · <strong>C</strong>ome back into your body · <strong>E</strong>ngage.",
+    aTitle: "A – Acknowledge (Wahrnehmen & Benennen)",
+    aDesc: "Erkenne freundlich und ohne Bewertung an, was gerade in deinem Inneren auftaucht. Wähle aus:",
+    cTitle: "C – Come back into your body (In den Körper zurückkehren)",
+    cDesc: "Du bist nicht den Gedanken ausgeliefert – du kannst deinen Körper aktiv steuern. Probiere 2–3 dieser Impulse während des 30-Sekunden-Timers:",
+    cItem1: "Drücke beide Fußsohlen fest in den Boden und spüre den Halt.",
+    cItem2: "Richte deine Wirbelsäule langsam auf und senke die Schultern bewusst ab.",
+    cItem3: "Drücke deine Handflächen 5 Sekunden lang kräftig gegeneinander.",
+    cItem4: "Atme ruhig aus – etwas länger als du einatmest.",
+    btnTimer30: "30s Erdungs-Timer starten",
+    btnTimerReset: "Reset",
+    timerDone: "Gut gemacht – du bist hier und geerdet.",
+    eTitle: "E – Engage in what you’re doing (Sich der Umgebung zuwenden)",
+    eDesc: "Richte deine Aufmerksamkeit bewusst nach außen in den Raum und wähle eine kleine, sinnvolle Handlung für jetzt:",
+    lblSee: "👀 3 Dinge, die ich gerade sehe:",
+    phSee: "z. B. Lampe, Tasse, Fenster...",
+    lblHear: "👂 2 Geräusche, die ich höre:",
+    phHear: "z. B. Lüfter, Vögel draußen...",
+    lblTouch: "✋ 1 Berührung, die ich spüre:",
+    phTouch: "z. B. Boden unter den Füßen...",
+    lblAction: "Mein nächster kleiner Schritt im Hier & Jetzt:",
+    phAction: "z. B. Ein Glas Wasser trinken, eine Aufgabe öffnen...",
+    pills: ["Anspannung", "Angst / Sorge", "Traurigkeit", "Wut / Frust", "Überforderung", "Grübelgedanken", "Erschöpfung"],
+    ackPrefix: "„Ich bemerke gerade, dass hier ",
+    ackSuffix: " auftaucht – und ich mache kurz Platz dafür.“",
+    ackEmpty: "„Ich bemerke gerade meine inneren Gedanken und Gefühle – und mache kurz Platz dafür.“"
+  },
+  en: {
+    title: "Dropping Anchor (ACE Exercise)",
+    subtitle: "3-Step Grounding Practice for Emotional Storms · Present Moment",
+    btnPrint: "Print / PDF",
+    intro: "When intense feelings or racing thoughts hit, it feels like an <strong>emotional storm</strong> at sea. Dropping an anchor doesn't stop the storm — it keeps your boat steady until the storm passes. Follow the <strong>ACE formula</strong> (Russ Harris): <strong>A</strong>cknowledge · <strong>C</strong>ome back into your body · <strong>E</strong>ngage.",
+    aTitle: "A – Acknowledge",
+    aDesc: "Silently and kindly acknowledge whatever is showing up inside you right now. Select what applies:",
+    cTitle: "C – Come back into your body",
+    cDesc: "You can intentionally connect with your physical body. Try 2–3 of these grounding movements during the 30-second timer:",
+    cItem1: "Press both feet firmly into the floor and notice the support beneath you.",
+    cItem2: "Gently straighten your spine and drop your shoulders.",
+    cItem3: "Press your palms firmly together for 5 seconds.",
+    cItem4: "Exhale slowly — slightly longer than your inhale.",
+    btnTimer30: "Start 30s Grounding Timer",
+    btnTimerReset: "Reset",
+    timerDone: "Well done — you are present and grounded.",
+    eTitle: "E – Engage in what you’re doing",
+    eDesc: "Shift your attention outward into the room around you and choose one small, meaningful next step:",
+    lblSee: "👀 3 things I can see right now:",
+    phSee: "e.g. Lamp, mug, window...",
+    lblHear: "👂 2 sounds I can hear:",
+    phHear: "e.g. Fan humming, birds outside...",
+    lblTouch: "✋ 1 physical contact I can feel:",
+    phTouch: "e.g. Feet on the floor...",
+    lblAction: "My next small step in the here and now:",
+    phAction: "e.g. Drink a glass of water, open one task...",
+    pills: ["Tension", "Anxiety / Worry", "Sadness", "Anger / Frustration", "Overwhelm", "Racing thoughts", "Fatigue"],
+    ackPrefix: "“I notice that ",
+    ackSuffix: " is showing up right now — and I'm making room for it.”",
+    ackEmpty: "“I notice my inner thoughts and feelings right now — and I'm making room for them.”"
+  }
+};
+
+let lang = localStorage.getItem('act_anker_lang') || 'de';
+let selectedIndices = new Set();
+let timerInterval = null;
+let secondsLeft = 30;
+
+function renderPills() {
+  const container = document.getElementById('feelingPills');
+  container.innerHTML = '';
+  I18N[lang].pills.forEach((label, idx) => {
+    const span = document.createElement('span');
+    span.className = 'pill-toggle' + (selectedIndices.has(idx) ? ' active' : '');
+    span.textContent = label;
+    span.onclick = () => {
+      if (selectedIndices.has(idx)) selectedIndices.delete(idx);
+      else selectedIndices.add(idx);
+      renderPills();
+      updateAckSentence();
+    };
+    container.appendChild(span);
+  });
+}
+
+function updateAckSentence() {
+  const chosen = Array.from(selectedIndices).map(i => I18N[lang].pills[i]);
+  const box = document.getElementById('ackSentence');
+  if (chosen.length === 0) {
+    box.value = I18N[lang].ackEmpty;
+  } else {
+    box.value = I18N[lang].ackPrefix + chosen.join(', ') + I18N[lang].ackSuffix;
+  }
+}
+
+function startTimer(sec) {
+  clearInterval(timerInterval);
+  secondsLeft = sec;
+  document.getElementById('timerStatus').textContent = '';
+  updateTimerText();
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    updateTimerText();
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById('timerStatus').textContent = I18N[lang].timerDone;
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  secondsLeft = 30;
+  document.getElementById('timerStatus').textContent = '';
+  updateTimerText();
+}
+
+function updateTimerText() {
+  const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const s = String(secondsLeft % 60).padStart(2, '0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+}
+
+function render() {
+  document.documentElement.lang = lang;
+  document.getElementById('langBtn').textContent = lang === 'de' ? 'EN' : 'DE';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[lang][k]) el.innerHTML = I18N[lang][k];
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const k = el.getAttribute('data-i18n-ph');
+    if (I18N[lang][k]) el.placeholder = I18N[lang][k];
+  });
+  renderPills();
+  updateAckSentence();
+}
+
+function toggleLang() {
+  lang = lang === 'de' ? 'en' : 'de';
+  localStorage.setItem('act_anker_lang', lang);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

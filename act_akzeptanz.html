@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACT Kontroll-Check & Akzeptanz</title>
+<style>
+
+:root {
+  --bg: #f6f8fa;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --primary: #2563eb;
+  --primary-soft: #eff6ff;
+  --accent: #0d9488;
+  --accent-soft: #f0fdfa;
+  --warn: #d97706;
+  --warn-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+.container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 18px 60px;
+}
+header.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  padding: 18px 22px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  margin-bottom: 22px;
+}
+.title-group h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  color: var(--text);
+}
+.title-group p {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+button {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 9px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  transition: all 0.15s ease;
+}
+button:hover { background: #f3f4f6; }
+button.primary {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+button.primary:hover { background: #1d4ed8; }
+button.accent {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+button.accent:hover { background: #0f766e; }
+button.danger-outline {
+  color: var(--danger);
+  border-color: #fecaca;
+  background: var(--danger-soft);
+}
+button.danger-outline:hover { background: #fee2e2; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+.card h2 {
+  margin-top: 0;
+  font-size: 1.18rem;
+}
+.info-banner {
+  background: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  margin-bottom: 18px;
+}
+input[type="text"], textarea, select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: #fff;
+}
+input[type="text"]:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  background: #f3f4f6;
+  border: 1px solid var(--border);
+}
+.chip button {
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+}
+.chip button:hover { color: var(--danger); background: transparent; }
+
+@media print {
+  body { background: #fff; }
+  .container { max-width: 100%; padding: 0; }
+  .no-print { display: none !important; }
+  .card, header.topbar { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+}
+
+.strategy-form {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+@media (max-width: 760px) {
+  .strategy-form { grid-template-columns: 1fr; }
+}
+.field-label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+table.balance-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+}
+table.balance-table th, table.balance-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 8px;
+  text-align: left;
+  font-size: 0.92rem;
+}
+table.balance-table th {
+  background: #f9fafb;
+  font-weight: 700;
+}
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.badge-high { background: #dcfce7; color: #166534; }
+.badge-mid { background: #fef3c7; color: #92400e; }
+.badge-low { background: #fee2e2; color: #991b1b; }
+
+.metaphor-box {
+  background: var(--accent-soft);
+  border: 1px solid #99f6e4;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-top: 14px;
+}
+.metaphor-box h3 {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 1.02rem;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div class="title-group">
+      <h1 data-i18n="title">Kontroll-Check & Akzeptanz</h1>
+      <p data-i18n="subtitle">Kreative Hoffnungslosigkeit · Das Seil im Tauziehen loslassen</p>
+    </div>
+    <div class="controls no-print">
+      <button id="langBtn" onclick="toggleLang()">EN</button>
+      <button onclick="loadExample()" data-i18n="btnExample">Beispiel laden</button>
+      <button onclick="window.print()" data-i18n="btnPrint">Drucken / PDF</button>
+      <button class="danger-outline" onclick="clearAll()" data-i18n="btnClear">Zurücksetzen</button>
+    </div>
+  </header>
+
+  <div class="info-banner" data-i18n="intro">
+    In der Außenwelt gilt: <em>„Wenn du etwas nicht magst, arbeite hart daran, es loszuwerden.“</em> In der Innenwelt (Gefühle, Erinnerungen, Schmerz) führt genau dieser Kampf oft zu noch mehr Erschöpfung. Mit diesem Check prüfst du ehrlich: <strong>Was kosten mich meine bisherigen Kontrollstrategien – und was wäre möglich, wenn ich den Kampf beende?</strong>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="step1Title">1. Welches unangenehme Gefühl oder Thema versuchst du gerade wegzubekommen?</h2>
+    <input type="text" id="targetFeeling" data-i18n-ph="phTarget" placeholder="z. B. Innere Unruhe, Versagensangst, Traurigkeit, Grübeldruck...">
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="step2Title">2. Strategie-Bilanz: Was hast du bisher versucht?</h2>
+    <div class="strategy-form no-print">
+      <div>
+        <label class="field-label" data-i18n="lblStrat">Bisherige Strategie (Vermeiden, Betäuben, Kontrollieren)</label>
+        <input type="text" id="stratName" data-i18n-ph="phStrat" placeholder="z. B. Endlos grübeln, Ablenkung, Rückzug...">
+      </div>
+      <div>
+        <label class="field-label" data-i18n="lblShort">Hilft es kurzfristig? (0–10)</label>
+        <input type="number" id="stratShort" min="0" max="10" value="7">
+      </div>
+      <div>
+        <label class="field-label" data-i18n="lblLong">Hilft es langfristig & wertorientiert? (0–10)</label>
+        <input type="number" id="stratLong" min="0" max="10" value="1">
+      </div>
+      <div>
+        <button class="primary" onclick="addStrategy()" data-i18n="btnAdd">Hinzufügen</button>
+      </div>
+    </div>
+
+    <table class="balance-table">
+      <thead>
+        <tr>
+          <th data-i18n="thStrat">Strategie</th>
+          <th data-i18n="thShort">Kurzfristig</th>
+          <th data-i18n="thLong">Langfristig</th>
+          <th class="no-print"></th>
+        </tr>
+      </thead>
+      <tbody id="stratBody"></tbody>
+    </table>
+
+    <div id="summaryOutput" style="margin-top:16px; font-weight:600;"></div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="step3Title">3. Perspektivwechsel: Tauziehen mit dem Monster</h2>
+    <div class="metaphor-box">
+      <h3 data-i18n="metaTitle">🪢 Die Metapher vom Tauziehen</h3>
+      <p style="margin:0; font-size:0.93rem;" data-i18n="metaText">
+        Stell dir vor, du stehst an einem tiefen Abgrund und ziehst an einem Seil. Am anderen Ende zieht ein riesiges Monster (deine Angst, dein Schmerz, dein Zweifel). Je härter du ziehst, desto härter zieht das Monster zurück – und deine ganze Kraft geht nur für das Halten des Seils drauf. <strong>Was passiert, wenn du das Seil loslässt?</strong> Das Monster ist zwar noch da auf der anderen Seite, aber deine Hände sind endlich frei für das, was dir im Leben wichtig ist.
+      </p>
+    </div>
+
+    <div style="margin-top:16px;">
+      <label class="field-label" data-i18n="lblFreeHands">Wofür möchte ich meine freien Hände nutzen, wenn ich aufhöre, gegen dieses Gefühl zu kämpfen?</label>
+      <textarea id="freeHands" rows="3" data-i18n-ph="phFreeHands" placeholder="Wenn ich Raum für das Gefühl lasse, kann ich meine Energie stattdessen in ... stecken."></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+const I18N = {
+  de: {
+    title: "Kontroll-Check & Akzeptanz",
+    subtitle: "Kreative Hoffnungslosigkeit · Das Seil im Tauziehen loslassen",
+    btnExample: "Beispiel laden",
+    btnPrint: "Drucken / PDF",
+    btnClear: "Zurücksetzen",
+    intro: "In der Außenwelt gilt: <em>„Wenn du etwas nicht magst, arbeite hart daran, es loszuwerden.“</em> In der Innenwelt (Gefühle, Erinnerungen, Schmerz) führt genau dieser Kampf oft zu noch mehr Erschöpfung. Mit diesem Check prüfst du ehrlich: <strong>Was kosten mich meine bisherigen Kontrollstrategien – und was wäre möglich, wenn ich den Kampf beende?</strong>",
+    step1Title: "1. Welches unangenehme Gefühl oder Thema versuchst du gerade wegzubekommen?",
+    phTarget: "z. B. Innere Unruhe, Versagensangst, Traurigkeit, Grübeldruck...",
+    step2Title: "2. Strategie-Bilanz: Was hast du bisher versucht?",
+    lblStrat: "Bisherige Strategie (Vermeiden, Betäuben, Kontrollieren)",
+    phStrat: "z. B. Endlos grübeln, Ablenkung, Rückzug...",
+    lblShort: "Hilft es kurzfristig? (0–10)",
+    lblLong: "Hilft es langfristig & wertorientiert? (0–10)",
+    btnAdd: "Hinzufügen",
+    thStrat: "Strategie",
+    thShort: "Kurzfristig",
+    thLong: "Langfristig",
+    step3Title: "3. Perspektivwechsel: Tauziehen mit dem Monster",
+    metaTitle: "🪢 Die Metapher vom Tauziehen",
+    metaText: "Stell dir vor, du stehst an einem tiefen Abgrund und ziehst an einem Seil. Am anderen Ende zieht ein riesiges Monster (deine Angst, dein Schmerz, dein Zweifel). Je härter du ziehst, desto härter zieht das Monster zurück – und deine ganze Kraft geht nur für das Halten des Seils drauf. <strong>Was passiert, wenn du das Seil loslässt?</strong> Das Monster ist zwar noch da auf der anderen Seite, aber deine Hände sind endlich frei für das, was dir im Leben wichtig ist.",
+    lblFreeHands: "Wofür möchte ich meine freien Hände nutzen, wenn ich aufhöre, gegen dieses Gefühl zu kämpfen?",
+    phFreeHands: "Wenn ich Raum für das Gefühl lasse, kann ich meine Energie stattdessen in ... stecken.",
+    confirmClear: "Wirklich alle Daten zurücksetzen?",
+    summaryTpl: (avgS, avgL) => `Bilanz über deine Strategien: Kurzfristige Erleichterung Ø ${avgS}/10 · Langfristiger Nutzen Ø ${avgL}/10. Wenn kurzfristige Beruhigung langfristig Kraft kostet, ist es Zeit, das Seil loszulassen.`
+  },
+  en: {
+    title: "Control Check & Acceptance",
+    subtitle: "Creative Hopelessness · Dropping the rope in tug-of-war",
+    btnExample: "Load Example",
+    btnPrint: "Print / PDF",
+    btnClear: "Reset",
+    intro: "In the outer world, the rule is: <em>“If you don't like something, work hard to get rid of it.”</em> In our inner world (feelings, memories, pain), fighting often creates even more exhaustion. Use this check to examine honestly: <strong>What have my control strategies cost me — and what opens up if I stop fighting?</strong>",
+    step1Title: "1. Which difficult feeling or inner experience are you trying to get rid of?",
+    phTarget: "e.g. Inner restlessness, fear of failure, sadness, rumination...",
+    step2Title: "2. Strategy Balance Sheet: What have you tried so far?",
+    lblStrat: "Previous strategy (avoiding, numbing, controlling)",
+    phStrat: "e.g. Overthinking, scrolling, withdrawing...",
+    lblShort: "Short-term relief? (0–10)",
+    lblLong: "Long-term & values-aligned help? (0–10)",
+    btnAdd: "Add",
+    thStrat: "Strategy",
+    thShort: "Short-term",
+    thLong: "Long-term",
+    step3Title: "3. Perspective Shift: Tug-of-War with the Monster",
+    metaTitle: "🪢 The Tug-of-War Metaphor",
+    metaText: "Imagine standing beside a deep pit, pulling on a rope. At the other end is a huge monster (your anxiety, grief, or self-doubt). The harder you pull, the harder the monster pulls back — consuming all your energy. <strong>What happens if you drop the rope?</strong> The monster is still there on the other side, but your hands are finally free for what truly matters in your life.",
+    lblFreeHands: "What do I want to use my free hands for once I stop fighting this feeling?",
+    phFreeHands: "If I make room for this feeling, I can invest my energy into...",
+    confirmClear: "Reset all entries?",
+    summaryTpl: (avgS, avgL) => `Strategy balance: Average short-term relief ${avgS}/10 · Average long-term benefit ${avgL}/10. When short-term relief drains long-term vitality, dropping the rope opens new freedom.`
+  }
+};
+
+let lang = localStorage.getItem('act_akz_lang') || 'de';
+let state = JSON.parse(localStorage.getItem('act_akz_data') || '{"target":"","strategies":[],"freeHands":""}');
+
+function save() {
+  localStorage.setItem('act_akz_data', JSON.stringify(state));
+}
+
+function badgeClass(val) {
+  if (val >= 7) return 'badge badge-high';
+  if (val >= 4) return 'badge badge-mid';
+  return 'badge badge-low';
+}
+
+function render() {
+  document.documentElement.lang = lang;
+  document.getElementById('langBtn').textContent = lang === 'de' ? 'EN' : 'DE';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[lang][k]) el.innerHTML = I18N[lang][k];
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const k = el.getAttribute('data-i18n-ph');
+    if (I18N[lang][k]) el.placeholder = I18N[lang][k];
+  });
+
+  document.getElementById('targetFeeling').value = state.target || '';
+  document.getElementById('freeHands').value = state.freeHands || '';
+
+  const tbody = document.getElementById('stratBody');
+  tbody.innerHTML = '';
+  let sumS = 0, sumL = 0;
+  state.strategies.forEach((s, idx) => {
+    sumS += Number(s.short);
+    sumL += Number(s.long);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${s.name}</td>
+      <td><span class="${badgeClass(s.short)}">${s.short} / 10</span></td>
+      <td><span class="${badgeClass(s.long)}">${s.long} / 10</span></td>
+      <td class="no-print"><button onclick="removeStrategy(${idx})" style="padding:2px 8px;">×</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const summary = document.getElementById('summaryOutput');
+  if (state.strategies.length > 0) {
+    const avgS = (sumS / state.strategies.length).toFixed(1);
+    const avgL = (sumL / state.strategies.length).toFixed(1);
+    summary.textContent = I18N[lang].summaryTpl(avgS, avgL);
+  } else {
+    summary.textContent = '';
+  }
+}
+
+function addStrategy() {
+  const name = document.getElementById('stratName').value.trim();
+  const short = Math.min(10, Math.max(0, Number(document.getElementById('stratShort').value || 0)));
+  const long = Math.min(10, Math.max(0, Number(document.getElementById('stratLong').value || 0)));
+  if (!name) return;
+  state.strategies.push({ name, short, long });
+  document.getElementById('stratName').value = '';
+  save();
+  render();
+}
+
+function removeStrategy(idx) {
+  state.strategies.splice(idx, 1);
+  save();
+  render();
+}
+
+document.getElementById('targetFeeling').addEventListener('input', e => {
+  state.target = e.target.value;
+  save();
+});
+
+document.getElementById('freeHands').addEventListener('input', e => {
+  state.freeHands = e.target.value;
+  save();
+});
+
+function toggleLang() {
+  lang = lang === 'de' ? 'en' : 'de';
+  localStorage.setItem('act_akz_lang', lang);
+  render();
+}
+
+function loadExample() {
+  if (lang === 'de') {
+    state = {
+      target: "Innere Unruhe & Angst, den Anforderungen nicht gerecht zu werden",
+      strategies: [
+        { name: "Abends stundenlang mögliche Szenarien durchgrübeln", short: 4, long: 1 },
+        { name: "Ablenkung durch Serien & Social Media bis spät nachts", short: 8, long: 2 },
+        { name: "Schwierige Gespräche aufschieben", short: 7, long: 1 }
+      ],
+      freeHands: "Ich lasse die Unruhe als Hintergrundrauschen da sein und nutze den Abend für ruhige Erholung und ein ehrliches Gespräch."
+    };
+  } else {
+    state = {
+      target: "Inner restlessness & fear of not meeting expectations",
+      strategies: [
+        { name: "Ruminating over every possible scenario for hours", short: 4, long: 1 },
+        { name: "Numbing out with shows & scrolling late at night", short: 8, long: 2 },
+        { name: "Postponing difficult conversations", short: 7, long: 1 }
+      ],
+      freeHands: "Allow the restlessness to exist in the background while using my evening for real rest and an honest conversation."
+    };
+  }
+  save();
+  render();
+}
+
+function clearAll() {
+  if (confirm(I18N[lang].confirmClear)) {
+    state = { target: "", strategies: [], freeHands: "" };
+    save();
+    render();
+  }
+}
+
+render();
+</script>
+</body>
+</html>

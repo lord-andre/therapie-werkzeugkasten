@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACT Gedanken-Defusions-Werkstatt</title>
+<style>
+
+:root {
+  --bg: #f6f8fa;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --primary: #2563eb;
+  --primary-soft: #eff6ff;
+  --accent: #0d9488;
+  --accent-soft: #f0fdfa;
+  --warn: #d97706;
+  --warn-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+.container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 18px 60px;
+}
+header.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  padding: 18px 22px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  margin-bottom: 22px;
+}
+.title-group h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  color: var(--text);
+}
+.title-group p {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+button {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 9px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  transition: all 0.15s ease;
+}
+button:hover { background: #f3f4f6; }
+button.primary {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+button.primary:hover { background: #1d4ed8; }
+button.accent {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+button.accent:hover { background: #0f766e; }
+button.danger-outline {
+  color: var(--danger);
+  border-color: #fecaca;
+  background: var(--danger-soft);
+}
+button.danger-outline:hover { background: #fee2e2; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+.card h2 {
+  margin-top: 0;
+  font-size: 1.18rem;
+}
+.info-banner {
+  background: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  margin-bottom: 18px;
+}
+input[type="text"], textarea, select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: #fff;
+}
+input[type="text"]:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  background: #f3f4f6;
+  border: 1px solid var(--border);
+}
+.chip button {
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+}
+.chip button:hover { color: var(--danger); background: transparent; }
+
+@media print {
+  body { background: #fff; }
+  .container { max-width: 100%; padding: 0; }
+  .no-print { display: none !important; }
+  .card, header.topbar { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+}
+
+.technique-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.tech-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  background: #fafafa;
+}
+.tech-card h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: var(--primary);
+}
+.transformed-box {
+  background: #fff;
+  border: 1px dashed #93c5fd;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 500;
+  color: var(--text);
+  min-height: 54px;
+}
+.stream-container {
+  position: relative;
+  height: 150px;
+  background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #7dd3fc;
+  margin-top: 14px;
+}
+.water-wave {
+  position: absolute;
+  bottom: 8px;
+  left: 14px;
+  font-size: 0.82rem;
+  color: #0369a1;
+  font-weight: 600;
+}
+.floating-leaf {
+  position: absolute;
+  top: 42px;
+  left: -320px;
+  background: #fef08a;
+  border: 2px solid #eab308;
+  color: #713f12;
+  padding: 10px 18px;
+  border-radius: 30px 6px 30px 6px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  white-space: nowrap;
+  animation: driftLeaf 14s linear infinite;
+}
+@keyframes driftLeaf {
+  0% { transform: translateX(0) translateY(0px) rotate(-2deg); }
+  25% { transform: translateX(340px) translateY(8px) rotate(2deg); }
+  50% { transform: translateX(680px) translateY(-6px) rotate(-1deg); }
+  75% { transform: translateX(1020px) translateY(6px) rotate(2deg); }
+  100% { transform: translateX(1380px) translateY(0px) rotate(-2deg); }
+}
+.rating-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div class="title-group">
+      <h1 data-i18n="title">Gedanken-Defusions-Werkstatt</h1>
+      <p data-i18n="subtitle">Abstand gewinnen · Gedanken als Worte statt als Befehle erkennen</p>
+    </div>
+    <div class="controls no-print">
+      <button id="langBtn" onclick="toggleLang()">EN</button>
+      <button onclick="window.print()" data-i18n="btnPrint">Drucken / PDF</button>
+    </div>
+  </header>
+
+  <div class="info-banner" data-i18n="intro">
+    <strong>Fusion</strong> bedeutet, dass wir mit einem Gedanken verschmelzen und ihn für die absolute Wahrheit halten. <strong>Defusion</strong> bedeutet nicht, sich einzureden, alles sei super – sondern einen Schritt zurückzutreten und zu bemerken: <em>„Mein Verstand produziert gerade diesen Satz.“</em>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="step1Title">1. Belastenden Gedanken eingeben</h2>
+    <input type="text" id="thoughtInput" data-i18n-ph="phThought" placeholder="z. B. Ich schaffe das sowieso nicht / Ich bin nicht gut genug">
+    <div class="tag-list no-print" style="margin-top:10px;">
+      <button type="button" onclick="setPreset(0)" data-i18n="pre1">„Ich schaffe das nicht.“</button>
+      <button type="button" onclick="setPreset(1)" data-i18n="pre2">„Alle anderen haben ihr Leben im Griff.“</button>
+      <button type="button" onclick="setPreset(2)" data-i18n="pre3">„Es wird bestimmt schiefgehen.“</button>
+    </div>
+
+    <div class="rating-row no-print">
+      <label for="fusionBefore" style="font-weight:600; font-size:0.9rem;" data-i18n="lblBefore">Wie sehr zieht dich der Gedanke gerade rein? (0–10):</label>
+      <input type="range" id="fusionBefore" min="0" max="10" value="7" oninput="updateRatings()">
+      <strong id="valBefore">7 / 10</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="step2Title">2. Perspektivwechsel & Sprachliche Defusion</h2>
+    <div class="technique-grid">
+      <div class="tech-card">
+        <h3 data-i18n="t1Title">A) Beobachter-Formel</h3>
+        <div class="transformed-box" id="out-observer"></div>
+      </div>
+      <div class="tech-card">
+        <h3 data-i18n="t2Title">B) Dankeschön an den Verstand</h3>
+        <div class="transformed-box" id="out-thanks"></div>
+      </div>
+      <div class="tech-card">
+        <h3 data-i18n="t3Title">C) Radio „Untergang & Drama“</h3>
+        <div class="transformed-box" id="out-radio"></div>
+      </div>
+      <div class="tech-card">
+        <h3 data-i18n="t4Title">D) Altersweisheit (80-jähriges Ich)</h3>
+        <div class="transformed-box" id="out-sage"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="step3Title">3. Visualisierung: Blätter auf dem Bach</h2>
+    <p style="font-size:0.9rem; color:var(--muted); margin-top:0;" data-i18n="streamDesc">
+      Stell dir vor, du sitzt am Ufer eines ruhigen Bachs. Lege den Gedanken auf ein Blatt und beobachte einfach, wie er vorbeizieht – ohne ihn festzuhalten oder wegzuschubsen.
+    </p>
+    <div class="stream-container">
+      <div class="floating-leaf" id="leafText">🍃 Ich schaffe das sowieso nicht.</div>
+      <div class="water-wave" data-i18n="streamCaption">〰️ Ruhig beobachten, wie der Gedanke vorbeizieht...</div>
+    </div>
+
+    <div class="rating-row no-print" style="margin-top:18px;">
+      <label for="fusionAfter" style="font-weight:600; font-size:0.9rem;" data-i18n="lblAfter">Wie viel Abstand hast du jetzt? (0 = voll drin, 10 = entspannter Abstand):</label>
+      <input type="range" id="fusionAfter" min="0" max="10" value="4" oninput="updateRatings()">
+      <strong id="valAfter">4 / 10</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="logTitle">Persönliches Defusions-Merkblatt</h2>
+    <p style="font-size:0.9rem; color:var(--muted); margin-top:0;" data-i18n="logDesc">
+      Welche Technik hat dir heute am besten geholfen, Abstand zu gewinnen?
+    </p>
+    <textarea id="notes" rows="3" data-i18n-ph="phNotes" placeholder="Notiz für mein Zukunfts-Ich..."></textarea>
+  </div>
+</div>
+
+<script>
+const I18N = {
+  de: {
+    title: "Gedanken-Defusions-Werkstatt",
+    subtitle: "Abstand gewinnen · Gedanken als Worte statt als Befehle erkennen",
+    btnPrint: "Drucken / PDF",
+    intro: "<strong>Fusion</strong> bedeutet, dass wir mit einem Gedanken verschmelzen und ihn für die absolute Wahrheit halten. <strong>Defusion</strong> bedeutet nicht, sich einzureden, alles sei super – sondern einen Schritt zurückzutreten und zu bemerken: <em>„Mein Verstand produziert gerade diesen Satz.“</em>",
+    step1Title: "1. Belastenden Gedanken eingeben",
+    phThought: "z. B. Ich schaffe das sowieso nicht / Ich bin nicht gut genug",
+    pre1: "„Ich schaffe das nicht.“",
+    pre2: "„Alle anderen haben ihr Leben im Griff.“",
+    pre3: "„Es wird bestimmt schiefgehen.“",
+    lblBefore: "Wie sehr zieht dich der Gedanke gerade rein? (0–10):",
+    step2Title: "2. Perspektivwechsel & Sprachliche Defusion",
+    t1Title: "A) Beobachter-Formel",
+    t2Title: "B) Dankeschön an den Verstand",
+    t3Title: "C) Radio „Untergang & Drama“",
+    t4Title: "D) Altersweisheit (80-jähriges Ich)",
+    step3Title: "3. Visualisierung: Blätter auf dem Bach",
+    streamDesc: "Stell dir vor, du sitzt am Ufer eines ruhigen Bachs. Lege den Gedanken auf ein Blatt und beobachte einfach, wie er vorbeizieht – ohne ihn festzuhalten oder wegzuschubsen.",
+    streamCaption: "〰️ Ruhig beobachten, wie der Gedanke vorbeizieht...",
+    lblAfter: "Wie viel Abstand hast du jetzt? (0 = voll drin, 10 = entspannter Abstand):",
+    logTitle: "Persönliches Defusions-Merkblatt",
+    logDesc: "Welche Technik hat dir heute am besten geholfen, Abstand zu gewinnen?",
+    phNotes: "Notiz für mein Zukunfts-Ich...",
+    presets: ["Ich schaffe das nicht.", "Alle anderen haben ihr Leben im Griff.", "Es wird bestimmt schiefgehen."],
+    fmtObserver: t => `„Ich bemerke gerade den Gedanken, dass ${t}“`,
+    fmtThanks: t => `„Danke, Verstand, für die Geschichte ‚${t}‘ – ich weiß, du willst mich nur schützen.“`,
+    fmtRadio: t => `📻 „Willkommen bei Radio Katastrophe! Unsere Eilmeldung heute: ‚${t}‘ – und jetzt zurück zur Musik.“`,
+    fmtSage: t => `„Wenn ich mit 80 Jahren zurückblicke, sehe ich einen Menschen, der diesen Gedanken (‚${t}‘) hatte und trotzdem freundlich zu sich blieb.“`
+  },
+  en: {
+    title: "Cognitive Defusion Workshop",
+    subtitle: "Creating space · Seeing thoughts as words rather than commands",
+    btnPrint: "Print / PDF",
+    intro: "<strong>Fusion</strong> means getting hooked by a thought and treating it as absolute truth. <strong>Defusion</strong> doesn't mean forcing positive thinking — it means stepping back and noticing: <em>“My mind is producing this sentence right now.”</em>",
+    step1Title: "1. Enter a sticky or stressful thought",
+    phThought: "e.g. I won't be able to handle this / I'm not good enough",
+    pre1: "“I can't do this.”",
+    pre2: "“Everyone else has their life together.”",
+    pre3: "“It's definitely going to go wrong.”",
+    lblBefore: "How hooked are you by this thought right now? (0–10):",
+    step2Title: "2. Perspective Shift & Verbal Defusion",
+    t1Title: "A) Observer Formula",
+    t2Title: "B) Thanking Your Mind",
+    t3Title: "C) Radio “Doom & Gloom”",
+    t4Title: "D) Wisdom of Your 80-Year-Old Self",
+    step3Title: "3. Visualization: Leaves on a Stream",
+    streamDesc: "Imagine sitting by a gentle stream. Place your thought onto a floating leaf and simply watch it drift by — without holding onto it or pushing it away.",
+    streamCaption: "〰️ Calmly watching the thought drift past...",
+    lblAfter: "How much distance do you feel now? (0 = fully hooked, 10 = calm distance):",
+    logTitle: "Personal Defusion Memo",
+    logDesc: "Which technique helped you step back the most today?",
+    phNotes: "Note to my future self...",
+    presets: ["I can't do this.", "Everyone else has their life together.", "It's definitely going to go wrong."],
+    fmtObserver: t => `“I am noticing the thought that ${t}”`,
+    fmtThanks: t => `“Thanks, mind, for the story ‘${t}’ — I know you're just trying to protect me.”`,
+    fmtRadio: t => `📻 “Welcome back to Radio Doom & Gloom! Breaking news today: ‘${t}’ — now back to our regular programming.”`,
+    fmtSage: t => `“Looking back at age 80, I see someone who carried the thought ‘${t}’ and still chose kindness toward themselves.”`
+  }
+};
+
+let lang = localStorage.getItem('act_defusion_lang') || 'de';
+let thought = localStorage.getItem('act_defusion_thought') || '';
+let notes = localStorage.getItem('act_defusion_notes') || '';
+
+function setPreset(idx) {
+  thought = I18N[lang].presets[idx];
+  document.getElementById('thoughtInput').value = thought;
+  localStorage.setItem('act_defusion_thought', thought);
+  updateOutputs();
+}
+
+function updateRatings() {
+  document.getElementById('valBefore').textContent = document.getElementById('fusionBefore').value + ' / 10';
+  document.getElementById('valAfter').textContent = document.getElementById('fusionAfter').value + ' / 10';
+}
+
+function updateOutputs() {
+  const raw = document.getElementById('thoughtInput').value.trim() || I18N[lang].presets[0];
+  document.getElementById('out-observer').textContent = I18N[lang].fmtObserver(raw);
+  document.getElementById('out-thanks').textContent = I18N[lang].fmtThanks(raw);
+  document.getElementById('out-radio').textContent = I18N[lang].fmtRadio(raw);
+  document.getElementById('out-sage').textContent = I18N[lang].fmtSage(raw);
+  document.getElementById('leafText').textContent = '🍃 ' + raw;
+}
+
+function render() {
+  document.documentElement.lang = lang;
+  document.getElementById('langBtn').textContent = lang === 'de' ? 'EN' : 'DE';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[lang][k]) el.innerHTML = I18N[lang][k];
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const k = el.getAttribute('data-i18n-ph');
+    if (I18N[lang][k]) el.placeholder = I18N[lang][k];
+  });
+  document.getElementById('thoughtInput').value = thought;
+  document.getElementById('notes').value = notes;
+  updateOutputs();
+  updateRatings();
+}
+
+document.getElementById('thoughtInput').addEventListener('input', e => {
+  thought = e.target.value;
+  localStorage.setItem('act_defusion_thought', thought);
+  updateOutputs();
+});
+
+document.getElementById('notes').addEventListener('input', e => {
+  notes = e.target.value;
+  localStorage.setItem('act_defusion_notes', notes);
+});
+
+function toggleLang() {
+  lang = lang === 'de' ? 'en' : 'de';
+  localStorage.setItem('act_defusion_lang', lang);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
