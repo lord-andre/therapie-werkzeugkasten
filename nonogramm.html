@@ -1,0 +1,3090 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nonogramm Studio – Therapie-Werkzeugkasten</title>
+  <style>
+/* ==========================================================================
+   THERAPIE-WERKZEUGKASTEN – DESIGN-SYSTEM & BASIS-CSS
+   ========================================================================== */
+:root {
+  --bg-app: #f8fafc;
+  --bg-panel: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #8b5cf6;
+  --accent-hover: #7c3aed;
+  --accent-soft: rgba(139, 92, 246, 0.14);
+  --accent-same: rgba(139, 92, 246, 0.24);
+  --cell-peer: rgba(148, 163, 184, 0.14);
+  --hint-target-bg: rgba(245, 158, 11, 0.22);
+  --hint-target-border: #d97706;
+  --hint-blocker-bg: rgba(14, 165, 233, 0.16);
+  --error-bg: rgba(239, 68, 68, 0.16);
+  --error-text: #dc2626;
+  --success-text: #16a34a;
+  --grid-line: #cbd5e1;
+  --grid-box: #334155;
+  --cell-fill: #1e293b;
+  --cell-cross: #94a3b8;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+body.dark-mode {
+  --bg-app: #0b1120;
+  --bg-panel: #111827;
+  --bg-subtle: #1e293b;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #a78bfa;
+  --accent-hover: #8b5cf6;
+  --accent-soft: rgba(167, 139, 250, 0.16);
+  --accent-same: rgba(167, 139, 250, 0.28);
+  --cell-peer: rgba(148, 163, 184, 0.11);
+  --hint-target-bg: rgba(251, 191, 36, 0.22);
+  --hint-target-border: #fbbf24;
+  --hint-blocker-bg: rgba(56, 189, 248, 0.18);
+  --error-bg: rgba(248, 113, 113, 0.2);
+  --error-text: #f87171;
+  --success-text: #4ade80;
+  --grid-line: #334155;
+  --grid-box: #94a3b8;
+  --cell-fill: #e2e8f0;
+  --cell-cross: #64748b;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg-app);
+  color: var(--text-main);
+  line-height: 1.45;
+  min-height: 100vh;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+/* Sticky Header */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  padding: 0.65rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  box-shadow: var(--shadow);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.back-link {
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  transition: all 0.15s ease;
+}
+
+.back-link:hover {
+  color: var(--text-main);
+  background: var(--border);
+}
+
+h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+select, button, input[type="text"] {
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  padding: 0.42rem 0.72rem;
+  transition: all 0.15s ease;
+}
+
+select, button {
+  cursor: pointer;
+}
+
+select:hover, button:hover, input[type="text"]:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+button.primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+button.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+button.icon-btn {
+  padding: 0.42rem 0.62rem;
+}
+
+/* Einklappbare Anleitung oben */
+.guide-wrap {
+  max-width: 1640px;
+  margin: 1rem auto 0;
+  padding: 0 1.25rem;
+}
+
+details.guide-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+details.guide-box summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.75rem 1.15rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  user-select: none;
+}
+
+details.guide-box summary::-webkit-details-marker {
+  display: none;
+}
+
+details.guide-box summary::after {
+  content: "▾";
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  transition: transform 0.18s ease;
+}
+
+details.guide-box[open] summary::after {
+  transform: rotate(180deg);
+}
+
+details.guide-box summary:hover {
+  background: var(--bg-subtle);
+}
+
+.guide-content {
+  padding: 0.65rem 1.15rem 1.05rem;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.85rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.guide-content strong {
+  color: var(--text-main);
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+/* Hauptlayout: 2 Spalten */
+main {
+  max-width: 1640px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr 395px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stage-panel, .card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.stage-panel {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  overflow-x: auto;
+}
+
+.status-strip {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.status-strip strong {
+  color: var(--text-main);
+}
+
+/* Zweistufiges Tipp-Erklärungs-Banner & Sieg-Banner */
+.hint-box {
+  display: none;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: var(--hint-target-bg);
+  border: 1.5px solid var(--hint-target-border);
+  color: var(--text-main);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.hint-box.visible {
+  display: flex;
+}
+
+.hint-text {
+  flex: 1;
+  min-width: 240px;
+  font-size: 0.88rem;
+}
+
+.hint-text strong {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--hint-target-border);
+}
+
+.hint-actions {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.win-banner {
+  display: none;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: rgba(22, 163, 74, 0.14);
+  border: 1.5px solid var(--success-text);
+  color: var(--text-main);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.win-banner.visible {
+  display: flex;
+}
+
+.win-info {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+#winPreviewCanvas {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  image-rendering: pixelated;
+}
+
+/* Nonogramm-Spielfeld */
+.nono-scroll {
+  width: 100%;
+  overflow-x: auto;
+  display: flex;
+  justify-content: center;
+  padding: 0.25rem 0;
+}
+
+.nono-table {
+  border-collapse: collapse;
+  user-select: none;
+  touch-action: manipulation;
+  background: var(--bg-panel);
+}
+
+.nono-corner {
+  background: var(--bg-subtle);
+  border: 1px solid var(--grid-line);
+  border-right: 2px solid var(--grid-box);
+  border-bottom: 2px solid var(--grid-box);
+  vertical-align: bottom;
+  text-align: center;
+  padding: 0.35rem;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.clue-col {
+  vertical-align: bottom;
+  text-align: center;
+  background: var(--bg-subtle);
+  border: 1px solid var(--grid-line);
+  border-bottom: 2px solid var(--grid-box);
+  padding: 4px 2px;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.clue-col.box-right {
+  border-right: 2px solid var(--grid-box);
+}
+
+.clue-row {
+  text-align: right;
+  white-space: nowrap;
+  background: var(--bg-subtle);
+  border: 1px solid var(--grid-line);
+  border-right: 2px solid var(--grid-box);
+  padding: 2px 7px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.clue-row.box-bottom {
+  border-bottom: 2px solid var(--grid-box);
+}
+
+.clue-col.active-peer, .clue-row.active-peer {
+  background: var(--accent-soft);
+}
+
+.clue-col.hint-line, .clue-row.hint-line {
+  background: var(--hint-blocker-bg) !important;
+  outline: 2px solid var(--hint-target-border);
+  outline-offset: -2px;
+}
+
+.clue-num {
+  display: inline-block;
+  padding: 1px 3px;
+  border-radius: 4px;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.clue-col .clue-num {
+  display: block;
+}
+
+.clue-num.done {
+  opacity: 0.36;
+  text-decoration: line-through;
+}
+
+.clue-line-done {
+  color: var(--text-muted);
+}
+
+.nono-cell {
+  border: 1px solid var(--grid-line);
+  text-align: center;
+  vertical-align: middle;
+  position: relative;
+  cursor: pointer;
+  background: var(--bg-panel);
+  transition: background-color 0.08s ease;
+}
+
+.nono-cell.box-right {
+  border-right: 2px solid var(--grid-box);
+}
+
+.nono-cell.box-bottom {
+  border-bottom: 2px solid var(--grid-box);
+}
+
+.nono-cell.peer {
+  background: var(--cell-peer);
+}
+
+.nono-cell.cursor {
+  outline: 2.5px solid var(--accent);
+  outline-offset: -2.5px;
+  z-index: 3;
+}
+
+.nono-cell.filled {
+  background: var(--cell-fill) !important;
+}
+
+.nono-cell.crossed::after {
+  content: "×";
+  color: var(--cell-cross);
+  font-weight: 700;
+  display: block;
+  line-height: 1;
+}
+
+.nono-cell.error {
+  background: var(--error-bg) !important;
+  box-shadow: inset 0 0 0 2px var(--error-text);
+}
+
+.nono-cell.error.filled {
+  background: var(--error-text) !important;
+}
+
+.nono-cell.hint-target {
+  box-shadow: inset 0 0 0 2.5px var(--hint-target-border);
+  background: var(--hint-target-bg) !important;
+  animation: pulseHint 1.2s infinite alternate;
+}
+
+.nono-cell.hint-target.filled {
+  background: var(--hint-target-border) !important;
+}
+
+.nono-cell.hint-context:not(.filled):not(.hint-target) {
+  background: var(--hint-blocker-bg);
+}
+
+@keyframes pulseHint {
+  from { transform: scale(0.96); }
+  to { transform: scale(1); }
+}
+
+/* Rechte Sidebar & Karten */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.card {
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.card h2 {
+  font-size: 0.98rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+.tool-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.65rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+
+.tool-btn.active-mode {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.tool-btn.hint-ready {
+  background: var(--hint-target-border);
+  color: #ffffff;
+  border-color: var(--hint-target-border);
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  padding: 0.42rem 0;
+  border-top: 1px solid var(--border);
+  gap: 0.6rem;
+}
+
+.toggle-row input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.stat-box {
+  background: var(--bg-subtle);
+  padding: 0.55rem 0.4rem;
+  border-radius: 10px;
+}
+
+.stat-val {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.stat-lbl {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Custom Picture/Text Studio */
+.studio-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.studio-row input[type="text"] {
+  flex: 1;
+  min-width: 110px;
+}
+
+.studio-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.file-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  border: 1px dashed var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  text-align: center;
+}
+
+.file-label:hover {
+  background: var(--accent-same);
+}
+
+.studio-msg {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  min-height: 1.1em;
+}
+
+/* A4-Druckmodus */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  header, .guide-wrap, main, .sidebar {
+    display: none !important;
+  }
+  .print-only {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    gap: 6mm;
+    width: 100%;
+  }
+  .print-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1.5px solid #0f172a;
+    padding-bottom: 3mm;
+  }
+  .print-header h2 {
+    font-size: 16pt;
+  }
+  .print-meta {
+    font-size: 10pt;
+    color: #475569;
+  }
+  .print-table {
+    border-collapse: collapse;
+    margin-top: 2mm;
+  }
+  .print-table td, .print-table th {
+    border: 0.6pt solid #94a3b8;
+    text-align: center;
+    vertical-align: middle;
+    color: #0f172a !important;
+    background: #ffffff !important;
+  }
+  .print-table .p-clue-col {
+    vertical-align: bottom;
+    background: #f8fafc !important;
+    border-bottom: 1.6pt solid #0f172a;
+    font-weight: 700;
+    padding: 1.5mm 0.5mm;
+    line-height: 1.12;
+  }
+  .print-table .p-clue-row {
+    text-align: right;
+    white-space: nowrap;
+    background: #f8fafc !important;
+    border-right: 1.6pt solid #0f172a;
+    font-weight: 700;
+    padding: 0.5mm 2mm;
+  }
+  .print-table .p-box-r {
+    border-right: 1.6pt solid #0f172a !important;
+  }
+  .print-table .p-box-b {
+    border-bottom: 1.6pt solid #0f172a !important;
+  }
+  .print-footer {
+    font-size: 8.5pt;
+    color: #64748b;
+    margin-top: 4mm;
+  }
+}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a href="index.html" class="back-link" id="backLink">← Werkzeugkasten</a>
+    <h1 id="appTitle">Nonogramm</h1>
+    <span class="badge" id="modeBadge">Kuratierte Motive</span>
+  </div>
+
+  <div class="controls">
+    <select id="sizeSelect" aria-label="Grid Size">
+      <option value="5">5 × 5</option>
+      <option value="10" selected>10 × 10</option>
+      <option value="15">15 × 15</option>
+      <option value="20">20 × 20</option>
+    </select>
+
+    <select id="sourceSelect" aria-label="Puzzle Source">
+      <option value="curated" id="optCurated">Kuratierte Bilder</option>
+      <option value="procedural" id="optProcedural">Symmetrie & Formen (Prozedural)</option>
+      <option value="mix" id="optMix">Mix (Kuratiert + Prozedural)</option>
+    </select>
+
+    <select id="puzzleSelect" aria-label="Select Puzzle"></select>
+
+    <button class="primary" id="newBtn">Neues Bild</button>
+    <button class="icon-btn" id="printBtn" title="A4 Drucken">🖨️</button>
+    <button class="icon-btn" id="soundBtn" title="Ton an/aus">🔊</button>
+    <button class="icon-btn" id="themeBtn" title="Hell / Dunkel">🌓</button>
+    <button class="icon-btn" id="langBtn" title="Sprache / Language">DE</button>
+  </div>
+</header>
+
+<div class="guide-wrap">
+  <details class="guide-box" id="guideBox">
+    <summary id="guideSummary">Anleitung & Tastenkürzel</summary>
+    <div class="guide-content">
+      <div>
+        <strong id="gRuleTitle">Spielprinzip</strong>
+        <span id="gRuleText">Die Zahlen am Rand geben an, wie viele zusammenhängende Felder in dieser Zeile oder Spalte gefüllt sind. Zwischen zwei Blöcken muss mindestens ein leeres Feld (×) liegen.</span>
+      </div>
+      <div>
+        <strong id="gInputTitle">Maus, Touch & Stift</strong>
+        <span id="gInputText">Linksklick / Tippen füllt oder kreuzt (je nach aktivem Werkzeug). Rechtsklick setzt direkt ein ×. Ziehen füllt oder kreuzt ganze Reihen in einem Zug.</span>
+      </div>
+      <div>
+        <strong id="gKeyTitle">Tastatursteuerung</strong>
+        <span id="gKeyText">Pfeiltasten / WASD bewegen den Cursor. Leertaste / Y = Füllen, X / C = Kreuz (×), Entf / 0 = Löschen, Strg+Z = Rückgängig, H = Tipp.</span>
+      </div>
+      <div>
+        <strong id="gHintTitle">Lernfähige Tipp-Logik</strong>
+        <span id="gHintText">1. Klick auf „Tipp“ markiert die relevante Zeile/Spalte und erklärt das logische Muster (Überlappung, Rand-Anschlag, sichere ×). 2. Klick wendet den Zug an.</span>
+      </div>
+    </div>
+  </details>
+</div>
+
+<main>
+  <section class="stage-panel">
+    <div class="status-strip">
+      <div><span id="lblPuzzleName">Motiv</span>: <strong id="currentTitleDisplay">???</strong></div>
+      <div><span id="lblProgress">Fortschritt</span>: <strong id="progressText">0 %</strong></div>
+      <div><span id="lblErrors">Fehler</span>: <strong id="errorCountText">0</strong></div>
+      <div><span id="lblTime">Zeit</span>: <strong id="timerText">00:00</strong></div>
+    </div>
+
+    <div class="hint-box" id="hintBox">
+      <div class="hint-text">
+        <strong id="hintPatternTitle">Logik-Muster</strong>
+        <span id="hintExplanation">Erklärungstext</span>
+      </div>
+      <div class="hint-actions">
+        <button class="primary" id="applyHintBtn">Zug anwenden</button>
+        <button id="dismissHintBtn">Schließen</button>
+      </div>
+    </div>
+
+    <div class="win-banner" id="winBanner">
+      <div class="win-info">
+        <canvas id="winPreviewCanvas" width="80" height="80"></canvas>
+        <div>
+          <strong id="winTitle" style="font-size:1.05rem; color:var(--success-text);">Gelöst!</strong>
+          <div id="winSubtitle" style="font-size:0.88rem; color:var(--text-muted);">Motiv enthüllt</div>
+        </div>
+      </div>
+      <button class="primary" id="winNextBtn">Nächstes Motiv →</button>
+    </div>
+
+    <div class="nono-scroll">
+      <table class="nono-table" id="nonoTable" role="grid" aria-label="Nonogramm"></table>
+    </div>
+  </section>
+
+  <aside class="sidebar">
+    <!-- Werkzeuge -->
+    <div class="card">
+      <h2>
+        <span id="cardToolsTitle">Werkzeuge & Eingabe</span>
+        <span class="badge" id="lockBadge">Klick: Füllen</span>
+      </h2>
+
+      <div class="tool-grid">
+        <button class="tool-btn active-mode" id="toolFillBtn">⬛ <span id="lblFill">Füllen</span></button>
+        <button class="tool-btn" id="toolCrossBtn">✕ <span id="lblCross">Kreuz (×)</span></button>
+        <button class="tool-btn" id="undoBtn">↶ <span id="lblUndo">Rückgängig</span></button>
+        <button class="tool-btn" id="hintBtn">💡 <span id="lblHint">Tipp (1/2)</span></button>
+      </div>
+
+      <label class="toggle-row">
+        <span id="lblAutoCross">Fertige Zeilen/Spalten automatisch mit × auffüllen</span>
+        <input type="checkbox" id="autoCrossChk" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span id="lblShowErrors">Fehler sofort rot markieren</span>
+        <input type="checkbox" id="showErrorsChk" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span id="lblRevealName">Motivnamen schon vorher anzeigen</span>
+        <input type="checkbox" id="revealNameChk" />
+      </label>
+
+      <label class="toggle-row">
+        <span id="lblSound">Soundeffekte aktivieren</span>
+        <input type="checkbox" id="soundChk" checked />
+      </label>
+
+      <div class="tool-grid" style="margin-top:0.2rem;">
+        <button class="tool-btn" id="resetBtn">↺ <span id="lblReset">Neu starten</span></button>
+        <button class="tool-btn" id="printSideBtn">🖨️ <span id="lblPrint">A4 Drucken</span></button>
+      </div>
+    </div>
+
+    <!-- Eigenes Bild / Text -->
+    <div class="card">
+      <h2>
+        <span id="cardStudioTitle">Eigenes Bild / Symbol</span>
+        <span class="badge">100 % Lokal</span>
+      </h2>
+      <p id="studioDesc" style="font-size:0.82rem; color:var(--text-muted);">
+        Wandelt ein eigenes Bild, Emoji oder kurzes Wort lokal per Canvas in ein garantiert logisch lösbares Nonogramm um.
+      </p>
+
+      <label class="file-label" for="imgUploadInput">
+        🖼️ <span id="lblUpload">Bilddatei wählen (PNG/JPG/SVG)</span>
+      </label>
+      <input type="file" id="imgUploadInput" accept="image/*" style="display:none;" />
+
+      <div class="studio-row">
+        <input type="text" id="symbolInput" maxlength="4" placeholder="Emoji / Text (z. B. 🦊, ★, HI)" />
+        <button class="primary" id="symbolGenBtn">Erzeugen</button>
+      </div>
+
+      <div class="studio-row">
+        <span id="lblThreshold" style="font-size:0.8rem; color:var(--text-muted);">Schwellenwert:</span>
+        <input type="range" id="thresholdRange" min="40" max="220" value="135" />
+        <span id="thresholdVal" style="font-size:0.8rem; font-weight:700; width:28px;">135</span>
+      </div>
+
+      <div class="studio-msg" id="studioMsg"></div>
+    </div>
+
+    <!-- Statistik -->
+    <div class="card">
+      <h2 id="cardStatsTitle">Verlauf & Statistik</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="statSolved">0</div>
+          <div class="stat-lbl" id="lblStatSolved">Gelöst</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat20">0</div>
+          <div class="stat-lbl" id="lblStat20">20×20 Meister</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statHints">0</div>
+          <div class="stat-lbl" id="lblStatHints">Tipps genutzt</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- A4 Druckansicht -->
+<section class="print-only" id="printSection">
+  <div class="print-header">
+    <h2 id="printTitle">Nonogramm</h2>
+    <div class="print-meta" id="printMeta">10 × 10 • Therapie-Werkzeugkasten</div>
+  </div>
+  <div id="printGridMount"></div>
+  <div class="print-footer" id="printFooter">Lösungshinweis: Zahlen geben zusammenhängende Blöcke an (mind. 1 freies Feld dazwischen).</div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ==========================================================================
+     1. ZWEISPRACHIGE TEXTE (DE / EN)
+     ========================================================================== */
+  const I18N = {
+    de: {
+      back: "← Werkzeugkasten",
+      title: "Nonogramm",
+      badgeCurated: "Kuratierte Pixel-Art",
+      badgeProc: "Prozedural (Ratenfrei)",
+      badgeMix: "Mix-Modus",
+      optCurated: "Kuratierte Bilder",
+      optProcedural: "Symmetrie & Formen (Prozedural)",
+      optMix: "Mix (Kuratiert + Prozedural)",
+      newBtn: "Neues Bild",
+      guideSummary: "Anleitung & Tastenkürzel",
+      gRuleTitle: "Spielprinzip",
+      gRuleText: "Die Zahlen am Rand geben an, wie viele zusammenhängende Felder in dieser Zeile oder Spalte gefüllt sind. Zwischen zwei Blöcken muss mindestens ein leeres Feld (×) liegen.",
+      gInputTitle: "Maus, Touch & Stift",
+      gInputText: "Linksklick / Tippen füllt oder kreuzt (je nach aktivem Werkzeug). Rechtsklick setzt direkt ein ×. Ziehen füllt oder kreuzt ganze Reihen in einem Zug.",
+      gKeyTitle: "Tastatursteuerung",
+      gKeyText: "Pfeiltasten / WASD bewegen den Cursor. Leertaste / Y = Füllen, X / C = Kreuz (×), Entf / 0 = Löschen, Strg+Z = Rückgängig, H = Tipp.",
+      gHintTitle: "Lernfähige Tipp-Logik",
+      gHintText: "1. Klick auf „Tipp“ markiert die relevante Zeile/Spalte und erklärt das logische Muster (Überlappung, Rand-Anschlag, sichere ×). 2. Klick wendet den Zug an.",
+      lblPuzzleName: "Motiv",
+      hiddenName: "??? (wird beim Lösen enthüllt)",
+      lblProgress: "Fortschritt",
+      lblErrors: "Fehler",
+      lblTime: "Zeit",
+      applyHint: "Zug anwenden",
+      dismissHint: "Schließen",
+      winTitle: "Hervorragend gelöst!",
+      winSubtitlePrefix: "Motiv enthüllt: ",
+      winNext: "Nächstes Motiv →",
+      cardToolsTitle: "Werkzeuge & Eingabe",
+      lockFill: "Klick: Füllen",
+      lockCross: "Klick: Kreuz (×)",
+      lblFill: "Füllen",
+      lblCross: "Kreuz (×)",
+      lblUndo: "Rückgängig",
+      lblHint1: "Tipp (1/2)",
+      lblHint2: "Anwenden (2/2)",
+      lblAutoCross: "Fertige Zeilen/Spalten automatisch mit × auffüllen",
+      lblShowErrors: "Fehler sofort rot markieren",
+      lblRevealName: "Motivnamen schon vorher anzeigen",
+      lblSound: "Soundeffekte aktivieren",
+      lblReset: "Neu starten",
+      lblPrint: "A4 Drucken",
+      cardStudioTitle: "Eigenes Bild / Symbol",
+      studioDesc: "Wandelt ein eigenes Bild, Emoji oder kurzes Wort lokal per Canvas in ein garantiert logisch lösbares Nonogramm um.",
+      lblUpload: "Bilddatei wählen (PNG/JPG/SVG)",
+      symbolPlaceholder: "Emoji / Text (z. B. 🦊, ★, HI)",
+      symbolGenBtn: "Erzeugen",
+      lblThreshold: "Schwellenwert:",
+      cardStatsTitle: "Verlauf & Statistik",
+      lblStatSolved: "Gelöst",
+      lblStat20: "20×20 Meister",
+      lblStatHints: "Tipps genutzt",
+      printFooter: "Regel: Zahlen geben zusammenhängende Blöcke an. Zwischen zwei Blöcken liegt mindestens ein freies Feld.",
+      procName: "Symmetrie-Emblem",
+      customName: "Eigenes Motiv",
+      studioEmpty: "Bitte zuerst ein Bild wählen oder ein Symbol eingeben.",
+      studioSuccess: "Motiv erstellt und auf 100 % logische Lösbarkeit geprüft!",
+      studioAdjusted: "Motiv erstellt (automatisch geglättet für ratenfreie Lösbarkeit).",
+      rowLabel: (i) => `Zeile ${i + 1}`,
+      colLabel: (i) => `Spalte ${i + 1}`,
+      patterns: {
+        emptyLine: {
+          title: "Leere Linie (Hinweis 0)",
+          desc: (line) => `In ${line} lautet der Hinweis 0. Alle offenen Felder können sicher mit × ausgeschlossen werden.`
+        },
+        lineComplete: {
+          title: "Alle Blöcke vollständig",
+          desc: (line) => `In ${line} sind bereits alle geforderten Blöcke korrekt gesetzt. Alle übrigen freien Felder sind sicher leer (×).`
+        },
+        fullOverlap: {
+          title: "Überlappung (Overlap)",
+          desc: (line, clues) => `In ${line} (${clues}) sind die Blöcke so groß, dass sie sich in jeder möglichen Position überschneiden. Die markierten Felder müssen gefüllt sein.`
+        },
+        edgeAnchor: {
+          title: "Rand- oder Block-Anschlag",
+          desc: (line, clues) => `In ${line} (${clues}) erzwingen bereits gesetzte Felder oder Ränder die exakte Ausdehnung eines Blocks in diese Richtung.`
+        },
+        impossibleGap: {
+          title: "Ausgeschlossene Lücke (×)",
+          desc: (line, clues) => `In ${line} (${clues}) passt kein Block mehr in diese engen Lücken – oder trennt zwei fertige Blöcke. Hierhin gehört sicher ein ×.`
+        },
+        deduction: {
+          title: "Kombinierte Linien-Deduktion",
+          desc: (line, clues) => `In ${line} (${clues}) lassen alle gültigen Anordnungen für die markierten Felder nur genau diesen Zustand zu.`
+        }
+      }
+    },
+    en: {
+      back: "← Toolbox",
+      title: "Nonogram",
+      badgeCurated: "Curated Pixel Art",
+      badgeProc: "Procedural (Logic-Only)",
+      badgeMix: "Mix Mode",
+      optCurated: "Curated Pictures",
+      optProcedural: "Symmetry & Shapes (Procedural)",
+      optMix: "Mix (Curated + Procedural)",
+      newBtn: "New Puzzle",
+      guideSummary: "Instructions & Shortcuts",
+      gRuleTitle: "How to Play",
+      gRuleText: "Numbers along the edges show how many consecutive cells are filled in that row or column. At least one empty cell (×) must separate two blocks.",
+      gInputTitle: "Mouse, Touch & Stylus",
+      gInputText: "Left-click / tap fills or crosses based on active tool. Right-click directly places ×. Drag across cells to fill or cross entire lines smoothly.",
+      gKeyTitle: "Keyboard Controls",
+      gKeyText: "Arrow keys / WASD move cursor. Space / Y = Fill, X / C = Cross (×), Del / 0 = Clear, Ctrl+Z = Undo, H = Hint.",
+      gHintTitle: "Educational Hint Logic",
+      gHintText: "1st click on 'Hint' highlights the line and explains the exact logical pattern (overlap, edge anchor, safe ×). 2nd click applies the move.",
+      lblPuzzleName: "Picture",
+      hiddenName: "??? (revealed when solved)",
+      lblProgress: "Progress",
+      lblErrors: "Errors",
+      lblTime: "Time",
+      applyHint: "Apply Move",
+      dismissHint: "Close",
+      winTitle: "Puzzle Solved!",
+      winSubtitlePrefix: "Picture revealed: ",
+      winNext: "Next Picture →",
+      cardToolsTitle: "Tools & Input",
+      lockFill: "Click: Fill",
+      lockCross: "Click: Cross (×)",
+      lblFill: "Fill",
+      lblCross: "Cross (×)",
+      lblUndo: "Undo",
+      lblHint1: "Hint (1/2)",
+      lblHint2: "Apply (2/2)",
+      lblAutoCross: "Auto-fill completed rows/columns with ×",
+      lblShowErrors: "Highlight mistakes immediately",
+      lblRevealName: "Show picture name beforehand",
+      lblSound: "Enable sound effects",
+      lblReset: "Restart",
+      lblPrint: "Print A4",
+      cardStudioTitle: "Custom Image / Symbol",
+      studioDesc: "Converts any image, emoji, or short text locally via Canvas into a guaranteed logic-solvable nonogram.",
+      lblUpload: "Choose Image (PNG/JPG/SVG)",
+      symbolPlaceholder: "Emoji / Text (e.g. 🦊, ★, HI)",
+      symbolGenBtn: "Generate",
+      lblThreshold: "Threshold:",
+      cardStatsTitle: "History & Stats",
+      lblStatSolved: "Solved",
+      lblStat20: "20×20 Master",
+      lblStatHints: "Hints Used",
+      printFooter: "Rule: Numbers indicate consecutive filled blocks separated by at least one empty cell.",
+      procName: "Symmetry Emblem",
+      customName: "Custom Picture",
+      studioEmpty: "Please choose an image or enter a symbol first.",
+      studioSuccess: "Picture created and verified 100% logic-solvable!",
+      studioAdjusted: "Picture created (auto-smoothed for guess-free solvability).",
+      rowLabel: (i) => `Row ${i + 1}`,
+      colLabel: (i) => `Column ${i + 1}`,
+      patterns: {
+        emptyLine: {
+          title: "Empty Line (Clue 0)",
+          desc: (line) => `In ${line}, the clue is 0. All remaining open cells can safely be marked with ×.`
+        },
+        lineComplete: {
+          title: "All Blocks Complete",
+          desc: (line) => `In ${line}, all required blocks are already in place. Every remaining open cell must be ×.`
+        },
+        fullOverlap: {
+          title: "Block Overlap",
+          desc: (line, clues) => `In ${line} (${clues}), the blocks are large enough to overlap across every valid placement. Highlighted cells must be filled.`
+        },
+        edgeAnchor: {
+          title: "Edge or Block Anchor",
+          desc: (line, clues) => `In ${line} (${clues}), existing filled cells or edges force a block to extend across these cells.`
+        },
+        impossibleGap: {
+          title: "Excluded Gap (×)",
+          desc: (line, clues) => `In ${line} (${clues}), no remaining block can fit into these tight gaps—or they separate completed blocks. Place × here.`
+        },
+        deduction: {
+          title: "Combined Line Deduction",
+          desc: (line, clues) => `In ${line} (${clues}), every valid arrangement agrees on these exact cells.`
+        }
+      }
+    }
+  };
+
+  /* ==========================================================================
+     2. KURATIERTE PIXEL-ART-BIBLIOTHEK (5x5, 10x10, 15x15, 20x20)
+     ========================================================================== */
+  const CURATED_PUZZLES = [
+    // --- 5x5 ---
+    {
+      id: "heart_5", size: 5, title: { de: "Herz", en: "Heart" },
+      grid: [
+        "01010",
+        "11111",
+        "11111",
+        "01110",
+        "00100"
+      ]
+    },
+    {
+      id: "house_5", size: 5, title: { de: "Kleines Haus", en: "Little House" },
+      grid: [
+        "00100",
+        "01110",
+        "11111",
+        "01010",
+        "01110"
+      ]
+    },
+    {
+      id: "anchor_5", size: 5, title: { de: "Anker", en: "Anchor" },
+      grid: [
+        "00100",
+        "01110",
+        "00100",
+        "10101",
+        "01110"
+      ]
+    },
+    {
+      id: "duck_5", size: 5, title: { de: "Entchen", en: "Little Duck" },
+      grid: [
+        "01100",
+        "11100",
+        "01111",
+        "01110",
+        "00100"
+      ]
+    },
+    {
+      id: "cup_5", size: 5, title: { de: "Tasse", en: "Cup" },
+      grid: [
+        "11110",
+        "11111",
+        "11110",
+        "01100",
+        "11110"
+      ]
+    },
+
+    // --- 10x10 ---
+    {
+      id: "cat_10", size: 10, title: { de: "Katze", en: "Cat" },
+      grid: [
+        "0100000010",
+        "0110000110",
+        "0111111110",
+        "0110110110",
+        "0111111110",
+        "0011001100",
+        "0011111100",
+        "0111111110",
+        "0111111110",
+        "0011001100"
+      ]
+    },
+    {
+      id: "ship_10", size: 10, title: { de: "Segelschiff", en: "Sailboat" },
+      grid: [
+        "0000100000",
+        "0001100000",
+        "0011100000",
+        "0111100000",
+        "1111100000",
+        "0000100000",
+        "1111111111",
+        "0111111110",
+        "0011111100",
+        "1010101010"
+      ]
+    },
+    {
+      id: "mushroom_10", size: 10, title: { de: "Fliegenpilz", en: "Toadstool" },
+      grid: [
+        "0011111100",
+        "0110110110",
+        "1100110011",
+        "1111111111",
+        "1011111101",
+        "1111111111",
+        "0001111000",
+        "0001111000",
+        "0011111100",
+        "0011111100"
+      ]
+    },
+    {
+      id: "owl_10", size: 10, title: { de: "Eule", en: "Owl" },
+      grid: [
+        "0110000110",
+        "0111111110",
+        "1101111011",
+        "1101001011",
+        "1111001111",
+        "0111111110",
+        "0110110110",
+        "0111001110",
+        "0011111100",
+        "0010000100"
+      ]
+    },
+    {
+      id: "rocket_10", size: 10, title: { de: "Rakete", en: "Rocket" },
+      grid: [
+        "0000110000",
+        "0001111000",
+        "0001111000",
+        "0011001100",
+        "0011001100",
+        "0011111100",
+        "0111111110",
+        "1101111011",
+        "0001001000",
+        "0010000100"
+      ]
+    },
+    {
+      id: "music_10", size: 10, title: { de: "Doppelnote", en: "Eighth Notes" },
+      grid: [
+        "0001111110",
+        "0001111110",
+        "0001000010",
+        "0001000010",
+        "0001000010",
+        "0111001110",
+        "1111011110",
+        "1111011110",
+        "0110001100",
+        "0000000000"
+      ]
+    },
+
+    // --- 15x15 ---
+    {
+      id: "fox_15", size: 15, title: { de: "Fuchs", en: "Fox" },
+      grid: [
+        "011000000000110",
+        "011100000001110",
+        "011110000011110",
+        "011111111111110",
+        "111111111111111",
+        "110111111111011",
+        "111111111111111",
+        "011111000111110",
+        "001110010011100",
+        "000111111111000",
+        "000011111110000",
+        "000111010111000",
+        "001111111111100",
+        "001111111111100",
+        "000110000011000"
+      ]
+    },
+    {
+      id: "lighthouse_15", size: 15, title: { de: "Leuchtturm", en: "Lighthouse" },
+      grid: [
+        "000000111000000",
+        "000001111100000",
+        "110001010100011",
+        "001101111101100",
+        "000001111100000",
+        "000011111110000",
+        "000011000110000",
+        "000011111110000",
+        "000111111111000",
+        "000110000011000",
+        "000111111111000",
+        "001111111111100",
+        "001111111111100",
+        "011111111111110",
+        "111111111111111"
+      ]
+    },
+    {
+      id: "butterfly_15", size: 15, title: { de: "Schmetterling", en: "Butterfly" },
+      grid: [
+        "000010000010000",
+        "011001000100110",
+        "111100101001111",
+        "110110111011011",
+        "111111111111111",
+        "111111111111111",
+        "011111111111110",
+        "001111111111100",
+        "011111111111110",
+        "111011111110111",
+        "111111111111111",
+        "011110111011110",
+        "001100111001100",
+        "000000010000000",
+        "000000000000000"
+      ]
+    },
+    {
+      id: "coffee_15", size: 15, title: { de: "Kaffeebecher", en: "Coffee Mug" },
+      grid: [
+        "000010010010000",
+        "000100100100000",
+        "000010010010000",
+        "000000000000000",
+        "011111111110000",
+        "011111111111100",
+        "011111111110110",
+        "011111111110110",
+        "011111111110110",
+        "011111111111100",
+        "011111111110000",
+        "001111111100000",
+        "000111111000000",
+        "111111111111000",
+        "011111111110000"
+      ]
+    },
+    {
+      id: "turtle_15", size: 15, title: { de: "Schildkröte", en: "Sea Turtle" },
+      grid: [
+        "000000111000000",
+        "000001111100000",
+        "000001010100000",
+        "000000111000000",
+        "011001111100110",
+        "111111010111111",
+        "111111111111111",
+        "001111010111100",
+        "000111111111000",
+        "000111010111000",
+        "001111111111100",
+        "011100111001110",
+        "011000010000110",
+        "000000010000000",
+        "000000000000000"
+      ]
+    },
+
+    // --- 20x20 ---
+    {
+      id: "dragon_20", size: 20, title: { de: "Kleiner Drache", en: "Little Dragon" },
+      grid: [
+        "00000011001100000000",
+        "00000111111110000000",
+        "00001111111111000000",
+        "00001101111011000000",
+        "00001111111111000000",
+        "00000111111110000000",
+        "00110011111100110000",
+        "01111111111111111000",
+        "11101111111111011100",
+        "11001111001111001100",
+        "10001111001111000100",
+        "00001111111111000000",
+        "00000111111110000011",
+        "00000111111110000110",
+        "00001111001111001100",
+        "00001110000111011000",
+        "00011110000111110000",
+        "00111110000111100000",
+        "00000000000000000000",
+        "00000000000000000000"
+      ]
+    },
+    {
+      id: "castle_20", size: 20, title: { de: "Burg & Zinnen", en: "Medieval Castle" },
+      grid: [
+        "00101010000001010100",
+        "00111110000001111100",
+        "00111110000001111100",
+        "00011100101000111000",
+        "00010100111000101000",
+        "00011100111000111000",
+        "00011111111111111000",
+        "00011111101111111000",
+        "00010111111111101000",
+        "00011111111111111000",
+        "00111111111111111100",
+        "00111111000011111100",
+        "00111110000001111100",
+        "00111110000001111100",
+        "00111110000001111100",
+        "00111110000001111100",
+        "01111110000001111110",
+        "11111111111111111111",
+        "11111111111111111111",
+        "00000000000000000000"
+      ]
+    },
+    {
+      id: "compass_20", size: 20, title: { de: "Kompassrose", en: "Compass Rose" },
+      grid: [
+        "00000000011000000000",
+        "00000000011000000000",
+        "00000000111100000000",
+        "00011000111100011000",
+        "00011101111110111000",
+        "00001111100111110000",
+        "00000111000011100000",
+        "00001110011001110000",
+        "00111100111100111100",
+        "11111001100110011111",
+        "11111001100110011111",
+        "00111100111100111100",
+        "00001110011001110000",
+        "00000111000011100000",
+        "00001111100111110000",
+        "00011101111110111000",
+        "00011000111100011000",
+        "00000000111100000000",
+        "00000000011000000000",
+        "00000000011000000000"
+      ]
+    },
+    {
+      id: "phoenix_20", size: 20, title: { de: "Feuervogel", en: "Phoenix" },
+      grid: [
+        "00000000111100000000",
+        "00000001111110000000",
+        "00000001101110000000",
+        "11000000111100000011",
+        "11110000011000001111",
+        "11111100111100111111",
+        "01111111111111111110",
+        "01110111111111101110",
+        "00111111111111111100",
+        "00011111111111111000",
+        "00001111111111110000",
+        "00000111111111100000",
+        "00000011111111000000",
+        "00000001111110000000",
+        "00000011011011000000",
+        "00000110011001100000",
+        "00001100111100110000",
+        "00000001100110000000",
+        "00000011000011000000",
+        "00000000000000000000"
+      ]
+    },
+    {
+      id: "tree_20", size: 20, title: { de: "Lebensbaum", en: "Tree of Life" },
+      grid: [
+        "00000001111110000000",
+        "00000111111111100000",
+        "00011110111101111000",
+        "00111111111111111100",
+        "01110111111111101110",
+        "01111111011011111110",
+        "11111111111111111111",
+        "11101111111111110111",
+        "11111111111111111111",
+        "01111110111101111110",
+        "00111111111111111100",
+        "00001111111111110000",
+        "00000001111110000000",
+        "00000000111100000000",
+        "00000000111100000000",
+        "00000000111100000000",
+        "00000001111110000000",
+        "00000011111111000000",
+        "00001111111111110000",
+        "00111111111111111100"
+      ]
+    }
+  ];
+
+
+  /* ==========================================================================
+     2b. WEB AUDIO SOUND-ENGINE (OHNE EXTERNE DATEIEN)
+     ========================================================================== */
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type = "sine", gainVal = 0.08, delay = 0) {
+    if (!state.soundEnabled) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  const SFX = {
+    fill() {
+      playTone(440, 0.075, "triangle", 0.09);
+    },
+    cross() {
+      playTone(260, 0.055, "sine", 0.06);
+    },
+    clear() {
+      playTone(190, 0.05, "sine", 0.045);
+    },
+    error() {
+      playTone(155, 0.16, "sawtooth", 0.075, 0);
+      playTone(130, 0.2, "sawtooth", 0.075, 0.09);
+    },
+    lineDone() {
+      playTone(587.33, 0.11, "triangle", 0.08, 0);
+      playTone(880, 0.16, "triangle", 0.08, 0.07);
+    },
+    hint() {
+      playTone(523.25, 0.1, "sine", 0.07, 0);
+      playTone(659.25, 0.14, "sine", 0.07, 0.08);
+    },
+    win() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => playTone(n, 0.24, "triangle", 0.09, idx * 0.1));
+    }
+  };
+
+  /* ==========================================================================
+     2c. SCHRITTWEISE HINWEIS-ERKENNUNG (EINZELNE ZAHLEN AUSGRAUEN)
+     ========================================================================== */
+  // Ermittelt für eine Zeile/Spalte, welche einzelnen Hinweis-Zahlen (Index in targetClues)
+  // bereits sicher fertiggestellt und abgegrenzt sind (auch wenn die restliche Linie noch offen ist).
+  function getCompletedClueFlags(lineState, targetClues) {
+    const N = lineState.length;
+    const M = targetClues.length;
+    const done = new Array(M).fill(false);
+
+    // Hinweis 0: fertig sobald die Linie kein einziges gefülltes Feld hat und komplett gekreuzt ist
+    if (M === 1 && targetClues[0] === 0) {
+      const hasFill = lineState.includes(1);
+      const allCrossed = lineState.every(v => v === -1);
+      if (!hasFill && allCrossed) done[0] = true;
+      return done;
+    }
+
+    // Finde alle aktuell gesetzten Blöcke auf dem Spielfeld inklusive Info, ob links/rechts sicher begrenzt
+    const sealedBlocks = [];
+    let i = 0;
+    while (i < N) {
+      if (lineState[i] === 1) {
+        const start = i;
+        while (i < N && lineState[i] === 1) i++;
+        const end = i - 1;
+        const leftSealed = (start === 0) || (lineState[start - 1] === -1);
+        const rightSealed = (end === N - 1) || (lineState[end + 1] === -1);
+        sealedBlocks.push({
+          start,
+          end,
+          len: end - start + 1,
+          sealed: leftSealed && rightSealed
+        });
+      } else {
+        i++;
+      }
+    }
+
+    // Nur wenn KEINE offenen Felder (0) mehr existieren ODER wirklich alle Blöcke sicher abgeschlossen sind,
+    // dürfen alle Hinweise als fertig gelten.
+    const hasOpenCells = lineState.includes(0);
+    if (!hasOpenCells) {
+      const currentClues = getCluesForLine(lineState);
+      if (JSON.stringify(currentClues) === JSON.stringify(targetClues)) {
+        return new Array(M).fill(true);
+      }
+    }
+
+    // 1. Von links nach rechts abgleichen (sicherer Präfix)
+    let clueIdxLeft = 0;
+    for (let pos = 0; pos < N && clueIdxLeft < M; ) {
+      if (lineState[pos] === -1) {
+        pos++;
+        continue;
+      }
+      if (lineState[pos] === 0) {
+        break;
+      }
+      const bStart = pos;
+      while (pos < N && lineState[pos] === 1) pos++;
+      const bEnd = pos - 1;
+      const bLen = bEnd - bStart + 1;
+      const rightSealed = (bEnd === N - 1) || (lineState[bEnd + 1] === -1);
+      if (rightSealed && bLen === targetClues[clueIdxLeft]) {
+        done[clueIdxLeft] = true;
+        clueIdxLeft++;
+      } else {
+        break;
+      }
+    }
+
+    // 2. Von rechts nach links abgleichen (sicherer Suffix)
+    let clueIdxRight = M - 1;
+    for (let pos = N - 1; pos >= 0 && clueIdxRight >= 0; ) {
+      if (lineState[pos] === -1) {
+        pos--;
+        continue;
+      }
+      if (lineState[pos] === 0) {
+        break;
+      }
+      const bEnd = pos;
+      while (pos >= 0 && lineState[pos] === 1) pos--;
+      const bStart = pos + 1;
+      const bLen = bEnd - bStart + 1;
+      const leftSealed = (bStart === 0) || (lineState[bStart - 1] === -1);
+      if (leftSealed && bLen === targetClues[clueIdxRight]) {
+        done[clueIdxRight] = true;
+        clueIdxRight--;
+      } else {
+        break;
+      }
+    }
+
+    // 3. Eindeutig zuordenbare abgeschlossene Blöcke in der Mitte
+    for (const blk of sealedBlocks) {
+      if (!blk.sealed) continue;
+      const matchingIndices = [];
+      for (let k = 0; k < M; k++) {
+        if (!done[k] && targetClues[k] === blk.len) matchingIndices.push(k);
+      }
+      const totalWantedOfLen = targetClues.filter(x => x === blk.len).length;
+      const totalSealedOfLen = sealedBlocks.filter(b => b.sealed && b.len === blk.len).length;
+      if (matchingIndices.length === 1 && totalSealedOfLen <= totalWantedOfLen) {
+        done[matchingIndices[0]] = true;
+      }
+    }
+
+    return done;
+  }
+
+  /* ==========================================================================
+     3. NONOGRAMM-LOGIK-SOLVER & ERKLÄRUNGS-ENGINE
+     ========================================================================== */
+  // Zellzustände: 0 = leer/unbekannt, 1 = gefüllt, -1 = Kreuz (×)
+
+  function getCluesForLine(arr) {
+    const res = [];
+    let count = 0;
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] === 1) {
+        count++;
+      } else if (count > 0) {
+        res.push(count);
+        count = 0;
+      }
+    }
+    if (count > 0) res.push(count);
+    return res.length ? res : [0];
+  }
+
+  function computeAllClues(solution) {
+    const N = solution.length;
+    const rows = [];
+    const cols = [];
+    for (let r = 0; r < N; r++) {
+      rows.push(getCluesForLine(solution[r]));
+    }
+    for (let c = 0; c < N; c++) {
+      const colArr = [];
+      for (let r = 0; r < N; r++) colArr.push(solution[r][c]);
+      cols.push(getCluesForLine(colArr));
+    }
+    return { rows, cols };
+  }
+
+  // Findet alle gültigen Platzierungen für eine Zeile/Spalte unter Berücksichtigung der bekannten Zellen
+  function generateValidLineArrangements(clues, knownLine, limit = 8000) {
+    const N = knownLine.length;
+    if (clues.length === 1 && clues[0] === 0) {
+      for (let i = 0; i < N; i++) {
+        if (knownLine[i] === 1) return [];
+      }
+      return [new Int8Array(N).fill(-1)];
+    }
+
+    const numBlocks = clues.length;
+    const minTail = new Array(numBlocks).fill(0);
+    for (let b = numBlocks - 2; b >= 0; b--) {
+      minTail[b] = minTail[b + 1] + clues[b + 1] + 1;
+    }
+
+    const results = [];
+    const current = new Int8Array(N).fill(-1);
+
+    function backtrack(blockIdx, pos) {
+      if (results.length >= limit) return;
+      if (blockIdx === numBlocks) {
+        for (let i = pos; i < N; i++) {
+          if (knownLine[i] === 1) return;
+        }
+        results.push(current.slice());
+        return;
+      }
+
+      const len = clues[blockIdx];
+      const maxStart = N - minTail[blockIdx] - len;
+
+      for (let start = pos; start <= maxStart; start++) {
+        // Prüfe Lücke vor dem Block (pos .. start-1 muss leer sein)
+        let ok = true;
+        for (let i = pos; i < start; i++) {
+          if (knownLine[i] === 1) { ok = false; break; }
+        }
+        if (!ok) break; // Da pos..start-1 ein bekanntes 1 überspringen würde, ist kein späterer start gültig!
+
+        // Prüfe den Block selbst (start .. start+len-1 darf kein -1 sein)
+        for (let i = start; i < start + len; i++) {
+          if (knownLine[i] === -1) { ok = false; break; }
+        }
+        if (!ok) continue;
+
+        // Prüfe Pflicht-Trennfeld nach dem Block
+        const after = start + len;
+        if (blockIdx < numBlocks - 1) {
+          if (after >= N || knownLine[after] === 1) continue;
+        }
+
+        // Setzen und weiter
+        for (let i = start; i < after; i++) current[i] = 1;
+        backtrack(blockIdx + 1, blockIdx < numBlocks - 1 ? after + 1 : after);
+        for (let i = start; i < after; i++) current[i] = -1;
+      }
+    }
+
+    backtrack(0, 0);
+    return results;
+  }
+
+  // Klassifiziert, welches menschlich nachvollziehbare Muster hinter einem logischen Zug steckt
+  function classifyPattern(clues, knownLine, deducedCells, type, index, lang) {
+    const t = I18N[lang];
+    const lineName = type === "row" ? t.rowLabel(index) : t.colLabel(index);
+    const clueStr = clues.join(" ");
+    const hasAnyKnown = knownLine.some(v => v !== 0);
+    const allFills = deducedCells.every(d => d.val === 1);
+    const allCrosses = deducedCells.every(d => d.val === -1);
+
+    if (clues.length === 1 && clues[0] === 0) {
+      return {
+        title: t.patterns.emptyLine.title,
+        desc: t.patterns.emptyLine.desc(lineName)
+      };
+    }
+
+    const totalRequired = clues.reduce((a, b) => a + b, 0);
+    const currentFilled = knownLine.filter(v => v === 1).length;
+    if (allCrosses && currentFilled === totalRequired) {
+      return {
+        title: t.patterns.lineComplete.title,
+        desc: t.patterns.lineComplete.desc(lineName)
+      };
+    }
+
+    if (allFills && !hasAnyKnown) {
+      return {
+        title: t.patterns.fullOverlap.title,
+        desc: t.patterns.fullOverlap.desc(lineName, clueStr)
+      };
+    }
+
+    if (allFills && hasAnyKnown) {
+      return {
+        title: t.patterns.edgeAnchor.title,
+        desc: t.patterns.edgeAnchor.desc(lineName, clueStr)
+      };
+    }
+
+    if (allCrosses) {
+      return {
+        title: t.patterns.impossibleGap.title,
+        desc: t.patterns.impossibleGap.desc(lineName, clueStr)
+      };
+    }
+
+    return {
+      title: t.patterns.deduction.title,
+      desc: t.patterns.deduction.desc(lineName, clueStr)
+    };
+  }
+
+  // Findet den nächsten rein logischen Schritt auf einem Board
+  function findNextLogicalStep(board, cluesObj) {
+    const N = board.length;
+    const candidates = [];
+
+    // Zeilen prüfen
+    for (let r = 0; r < N; r++) {
+      const known = board[r];
+      if (!known.includes(0)) continue;
+      const arrs = generateValidLineArrangements(cluesObj.rows[r], known, 6000);
+      if (arrs.length === 0 || arrs.length >= 6000) continue;
+
+      const deduced = [];
+      for (let c = 0; c < N; c++) {
+        if (known[c] !== 0) continue;
+        const firstVal = arrs[0][c];
+        let allSame = true;
+        for (let k = 1; k < arrs.length; k++) {
+          if (arrs[k][c] !== firstVal) { allSame = false; break; }
+        }
+        if (allSame) {
+          deduced.push({ r, c, val: firstVal });
+        }
+      }
+      if (deduced.length > 0) {
+        candidates.push({ type: "row", index: r, clues: cluesObj.rows[r], known: [...known], deduced });
+      }
+    }
+
+    // Spalten prüfen
+    for (let c = 0; c < N; c++) {
+      const known = [];
+      for (let r = 0; r < N; r++) known.push(board[r][c]);
+      if (!known.includes(0)) continue;
+      const arrs = generateValidLineArrangements(cluesObj.cols[c], known, 6000);
+      if (arrs.length === 0 || arrs.length >= 6000) continue;
+
+      const deduced = [];
+      for (let r = 0; r < N; r++) {
+        if (known[r] !== 0) continue;
+        const firstVal = arrs[0][r];
+        let allSame = true;
+        for (let k = 1; k < arrs.length; k++) {
+          if (arrs[k][r] !== firstVal) { allSame = false; break; }
+        }
+        if (allSame) {
+          deduced.push({ r, c, val: firstVal });
+        }
+      }
+      if (deduced.length > 0) {
+        candidates.push({ type: "col", index: c, clues: cluesObj.cols[c], known: [...known], deduced });
+      }
+    }
+
+    if (candidates.length === 0) return null;
+
+    // Bevorzuge Schritte mit vielen klaren Feldern und Füllen vor reinen Kreuzen (für bessere Lernkurve)
+    candidates.sort((a, b) => {
+      const aHasFill = a.deduced.some(d => d.val === 1) ? 1 : 0;
+      const bHasFill = b.deduced.some(d => d.val === 1) ? 1 : 0;
+      if (bHasFill !== aHasFill) return bHasFill - aHasFill;
+      return b.deduced.length - a.deduced.length;
+    });
+
+    return candidates[0];
+  }
+
+  // Prüft, ob ein komplettes Rätsel rein durch Linien-Logik (ohne Raten!) lösbar ist
+  function isPurelyLogicSolvable(solution) {
+    const N = solution.length;
+    const cluesObj = computeAllClues(solution);
+    const board = Array.from({ length: N }, () => new Array(N).fill(0));
+    let remaining = N * N;
+    let safety = 0;
+
+    while (remaining > 0 && safety < N * 4) {
+      safety++;
+      let progress = false;
+
+      for (let r = 0; r < N; r++) {
+        if (!board[r].includes(0)) continue;
+        const arrs = generateValidLineArrangements(cluesObj.rows[r], board[r], 8000);
+        if (arrs.length === 0 || arrs.length >= 8000) continue;
+        for (let c = 0; c < N; c++) {
+          if (board[r][c] !== 0) continue;
+          const v = arrs[0][c];
+          let same = true;
+          for (let k = 1; k < arrs.length; k++) {
+            if (arrs[k][c] !== v) { same = false; break; }
+          }
+          if (same) {
+            board[r][c] = v;
+            remaining--;
+            progress = true;
+          }
+        }
+      }
+
+      for (let c = 0; c < N; c++) {
+        const col = [];
+        for (let r = 0; r < N; r++) col.push(board[r][c]);
+        if (!col.includes(0)) continue;
+        const arrs = generateValidLineArrangements(cluesObj.cols[c], col, 8000);
+        if (arrs.length === 0 || arrs.length >= 8000) continue;
+        for (let r = 0; r < N; r++) {
+          if (board[r][c] !== 0) continue;
+          const v = arrs[0][r];
+          let same = true;
+          for (let k = 1; k < arrs.length; k++) {
+            if (arrs[k][r] !== v) { same = false; break; }
+          }
+          if (same) {
+            board[r][c] = v;
+            remaining--;
+            progress = true;
+          }
+        }
+      }
+
+      if (!progress) break;
+    }
+
+    return remaining === 0;
+  }
+
+  /* ==========================================================================
+     4. PROZEDURALER SYMMETRIE- & FORMEN-GENERATOR (KEIN ZUFALLSRAUSCHEN!)
+     ========================================================================== */
+  function generateProceduralArt(N) {
+    for (let attempt = 0; attempt < 90; attempt++) {
+      const grid = Array.from({ length: N }, () => new Array(N).fill(0));
+      const mode = attempt % 3; // 0 = Vertikale Spiegelung (Wappen/Figur), 1 = Mandala/4-fach, 2 = Organische Insel
+
+      if (mode === 0 || mode === 1) {
+        const halfW = Math.ceil(N / 2);
+        const halfH = mode === 1 ? Math.ceil(N / 2) : N;
+        const walkers = N <= 5 ? 2 : (N <= 10 ? 3 : 5);
+
+        for (let w = 0; w < walkers; w++) {
+          let r = Math.floor(Math.random() * halfH);
+          let c = Math.floor(Math.random() * halfW);
+          const steps = Math.floor((halfW * halfH) * 0.45);
+          for (let s = 0; s < steps; s++) {
+            grid[r][c] = 1;
+            const dir = Math.floor(Math.random() * 4);
+            if (dir === 0 && r > 0) r--;
+            else if (dir === 1 && r < halfH - 1) r++;
+            else if (dir === 2 && c > 0) c--;
+            else if (dir === 3 && c < halfW - 1) c++;
+          }
+        }
+
+        // Glätten isolierter Einzelpixel (Cellular Automata Pass)
+        const smoothed = grid.map(row => [...row]);
+        for (let r = 0; r < halfH; r++) {
+          for (let c = 0; c < halfW; c++) {
+            let neighbors = 0;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < halfH && nc >= 0 && nc < halfW && grid[nr][nc] === 1) neighbors++;
+              }
+            }
+            if (grid[r][c] === 1 && neighbors <= 1) smoothed[r][c] = 0;
+            if (grid[r][c] === 0 && neighbors >= 5) smoothed[r][c] = 1;
+          }
+        }
+
+        // Spiegeln
+        for (let r = 0; r < halfH; r++) {
+          for (let c = 0; c < halfW; c++) {
+            const val = smoothed[r][c];
+            grid[r][c] = val;
+            grid[r][N - 1 - c] = val;
+            if (mode === 1) {
+              grid[N - 1 - r][c] = val;
+              grid[N - 1 - r][N - 1 - c] = val;
+            }
+          }
+        }
+      } else {
+        // Organische Blobs
+        const blobs = N <= 5 ? 2 : (N <= 10 ? 4 : 6);
+        for (let b = 0; b < blobs; b++) {
+          const cr = 1 + Math.random() * (N - 2);
+          const cc = 1 + Math.random() * (N - 2);
+          const rad = (N * 0.16) + Math.random() * (N * 0.14);
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (Math.hypot(r - cr, c - cc) <= rad) {
+                grid[r][c] = 1;
+              }
+            }
+          }
+        }
+      }
+
+      // Dichte prüfen (zwischen 28 % und 72 % gefüllt)
+      const filled = grid.flat().reduce((a, b) => a + b, 0);
+      const ratio = filled / (N * N);
+      if (ratio < 0.28 || ratio > 0.72) continue;
+
+      if (isPurelyLogicSolvable(grid)) {
+        return grid;
+      }
+    }
+
+    // Fallback auf kuratiertes Motiv derselben Größe
+    const fallback = CURATED_PUZZLES.find(p => p.size === N) || CURATED_PUZZLES[0];
+    return fallback.grid.map(row => row.split("").map(Number));
+  }
+
+  /* ==========================================================================
+     5. CLIENT-SIDE CANVAS IMAGE / EMOJI CONVERTER
+     ========================================================================== */
+  function convertCanvasSourceToNonogram(drawFn, N, threshold) {
+    const canvas = document.createElement("canvas");
+    canvas.width = N;
+    canvas.height = N;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, N, N);
+    drawFn(ctx, N);
+
+    const imgData = ctx.getImageData(0, 0, N, N).data;
+    const grid = Array.from({ length: N }, () => new Array(N).fill(0));
+    let filledCount = 0;
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const idx = (r * N + c) * 4;
+        const alpha = imgData[idx + 3] / 255;
+        const lum = (0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2]) * alpha + 255 * (1 - alpha);
+        if (lum < threshold) {
+          grid[r][c] = 1;
+          filledCount++;
+        }
+      }
+    }
+
+    if (filledCount === 0 || filledCount === N * N) {
+      return { ok: false };
+    }
+
+    if (isPurelyLogicSolvable(grid)) {
+      return { ok: true, grid, adjusted: false };
+    }
+
+    // Falls es kleine 2x2-Mehrdeutigkeiten gibt, glätte Einzelpixel behutsam
+    const repaired = grid.map(r => [...r]);
+    for (let pass = 0; pass < 3; pass++) {
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          let sameNeighbors = 0;
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const nr = r + dr, nc = c + dc;
+              if (nr >= 0 && nr < N && nc >= 0 && nc < N && repaired[nr][nc] === repaired[r][c]) {
+                sameNeighbors++;
+              }
+            }
+          }
+          if (sameNeighbors <= 1) {
+            repaired[r][c] = repaired[r][c] === 1 ? 0 : 1;
+            if (isPurelyLogicSolvable(repaired)) {
+              return { ok: true, grid: repaired, adjusted: true };
+            }
+          }
+        }
+      }
+    }
+
+    return { ok: true, grid: repaired, adjusted: true };
+  }
+
+  /* ==========================================================================
+     6. APP-ZUSTAND & LOCALSTORAGE
+     ========================================================================== */
+  const STORAGE_KEY = "twk_nonogram_state_v1";
+
+  const state = {
+    lang: "de",
+    darkMode: false,
+    size: 10,
+    sourceMode: "curated",
+    puzzleId: "cat_10",
+    puzzleTitle: { de: "Katze", en: "Cat" },
+    solution: [],
+    board: [],
+    clues: { rows: [], cols: [] },
+    cursor: { r: 0, c: 0 },
+    toolMode: "fill", // "fill" | "cross"
+    soundEnabled: true,
+    autoCross: true,
+    showErrors: true,
+    revealName: false,
+    undoStack: [],
+    activeHint: null,
+    solved: false,
+    errors: 0,
+    elapsedSec: 0,
+    stats: {
+      solvedCount: 0,
+      solved20: 0,
+      hintsUsed: 0
+    },
+    lastCustomSource: null // { type: 'symbol'|'image', value: ... }
+  };
+
+  let timerInterval = null;
+  let isPointerDown = false;
+  let dragTargetVal = 0;
+
+  function saveState() {
+    try {
+      const payload = {
+        lang: state.lang,
+        darkMode: state.darkMode,
+        size: state.size,
+        sourceMode: state.sourceMode,
+        puzzleId: state.puzzleId,
+        puzzleTitle: state.puzzleTitle,
+        solution: state.solution,
+        board: state.board,
+        soundEnabled: state.soundEnabled,
+        autoCross: state.autoCross,
+        showErrors: state.showErrors,
+        revealName: state.revealName,
+        solved: state.solved,
+        errors: state.errors,
+        elapsedSec: state.elapsedSec,
+        stats: state.stats
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {
+      // Ignorieren falls Storage voll
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const saved = JSON.parse(raw);
+      if (!saved || !Array.isArray(saved.solution) || saved.solution.length < 5) return false;
+      Object.assign(state, saved);
+      state.clues = computeAllClues(state.solution);
+      state.cursor = { r: 0, c: 0 };
+      state.undoStack = [];
+      state.activeHint = null;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* ==========================================================================
+     7. SPIELSTEUERUNG & LOGIK
+     ========================================================================== */
+  function populatePuzzleDropdown() {
+    const sel = document.getElementById("puzzleSelect");
+    sel.innerHTML = "";
+    const matching = CURATED_PUZZLES.filter(p => p.size === state.size);
+
+    matching.forEach((p, idx) => {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = state.revealName
+        ? `#${idx + 1} – ${p.title[state.lang]}`
+        : `${state.lang === "de" ? "Motiv" : "Picture"} #${idx + 1} (${state.size}×${state.size})`;
+      sel.appendChild(opt);
+    });
+
+    if (state.puzzleId.startsWith("proc_") || state.puzzleId.startsWith("custom_")) {
+      const opt = document.createElement("option");
+      opt.value = state.puzzleId;
+      opt.textContent = state.puzzleTitle[state.lang];
+      sel.appendChild(opt);
+    }
+
+    sel.value = state.puzzleId;
+  }
+
+  function startPuzzleFromData(id, titleObj, solutionGrid) {
+    state.puzzleId = id;
+    state.puzzleTitle = titleObj;
+    state.solution = solutionGrid;
+    const N = solutionGrid.length;
+    state.size = N;
+    state.board = Array.from({ length: N }, () => new Array(N).fill(0));
+    state.clues = computeAllClues(solutionGrid);
+    state.cursor = { r: 0, c: 0 };
+    state.undoStack = [];
+    state.activeHint = null;
+    state.solved = false;
+    state.errors = 0;
+    state.elapsedSec = 0;
+
+    document.getElementById("sizeSelect").value = String(N);
+    document.getElementById("winBanner").classList.remove("visible");
+    hideHintBox();
+    populatePuzzleDropdown();
+    renderBoard();
+    updateStatusUI();
+    startTimer();
+    saveState();
+  }
+
+  function loadCuratedById(id) {
+    const found = CURATED_PUZZLES.find(p => p.id === id);
+    if (!found) return;
+    const grid = found.grid.map(row => row.split("").map(Number));
+    startPuzzleFromData(found.id, found.title, grid);
+  }
+
+  function triggerNewPuzzle() {
+    const N = state.size;
+    if (state.sourceMode === "curated") {
+      const list = CURATED_PUZZLES.filter(p => p.size === N);
+      const currentIdx = list.findIndex(p => p.id === state.puzzleId);
+      const next = list[(currentIdx + 1) % list.length];
+      loadCuratedById(next.id);
+    } else if (state.sourceMode === "procedural") {
+      const grid = generateProceduralArt(N);
+      const stamp = Math.floor(100 + Math.random() * 900);
+      startPuzzleFromData(
+        `proc_${N}_${stamp}`,
+        { de: `${I18N.de.procName} #${stamp}`, en: `${I18N.en.procName} #${stamp}` },
+        grid
+      );
+    } else {
+      // Mix
+      if (Math.random() < 0.5) {
+        const list = CURATED_PUZZLES.filter(p => p.size === N);
+        const pick = list[Math.floor(Math.random() * list.length)];
+        loadCuratedById(pick.id);
+      } else {
+        const grid = generateProceduralArt(N);
+        const stamp = Math.floor(100 + Math.random() * 900);
+        startPuzzleFromData(
+          `proc_${N}_${stamp}`,
+          { de: `${I18N.de.procName} #${stamp}`, en: `${I18N.en.procName} #${stamp}` },
+          grid
+        );
+      }
+    }
+  }
+
+  function startTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      if (!state.solved) {
+        state.elapsedSec++;
+        document.getElementById("timerText").textContent = formatTime(state.elapsedSec);
+        if (state.elapsedSec % 5 === 0) saveState();
+      }
+    }, 1000);
+  }
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function pushUndo() {
+    state.undoStack.push(state.board.map(r => [...r]));
+    if (state.undoStack.length > 60) state.undoStack.shift();
+  }
+
+  function undoMove() {
+    if (state.undoStack.length === 0 || state.solved) return;
+    state.board = state.undoStack.pop();
+    hideHintBox();
+    renderBoard();
+    updateStatusUI();
+    saveState();
+  }
+
+  function applyAutoCrosses() {
+    if (!state.autoCross) return;
+    const N = state.size;
+
+    for (let r = 0; r < N; r++) {
+      const currentClues = getCluesForLine(state.board[r]);
+      if (JSON.stringify(currentClues) === JSON.stringify(state.clues.rows[r])) {
+        for (let c = 0; c < N; c++) {
+          if (state.board[r][c] === 0) state.board[r][c] = -1;
+        }
+      }
+    }
+
+    for (let c = 0; c < N; c++) {
+      const colArr = [];
+      for (let r = 0; r < N; r++) colArr.push(state.board[r][c]);
+      const currentClues = getCluesForLine(colArr);
+      if (JSON.stringify(currentClues) === JSON.stringify(state.clues.cols[c])) {
+        for (let r = 0; r < N; r++) {
+          if (state.board[r][c] === 0) state.board[r][c] = -1;
+        }
+      }
+    }
+  }
+
+  function setCell(r, c, newVal, recordUndo = true) {
+    if (state.solved) return;
+    const oldVal = state.board[r][c];
+    if (oldVal === newVal) return;
+
+    if (recordUndo) pushUndo();
+
+    const rowWasDone = JSON.stringify(getCluesForLine(state.board[r])) === JSON.stringify(state.clues.rows[r]);
+    const colBefore = state.board.map(row => row[c]);
+    const colWasDone = JSON.stringify(getCluesForLine(colBefore)) === JSON.stringify(state.clues.cols[c]);
+
+    state.board[r][c] = newVal;
+
+    // Fehlerzähler & Sound
+    let isMistake = false;
+    if (newVal === 1 && state.solution[r][c] === 0) {
+      state.errors++;
+      isMistake = true;
+    } else if (newVal === -1 && state.solution[r][c] === 1) {
+      state.errors++;
+      isMistake = true;
+    }
+
+    applyAutoCrosses();
+    hideHintBox();
+    const won = checkWinCondition();
+
+    if (won) {
+      SFX.win();
+    } else if (isMistake && state.showErrors) {
+      SFX.error();
+    } else {
+      const rowNowDone = JSON.stringify(getCluesForLine(state.board[r])) === JSON.stringify(state.clues.rows[r]);
+      const colAfter = state.board.map(row => row[c]);
+      const colNowDone = JSON.stringify(getCluesForLine(colAfter)) === JSON.stringify(state.clues.cols[c]);
+      if ((!rowWasDone && rowNowDone) || (!colWasDone && colNowDone)) {
+        SFX.lineDone();
+      } else if (newVal === 1) {
+        SFX.fill();
+      } else if (newVal === -1) {
+        SFX.cross();
+      } else {
+        SFX.clear();
+      }
+    }
+    renderBoard();
+    updateStatusUI();
+    saveState();
+  }
+
+  function checkWinCondition() {
+    const N = state.size;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const expected = state.solution[r][c];
+        const actual = state.board[r][c] === 1 ? 1 : 0;
+        if (expected !== actual) return false;
+      }
+    }
+
+    state.solved = true;
+    // Restliche leere Felder mit Kreuzen füllen
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (state.board[r][c] === 0) state.board[r][c] = -1;
+      }
+    }
+
+    state.stats.solvedCount++;
+    if (N === 20) state.stats.solved20++;
+    showWinBanner();
+    populatePuzzleDropdown();
+    return true;
+  }
+
+  function showWinBanner() {
+    const t = I18N[state.lang];
+    const banner = document.getElementById("winBanner");
+    document.getElementById("winTitle").textContent = t.winTitle;
+    document.getElementById("winSubtitle").textContent = `${t.winSubtitlePrefix}${state.puzzleTitle[state.lang]}`;
+    document.getElementById("winNextBtn").textContent = t.winNext;
+
+    // Miniatur-Vorschau zeichnen
+    const canvas = document.getElementById("winPreviewCanvas");
+    const N = state.size;
+    canvas.width = N * 4;
+    canvas.height = N * 4;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#0f172a";
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (state.solution[r][c] === 1) {
+          ctx.fillRect(c * 4, r * 4, 4, 4);
+        }
+      }
+    }
+
+    banner.classList.add("visible");
+  }
+
+  /* ==========================================================================
+     8. ZWEISTUFIGE TIPP-LOGIK
+     ========================================================================== */
+  function hideHintBox() {
+    state.activeHint = null;
+    document.getElementById("hintBox").classList.remove("visible");
+    const btn = document.getElementById("hintBtn");
+    btn.classList.remove("hint-ready");
+    document.getElementById("lblHint").textContent = I18N[state.lang].lblHint1;
+  }
+
+  function handleHintClick() {
+    if (state.solved) return;
+
+    // 2. Klick: aktiven Tipp anwenden
+    if (state.activeHint) {
+      pushUndo();
+      for (const cell of state.activeHint.deduced) {
+        state.board[cell.r][cell.c] = cell.val;
+      }
+      state.stats.hintsUsed++;
+      applyAutoCrosses();
+      hideHintBox();
+      if (checkWinCondition()) SFX.win(); else SFX.fill();
+      renderBoard();
+      updateStatusUI();
+      saveState();
+      return;
+    }
+
+    // 1. Klick: Muster suchen und erklären
+    const step = findNextLogicalStep(state.board, state.clues);
+    if (!step) return;
+
+    const info = classifyPattern(step.clues, step.known, step.deduced, step.type, step.index, state.lang);
+    state.activeHint = {
+      ...step,
+      title: info.title,
+      desc: info.desc
+    };
+
+    document.getElementById("hintPatternTitle").textContent = info.title;
+    document.getElementById("hintExplanation").textContent = info.desc;
+    document.getElementById("hintBox").classList.add("visible");
+
+    SFX.hint();
+    const btn = document.getElementById("hintBtn");
+    btn.classList.add("hint-ready");
+    document.getElementById("lblHint").textContent = I18N[state.lang].lblHint2;
+
+    renderBoard();
+  }
+
+  /* ==========================================================================
+     9. RENDERING (SPIELFELD & A4-DRUCK)
+     ========================================================================== */
+  function getCellPixelSize(N) {
+    if (N <= 5) return 52;
+    if (N <= 10) return 38;
+    if (N <= 15) return 30;
+    return 25;
+  }
+
+  function renderBoard() {
+    const N = state.size;
+    const cellPx = getCellPixelSize(N);
+    const fontPx = N <= 10 ? 14 : (N <= 15 ? 12 : 11);
+    const table = document.getElementById("nonoTable");
+    table.innerHTML = "";
+
+    const hintTargetSet = new Set();
+    if (state.activeHint) {
+      for (const d of state.activeHint.deduced) {
+        hintTargetSet.add(`${d.r},${d.c}`);
+      }
+    }
+
+    // Kopfzeile (Spaltenhinweise)
+    const thead = document.createElement("thead");
+    const headRow = document.createElement("tr");
+
+    const corner = document.createElement("th");
+    corner.className = "nono-corner";
+    corner.textContent = `${N}×${N}`;
+    headRow.appendChild(corner);
+
+    for (let c = 0; c < N; c++) {
+      const th = document.createElement("th");
+      th.className = "clue-col";
+      th.style.width = `${cellPx}px`;
+      th.style.minWidth = `${cellPx}px`;
+      th.style.fontSize = `${fontPx}px`;
+      if ((c + 1) % 5 === 0 && c < N - 1) th.classList.add("box-right");
+      if (state.cursor.c === c) th.classList.add("active-peer");
+      if (state.activeHint && state.activeHint.type === "col" && state.activeHint.index === c) {
+        th.classList.add("hint-line");
+      }
+
+      const colArr = [];
+      for (let r = 0; r < N; r++) colArr.push(state.board[r][c]);
+      const targetClues = state.clues.cols[c];
+      const doneFlags = getCompletedClueFlags(colArr, targetClues);
+      const lineDone = doneFlags.every(Boolean);
+      if (lineDone) th.classList.add("clue-line-done");
+
+      targetClues.forEach((num, idx) => {
+        const span = document.createElement("span");
+        span.className = "clue-num" + (doneFlags[idx] ? " done" : "");
+        span.textContent = num;
+        th.appendChild(span);
+      });
+
+      th.addEventListener("click", () => {
+        state.cursor.c = c;
+        renderBoard();
+      });
+      headRow.appendChild(th);
+    }
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    // Spielfeldzeilen
+    const tbody = document.createElement("tbody");
+    for (let r = 0; r < N; r++) {
+      const tr = document.createElement("tr");
+
+      // Zeilenhinweis
+      const th = document.createElement("th");
+      th.className = "clue-row";
+      th.style.height = `${cellPx}px`;
+      th.style.fontSize = `${fontPx}px`;
+      if ((r + 1) % 5 === 0 && r < N - 1) th.classList.add("box-bottom");
+      if (state.cursor.r === r) th.classList.add("active-peer");
+      if (state.activeHint && state.activeHint.type === "row" && state.activeHint.index === r) {
+        th.classList.add("hint-line");
+      }
+
+      const targetClues = state.clues.rows[r];
+      const doneFlags = getCompletedClueFlags(state.board[r], targetClues);
+      const lineDone = doneFlags.every(Boolean);
+      if (lineDone) th.classList.add("clue-line-done");
+
+      targetClues.forEach((num, idx) => {
+        const span = document.createElement("span");
+        span.className = "clue-num" + (doneFlags[idx] ? " done" : "");
+        span.textContent = num;
+        th.appendChild(span);
+      });
+
+      th.addEventListener("click", () => {
+        state.cursor.r = r;
+        renderBoard();
+      });
+      tr.appendChild(th);
+
+      // Zellen
+      for (let c = 0; c < N; c++) {
+        const td = document.createElement("td");
+        td.className = "nono-cell";
+        td.style.width = `${cellPx}px`;
+        td.style.height = `${cellPx}px`;
+        td.style.fontSize = `${Math.round(cellPx * 0.62)}px`;
+        td.dataset.r = r;
+        td.dataset.c = c;
+
+        if ((c + 1) % 5 === 0 && c < N - 1) td.classList.add("box-right");
+        if ((r + 1) % 5 === 0 && r < N - 1) td.classList.add("box-bottom");
+
+        if (r === state.cursor.r || c === state.cursor.c) td.classList.add("peer");
+        if (r === state.cursor.r && c === state.cursor.c) td.classList.add("cursor");
+
+        const val = state.board[r][c];
+        if (val === 1) {
+          td.classList.add("filled");
+          if (state.showErrors && state.solution[r][c] === 0) td.classList.add("error");
+        } else if (val === -1) {
+          td.classList.add("crossed");
+          if (state.showErrors && state.solution[r][c] === 1) td.classList.add("error");
+        }
+
+        if (state.activeHint) {
+          const isLineContext =
+            (state.activeHint.type === "row" && state.activeHint.index === r) ||
+            (state.activeHint.type === "col" && state.activeHint.index === c);
+          if (isLineContext) td.classList.add("hint-context");
+          if (hintTargetSet.has(`${r},${c}`)) {
+            td.classList.add("hint-target");
+            const targetObj = state.activeHint.deduced.find(d => d.r === r && d.c === c);
+            if (targetObj && targetObj.val === -1 && val === 0) {
+              td.classList.add("crossed");
+            }
+          }
+        }
+
+        tr.appendChild(td);
+      }
+
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+  }
+
+  function preparePrintView() {
+    const N = state.size;
+    const t = I18N[state.lang];
+    document.getElementById("printTitle").textContent =
+      state.revealName || state.solved ? `${t.title}: ${state.puzzleTitle[state.lang]}` : `${t.title} (${N}×${N})`;
+    document.getElementById("printMeta").textContent = `${N} × ${N} • Therapie-Werkzeugkasten`;
+    document.getElementById("printFooter").textContent = t.printFooter;
+
+    const mount = document.getElementById("printGridMount");
+    mount.innerHTML = "";
+
+    const cellMm = N <= 5 ? 16 : (N <= 10 ? 11.5 : (N <= 15 ? 8.8 : 7.0));
+    const fontPt = N <= 10 ? 10 : (N <= 15 ? 8.5 : 7.2);
+
+    const tbl = document.createElement("table");
+    tbl.className = "print-table";
+    tbl.style.fontSize = `${fontPt}pt`;
+
+    const thead = document.createElement("thead");
+    const hRow = document.createElement("tr");
+    const corner = document.createElement("th");
+    corner.style.borderBottom = "1.6pt solid #0f172a";
+    corner.style.borderRight = "1.6pt solid #0f172a";
+    hRow.appendChild(corner);
+
+    for (let c = 0; c < N; c++) {
+      const th = document.createElement("th");
+      th.className = "p-clue-col";
+      th.style.width = `${cellMm}mm`;
+      if ((c + 1) % 5 === 0 && c < N - 1) th.classList.add("p-box-r");
+      th.innerHTML = state.clues.cols[c].join("<br>");
+      hRow.appendChild(th);
+    }
+    thead.appendChild(hRow);
+    tbl.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    for (let r = 0; r < N; r++) {
+      const tr = document.createElement("tr");
+      const th = document.createElement("th");
+      th.className = "p-clue-row";
+      th.style.height = `${cellMm}mm`;
+      if ((r + 1) % 5 === 0 && r < N - 1) th.classList.add("p-box-b");
+      th.textContent = state.clues.rows[r].join(" ");
+      tr.appendChild(th);
+
+      for (let c = 0; c < N; c++) {
+        const td = document.createElement("td");
+        td.style.width = `${cellMm}mm`;
+        td.style.height = `${cellMm}mm`;
+        if ((c + 1) % 5 === 0 && c < N - 1) td.classList.add("p-box-r");
+        if ((r + 1) % 5 === 0 && r < N - 1) td.classList.add("p-box-b");
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    tbl.appendChild(tbody);
+    mount.appendChild(tbl);
+  }
+
+  /* ==========================================================================
+     10. UI & SPRACH-UPDATES
+     ========================================================================== */
+  function updateStatusUI() {
+    const t = I18N[state.lang];
+    const N = state.size;
+    let totalTarget = 0;
+    let correctFilled = 0;
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (state.solution[r][c] === 1) {
+          totalTarget++;
+          if (state.board[r][c] === 1) correctFilled++;
+        }
+      }
+    }
+
+    const pct = totalTarget > 0 ? Math.round((correctFilled / totalTarget) * 100) : 0;
+    document.getElementById("progressText").textContent = `${pct} %`;
+    document.getElementById("errorCountText").textContent = String(state.errors);
+    document.getElementById("timerText").textContent = formatTime(state.elapsedSec);
+
+    document.getElementById("currentTitleDisplay").textContent =
+      state.solved || state.revealName ? state.puzzleTitle[state.lang] : t.hiddenName;
+
+    document.getElementById("statSolved").textContent = String(state.stats.solvedCount);
+    document.getElementById("stat20").textContent = String(state.stats.solved20);
+    document.getElementById("statHints").textContent = String(state.stats.hintsUsed);
+  }
+
+  function applyLanguage() {
+    const t = I18N[state.lang];
+    document.documentElement.lang = state.lang;
+    document.getElementById("backLink").textContent = t.back;
+    document.getElementById("appTitle").textContent = t.title;
+    document.getElementById("langBtn").textContent = state.lang.toUpperCase();
+
+    const badgeMap = {
+      curated: t.badgeCurated,
+      procedural: t.badgeProc,
+      mix: t.badgeMix
+    };
+    document.getElementById("modeBadge").textContent = badgeMap[state.sourceMode];
+
+    document.getElementById("optCurated").textContent = t.optCurated;
+    document.getElementById("optProcedural").textContent = t.optProcedural;
+    document.getElementById("optMix").textContent = t.optMix;
+    document.getElementById("newBtn").textContent = t.newBtn;
+
+    document.getElementById("guideSummary").textContent = t.guideSummary;
+    document.getElementById("gRuleTitle").textContent = t.gRuleTitle;
+    document.getElementById("gRuleText").textContent = t.gRuleText;
+    document.getElementById("gInputTitle").textContent = t.gInputTitle;
+    document.getElementById("gInputText").textContent = t.gInputText;
+    document.getElementById("gKeyTitle").textContent = t.gKeyTitle;
+    document.getElementById("gKeyText").textContent = t.gKeyText;
+    document.getElementById("gHintTitle").textContent = t.gHintTitle;
+    document.getElementById("gHintText").textContent = t.gHintText;
+
+    document.getElementById("lblPuzzleName").textContent = t.lblPuzzleName;
+    document.getElementById("lblProgress").textContent = t.lblProgress;
+    document.getElementById("lblErrors").textContent = t.lblErrors;
+    document.getElementById("lblTime").textContent = t.lblTime;
+    document.getElementById("applyHintBtn").textContent = t.applyHint;
+    document.getElementById("dismissHintBtn").textContent = t.dismissHint;
+
+    document.getElementById("cardToolsTitle").textContent = t.cardToolsTitle;
+    document.getElementById("lockBadge").textContent = state.toolMode === "fill" ? t.lockFill : t.lockCross;
+    document.getElementById("lblFill").textContent = t.lblFill;
+    document.getElementById("lblCross").textContent = t.lblCross;
+    document.getElementById("lblUndo").textContent = t.lblUndo;
+    document.getElementById("lblHint").textContent = state.activeHint ? t.lblHint2 : t.lblHint1;
+    document.getElementById("lblAutoCross").textContent = t.lblAutoCross;
+    document.getElementById("lblShowErrors").textContent = t.lblShowErrors;
+    document.getElementById("lblRevealName").textContent = t.lblRevealName;
+    document.getElementById("lblSound").textContent = t.lblSound;
+    document.getElementById("soundBtn").textContent = state.soundEnabled ? "🔊" : "🔇";
+    document.getElementById("lblReset").textContent = t.lblReset;
+    document.getElementById("lblPrint").textContent = t.lblPrint;
+
+    document.getElementById("cardStudioTitle").textContent = t.cardStudioTitle;
+    document.getElementById("studioDesc").textContent = t.studioDesc;
+    document.getElementById("lblUpload").textContent = t.lblUpload;
+    document.getElementById("symbolInput").placeholder = t.symbolPlaceholder;
+    document.getElementById("symbolGenBtn").textContent = t.symbolGenBtn;
+    document.getElementById("lblThreshold").textContent = t.lblThreshold;
+
+    document.getElementById("cardStatsTitle").textContent = t.cardStatsTitle;
+    document.getElementById("lblStatSolved").textContent = t.lblStatSolved;
+    document.getElementById("lblStat20").textContent = t.lblStat20;
+    document.getElementById("lblStatHints").textContent = t.lblStatHints;
+
+    populatePuzzleDropdown();
+    updateStatusUI();
+    if (state.solved) showWinBanner();
+  }
+
+  function setToolMode(mode) {
+    state.toolMode = mode;
+    document.getElementById("toolFillBtn").classList.toggle("active-mode", mode === "fill");
+    document.getElementById("toolCrossBtn").classList.toggle("active-mode", mode === "cross");
+    const t = I18N[state.lang];
+    document.getElementById("lockBadge").textContent = mode === "fill" ? t.lockFill : t.lockCross;
+  }
+
+  /* ==========================================================================
+     11. EVENT-LISTENER (MAUS, TOUCH, TASTATUR, STUDIO)
+     ========================================================================== */
+  function bindEvents() {
+    const table = document.getElementById("nonoTable");
+
+    table.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    table.addEventListener("pointerdown", (e) => {
+      const td = e.target.closest(".nono-cell");
+      if (!td) return;
+      e.preventDefault();
+      const r = Number(td.dataset.r);
+      const c = Number(td.dataset.c);
+      state.cursor = { r, c };
+
+      if (state.solved) {
+        renderBoard();
+        return;
+      }
+
+      isPointerDown = true;
+      const desired = e.button === 2 ? -1 : (state.toolMode === "fill" ? 1 : -1);
+      const current = state.board[r][c];
+      dragTargetVal = current === desired ? 0 : desired;
+      setCell(r, c, dragTargetVal, true);
+    });
+
+    table.addEventListener("pointerover", (e) => {
+      if (!isPointerDown || state.solved) return;
+      const td = e.target.closest(".nono-cell");
+      if (!td) return;
+      const r = Number(td.dataset.r);
+      const c = Number(td.dataset.c);
+      state.cursor = { r, c };
+      if (state.board[r][c] !== dragTargetVal) {
+        setCell(r, c, dragTargetVal, false);
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      isPointerDown = false;
+    });
+
+    // Tastatursteuerung
+    window.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+
+      const N = state.size;
+      let { r, c } = state.cursor;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        undoMove();
+        return;
+      }
+
+      switch (e.key) {
+        case "ArrowUp":
+        case "w":
+        case "W":
+          e.preventDefault();
+          state.cursor.r = (r - 1 + N) % N;
+          renderBoard();
+          break;
+        case "ArrowDown":
+        case "s":
+        case "S":
+          e.preventDefault();
+          state.cursor.r = (r + 1) % N;
+          renderBoard();
+          break;
+        case "ArrowLeft":
+        case "a":
+        case "A":
+          e.preventDefault();
+          state.cursor.c = (c - 1 + N) % N;
+          renderBoard();
+          break;
+        case "ArrowRight":
+        case "d":
+        case "D":
+          e.preventDefault();
+          state.cursor.c = (c + 1) % N;
+          renderBoard();
+          break;
+        case " ":
+        case "y":
+        case "Y":
+        case "Enter":
+          e.preventDefault();
+          setCell(r, c, state.board[r][c] === 1 ? 0 : 1, true);
+          break;
+        case "x":
+        case "X":
+        case "c":
+        case "C":
+          e.preventDefault();
+          setCell(r, c, state.board[r][c] === -1 ? 0 : -1, true);
+          break;
+        case "Backspace":
+        case "Delete":
+        case "0":
+          e.preventDefault();
+          setCell(r, c, 0, true);
+          break;
+        case "h":
+        case "H":
+          e.preventDefault();
+          handleHintClick();
+          break;
+      }
+    });
+
+    // Header Controls
+    document.getElementById("sizeSelect").addEventListener("change", (e) => {
+      state.size = Number(e.target.value);
+      triggerNewPuzzle();
+    });
+
+    document.getElementById("sourceSelect").addEventListener("change", (e) => {
+      state.sourceMode = e.target.value;
+      applyLanguage();
+      triggerNewPuzzle();
+    });
+
+    document.getElementById("puzzleSelect").addEventListener("change", (e) => {
+      const val = e.target.value;
+      if (CURATED_PUZZLES.some(p => p.id === val)) {
+        loadCuratedById(val);
+      }
+    });
+
+    document.getElementById("newBtn").addEventListener("click", triggerNewPuzzle);
+    document.getElementById("winNextBtn").addEventListener("click", triggerNewPuzzle);
+
+
+    function toggleSound(val) {
+      state.soundEnabled = typeof val === "boolean" ? val : !state.soundEnabled;
+      document.getElementById("soundChk").checked = state.soundEnabled;
+      document.getElementById("soundBtn").textContent = state.soundEnabled ? "🔊" : "🔇";
+      if (state.soundEnabled) SFX.fill();
+      saveState();
+    }
+    document.getElementById("soundBtn").addEventListener("click", () => toggleSound());
+    document.getElementById("soundChk").addEventListener("change", (e) => toggleSound(e.target.checked));
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      state.darkMode = !state.darkMode;
+      document.body.classList.toggle("dark-mode", state.darkMode);
+      saveState();
+    });
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      state.lang = state.lang === "de" ? "en" : "de";
+      applyLanguage();
+      if (state.activeHint) {
+        const info = classifyPattern(
+          state.activeHint.clues,
+          state.activeHint.known,
+          state.activeHint.deduced,
+          state.activeHint.type,
+          state.activeHint.index,
+          state.lang
+        );
+        document.getElementById("hintPatternTitle").textContent = info.title;
+        document.getElementById("hintExplanation").textContent = info.desc;
+      }
+      saveState();
+    });
+
+    const handlePrint = () => {
+      preparePrintView();
+      window.print();
+    };
+    document.getElementById("printBtn").addEventListener("click", handlePrint);
+    document.getElementById("printSideBtn").addEventListener("click", handlePrint);
+
+    // Sidebar Werkzeuge
+    document.getElementById("toolFillBtn").addEventListener("click", () => setToolMode("fill"));
+    document.getElementById("toolCrossBtn").addEventListener("click", () => setToolMode("cross"));
+    document.getElementById("undoBtn").addEventListener("click", undoMove);
+    document.getElementById("hintBtn").addEventListener("click", handleHintClick);
+    document.getElementById("applyHintBtn").addEventListener("click", handleHintClick);
+    document.getElementById("dismissHintBtn").addEventListener("click", () => {
+      hideHintBox();
+      renderBoard();
+    });
+
+    document.getElementById("autoCrossChk").addEventListener("change", (e) => {
+      state.autoCross = e.target.checked;
+      if (state.autoCross) {
+        applyAutoCrosses();
+        renderBoard();
+      }
+      saveState();
+    });
+
+    document.getElementById("showErrorsChk").addEventListener("change", (e) => {
+      state.showErrors = e.target.checked;
+      renderBoard();
+      saveState();
+    });
+
+    document.getElementById("revealNameChk").addEventListener("change", (e) => {
+      state.revealName = e.target.checked;
+      populatePuzzleDropdown();
+      updateStatusUI();
+      saveState();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      startPuzzleFromData(state.puzzleId, state.puzzleTitle, state.solution);
+    });
+
+    // Eigenes Bild / Symbol Studio
+    const thresholdRange = document.getElementById("thresholdRange");
+    const thresholdVal = document.getElementById("thresholdVal");
+    thresholdRange.addEventListener("input", () => {
+      thresholdVal.textContent = thresholdRange.value;
+    });
+
+    function runCustomConversion(drawFn, labelText) {
+      const t = I18N[state.lang];
+      const msgEl = document.getElementById("studioMsg");
+      const res = convertCanvasSourceToNonogram(drawFn, state.size, Number(thresholdRange.value));
+      if (!res.ok) {
+        msgEl.textContent = t.studioEmpty;
+        return;
+      }
+      msgEl.textContent = res.adjusted ? t.studioAdjusted : t.studioSuccess;
+      const stamp = Date.now().toString().slice(-4);
+      startPuzzleFromData(
+        `custom_${stamp}`,
+        { de: `${t.customName}: ${labelText}`, en: `${t.customName}: ${labelText}` },
+        res.grid
+      );
+    }
+
+    document.getElementById("symbolGenBtn").addEventListener("click", () => {
+      const txt = document.getElementById("symbolInput").value.trim();
+      if (!txt) {
+        document.getElementById("studioMsg").textContent = I18N[state.lang].studioEmpty;
+        return;
+      }
+      runCustomConversion((ctx, N) => {
+        ctx.fillStyle = "#000000";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const fontSize = txt.length === 1 ? Math.floor(N * 0.85) : Math.floor(N * (0.9 / Math.max(1.4, txt.length * 0.62)));
+        ctx.font = `bold ${fontSize}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+        ctx.fillText(txt, N / 2, N / 2 + N * 0.05);
+      }, txt);
+    });
+
+    document.getElementById("imgUploadInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          runCustomConversion((ctx, N) => {
+            const scale = Math.min(N / img.width, N / img.height);
+            const w = img.width * scale;
+            const h = img.height * scale;
+            ctx.drawImage(img, (N - w) / 2, (N - h) / 2, w, h);
+          }, file.name.slice(0, 16));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ==========================================================================
+     12. INITIALISIERUNG
+     ========================================================================== */
+  function init() {
+    const restored = loadState();
+    document.body.classList.toggle("dark-mode", state.darkMode);
+    document.getElementById("sizeSelect").value = String(state.size);
+    document.getElementById("sourceSelect").value = state.sourceMode;
+    document.getElementById("autoCrossChk").checked = state.autoCross;
+    document.getElementById("showErrorsChk").checked = state.showErrors;
+    document.getElementById("revealNameChk").checked = state.revealName;
+    document.getElementById("soundChk").checked = state.soundEnabled;
+    document.getElementById("soundBtn").textContent = state.soundEnabled ? "🔊" : "🔇";
+
+    bindEvents();
+
+    if (restored) {
+      applyLanguage();
+      renderBoard();
+      if (state.solved) showWinBanner();
+      startTimer();
+    } else {
+      applyLanguage();
+      loadCuratedById("cat_10");
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
