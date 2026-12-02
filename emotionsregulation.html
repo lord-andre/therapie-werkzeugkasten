@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emotionsregulation &amp; Spannungsbewältigung – Therapie-Werkzeugkasten</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --accent-soft: rgba(139, 92, 246, 0.12);
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+      --danger: #ef4444;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #a78bfa;
+      --accent-hover: #c4b5fd;
+      --accent-soft: rgba(167, 139, 250, 0.16);
+      --shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.45);
+    }
+
+    body[data-palette="calm"] {
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: rgba(13, 148, 136, 0.12);
+    }
+    body.dark-mode[data-palette="calm"] {
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-soft: rgba(45, 212, 191, 0.16);
+    }
+
+    body[data-palette="mono"] {
+      --accent: #475569;
+      --accent-hover: #334155;
+      --accent-soft: rgba(71, 85, 105, 0.12);
+    }
+    body.dark-mode[data-palette="mono"] {
+      --accent: #94a3b8;
+      --accent-hover: #cbd5e1;
+      --accent-soft: rgba(148, 163, 184, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.55;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.38rem 0.7rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      padding: 0.42rem 1.8rem 0.42rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      width: 190px;
+      transition: border-color 0.15s, width 0.2s;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--accent);
+      width: 225px;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: none;
+      padding: 2px 4px;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    .ctrl-btn, .ctrl-select {
+      padding: 0.42rem 0.72rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .ctrl-btn:hover, .ctrl-select:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .ctrl-btn.primary-accent {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .ctrl-btn.primary-accent:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    /* Focus Bar / Section Navigation */
+    .focus-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .focus-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      margin-right: 0.25rem;
+    }
+
+    .focus-pill {
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .focus-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .focus-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Single-Column Main Container */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Guiding Thread Banner */
+    .guiding-banner {
+      background: linear-gradient(135deg, var(--accent-soft), var(--bg-panel));
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1.4rem;
+      box-shadow: var(--shadow);
+    }
+
+    .guiding-quote {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.45rem;
+    }
+
+    .guiding-sub {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+    }
+
+    /* Module Cards */
+    .module-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+    }
+
+    .module-card.hidden-by-filter {
+      display: none;
+    }
+
+    .module-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .module-step {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+      margin-bottom: 0.3rem;
+    }
+
+    .module-title {
+      font-size: 1.22rem;
+      font-weight: 700;
+    }
+
+    .module-intro {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    /* Section 1: Psychoeducation */
+    .bullet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .bullet-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+    }
+
+    .bullet-icon {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .compare-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    table.compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    table.compare-table th {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.compare-table th.col-reg {
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+    }
+    body.dark-mode table.compare-table th.col-reg {
+      color: #34d399;
+    }
+
+    table.compare-table th.col-sup {
+      background: rgba(239, 68, 68, 0.1);
+      color: #dc2626;
+    }
+    body.dark-mode table.compare-table th.col-sup {
+      color: #f87171;
+    }
+
+    table.compare-table td {
+      padding: 0.68rem 1rem;
+      border-bottom: 1px solid var(--border);
+      width: 50%;
+    }
+
+    table.compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .key-insight-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--accent);
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+    }
+
+    /* Section 2: Interactive Tension Scale */
+    .tension-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+
+    .tension-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .tension-readout {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .tension-number {
+      font-size: 2.3rem;
+      font-weight: 800;
+      line-height: 1;
+      transition: color 0.2s ease;
+    }
+
+    .tension-badge {
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      color: #ffffff;
+      transition: background-color 0.2s ease;
+    }
+
+    .tension-slider-wrap {
+      margin: 1rem 0 0.5rem;
+    }
+
+    input[type="range"].tension-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #10b981 30%, #f59e0b 40%, #f59e0b 65%, #ef4444 75%, #991b1b 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].tension-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid var(--text-main);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+
+    input[type="range"].tension-slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid var(--text-main);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+
+    .tension-ticks {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4px;
+      margin-top: 0.35rem;
+    }
+
+    .tick-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0.2rem 0.4rem;
+      border-radius: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .tick-btn:hover, .tick-btn.active-tick {
+      background: var(--bg-panel);
+      color: var(--text-main);
+    }
+
+    .tension-zones {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .zone-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.9rem;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      width: 100%;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .zone-card.active-zone {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .zone-card[data-zone="low"].active-zone { border-color: #10b981; }
+    .zone-card[data-zone="mid"].active-zone { border-color: #f59e0b; }
+    .zone-card[data-zone="high"].active-zone { border-color: #ef4444; }
+    .zone-card[data-zone="extreme"].active-zone { border-color: #991b1b; }
+
+    .zone-title {
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .zone-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Section 3: Window of Tolerance SVG Diagram */
+    .wot-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.1rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 780px) {
+      .wot-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .wot-svg-container {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wot-svg-container svg {
+      width: 100%;
+      max-width: 480px;
+      height: auto;
+    }
+
+    .wot-band {
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+
+    .wot-band:hover {
+      filter: brightness(1.06);
+    }
+
+    .wot-detail-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .wot-tabs {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .wot-tab {
+      flex: 1;
+      padding: 0.48rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .wot-tab.active[data-wot="hyper"] { background: #ef4444; color: #fff; border-color: #ef4444; }
+    .wot-tab.active[data-wot="window"] { background: #10b981; color: #fff; border-color: #10b981; }
+    .wot-tab.active[data-wot="hypo"] { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+
+    .wot-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      margin: 0.55rem 0;
+      font-size: 0.9rem;
+    }
+
+    .wot-list li::before {
+      content: "• ";
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .wot-action-tip {
+      padding: 0.7rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    /* Section 4: Interactive Skill Collection */
+    .purpose-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .purpose-btn {
+      padding: 0.36rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .purpose-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .purpose-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .skill-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .skill-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .skill-card.expanded {
+      background: var(--bg-panel);
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    .skill-card.dimmed-search {
+      display: none;
+    }
+
+    .skill-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .skill-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .skill-emoji {
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .skill-name {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .skill-short {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-top: 0.2rem;
+    }
+
+    .skill-tag {
+      font-size: 0.72rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .skill-details {
+      display: none;
+      margin-top: 0.5rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.88rem;
+    }
+
+    .skill-card.expanded .skill-details {
+      display: block;
+    }
+
+    .skill-steps {
+      margin: 0.45rem 0 0.65rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .mini-btn {
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Section 5: Personal Skill Compass */
+    .compass-builder {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+      align-items: end;
+    }
+
+    @media (max-width: 820px) {
+      .compass-builder {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .field-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .field-group select, .field-group input, .field-group textarea {
+      padding: 0.52rem 0.72rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .field-group select:focus, .field-group input:focus, .field-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .compass-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .compass-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 0.8rem 2.2rem 0.8rem 0.9rem;
+      position: relative;
+    }
+
+    .compass-sit {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    .compass-skill {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .compass-note {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .remove-chip-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .remove-chip-btn:hover {
+      color: var(--danger);
+      background: var(--bg-panel);
+    }
+
+    /* Section 6: Early Warning Signs & Body Map */
+    .bodymap-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 1.2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .bodymap-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bodymap-svg-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      text-align: center;
+    }
+
+    .body-zone {
+      fill: var(--bg-panel);
+      stroke: var(--text-muted);
+      stroke-width: 2;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .body-zone:hover {
+      fill: var(--accent-soft);
+      stroke: var(--accent);
+    }
+
+    .body-zone.active {
+      fill: var(--accent);
+      stroke: var(--accent-hover);
+    }
+
+    .body-zone-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      fill: var(--text-main);
+      pointer-events: none;
+      text-anchor: middle;
+    }
+
+    .body-zone-label.active-label {
+      fill: #ffffff;
+    }
+
+    .signals-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .signal-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .signal-chip {
+      padding: 0.42rem 0.78rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .signal-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .signal-chip.selected {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .custom-signal-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .custom-signal-row input {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.48rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .summary-pill-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+    }
+
+    /* Section 7: Emergency Plan */
+    .steps-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .step-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      font-size: 0.86rem;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .emergency-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.85rem;
+    }
+
+    /* Section 8: Reflection */
+    .reflection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text-main);
+      color: var(--bg-panel);
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Print Container */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      header, .focus-bar, main, .toast {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10pt;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-header {
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 4mm;
+        margin-bottom: 5mm;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+
+      .print-header h1 {
+        font-size: 15pt;
+      }
+
+      .print-quote {
+        background: #f1f5f9 !important;
+        border-left: 4px solid #475569;
+        padding: 3mm 4mm;
+        margin-bottom: 5mm;
+        font-weight: 700;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4mm;
+      }
+
+      .print-box {
+        border: 1px solid #cbd5e1;
+        border-radius: 3mm;
+        padding: 3.5mm;
+        break-inside: avoid;
+        background: #ffffff !important;
+      }
+
+      .print-box.full-width {
+        grid-column: 1 / -1;
+      }
+
+      .print-box h2 {
+        font-size: 11pt;
+        margin-bottom: 2mm;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 1mm;
+      }
+
+      .print-field {
+        margin-bottom: 2.5mm;
+      }
+
+      .print-field strong {
+        display: block;
+        font-size: 8.5pt;
+        color: #475569;
+        text-transform: uppercase;
+      }
+
+      .print-field p {
+        min-height: 6mm;
+        border-bottom: 1px dotted #94a3b8;
+        padding-top: 1mm;
+      }
+
+      .print-steps {
+        margin-left: 4.5mm;
+        font-size: 9.2pt;
+      }
+
+      .print-footer {
+        margin-top: 5mm;
+        font-size: 8pt;
+        color: #64748b;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+      <h1 data-i18n="pageTitle">Emotionsregulation &amp; Spannungsbewältigung</h1>
+      <span class="badge" data-i18n="headerBadge">8 Bausteine · Skala · Toleranzfenster · Notfallplan</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Skills &amp; Begriffe suchen…" />
+        <button type="button" class="search-clear" id="searchClear" aria-label="Clear">✕</button>
+      </div>
+
+      <select id="paletteSelect" class="ctrl-select" data-i18n-title="paletteTitle" title="Farbschema wählen">
+        <option value="vibrant" data-i18n="palVibrant">Lebendig</option>
+        <option value="calm" data-i18n="palCalm">Sanft &amp; Harmonisch</option>
+        <option value="mono" data-i18n="palMono">Druckfreundlich Grau</option>
+      </select>
+
+      <button type="button" class="ctrl-btn" id="resetBtn" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+      <button type="button" class="ctrl-btn" id="printBtn" data-i18n="printBtn">🖨️ Drucken</button>
+      <button type="button" class="ctrl-btn" id="langToggle">EN</button>
+      <button type="button" class="ctrl-btn" id="themeToggle" aria-label="Theme">🌙</button>
+    </div>
+  </header>
+
+  <nav class="focus-bar" aria-label="Modul-Navigation">
+    <span class="focus-label" data-i18n="focusLabel">Modul-Fokus:</span>
+    <button type="button" class="focus-pill active" data-focus="ALL" data-i18n="focusAll">Alle Bausteine</button>
+    <button type="button" class="focus-pill" data-focus="basics" data-i18n="focusBasics">1. Grundlagen</button>
+    <button type="button" class="focus-pill" data-focus="scale" data-i18n="focusScale">2. Anspannungsskala</button>
+    <button type="button" class="focus-pill" data-focus="window" data-i18n="focusWindow">3. Toleranzfenster</button>
+    <button type="button" class="focus-pill" data-focus="skills" data-i18n="focusSkills">4. Skills &amp; Kompass</button>
+    <button type="button" class="focus-pill" data-focus="warnings" data-i18n="focusWarnings">5. Frühwarnzeichen</button>
+    <button type="button" class="focus-pill" data-focus="emergency" data-i18n="focusEmergency">6. Notfallplan &amp; Rückblick</button>
+  </nav>
+
+  <main>
+    <!-- Leitgedanke -->
+    <section class="guiding-banner">
+      <div class="guiding-quote" data-i18n="guidingQuote">„Ich muss nicht jedes Gefühl verändern. Aber ich kann lernen, besser mit ihm umzugehen.“</div>
+      <p class="guiding-sub" data-i18n="guidingSub">
+        Gefühle müssen nicht unterdrückt oder beseitigt werden. Emotionsregulation bedeutet, mit dem eigenen emotionalen Erleben so umzugehen, dass man handlungsfähig bleibt und angemessen für sich sorgen kann.
+      </p>
+    </section>
+
+    <!-- 1. Was bedeutet Emotionsregulation? -->
+    <section class="module-card" data-section="basics">
+      <div class="module-header">
+        <div>
+          <span class="module-step" data-i18n="step1Tag">Baustein 1 · Psychoedukation</span>
+          <h2 class="module-title" data-i18n="step1Title">Was bedeutet Emotionsregulation?</h2>
+        </div>
+      </div>
+      <p class="module-intro" data-i18n="step1Intro">
+        Emotionsregulation heißt nicht, unangenehme Gefühle wegzumachen – sondern einen hilfreichen Spielraum zwischen Impuls und Handlung zu gewinnen:
+      </p>
+      <div class="bullet-grid">
+        <div class="bullet-item"><span class="bullet-icon">✓</span><span data-i18n="s1b1">Gefühle wahrnehmen, ohne sofort auf sie reagieren zu müssen.</span></div>
+        <div class="bullet-item"><span class="bullet-icon">✓</span><span data-i18n="s1b2">Die eigene Anspannung einschätzen.</span></div>
+        <div class="bullet-item"><span class="bullet-icon">✓</span><span data-i18n="s1b3">Verstehen, was ein Gefühl verstärkt oder abschwächt.</span></div>
+        <div class="bullet-item"><span class="bullet-icon">✓</span><span data-i18n="s1b4">Einen passenden Umgang mit dem Gefühl finden.</span></div>
+        <div class="bullet-item"><span class="bullet-icon">✓</span><span data-i18n="s1b5">Die eigenen Handlungsmöglichkeiten zurückgewinnen.</span></div>
+      </div>
+
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th class="col-reg" data-i18n="colReg">Emotionsregulation (annehmend)</th>
+              <th class="col-sup" data-i18n="colSup">Unterdrückung (vermeidend)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="cmp1a">Ich nehme das Gefühl wahr.</td>
+              <td data-i18n="cmp1b">Ich möchte es nicht spüren.</td>
+            </tr>
+            <tr>
+              <td data-i18n="cmp2a">Ich versuche, damit umzugehen.</td>
+              <td data-i18n="cmp2b">Ich versuche, es wegzudrücken.</td>
+            </tr>
+            <tr>
+              <td data-i18n="cmp3a">Ich entscheide bewusst, was ich tue.</td>
+              <td data-i18n="cmp3b">Ich reagiere automatisch oder vermeide.</td>
+            </tr>
+            <tr>
+              <td data-i18n="cmp4a">Das Gefühl darf da sein.</td>
+              <td data-i18n="cmp4b">Das Gefühl soll verschwinden.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="key-insight-box" data-i18n="step1Note">
+        <strong>Wichtige Ergänzung:</strong> Emotionsregulation ist nicht gleich Spannungsreduktion. Manchmal ist es sinnvoll, sich zu beruhigen. Manchmal braucht man aber gerade Aktivierung, Bewegung, Ausdruck oder Kontakt.
+      </div>
+    </section>
+
+    <!-- 2. Die persönliche Anspannungsskala -->
+    <section class="module-card" data-section="scale">
+      <div class="module-header">
+        <div>
+          <span class="module-step" data-i18n="step2Tag">Baustein 2 · Interaktiver Regler</span>
+          <h2 class="module-title" data-i18n="step2Title">Die persönliche Anspannungsskala (0–10)</h2>
+        </div>
+      </div>
+      <p class="module-intro" data-i18n="step2Intro">
+        Wie angespannt bin ich gerade? Schiebe den Regler auf deinen aktuellen Wert oder klicke auf einen Bereich.
+      </p>
+
+      <div class="tension-box">
+        <div class="tension-header">
+          <div>
+            <div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);" data-i18n="myTensionLabel">Meine Anspannung</div>
+            <div class="tension-readout">
+              <span class="tension-number" id="tensionValue">4</span>
+              <span style="font-size:1.15rem;font-weight:700;color:var(--text-muted);">/ 10</span>
+              <span class="tension-badge" id="tensionBadge">Deutlich angespannt</span>
+            </div>
+          </div>
+          <div style="font-size:0.9rem;max-width:440px;" id="tensionAdvice">
+            Ich merke die Anspannung. Es kann sinnvoll sein, frühzeitig gegenzusteuern.
+          </div>
+        </div>
+
+        <div class="tension-slider-wrap">
+          <input type="range" min="0" max="10" step="1" value="4" class="tension-slider" id="tensionSlider" aria-label="Anspannung 0 bis 10" />
+          <div class="tension-ticks" id="tensionTicks"></div>
+        </div>
+
+        <div class="tension-zones">
+          <button type="button" class="zone-card" data-zone="low" data-set-val="2">
+            <div class="zone-title"><span class="zone-dot" style="background:#10b981;"></span><span>0–3 · <span data-i18n="zLowTitle">Entspannt bis leicht angespannt</span></span></div>
+            <p data-i18n="zLowDesc">Ich kann gut nachdenken und bewusst entscheiden.</p>
+          </button>
+          <button type="button" class="zone-card active-zone" data-zone="mid" data-set-val="5">
+            <div class="zone-title"><span class="zone-dot" style="background:#f59e0b;"></span><span>4–6 · <span data-i18n="zMidTitle">Deutlich angespannt</span></span></div>
+            <p data-i18n="zMidDesc">Ich merke die Anspannung. Es kann sinnvoll sein, frühzeitig gegenzusteuern.</p>
+          </button>
+          <button type="button" class="zone-card" data-zone="high" data-set-val="7">
+            <div class="zone-title"><span class="zone-dot" style="background:#ef4444;"></span><span>7–8 · <span data-i18n="zHighTitle">Stark angespannt</span></span></div>
+            <p data-i18n="zHighDesc">Meine Handlungsmöglichkeiten sind eingeschränkt. Jetzt stehen Stabilisierung und Entlastung im Vordergrund.</p>
+          </button>
+          <button type="button" class="zone-card" data-zone="extreme" data-set-val="9">
+            <div class="zone-title"><span class="zone-dot" style="background:#991b1b;"></span><span>9–10 · <span data-i18n="zExtTitle">Extrem angespannt</span></span></div>
+            <p data-i18n="zExtDesc">Ich bin möglicherweise überwältigt. Sicherheit, Orientierung und Unterstützung haben Vorrang.</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="key-insight-box" style="margin-top:0.9rem;" data-i18n="step2Msg">
+        <strong>Wichtige Botschaft:</strong> Je früher ich meine Anspannung bemerke, desto mehr Möglichkeiten habe ich, darauf zu reagieren.
+      </div>
+    </section>
+
+    <!-- 3. Das Fenster der Toleranz -->
+    <section class="module-card" data-section="window">
+      <div class="module-header">
+        <div>
+          <span class="module-step" data-i18n="step3Tag">Baustein 3 · Zentrales Schaubild</span>
+          <h2 class="module-title" data-i18n="step3Title">Das Fenster der Toleranz</h2>
+        </div>
+      </div>
+      <p class="module-intro" data-i18n="step3Intro">
+        Das Fenster der Toleranz beschreibt einen Bereich, in dem wir Gefühle und Belastungen wahrnehmen können, ohne von ihnen überwältigt zu werden. Klicke auf einen Bereich im Schaubild:
+      </p>
+
+      <div class="wot-layout">
+        <div class="wot-svg-container">
+          <svg viewBox="0 0 460 280" role="img" aria-label="Fenster der Toleranz Diagramm">
+            <g class="wot-band" data-wot="hyper">
+              <rect x="10" y="10" width="440" height="82" rx="10" fill="rgba(239, 68, 68, 0.16)" stroke="#ef4444" stroke-width="2" />
+              <text x="24" y="34" font-size="13" font-weight="700" fill="#dc2626" id="svgHyperLabel">▲ Übererregung (Hyperarousal)</text>
+              <text x="24" y="54" font-size="11" fill="#64748b" id="svgHyperSub">innere Unruhe · Herzklopfen · starke Angst/Wut · Gedankenrasen · Kampf/Flucht</text>
+              <path d="M 24 74 Q 45 48, 66 74 T 108 74 T 150 74 T 192 74 T 234 74 T 276 74 T 318 74 T 360 74 T 402 74 T 436 74" fill="none" stroke="#ef4444" stroke-width="2.5" />
+            </g>
+
+            <g class="wot-band" data-wot="window">
+              <rect x="10" y="99" width="440" height="82" rx="10" fill="rgba(16, 185, 129, 0.18)" stroke="#10b981" stroke-width="2.5" />
+              <text x="24" y="123" font-size="13" font-weight="700" fill="#059669" id="svgWinLabel">● Innerhalb des Fensters</text>
+              <text x="24" y="143" font-size="11" fill="#64748b" id="svgWinSub">ansprechbar · Denken &amp; Entscheiden möglich · Gefühle wahrnehmbar &amp; handhabbar</text>
+              <path d="M 24 162 C 80 148, 130 174, 190 160 C 250 146, 310 172, 370 158 C 405 151, 425 162, 436 160" fill="none" stroke="#10b981" stroke-width="3" />
+            </g>
+
+            <g class="wot-band" data-wot="hypo">
+              <rect x="10" y="188" width="440" height="82" rx="10" fill="rgba(59, 130, 246, 0.16)" stroke="#3b82f6" stroke-width="2" />
+              <text x="24" y="212" font-size="13" font-weight="700" fill="#2563eb" id="svgHypoLabel">▼ Untererregung (Hypoarousal)</text>
+              <text x="24" y="232" font-size="11" fill="#64748b" id="svgHypoSub">Leere oder Taubheit · Erschöpfung · Rückzug · Abwesenheit · geringe Wahrnehmung</text>
+              <line x1="24" y1="252" x2="436" y2="252" stroke="#3b82f6" stroke-width="2.5" stroke-dasharray="8 5" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="wot-detail-panel">
+          <div>
+            <div class="wot-tabs">
+              <button type="button" class="wot-tab" data-wot="hyper" data-i18n="wotTabHyper">Übererregung</button>
+              <button type="button" class="wot-tab active" data-wot="window" data-i18n="wotTabWindow">Innerhalb des Fensters</button>
+              <button type="button" class="wot-tab" data-wot="hypo" data-i18n="wotTabHypo">Untererregung</button>
+            </div>
+            <h3 id="wotDetailTitle" style="font-size:1.05rem;">Innerhalb des Fensters</h3>
+            <ul class="wot-list" id="wotDetailList"></ul>
+          </div>
+          <div class="wot-action-tip" id="wotDetailTip"></div>
+        </div>
+      </div>
+
+      <div class="key-insight-box" style="margin-top:0.9rem;" data-i18n="step3Goal">
+        <strong>Wichtig:</strong> Das Ziel ist nicht, immer ruhig zu sein. Es geht darum, wieder in einen Bereich zu kommen, in dem man mit sich und seiner Umwelt in Kontakt bleiben kann.
+      </div>
+    </section>
+
+    <!-- 4. Skills – Was hilft mir bei Anspannung? -->
+    <section class="module-card" data-section="skills">
+      <div class="module-header">
+        <div>
+          <span class="module-step" data-i18n="step4Tag">Baustein 4 · Interaktive Skill-Sammlung</span>
+          <h2 class="module-title" data-i18n="step4Title">Skills – Was hilft mir bei Anspannung?</h2>
+        </div>
+      </div>
+      <p class="module-intro" data-i18n="step4Intro">
+        Klicke auf eine Karte, um die ausführlichere Erklärung aufzuklappen, oder filtere nach Zweck. Nicht jeder Skill hilft jedem Menschen – Ausprobieren und Beobachten ist wichtiger als eine vermeintlich perfekte Methode.
+      </p>
+
+      <div class="purpose-filters" id="purposeFilters"></div>
+      <div class="skills-grid" id="skillsGrid"></div>
+    </section>
+
+    <!-- 5. Mein persönlicher Skill-Kompass -->
+    <section class="module-card" data-section="skills">
+      <div class="module-header">
+        <div>
+          <span class="module-step" data-i18n="step5Tag">Baustein 5 · Interaktive Übung</span>
+          <h2 class="module-title" data-i18n="step5Title">Mein persönlicher Skill-Kompass</h2>
+        </div>
+      </div>
+      <p class="module-intro" data-i18n="step5Intro">
+        Wähle deine bevorzugten Skills für bestimmte Situationen aus und stelle deine persönliche Sammlung zusammen.
+      </p>
+
+      <div class="compass-builder">
+        <div class="field-group">
+          <label for="compassSituation" data-i18n="compSitLabel">Was hilft mir bei …</label>
+          <select id="compassSituation"></select>
+        </div>
+        <div class="field-group">
+          <label for="compassSkillSelect" data-i18n="compSkillLabel">Ausgewählter Skill …</label>
+          <select id="compassSkillSelect"></select>
+        </div>
+        <div class="field-group">
+          <label for="compassCustomNote" data-i18n="compNoteLabel">Eigene Ergänzung (optional)</label>
+          <input type="text" id="compassCustomNote" data-i18n-placeholder="compNotePh" placeholder="z. B. Kaltes Wasser, 10 Min. gehen" />
+        </div>
+        <button type="button" class="ctrl-btn primary-accent" id="addCompassBtn" data-i18n="addCompassBtn">+ Speichern</button>
+      </div>
+
+      <div class="compass-cards" id="compassCards"></div>
+    </section>
+
+    <!-- 6. Frühwarnzeichen erkennen -->
+    <section class="module-card" data-section="warnings">
+      <div class="module-header">
+        <div>
+          <span class="module-step" data-i18n="step6Tag">Baustein 6 · Interaktive Körper- und Signalabfrage</span>
+          <h2 class="module-title" data-i18n="step6Title">Frühwarnzeichen erkennen</h2>
+        </div>
+      </div>
+      <p class="module-intro" data-i18n="step6Intro">
+        Oft steigt die Anspannung nicht plötzlich von 2 auf 9. Klicke auf Körperbereiche und markiere eigene Frühwarnzeichen für deine persönliche Liste:
+      </p>
+
+      <div class="bodymap-layout">
+        <div class="bodymap-svg-box">
+          <div style="font-size:0.8rem;font-weight:700;color:var(--text-muted);margin-bottom:0.5rem;" data-i18n="bodyMapHint">Körperbereich anklicken</div>
+          <svg viewBox="0 0 200 310" width="190" height="295" aria-label="Interaktive Körperlandkarte">
+            <circle class="body-zone" data-body="head" cx="100" cy="36" r="24" />
+            <text class="body-zone-label" data-label-for="head" x="100" y="40">Kopf</text>
+
+            <rect class="body-zone" data-body="shoulders" x="42" y="66" width="116" height="28" rx="12" />
+            <text class="body-zone-label" data-label-for="shoulders" x="100" y="84">Schultern &amp; Nacken</text>
+
+            <rect class="body-zone" data-body="chest" x="62" y="100" width="76" height="46" rx="10" />
+            <text class="body-zone-label" data-label-for="chest" x="100" y="127">Brust &amp; Atem</text>
+
+            <rect class="body-zone" data-body="stomach" x="66" y="152" width="68" height="42" rx="10" />
+            <text class="body-zone-label" data-label-for="stomach" x="100" y="177">Bauch / Magen</text>
+
+            <rect class="body-zone" data-body="hands" x="22" y="102" width="32" height="92" rx="12" />
+            <rect class="body-zone" data-body="hands" x="146" y="102" width="32" height="92" rx="12" />
+            <text class="body-zone-label" data-label-for="hands" x="38" y="152">Hände</text>
+            <text class="body-zone-label" data-label-for="hands" x="162" y="152">Hände</text>
+
+            <rect class="body-zone" data-body="legs" x="66" y="200" width="30" height="95" rx="12" />
+            <rect class="body-zone" data-body="legs" x="104" y="200" width="30" height="95" rx="12" />
+            <text class="body-zone-label" data-label-for="legs" x="81" y="250">Beine</text>
+            <text class="body-zone-label" data-label-for="legs" x="119" y="250">Beine</text>
+          </svg>
+        </div>
+
+        <div class="signals-panel">
+          <div>
+            <div style="font-size:0.84rem;font-weight:700;margin-bottom:0.4rem;" data-i18n="typicalSignalsLabel">Mögliche Frühwarnzeichen markieren:</div>
+            <div class="signal-chips" id="signalChips"></div>
+          </div>
+
+          <div class="custom-signal-row">
+            <input type="text" id="customSignalInput" data-i18n-placeholder="customSignalPh" placeholder="Eigenes Frühwarnzeichen hinzufügen…" />
+            <button type="button" class="ctrl-btn" id="addCustomSignalBtn" data-i18n="addBtn">+ Hinzufügen</button>
+          </div>
+
+          <div class="summary-pill-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.45rem;flex-wrap:wrap;">
+              <strong style="font-size:0.88rem;" data-i18n="myWarningListTitle">Persönliche Frühwarnzeichen-Liste:</strong>
+              <button type="button" class="mini-btn" id="copyWarningsToPlanBtn" data-i18n="copyToPlanBtn">→ In Notfallplan übernehmen</button>
+            </div>
+            <div id="selectedWarningsSummary" style="font-size:0.86rem;color:var(--text-muted);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Mein persönlicher Notfallplan -->
+    <section class="module-card" data-section="emergency">
+      <div class="module-header">
+        <div>
+          <span class="module-step" data-i18n="step7Tag">Baustein 7 · Persönliche, druckbare Karte</span>
+          <h2 class="module-title" data-i18n="step7Title">Mein persönlicher Notfallplan</h2>
+        </div>
+        <button type="button" class="ctrl-btn" id="printPlanDirectBtn" data-i18n="printCardBtn">🖨️ Karte drucken</button>
+      </div>
+      <p class="module-intro" data-i18n="step7Intro">
+        Wenn meine Anspannung stark steigt – individuell anpassen und bei Bedarf mit dem Behandlungsteam besprechen:
+      </p>
+
+      <div class="steps-strip" id="emergencyStepsStrip"></div>
+
+      <div class="emergency-form-grid">
+        <div class="field-group">
+          <label for="planWarnings" data-i18n="planLbl1">Meine ersten Warnsignale</label>
+          <textarea id="planWarnings" rows="2" data-i18n-placeholder="planPh1" placeholder="Woran merke ich früh, dass die Anspannung steigt?"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="planSkills" data-i18n="planLbl2">Meine drei zuverlässigsten Skills</label>
+          <textarea id="planSkills" rows="2" data-i18n-placeholder="planPh2" placeholder="1. … 2. … 3. …"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="planAvoid" data-i18n="planLbl3">Was ich besser vermeiden sollte</label>
+          <textarea id="planAvoid" rows="2" data-i18n-placeholder="planPh3" placeholder="Was verschlimmert die Lage oder blockiert mich?"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="planContacts" data-i18n="planLbl4">Wen kann ich um Hilfe bitten?</label>
+          <textarea id="planContacts" rows="2" data-i18n-placeholder="planPh4" placeholder="Vertraute Personen, Behandlungsteam, Notfall-/Krisenkontakte…"></textarea>
+        </div>
+        <div class="field-group" style="grid-column: 1 / -1;">
+          <label for="planAnchor" data-i18n="planLbl5">Was möchte ich mir in schwierigen Momenten sagen?</label>
+          <input type="text" id="planAnchor" data-i18n-placeholder="planPh5" placeholder="z. B. Ich muss nicht jedes Gefühl verändern, aber ich kann lernen, besser mit ihm umzugehen." />
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Rückblick: Was habe ich gelernt? -->
+    <section class="module-card" data-section="emergency">
+      <div class="module-header">
+        <div>
+          <span class="module-step" data-i18n="step8Tag">Baustein 8 · Reflexion</span>
+          <h2 class="module-title" data-i18n="step8Title">Rückblick: Was habe ich gelernt?</h2>
+        </div>
+      </div>
+      <div class="reflection-grid">
+        <div class="field-group">
+          <label for="refQ1" data-i18n="refLbl1">Woran erkenne ich, dass meine Anspannung steigt?</label>
+          <textarea id="refQ1" rows="2"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="refQ2" data-i18n="refLbl2">Welche Skills helfen mir tatsächlich?</label>
+          <textarea id="refQ2" rows="2"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="refQ3" data-i18n="refLbl3">Welche Skills möchte ich noch ausprobieren?</label>
+          <textarea id="refQ3" rows="2"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="refQ4" data-i18n="refLbl4">Was fällt mir bei der Emotionsregulation besonders schwer?</label>
+          <textarea id="refQ4" rows="2"></textarea>
+        </div>
+        <div class="field-group" style="grid-column: 1 / -1;">
+          <label for="refQ5" data-i18n="refLbl5">Was möchte ich künftig früher wahrnehmen?</label>
+          <input type="text" id="refQ5" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <div class="print-only" id="printContainer"></div>
+
+  <script>
+    const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+    const STATE_STORAGE_KEY = 'werkzeugkasten_emotionsregulation_v2';
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+
+    const UI_TEXT = {
+      de: {
+        backLink: '← Übersicht',
+        pageTitle: 'Emotionsregulation & Spannungsbewältigung',
+        headerBadge: '8 Bausteine · Skala · Toleranzfenster · Notfallplan',
+        searchPlaceholder: 'Skills & Begriffe suchen…',
+        paletteTitle: 'Farbschema wählen',
+        palVibrant: 'Lebendig',
+        palCalm: 'Sanft & Harmonisch',
+        palMono: 'Druckfreundlich Grau',
+        resetBtn: '⟲ Gesamtansicht',
+        printBtn: '🖨️ Drucken',
+        focusLabel: 'Modul-Fokus:',
+        focusAll: 'Alle Bausteine',
+        focusBasics: '1. Grundlagen',
+        focusScale: '2. Anspannungsskala',
+        focusWindow: '3. Toleranzfenster',
+        focusSkills: '4. Skills & Kompass',
+        focusWarnings: '5. Frühwarnzeichen',
+        focusEmergency: '6. Notfallplan & Rückblick',
+        guidingQuote: '„Ich muss nicht jedes Gefühl verändern. Aber ich kann lernen, besser mit ihm umzugehen.“',
+        guidingSub: 'Gefühle müssen nicht unterdrückt oder beseitigt werden. Emotionsregulation bedeutet, mit dem eigenen emotionalen Erleben so umzugehen, dass man handlungsfähig bleibt und angemessen für sich sorgen kann.',
+        step1Tag: 'Baustein 1 · Psychoedukation',
+        step1Title: 'Was bedeutet Emotionsregulation?',
+        step1Intro: 'Emotionsregulation heißt nicht, unangenehme Gefühle wegzumachen – sondern einen hilfreichen Spielraum zwischen Impuls und Handlung zu gewinnen:',
+        s1b1: 'Gefühle wahrnehmen, ohne sofort auf sie reagieren zu müssen.',
+        s1b2: 'Die eigene Anspannung einschätzen.',
+        s1b3: 'Verstehen, was ein Gefühl verstärkt oder abschwächt.',
+        s1b4: 'Einen passenden Umgang mit dem Gefühl finden.',
+        s1b5: 'Die eigenen Handlungsmöglichkeiten zurückgewinnen.',
+        colReg: 'Emotionsregulation',
+        colSup: 'Unterdrückung',
+        cmp1a: 'Ich nehme das Gefühl wahr.',
+        cmp1b: 'Ich möchte es nicht spüren.',
+        cmp2a: 'Ich versuche, damit umzugehen.',
+        cmp2b: 'Ich versuche, es wegzudrücken.',
+        cmp3a: 'Ich entscheide bewusst, was ich tue.',
+        cmp3b: 'Ich reagiere automatisch oder vermeide.',
+        cmp4a: 'Das Gefühl darf da sein.',
+        cmp4b: 'Das Gefühl soll verschwinden.',
+        step1Note: '<strong>Wichtige Ergänzung:</strong> Emotionsregulation ist nicht gleich Spannungsreduktion. Manchmal ist es sinnvoll, sich zu beruhigen. Manchmal braucht man aber gerade Aktivierung, Bewegung, Ausdruck oder Kontakt.',
+        step2Tag: 'Baustein 2 · Interaktives Element',
+        step2Title: 'Die persönliche Anspannungsskala',
+        step2Intro: 'Wie angespannt bin ich gerade? Schiebe den Regler auf deinen aktuellen Wert oder klicke auf einen Bereich.',
+        myTensionLabel: 'Meine Anspannung',
+        zLowTitle: 'Entspannt bis leicht angespannt',
+        zLowDesc: 'Ich kann gut nachdenken und bewusst entscheiden.',
+        zMidTitle: 'Deutlich angespannt',
+        zMidDesc: 'Ich merke die Anspannung. Es kann sinnvoll sein, frühzeitig gegenzusteuern.',
+        zHighTitle: 'Stark angespannt',
+        zHighDesc: 'Meine Handlungsmöglichkeiten sind eingeschränkt. Jetzt stehen Stabilisierung und Entlastung im Vordergrund.',
+        zExtTitle: 'Extrem angespannt',
+        zExtDesc: 'Ich bin möglicherweise überwältigt. Sicherheit, Orientierung und Unterstützung haben Vorrang.',
+        step2Msg: '<strong>Wichtige Botschaft:</strong> Je früher ich meine Anspannung bemerke, desto mehr Möglichkeiten habe ich, darauf zu reagieren.',
+        step3Tag: 'Baustein 3 · Zentrales Schaubild',
+        step3Title: 'Das Fenster der Toleranz',
+        step3Intro: 'Das Fenster der Toleranz beschreibt einen Bereich, in dem wir Gefühle und Belastungen wahrnehmen können, ohne von ihnen überwältigt zu werden. Klicke auf einen Bereich im Schaubild:',
+        wotTabHyper: 'Übererregung',
+        wotTabWindow: 'Innerhalb des Fensters',
+        wotTabHypo: 'Untererregung',
+        step3Goal: '<strong>Wichtig:</strong> Das Ziel ist nicht, immer ruhig zu sein. Es geht darum, wieder in einen Bereich zu kommen, in dem man mit sich und seiner Umwelt in Kontakt bleiben kann.',
+        step4Tag: 'Baustein 4 · Interaktive Skill-Sammlung',
+        step4Title: 'Skills – Was hilft mir bei Anspannung?',
+        step4Intro: 'Klicke auf eine Karte, um die ausführlichere Erklärung aufzuklappen, oder filtere nach Zweck. Nicht jeder Skill hilft jedem Menschen – Ausprobieren und Beobachten ist wichtiger als eine vermeintlich perfekte Methode.',
+        step5Tag: 'Baustein 5 · Interaktive Übung',
+        step5Title: 'Mein persönlicher Skill-Kompass',
+        step5Intro: 'Wähle deine bevorzugten Skills für bestimmte Situationen aus und stelle deine persönliche Sammlung zusammen.',
+        compSitLabel: 'Was hilft mir bei …',
+        compSkillLabel: 'Ausgewählter Skill …',
+        compNoteLabel: 'Eigene Ergänzung (optional)',
+        compNotePh: 'z. B. Kaltes Wasser, 10 Min. gehen',
+        addCompassBtn: '+ Speichern',
+        step6Tag: 'Baustein 6 · Interaktive Körper- und Signalabfrage',
+        step6Title: 'Frühwarnzeichen erkennen',
+        step6Intro: 'Oft steigt die Anspannung nicht plötzlich von 2 auf 9. Klicke auf Körperbereiche und markiere eigene Frühwarnzeichen für deine persönliche Liste:',
+        bodyMapHint: 'Körperbereich anklicken',
+        typicalSignalsLabel: 'Mögliche Frühwarnzeichen markieren:',
+        customSignalPh: 'Eigenes Frühwarnzeichen hinzufügen…',
+        addBtn: '+ Hinzufügen',
+        myWarningListTitle: 'Persönliche Frühwarnzeichen-Liste:',
+        copyToPlanBtn: '→ In Notfallplan übernehmen',
+        step7Tag: 'Baustein 7 · Persönliche, druckbare Karte',
+        step7Title: 'Mein persönlicher Notfallplan',
+        step7Intro: 'Wenn meine Anspannung stark steigt – individuell anpassen und bei Bedarf mit dem Behandlungsteam besprechen:',
+        printCardBtn: '🖨️ Karte drucken',
+        planLbl1: 'Meine ersten Warnsignale',
+        planPh1: 'Woran merke ich früh, dass die Anspannung steigt?',
+        planLbl2: 'Meine drei zuverlässigsten Skills',
+        planPh2: '1. … 2. … 3. …',
+        planLbl3: 'Was ich besser vermeiden sollte',
+        planPh3: 'Was verschlimmert die Lage oder blockiert mich?',
+        planLbl4: 'Wen kann ich um Hilfe bitten?',
+        planPh4: 'Vertraute Personen, Behandlungsteam, Notfall-/Krisenkontakte…',
+        planLbl5: 'Was möchte ich mir in schwierigen Momenten sagen?',
+        planPh5: 'z. B. Ich muss nicht jedes Gefühl verändern, aber ich kann lernen, besser mit ihm umzugehen.',
+        step8Tag: 'Baustein 8 · Reflexion',
+        step8Title: 'Rückblick: Was habe ich gelernt?',
+        refLbl1: 'Woran erkenne ich, dass meine Anspannung steigt?',
+        refLbl2: 'Welche Skills helfen mir tatsächlich?',
+        refLbl3: 'Welche Skills möchte ich noch ausprobieren?',
+        refLbl4: 'Was fällt mir bei der Emotionsregulation besonders schwer?',
+        refLbl5: 'Was möchte ich künftig früher wahrnehmen?',
+        toastAddedCompass: 'Karte im Skill-Kompass gespeichert.',
+        toastCopiedPlan: 'Frühwarnzeichen in den Notfallplan übernommen.',
+        toastReset: 'Gesamtansicht wiederhergestellt.',
+        noWarningsYet: 'Noch keine Signale markiert. Klicke auf Körperbereiche oder Frühwarnzeichen.',
+        noCompassYet: 'Noch keine persönlichen Karten gespeichert.',
+        useInCompass: '→ In Skill-Kompass übernehmen'
+      },
+      en: {
+        backLink: '← Overview',
+        pageTitle: 'Emotion Regulation & Tension Management',
+        headerBadge: '8 Modules · Scale · Window of Tolerance · Emergency Plan',
+        searchPlaceholder: 'Search skills & terms…',
+        paletteTitle: 'Select color scheme',
+        palVibrant: 'Vibrant',
+        palCalm: 'Calm & Harmonious',
+        palMono: 'Print-Friendly Gray',
+        resetBtn: '⟲ Full View',
+        printBtn: '🖨️ Print',
+        focusLabel: 'Module Focus:',
+        focusAll: 'All Modules',
+        focusBasics: '1. Basics',
+        focusScale: '2. Tension Scale',
+        focusWindow: '3. Window of Tolerance',
+        focusSkills: '4. Skills & Compass',
+        focusWarnings: '5. Early Warnings',
+        focusEmergency: '6. Emergency Plan & Review',
+        guidingQuote: '“I do not have to change every feeling. But I can learn to deal with it more skillfully.”',
+        guidingSub: 'Emotions do not have to be suppressed or eliminated. Emotion regulation means relating to your emotional experience in a way that keeps you able to act and care for yourself.',
+        step1Tag: 'Module 1 · Psychoeducation',
+        step1Title: 'What Does Emotion Regulation Mean?',
+        step1Intro: 'Emotion regulation does not mean erasing unpleasant feelings—it means gaining helpful room to maneuver between impulse and action:',
+        s1b1: 'Notice emotions without having to react to them immediately.',
+        s1b2: 'Assess your own tension level.',
+        s1b3: 'Understand what intensifies or softens an emotion.',
+        s1b4: 'Find an appropriate way to relate to the feeling.',
+        s1b5: 'Regain your capacity to act.',
+        colReg: 'Emotion Regulation',
+        colSup: 'Suppression',
+        cmp1a: 'I notice the feeling.',
+        cmp1b: 'I do not want to feel it.',
+        cmp2a: 'I try to deal with it.',
+        cmp2b: 'I try to push it away.',
+        cmp3a: 'I consciously decide what I do.',
+        cmp3b: 'I react automatically or avoid.',
+        cmp4a: 'The feeling is allowed to be there.',
+        cmp4b: 'The feeling should disappear.',
+        step1Note: '<strong>Important Addition:</strong> Emotion regulation is not the same as tension reduction. Sometimes calming down helps. Sometimes you need activation, movement, expression, or contact.',
+        step2Tag: 'Module 2 · Interactive Element',
+        step2Title: 'Personal Tension Scale',
+        step2Intro: 'How tense am I right now? Move the slider to your current value or click a zone.',
+        myTensionLabel: 'My tension',
+        zLowTitle: 'Relaxed to slightly tense',
+        zLowDesc: 'I can think clearly and decide consciously.',
+        zMidTitle: 'Noticeably tense',
+        zMidDesc: 'I notice the tension. It can help to counter-regulate early.',
+        zHighTitle: 'Strongly tense',
+        zHighDesc: 'My options for action are limited. Stabilization and relief come first.',
+        zExtTitle: 'Extremely tense',
+        zExtDesc: 'I may be overwhelmed. Safety, orientation, and support take priority.',
+        step2Msg: '<strong>Important Message:</strong> The earlier I notice my tension, the more options I have to respond.',
+        step3Tag: 'Module 3 · Core Diagram',
+        step3Title: 'The Window of Tolerance',
+        step3Intro: 'The Window of Tolerance describes a zone where we can experience feelings and stress without being overwhelmed. Click a zone in the diagram:',
+        wotTabHyper: 'Hyperarousal',
+        wotTabWindow: 'Within the Window',
+        wotTabHypo: 'Hypoarousal',
+        step3Goal: '<strong>Important:</strong> The goal is not to be calm all the time. It is about returning to a zone where you can stay in contact with yourself and your surroundings.',
+        step4Tag: 'Module 4 · Interactive Skill Library',
+        step4Title: 'Skills – What Helps Me With Tension?',
+        step4Intro: 'Click a card to expand the detailed explanation, or filter by purpose. Not every skill helps every person—trying out and observing matters more than a supposedly perfect method.',
+        step5Tag: 'Module 5 · Interactive Exercise',
+        step5Title: 'My Personal Skill Compass',
+        step5Intro: 'Choose your preferred skills for specific situations and build your personal collection.',
+        compSitLabel: 'What helps me with …',
+        compSkillLabel: 'Selected skill …',
+        compNoteLabel: 'Personal note (optional)',
+        compNotePh: 'e.g., Cold water, 10 min walk',
+        addCompassBtn: '+ Save',
+        step6Tag: 'Module 6 · Interactive Body & Signal Check',
+        step6Title: 'Recognizing Early Warning Signs',
+        step6Intro: 'Tension often does not jump from 2 to 9 all at once. Click body areas and mark early warning signs for your personal list:',
+        bodyMapHint: 'Click a body area',
+        typicalSignalsLabel: 'Mark possible early warning signs:',
+        customSignalPh: 'Add a personal warning sign…',
+        addBtn: '+ Add',
+        myWarningListTitle: 'Personal Early Warning List:',
+        copyToPlanBtn: '→ Copy to Emergency Plan',
+        step7Tag: 'Module 7 · Personal Printable Card',
+        step7Title: 'My Personal Emergency Plan',
+        step7Intro: 'When my tension rises sharply—customize individually and discuss with your care team if needed:',
+        printCardBtn: '🖨️ Print Card',
+        planLbl1: 'My first warning signals',
+        planPh1: 'How do I notice early that tension is rising?',
+        planLbl2: 'My three most reliable skills',
+        planPh2: '1. … 2. … 3. …',
+        planLbl3: 'What I should avoid',
+        planPh3: 'What worsens the situation or blocks me?',
+        planLbl4: 'Who can I ask for help?',
+        planPh4: 'Trusted people, care team, crisis contacts…',
+        planLbl5: 'What do I want to say to myself in difficult moments?',
+        planPh5: 'e.g., I do not have to change every feeling, but I can learn to deal with it better.',
+        step8Tag: 'Module 8 · Reflection',
+        step8Title: 'Review: What Have I Learned?',
+        refLbl1: 'How do I recognize that my tension is rising?',
+        refLbl2: 'Which skills actually help me?',
+        refLbl3: 'Which skills do I still want to try out?',
+        refLbl4: 'What is especially difficult for me in emotion regulation?',
+        refLbl5: 'What do I want to notice earlier in the future?',
+        toastAddedCompass: 'Card saved to Skill Compass.',
+        toastCopiedPlan: 'Warning signs copied to Emergency Plan.',
+        toastReset: 'Full view restored.',
+        noWarningsYet: 'No signals marked yet. Click body areas or warning signs.',
+        noCompassYet: 'No personal cards saved yet.',
+        useInCompass: '→ Use in Skill Compass'
+      }
+    };
+
+    const WOT_DATA = {
+      hyper: {
+        title: { de: 'Übererregung (Hyperarousal)', en: 'Hyperarousal' },
+        items: {
+          de: ['innere Unruhe', 'Herzklopfen', 'starke Angst oder Wut', 'Gedankenrasen', 'Flucht- oder Kampfimpulse'],
+          en: ['inner restlessness', 'racing heart', 'strong fear or anger', 'racing thoughts', 'flight or fight impulses']
+        },
+        tip: {
+          de: '<strong>Orientierung:</strong> Eher beruhigen, Reize reduzieren, verlängert ausatmen oder Kälte einsetzen.',
+          en: '<strong>Direction:</strong> Calming down, reducing stimuli, lengthening exhales, or using cold temperature.'
+        }
+      },
+      window: {
+        title: { de: 'Innerhalb des Fensters', en: 'Within the Window' },
+        items: {
+          de: ['Ich bin ansprechbar.', 'Ich kann nachdenken und Entscheidungen treffen.', 'Gefühle sind wahrnehmbar, aber grundsätzlich handhabbar.'],
+          en: ['I am responsive.', 'I can think and make decisions.', 'Feelings are noticeable, yet manageable.']
+        },
+        tip: {
+          de: '<strong>Orientierung:</strong> Kontakt zu mir und meiner Umwelt halten, wahrnehmen was guttut und Frühwarnzeichen im Blick behalten.',
+          en: '<strong>Direction:</strong> Stay in contact with yourself and your surroundings, notice what supports you, and watch for early signs.'
+        }
+      },
+      hypo: {
+        title: { de: 'Untererregung (Hypoarousal)', en: 'Hypoarousal' },
+        items: {
+          de: ['Leere oder Taubheit', 'Erschöpfung', 'Rückzug', 'Gefühl von Abwesenheit', 'Schwierigkeiten, überhaupt etwas wahrzunehmen'],
+          en: ['emptiness or numbness', 'exhaustion', 'withdrawal', 'feeling of absence', 'difficulty noticing anything at all']
+        },
+        tip: {
+          de: '<strong>Orientierung:</strong> Eher Aktivierung, Bewegung, Ausdruck oder Kontakt nutzen, um wieder ansprechbar zu werden.',
+          en: '<strong>Direction:</strong> Use activation, movement, expression, or contact to become responsive again.'
+        }
+      }
+    };
+
+    const PURPOSES = [
+      { id: 'ALL', de: 'Alle Zwecke', en: 'All Purposes' },
+      { id: 'reduce', de: 'Anspannung reduzieren', en: 'Reduce tension' },
+      { id: 'rumination', de: 'Sich aus Gedankenkreisen lösen', en: 'Break thought loops' },
+      { id: 'body', de: 'Wieder im Körper ankommen', en: 'Arrive back in the body' },
+      { id: 'endure', de: 'Gefühle aushalten', en: 'Tolerate feelings' },
+      { id: 'soothe', de: 'Sich selbst beruhigen', en: 'Self-soothe' },
+      { id: 'activate', de: 'Energie und Aktivierung steigern', en: 'Increase energy and activation' }
+    ];
+
+    const SKILLS_DATA = [
+      {
+        id: 'breathing',
+        emoji: '🌬️',
+        name: { de: 'Atmung', en: 'Breathing' },
+        short: { de: 'Atem beobachten, sanft verlängertes Ausatmen', en: 'Observe breath, gently lengthened exhale' },
+        purposes: ['reduce', 'soothe', 'body'],
+        details: {
+          de: 'Den natürlichen Atemfluss wahrnehmen und das Ausatmen sanft verlängern, ohne zu pressen.',
+          en: 'Notice the natural flow of breath and gently lengthen the exhale without forcing it.'
+        },
+        steps: {
+          de: ['Einige Atemzüge einfach beobachten.', 'Ruhig einatmen und etwas länger, weich ausatmen.', 'Schultern beim Ausatmen sinken lassen.'],
+          en: ['Simply observe a few breaths.', 'Inhale calmly and exhale a little longer, softly.', 'Let shoulders drop as you exhale.']
+        }
+      },
+      {
+        id: 'movement',
+        emoji: '🚶',
+        name: { de: 'Bewegung', en: 'Movement' },
+        short: { de: 'Gehen, Dehnen, bewusste Bewegung', en: 'Walking, stretching, mindful movement' },
+        purposes: ['reduce', 'body', 'activate'],
+        details: {
+          de: 'Körperliche Bewegung hilft bei innerer Unruhe ebenso wie bei Müdigkeit, Leere oder Rückzug.',
+          en: 'Physical movement helps with inner restlessness as well as tiredness, emptiness, or withdrawal.'
+        },
+        steps: {
+          de: ['Aufstehen, gehen oder gezielt strecken.', 'Den Kontakt der Füße zum Boden spüren.', 'Tempo und Bewegung an den aktuellen Zustand anpassen.'],
+          en: ['Stand up, walk, or stretch deliberately.', 'Feel your feet making contact with the floor.', 'Adapt pace and movement to your current state.']
+        }
+      },
+      {
+        id: 'senses',
+        emoji: '🧊',
+        name: { de: 'Sinneswahrnehmung', en: 'Sensory Perception' },
+        short: { de: 'Temperatur, Geräusche, Gegenstände ertasten', en: 'Temperature, sounds, tactile objects' },
+        purposes: ['reduce', 'rumination', 'body', 'endure'],
+        details: {
+          de: 'Klare Sinneseindrücke lenken die Aufmerksamkeit aus Gedankenkreisen ins Hier und Jetzt.',
+          en: 'Clear sensory impressions draw attention out of thought loops into the here and now.'
+        },
+        steps: {
+          de: ['Temperatur nutzen (z. B. kaltes oder warmes Wasser).', 'Geräusche im Raum oder draußen benennen.', 'Oberfläche und Gewicht eines Gegenstands ertasten.'],
+          en: ['Use temperature (e.g., cool or warm water).', 'Name sounds indoors or outside.', 'Feel the texture and weight of an object.']
+        }
+      },
+      {
+        id: 'music',
+        emoji: '🎵',
+        name: { de: 'Musik', en: 'Music' },
+        short: { de: 'Musik bewusst zur Unterstützung einsetzen', en: 'Use music intentionally for support' },
+        purposes: ['soothe', 'rumination', 'activate', 'endure'],
+        details: {
+          de: 'Musik gezielt auswählen – zum Beruhigen, zum Halten eines Gefühls oder für mehr Antrieb.',
+          en: 'Choose music intentionally—to calm down, hold a feeling, or boost drive.'
+        },
+        steps: {
+          de: ['Passendes Stück oder eine Playlist starten.', 'Rhythmus, Stimme oder Instrumente bewusst hören.', 'Beobachten, ob sich Stimmung oder Energie verändert.'],
+          en: ['Start a fitting track or playlist.', 'Listen consciously to rhythm, voice, or instruments.', 'Observe whether mood or energy shifts.']
+        }
+      },
+      {
+        id: 'nature',
+        emoji: '🌳',
+        name: { de: 'Natur', en: 'Nature' },
+        short: { de: 'Draußen sein, Umgebung beobachten', en: 'Being outdoors, observing surroundings' },
+        purposes: ['soothe', 'rumination', 'body', 'activate'],
+        details: {
+          de: 'Draußen sein oder den Blick in die Umgebung richten eröffnet Abstand und Weite.',
+          en: 'Being outdoors or directing your gaze outward creates distance and openness.'
+        },
+        steps: {
+          de: ['Nach draußen gehen oder ans Fenster treten.', 'Einzelne Elemente der Umgebung ruhig betrachten.', 'Luft, Licht und Geräusche wahrnehmen.'],
+          en: ['Step outside or go to a window.', 'Quietly observe individual elements around you.', 'Notice air, light, and sounds.']
+        }
+      },
+      {
+        id: 'contact',
+        emoji: '🤝',
+        name: { de: 'Kontakt', en: 'Contact' },
+        short: { de: 'Mit vertrauten Menschen sprechen', en: 'Talk with trusted people' },
+        purposes: ['soothe', 'endure', 'rumination', 'activate'],
+        details: {
+          de: 'Austausch oder Verbindung mit vertrauten Menschen entlastet und unterstützt die Regulation.',
+          en: 'Exchange or connection with trusted people relieves strain and supports regulation.'
+        },
+        steps: {
+          de: ['Vertraute Person kontaktieren oder ansprechen.', 'Kurz sagen, was gerade hilfreich wäre.', 'Auch ein ruhiger gemeinsamer Moment kann genügen.'],
+          en: ['Reach out to or speak with a trusted person.', 'Briefly say what would help right now.', 'Even a quiet shared moment can be enough.']
+        }
+      }
+    ];
+
+    const COMPASS_SITUATIONS = [
+      { id: 'anxiety', de: 'Angst', en: 'Anxiety' },
+      { id: 'sadness', de: 'Traurigkeit', en: 'Sadness' },
+      { id: 'anger', de: 'Wut', en: 'Anger' },
+      { id: 'restlessness', de: 'innerer Unruhe', en: 'inner restlessness' },
+      { id: 'numbness', de: 'Leere oder Taubheit', en: 'emptiness or numbness' },
+      { id: 'overwhelm', de: 'Überforderung', en: 'overwhelm' }
+    ];
+
+    const WARNING_SIGNALS = [
+      { id: 'restless', body: 'legs', de: 'Ich werde unruhig.', en: 'I become restless.' },
+      { id: 'ruminate', body: 'head', de: 'Meine Gedanken kreisen.', en: 'My thoughts race.' },
+      { id: 'withdraw', body: 'chest', de: 'Ich ziehe mich zurück.', en: 'I withdraw.' },
+      { id: 'irritable', body: 'head', de: 'Ich werde gereizt.', en: 'I become irritable.' },
+      { id: 'tense', body: 'shoulders', de: 'Mein Körper spannt sich an.', en: 'My body tenses up.' },
+      { id: 'focus', body: 'head', de: 'Ich kann mich schlechter konzentrieren.', en: 'I can concentrate less well.' },
+      { id: 'avoid', body: 'stomach', de: 'Ich beginne, Dinge zu vermeiden.', en: 'I start avoiding things.' }
+    ];
+
+    const BODY_LABELS = {
+      head: { de: 'Kopf', en: 'Head' },
+      shoulders: { de: 'Schultern & Nacken', en: 'Shoulders & Neck' },
+      chest: { de: 'Brust & Atem', en: 'Chest & Breath' },
+      stomach: { de: 'Bauch / Magen', en: 'Stomach' },
+      hands: { de: 'Hände', en: 'Hands' },
+      legs: { de: 'Beine', en: 'Legs' }
+    };
+
+    const EMERGENCY_STEPS = [
+      { de: 'Ich bemerke und benenne meine Anspannung.', en: 'I notice and name my tension.' },
+      { de: 'Ich unterbreche nach Möglichkeit die aktuelle Situation.', en: 'I interrupt the current situation if possible.' },
+      { de: 'Ich orientiere mich im Hier und Jetzt.', en: 'I orient myself in the here and now.' },
+      { de: 'Ich wähle einen passenden Skill.', en: 'I choose a suitable skill.' },
+      { de: 'Ich prüfe erneut, wie es mir geht.', en: 'I check again how I am doing.' },
+      { de: 'Wenn ich allein nicht zurechtkomme, hole ich Unterstützung.', en: 'If I cannot cope alone, I get support.' }
+    ];
+
+    let appState = {
+      tension: 4,
+      wot: 'window',
+      purposeFilter: 'ALL',
+      expandedSkills: ['breathing'],
+      activeBodyZones: [],
+      selectedSignals: [],
+      customSignals: [],
+      compass: [
+        { id: 'c_init_1', situationId: 'restlessness', skillId: 'breathing', note: '' },
+        { id: 'c_init_2', situationId: 'numbness', skillId: 'movement', note: '' }
+      ],
+      plan: {
+        warnings: '',
+        skills: '',
+        avoid: '',
+        contacts: '',
+        anchor: ''
+      },
+      reflection: {
+        q1: '', q2: '', q3: '', q4: '', q5: ''
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            plan: { ...appState.plan, ...(parsed.plan || {}) },
+            reflection: { ...appState.reflection, ...(parsed.reflection || {}) }
+          };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function tr(key) {
+      return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+    }
+
+    function getObjText(obj) {
+      if (!obj) return '';
+      return obj[currentLang] || obj.de || '';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang;
+      document.title = tr('pageTitle') + ' – Therapie-Werkzeugkasten';
+      document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = tr(key);
+        if (val.includes('<')) el.innerHTML = val;
+        else el.textContent = val;
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = tr(el.getAttribute('data-i18n-placeholder'));
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = tr(el.getAttribute('data-i18n-title'));
+      });
+
+      // SVG labels
+      document.getElementById('svgHyperLabel').textContent = currentLang === 'de' ? '▲ Übererregung (Hyperarousal)' : '▲ Hyperarousal';
+      document.getElementById('svgHyperSub').textContent = currentLang === 'de' ? 'innere Unruhe · Herzklopfen · Angst/Wut · Gedankenrasen · Kampf/Flucht' : 'restlessness · racing heart · fear/anger · racing thoughts · fight/flight';
+      document.getElementById('svgWinLabel').textContent = currentLang === 'de' ? '● Innerhalb des Fensters' : '● Within the Window';
+      document.getElementById('svgWinSub').textContent = currentLang === 'de' ? 'ansprechbar · Denken & Entscheiden · Gefühle wahrnehmbar & handhabbar' : 'responsive · thinking & deciding · feelings noticeable & manageable';
+      document.getElementById('svgHypoLabel').textContent = currentLang === 'de' ? '▼ Untererregung (Hypoarousal)' : '▼ Hypoarousal';
+      document.getElementById('svgHypoSub').textContent = currentLang === 'de' ? 'Leere oder Taubheit · Erschöpfung · Rückzug · Abwesenheit' : 'emptiness or numbness · exhaustion · withdrawal · absence';
+
+      document.querySelectorAll('.body-zone-label').forEach(lbl => {
+        const key = lbl.getAttribute('data-label-for');
+        if (BODY_LABELS[key]) lbl.textContent = getObjText(BODY_LABELS[key]);
+      });
+
+      updateTensionUI(appState.tension);
+      renderWotPanel(appState.wot);
+      renderPurposeFilters();
+      renderSkillsGrid();
+      renderCompassSelectors();
+      renderCompassCards();
+      renderSignals();
+      renderEmergencySteps();
+    }
+
+    // Section 2: Tension Scale
+    function initTensionTicks() {
+      const wrap = document.getElementById('tensionTicks');
+      wrap.innerHTML = '';
+      for (let i = 0; i <= 10; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tick-btn';
+        btn.dataset.val = String(i);
+        btn.textContent = String(i);
+        btn.addEventListener('click', () => {
+          appState.tension = i;
+          document.getElementById('tensionSlider').value = String(i);
+          updateTensionUI(i);
+          saveState();
+        });
+        wrap.appendChild(btn);
+      }
+    }
+
+    function updateTensionUI(val) {
+      val = Number(val);
+      const numEl = document.getElementById('tensionValue');
+      const badgeEl = document.getElementById('tensionBadge');
+      const advEl = document.getElementById('tensionAdvice');
+      numEl.textContent = String(val);
+
+      let zone = 'low';
+      let color = '#10b981';
+      let badgeText = tr('zLowTitle');
+      let adviceText = tr('zLowDesc');
+
+      if (val >= 4 && val <= 6) {
+        zone = 'mid';
+        color = '#f59e0b';
+        badgeText = tr('zMidTitle');
+        adviceText = tr('zMidDesc');
+      } else if (val >= 7 && val <= 8) {
+        zone = 'high';
+        color = '#ef4444';
+        badgeText = tr('zHighTitle');
+        adviceText = tr('zHighDesc');
+      } else if (val >= 9) {
+        zone = 'extreme';
+        color = '#991b1b';
+        badgeText = tr('zExtTitle');
+        adviceText = tr('zExtDesc');
+      }
+
+      numEl.style.color = color;
+      badgeEl.style.backgroundColor = color;
+      badgeEl.textContent = badgeText;
+      advEl.textContent = adviceText;
+
+      document.querySelectorAll('.tick-btn').forEach(b => {
+        b.classList.toggle('active-tick', Number(b.dataset.val) === val);
+      });
+
+      document.querySelectorAll('.zone-card').forEach(c => {
+        c.classList.toggle('active-zone', c.getAttribute('data-zone') === zone);
+      });
+    }
+
+    // Section 3: Window of Tolerance
+    function renderWotPanel(zoneKey) {
+      appState.wot = zoneKey;
+      document.querySelectorAll('.wot-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-wot') === zoneKey);
+      });
+      const data = WOT_DATA[zoneKey] || WOT_DATA.window;
+      document.getElementById('wotDetailTitle').textContent = getObjText(data.title);
+      const ul = document.getElementById('wotDetailList');
+      ul.innerHTML = '';
+      getObjText(data.items).forEach(txt => {
+        const li = document.createElement('li');
+        li.textContent = txt;
+        ul.appendChild(li);
+      });
+      document.getElementById('wotDetailTip').innerHTML = getObjText(data.tip);
+      saveState();
+    }
+
+    // Section 4: Skills
+    function renderPurposeFilters() {
+      const container = document.getElementById('purposeFilters');
+      container.innerHTML = '';
+      PURPOSES.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'purpose-btn' + (appState.purposeFilter === p.id ? ' active' : '');
+        btn.textContent = getObjText(p);
+        btn.addEventListener('click', () => {
+          appState.purposeFilter = p.id;
+          renderPurposeFilters();
+          renderSkillsGrid();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSkillsGrid() {
+      const grid = document.getElementById('skillsGrid');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      grid.innerHTML = '';
+
+      SKILLS_DATA.forEach(skill => {
+        if (appState.purposeFilter !== 'ALL' && !skill.purposes.includes(appState.purposeFilter)) {
+          return;
+        }
+
+        const searchable = (
+          getObjText(skill.name) + ' ' +
+          getObjText(skill.short) + ' ' +
+          getObjText(skill.details) + ' ' +
+          getObjText(skill.steps).join(' ')
+        ).toLowerCase();
+
+        const matchesSearch = !query || searchable.includes(query);
+        const isExpanded = appState.expandedSkills.includes(skill.id);
+
+        const purposeLabels = skill.purposes.map(pid => {
+          const pObj = PURPOSES.find(x => x.id === pid);
+          return pObj ? getObjText(pObj) : pid;
+        });
+
+        const card = document.createElement('div');
+        card.className = 'skill-card' + (!matchesSearch ? ' dimmed-search' : '') + (isExpanded ? ' expanded' : '');
+
+        card.innerHTML = `
+          <div class="skill-top">
+            <div class="skill-title-wrap">
+              <span class="skill-emoji">${skill.emoji}</span>
+              <div>
+                <div class="skill-name">${getObjText(skill.name)}</div>
+                <div class="skill-short">${getObjText(skill.short)}</div>
+              </div>
+            </div>
+            <span style="font-size:0.85rem;color:var(--text-muted);">${isExpanded ? '▴' : '▾'}</span>
+          </div>
+          <div class="skill-tags">
+            ${purposeLabels.map(lbl => `<span class="skill-tag">${lbl}</span>`).join('')}
+          </div>
+          <div class="skill-details">
+            <p>${getObjText(skill.details)}</p>
+            <ol class="skill-steps">
+              ${getObjText(skill.steps).map(st => `<li>${st}</li>`).join('')}
+            </ol>
+            <button type="button" class="mini-btn compass-skill-btn">${tr('useInCompass')}</button>
+          </div>
+        `;
+
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          if (appState.expandedSkills.includes(skill.id)) {
+            appState.expandedSkills = appState.expandedSkills.filter(id => id !== skill.id);
+          } else {
+            appState.expandedSkills.push(skill.id);
+          }
+          saveState();
+          renderSkillsGrid();
+        });
+
+        card.querySelector('.compass-skill-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.getElementById('compassSkillSelect').value = skill.id;
+          document.getElementById('compassSituation').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // Section 5: Skill Compass
+    function renderCompassSelectors() {
+      const sitSel = document.getElementById('compassSituation');
+      const skSel = document.getElementById('compassSkillSelect');
+      const prevSit = sitSel.value;
+      const prevSk = skSel.value;
+
+      sitSel.innerHTML = COMPASS_SITUATIONS.map(s => `<option value="${s.id}">${getObjText(s)}</option>`).join('');
+      skSel.innerHTML = SKILLS_DATA.map(s => `<option value="${s.id}">${s.emoji} ${getObjText(s.name)}</option>`).join('');
+
+      if (prevSit && COMPASS_SITUATIONS.some(s => s.id === prevSit)) sitSel.value = prevSit;
+      if (prevSk && SKILLS_DATA.some(s => s.id === prevSk)) skSel.value = prevSk;
+    }
+
+    function renderCompassCards() {
+      const wrap = document.getElementById('compassCards');
+      wrap.innerHTML = '';
+
+      if (!appState.compass.length) {
+        wrap.innerHTML = `<p style="font-size:0.86rem;color:var(--text-muted);">${tr('noCompassYet')}</p>`;
+        return;
+      }
+
+      appState.compass.forEach(item => {
+        const sitObj = COMPASS_SITUATIONS.find(s => s.id === item.situationId);
+        const skObj = SKILLS_DATA.find(s => s.id === item.skillId);
+        const card = document.createElement('div');
+        card.className = 'compass-card';
+        card.innerHTML = `
+          <button type="button" class="remove-chip-btn" aria-label="Remove">✕</button>
+          <div class="compass-sit">${sitObj ? getObjText(sitObj) : item.situationId}</div>
+          <div class="compass-skill">${skObj ? `${skObj.emoji} ${getObjText(skObj.name)}` : item.skillId}</div>
+          ${item.note ? `<div class="compass-note">${escapeHtml(item.note)}</div>` : ''}
+        `;
+        card.querySelector('.remove-chip-btn').addEventListener('click', () => {
+          appState.compass = appState.compass.filter(c => c.id !== item.id);
+          saveState();
+          renderCompassCards();
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    // Section 6: Early Warning Signs & Body Map
+    function renderSignals() {
+      document.querySelectorAll('.body-zone').forEach(el => {
+        const z = el.getAttribute('data-body');
+        el.classList.toggle('active', appState.activeBodyZones.includes(z));
+      });
+
+      document.querySelectorAll('.body-zone-label').forEach(lbl => {
+        const z = lbl.getAttribute('data-label-for');
+        lbl.classList.toggle('active-label', appState.activeBodyZones.includes(z));
+      });
+
+      const chipsWrap = document.getElementById('signalChips');
+      chipsWrap.innerHTML = '';
+
+      WARNING_SIGNALS.forEach(sig => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSel = appState.selectedSignals.includes(sig.id);
+        btn.className = 'signal-chip' + (isSel ? ' selected' : '');
+        btn.textContent = getObjText(sig);
+        btn.addEventListener('click', () => {
+          if (appState.selectedSignals.includes(sig.id)) {
+            appState.selectedSignals = appState.selectedSignals.filter(x => x !== sig.id);
+          } else {
+            appState.selectedSignals.push(sig.id);
+          }
+          saveState();
+          renderSignals();
+        });
+        chipsWrap.appendChild(btn);
+      });
+
+      appState.customSignals.forEach((txt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'signal-chip selected';
+        btn.textContent = txt + ' ✕';
+        btn.addEventListener('click', () => {
+          appState.customSignals.splice(idx, 1);
+          saveState();
+          renderSignals();
+        });
+        chipsWrap.appendChild(btn);
+      });
+
+      const summaryEl = document.getElementById('selectedWarningsSummary');
+      const parts = [];
+      appState.activeBodyZones.forEach(bz => {
+        if (BODY_LABELS[bz]) parts.push('📍 ' + getObjText(BODY_LABELS[bz]));
+      });
+      appState.selectedSignals.forEach(sid => {
+        const found = WARNING_SIGNALS.find(s => s.id === sid);
+        if (found) parts.push('• ' + getObjText(found));
+      });
+      appState.customSignals.forEach(cs => parts.push('• ' + cs));
+
+      summaryEl.textContent = parts.length ? parts.join('   |   ') : tr('noWarningsYet');
+    }
+
+    // Section 7: Emergency Plan Steps & Form Sync
+    function renderEmergencySteps() {
+      const strip = document.getElementById('emergencyStepsStrip');
+      strip.innerHTML = EMERGENCY_STEPS.map((st, idx) => `
+        <div class="step-box">
+          <div class="step-num">${idx + 1}</div>
+          <div>${getObjText(st)}</div>
+        </div>
+      `).join('');
+    }
+
+    function bindFormInputs() {
+      const map = [
+        ['planWarnings', 'plan', 'warnings'],
+        ['planSkills', 'plan', 'skills'],
+        ['planAvoid', 'plan', 'avoid'],
+        ['planContacts', 'plan', 'contacts'],
+        ['planAnchor', 'plan', 'anchor'],
+        ['refQ1', 'reflection', 'q1'],
+        ['refQ2', 'reflection', 'q2'],
+        ['refQ3', 'reflection', 'q3'],
+        ['refQ4', 'reflection', 'q4'],
+        ['refQ5', 'reflection', 'q5']
+      ];
+
+      map.forEach(([elId, group, key]) => {
+        const el = document.getElementById(elId);
+        el.value = (appState[group] && appState[group][key]) || '';
+        el.addEventListener('input', () => {
+          appState[group][key] = el.value;
+          saveState();
+        });
+      });
+    }
+
+    // A4 Print View Preparation
+    function preparePrintView() {
+      const pc = document.getElementById('printContainer');
+      const nowStr = new Date().toLocaleDateString(currentLang === 'de' ? 'de-DE' : 'en-US');
+
+      const compassHtml = appState.compass.length
+        ? appState.compass.map(c => {
+            const sit = COMPASS_SITUATIONS.find(s => s.id === c.situationId);
+            const sk = SKILLS_DATA.find(s => s.id === c.skillId);
+            return `<li><strong>${sit ? getObjText(sit) : ''}:</strong> ${sk ? `${sk.emoji} ${getObjText(sk.name)}` : ''} ${c.note ? '(' + escapeHtml(c.note) + ')' : ''}</li>`;
+          }).join('')
+        : '<li>—</li>';
+
+      const warningsText = document.getElementById('selectedWarningsSummary').textContent;
+
+      pc.innerHTML = `
+        <div class="print-header">
+          <h1>${tr('pageTitle')}</h1>
+          <span>${nowStr}</span>
+        </div>
+        <div class="print-quote">${tr('guidingQuote')}</div>
+
+        <div class="print-grid">
+          <div class="print-box">
+            <h2>${tr('step7Title')} – Schritte</h2>
+            <ol class="print-steps">
+              ${EMERGENCY_STEPS.map(s => `<li>${getObjText(s)}</li>`).join('')}
+            </ol>
+          </div>
+
+          <div class="print-box">
+            <h2>${tr('step5Title')}</h2>
+            <ul class="print-steps">${compassHtml}</ul>
+          </div>
+
+          <div class="print-box full-width">
+            <h2>${tr('step7Title')}</h2>
+            <div class="print-field">
+              <strong>${tr('planLbl1')}</strong>
+              <p>${escapeHtml(appState.plan.warnings || warningsText)}</p>
+            </div>
+            <div class="print-field">
+              <strong>${tr('planLbl2')}</strong>
+              <p>${escapeHtml(appState.plan.skills)}</p>
+            </div>
+            <div class="print-field">
+              <strong>${tr('planLbl3')}</strong>
+              <p>${escapeHtml(appState.plan.avoid)}</p>
+            </div>
+            <div class="print-field">
+              <strong>${tr('planLbl4')}</strong>
+              <p>${escapeHtml(appState.plan.contacts)}</p>
+            </div>
+            <div class="print-field">
+              <strong>${tr('planLbl5')}</strong>
+              <p>${escapeHtml(appState.plan.anchor)}</p>
+            </div>
+          </div>
+
+          <div class="print-box full-width">
+            <h2>${tr('step8Title')}</h2>
+            <div class="print-field"><strong>${tr('refLbl1')}</strong><p>${escapeHtml(appState.reflection.q1)}</p></div>
+            <div class="print-field"><strong>${tr('refLbl2')}</strong><p>${escapeHtml(appState.reflection.q2)}</p></div>
+            <div class="print-field"><strong>${tr('refLbl3')}</strong><p>${escapeHtml(appState.reflection.q3)}</p></div>
+            <div class="print-field"><strong>${tr('refLbl4')}</strong><p>${escapeHtml(appState.reflection.q4)}</p></div>
+            <div class="print-field"><strong>${tr('refLbl5')}</strong><p>${escapeHtml(appState.reflection.q5)}</p></div>
+          </div>
+        </div>
+        <div class="print-footer">Therapie-Werkzeugkasten · ${tr('pageTitle')}</div>
+      `;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initTensionTicks();
+
+      const slider = document.getElementById('tensionSlider');
+      slider.value = String(appState.tension);
+      slider.addEventListener('input', () => {
+        appState.tension = Number(slider.value);
+        updateTensionUI(appState.tension);
+        saveState();
+      });
+
+      document.querySelectorAll('.zone-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const v = Number(card.getAttribute('data-set-val'));
+          appState.tension = v;
+          slider.value = String(v);
+          updateTensionUI(v);
+          saveState();
+        });
+      });
+
+      document.querySelectorAll('.wot-band, .wot-tab').forEach(el => {
+        el.addEventListener('click', () => {
+          renderWotPanel(el.getAttribute('data-wot'));
+        });
+      });
+
+      document.getElementById('addCompassBtn').addEventListener('click', () => {
+        const situationId = document.getElementById('compassSituation').value;
+        const skillId = document.getElementById('compassSkillSelect').value;
+        const note = document.getElementById('compassCustomNote').value.trim();
+        appState.compass.push({
+          id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          situationId,
+          skillId,
+          note
+        });
+        document.getElementById('compassCustomNote').value = '';
+        saveState();
+        renderCompassCards();
+        showToast(tr('toastAddedCompass'));
+      });
+
+      document.querySelectorAll('.body-zone').forEach(zoneEl => {
+        zoneEl.addEventListener('click', () => {
+          const z = zoneEl.getAttribute('data-body');
+          if (appState.activeBodyZones.includes(z)) {
+            appState.activeBodyZones = appState.activeBodyZones.filter(x => x !== z);
+          } else {
+            appState.activeBodyZones.push(z);
+          }
+          saveState();
+          renderSignals();
+        });
+      });
+
+      const customSigInput = document.getElementById('customSignalInput');
+      const addCustomSig = () => {
+        const val = customSigInput.value.trim();
+        if (!val) return;
+        appState.customSignals.push(val);
+        customSigInput.value = '';
+        saveState();
+        renderSignals();
+      };
+      document.getElementById('addCustomSignalBtn').addEventListener('click', addCustomSig);
+      customSigInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addCustomSig();
+        }
+      });
+
+      document.getElementById('copyWarningsToPlanBtn').addEventListener('click', () => {
+        const txt = document.getElementById('selectedWarningsSummary').textContent;
+        const target = document.getElementById('planWarnings');
+        target.value = txt;
+        appState.plan.warnings = txt;
+        saveState();
+        showToast(tr('toastCopiedPlan'));
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      const searchClear = document.getElementById('searchClear');
+      searchInput.addEventListener('input', () => {
+        searchClear.classList.toggle('visible', searchInput.value.length > 0);
+        renderSkillsGrid();
+      });
+      searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        searchClear.classList.remove('visible');
+        renderSkillsGrid();
+      });
+
+      document.getElementById('paletteSelect').addEventListener('change', (e) => {
+        document.body.setAttribute('data-palette', e.target.value);
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        searchInput.value = '';
+        searchClear.classList.remove('visible');
+        appState.purposeFilter = 'ALL';
+        document.querySelectorAll('.focus-pill').forEach(p => p.classList.toggle('active', p.getAttribute('data-focus') === 'ALL'));
+        document.querySelectorAll('.module-card').forEach(m => m.classList.remove('hidden-by-filter'));
+        renderPurposeFilters();
+        renderSkillsGrid();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(tr('toastReset'));
+      });
+
+      document.querySelectorAll('.focus-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          const target = pill.getAttribute('data-focus');
+          document.querySelectorAll('.focus-pill').forEach(p => p.classList.toggle('active', p === pill));
+          document.querySelectorAll('.module-card').forEach(card => {
+            if (target === 'ALL') card.classList.remove('hidden-by-filter');
+            else card.classList.toggle('hidden-by-filter', card.getAttribute('data-section') !== target);
+          });
+        });
+      });
+
+      document.getElementById('printBtn').addEventListener('click', () => {
+        preparePrintView();
+        window.print();
+      });
+      document.getElementById('printPlanDirectBtn').addEventListener('click', () => {
+        preparePrintView();
+        window.print();
+      });
+      window.addEventListener('beforeprint', preparePrintView);
+
+      document.getElementById('langToggle').addEventListener('click', () => {
+        currentLang = currentLang === 'de' ? 'en' : 'de';
+        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+        applyLanguageUI();
+      });
+
+      const themeBtn = document.getElementById('themeToggle');
+      themeBtn.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        themeBtn.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+      });
+
+      bindFormInputs();
+      applyLanguageUI();
+    });
+  </script>
+</body>
+</html>

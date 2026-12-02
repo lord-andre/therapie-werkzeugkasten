@@ -141,6 +141,32 @@
       margin: -2px 0 7px;
     }
 
+    .preset-select {
+      width: 100%;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 7px;
+      font-family: inherit;
+      font-size: 0.87rem;
+      color: #334155;
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .preset-select:hover {
+      border-color: var(--primary);
+      background: #e2e8f0;
+    }
+
+    .preset-select:focus {
+      outline: none;
+      border-style: solid;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
     input[type="text"], input[type="date"], textarea {
       width: 100%;
       border: 1px solid var(--border);
@@ -193,30 +219,6 @@
       accent-color: var(--primary);
     }
 
-    /* Wish Chips */
-    .wish-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .wish-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 0.89rem;
-      cursor: pointer;
-    }
-
-    .wish-item input[type="checkbox"] {
-      accent-color: var(--accent);
-    }
-
     .priority-box {
       background: var(--primary-soft);
       border-left: 4px solid var(--primary);
@@ -266,14 +268,17 @@
     .print-title-bar { display: none; }
 
     @media print {
-      @page { size: A4 portrait; margin: 12mm; }
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+      }
       body {
         background: #fff;
         padding: 0;
-        font-size: 10pt;
-        line-height: 1.38;
+        font-size: 9.5pt;
+        line-height: 1.32;
       }
-      .topbar, header.hero, .action-bar, .status-msg, .field-hint {
+      .topbar, header.hero, .action-bar, .status-msg, .field-hint, .preset-select {
         display: none !important;
       }
       .print-title-bar {
@@ -281,40 +286,65 @@
         justify-content: space-between;
         align-items: baseline;
         border-bottom: 2px solid #0f172a;
-        padding-bottom: 6px;
-        margin-bottom: 12px;
+        padding-bottom: 5px;
+        margin-bottom: 9px;
       }
       .sheet-card {
         box-shadow: none;
         border: none;
         padding: 0;
       }
-      .meta-row { margin-bottom: 10px; padding-bottom: 8px; }
+      .meta-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+      }
       .scale-grid {
-        padding: 8px 12px;
-        margin-bottom: 10px;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding: 7px 10px;
+        margin-bottom: 9px;
         background: #f8fafc !important;
         border: 1px solid #cbd5e1;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      .field-group { margin-bottom: 10px; }
+      .scale-item label {
+        font-size: 8.8pt;
+        margin-bottom: 2px;
+      }
+      .scale-item input[type="range"] {
+        height: 12px;
+      }
+      .two-col {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .field-group {
+        margin-bottom: 8px;
+      }
+      .field-group label {
+        font-size: 9.2pt;
+        margin-bottom: 3px;
+      }
       textarea, input[type="text"], input[type="date"] {
         border: 1px solid #94a3b8;
-        padding: 6px 8px;
-        font-size: 9.5pt;
+        border-radius: 5px;
+        padding: 5px 7px;
+        font-size: 9pt;
+        line-height: 1.3;
+      }
+      textarea {
+        resize: none;
       }
       .priority-box {
         background: #f1f5f9 !important;
         border-left: 4px solid #0f172a !important;
-        padding: 10px 12px;
-        margin-bottom: 10px;
+        padding: 8px 10px;
+        margin-bottom: 9px;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
-      }
-      .wish-item {
-        padding: 5px 8px;
-        font-size: 9pt;
       }
     }
   </style>
@@ -336,8 +366,8 @@
 
     <main class="sheet-card">
       <div class="print-title-bar">
-        <strong id="printHeading" style="font-size:13pt;">Sitzungs-Vorbereiter – Therapie-Check-in</strong>
-        <span id="printSub" style="font-size:9pt; color:#475569;">Persönliche Gesprächsnotiz</span>
+        <strong id="printHeading" style="font-size:12.5pt;">Sitzungs-Vorbereiter – Therapie-Check-in</strong>
+        <span id="printSub" style="font-size:8.5pt; color:#475569;">Persönliche Gesprächsnotiz</span>
       </div>
 
       <div class="meta-row">
@@ -347,6 +377,7 @@
         </div>
         <div>
           <label for="sessionWith" id="withLabel" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:4px;">Termin bei / Setting</label>
+          <select class="preset-select" id="presetWith" data-target="sessionWith" aria-label="Beispiel für Setting auswählen"></select>
           <input type="text" id="sessionWith" />
         </div>
       </div>
@@ -370,6 +401,7 @@
         <div class="field-group" style="margin-bottom:0;">
           <label for="mainTopic" id="mainTopicLabel">1. Mein wichtigstes Thema heute (Wenn wir nur eine Sache schaffen):</label>
           <p class="field-hint" id="mainTopicHint">Was liegt dir am meisten auf dem Herzen oder blockiert dich aktuell?</p>
+          <select class="preset-select" id="presetMainTopic" data-target="mainTopic" aria-label="Beispiel für Thema 1 auswählen"></select>
           <textarea id="mainTopic" rows="2"></textarea>
         </div>
       </div>
@@ -378,28 +410,34 @@
         <div class="field-group">
           <label for="wentWell" id="wentWellLabel">2. Was lief seit dem letzten Termin gut?</label>
           <p class="field-hint" id="wentWellHint">Kleine Erfolge, hilfreiche Skills, gute Momente.</p>
+          <select class="preset-select" id="presetWentWell" data-target="wentWell" aria-label="Beispiel für Thema 2 auswählen"></select>
           <textarea id="wentWell" rows="3"></textarea>
         </div>
 
         <div class="field-group">
           <label for="difficulties" id="difficultiesLabel">3. Wo hing es / Was war schwierig?</label>
           <p class="field-hint" id="difficultiesHint">Auslöser, Rückschläge, Grübelschleifen oder Konflikte.</p>
+          <select class="preset-select" id="presetDifficulties" data-target="difficulties" aria-label="Beispiel für Thema 3 auswählen"></select>
           <textarea id="difficulties" rows="3"></textarea>
         </div>
       </div>
 
       <div class="field-group">
         <label for="homeworkReview" id="homeworkLabel">4. Rückblick auf letzte Vereinbarung / Übung:</label>
+        <select class="preset-select" id="presetHomework" data-target="homeworkReview" aria-label="Beispiel für Thema 4 auswählen"></select>
         <input type="text" id="homeworkReview" />
       </div>
 
       <div class="field-group">
-        <label id="wishesLabel">5. Was wünsche ich mir heute besonders in der Sitzung?</label>
-        <div class="wish-grid" id="wishGrid"></div>
+        <label for="sessionWishes" id="wishesLabel">5. Was wünsche ich mir heute besonders in der Sitzung?</label>
+        <p class="field-hint" id="wishesHint">Welche Art von Unterstützung oder Gesprächsstruktur hilft dir heute am meisten?</p>
+        <select class="preset-select" id="presetWishes" data-target="sessionWishes" aria-label="Beispiel für Thema 5 auswählen"></select>
+        <textarea id="sessionWishes" rows="2"></textarea>
       </div>
 
       <div class="field-group" style="margin-bottom:0;">
         <label for="medQuestions" id="medQuestionsLabel">6. Offene Fragen (z. B. Medikamente, Schlaf, Organisation):</label>
+        <select class="preset-select" id="presetMedQuestions" data-target="medQuestions" aria-label="Beispiel für Thema 6 auswählen"></select>
         <textarea id="medQuestions" rows="2"></textarea>
       </div>
 
@@ -428,30 +466,80 @@
         stressLabel: "Innere Anspannung",
         mainTopicLabel: "1. Mein wichtigstes Thema heute (Wenn wir nur eine Sache schaffen):",
         mainTopicHint: "Was liegt dir am meisten auf dem Herzen oder blockiert dich aktuell?",
-        mainTopicPlaceholder: "z. B. Umgang mit Erschöpfung nach der Arbeit / Schwieriges Gespräch vorbereiten",
+        mainTopicPlaceholder: "Eigenen Text eingeben oder oben ein typisches Szenario wählen...",
         wentWellLabel: "2. Was lief seit dem letzten Termin gut?",
         wentWellHint: "Kleine Erfolge, hilfreiche Skills, gute Momente.",
-        wentWellPlaceholder: "z. B. Zweimal spazieren gewesen, rechtzeitig Nein gesagt",
+        wentWellPlaceholder: "Eigenen Text eingeben oder oben ein Beispiel wählen...",
         difficultiesLabel: "3. Wo hing es / Was war schwierig?",
         difficultiesHint: "Auslöser, Rückschläge, Grübelschleifen oder Konflikte.",
-        difficultiesPlaceholder: "z. B. Abends viel gegrübelt, schlecht eingeschlafen",
+        difficultiesPlaceholder: "Eigenen Text eingeben oder oben ein Beispiel wählen...",
         homeworkLabel: "4. Rückblick auf letzte Vereinbarung / Übung:",
-        homeworkPlaceholder: "z. B. Hat teilweise geklappt – an zwei Tagen umgesetzt",
+        homeworkPlaceholder: "Eigenen Text eingeben oder oben eine Rückmeldung wählen...",
         wishesLabel: "5. Was wünsche ich mir heute besonders in der Sitzung?",
+        wishesHint: "Welche Art von Unterstützung oder Gesprächsstruktur hilft dir heute am meisten?",
+        wishesPlaceholder: "Eigenen Wunsch eingeben oder oben aus den Beispielen übernehmen...",
         medQuestionsLabel: "6. Offene Fragen (z. B. Medikamente, Schlaf, Organisation):",
-        medQuestionsPlaceholder: "z. B. Müdigkeit am Vormittag ansprechen, Folgerezept",
+        medQuestionsPlaceholder: "Eigene Fragen eingeben oder oben ein Beispiel wählen...",
+        presetDefault: "💡 Typisches Beispiel auswählen & übernehmen...",
         printBtn: "Als A4 drucken / PDF",
         copyBtn: "Als Text kopieren",
         clearBtn: "Felder leeren",
         copiedMsg: "Check-in in die Zwischenablage kopiert.",
-        wishes: [
-          "Einfach mal loswerden & gehört werden",
-          "Gemeinsam sortieren & Struktur finden",
-          "Konkrete Strategien / Übungen für den Alltag",
-          "Ehrliches Feedback & andere Perspektive",
-          "Gefühle einordnen & entlasten",
-          "Tempo heute etwas ruhiger halten"
-        ]
+        presets: {
+          presetWith: [
+            "Einzeltherapie (Psychotherapie)",
+            "Psychiatrische Sprechstunde / Facharzt",
+            "Bezugspflege / Einzelgespräch (Station / Tagesklinik)",
+            "Hausärztliches Beratungsgespräch",
+            "Sozialdienst / Beratungsstelle"
+          ],
+          presetMainTopic: [
+            "Starke Erschöpfung im Alltag – ich schaffe kaum noch meine Grundroutine.",
+            "Umgang mit anhaltenden Grübelschleifen und innerer Unruhe.",
+            "Konflikt bzw. schwieriges Gespräch im privaten oder beruflichen Umfeld vorbereiten.",
+            "Überforderung bei anstehenden Entscheidungen und zu vielen Verpflichtungen.",
+            "Grenzen setzen lernen und rechtzeitig Nein sagen, ohne schlechtes Gewissen.",
+            "Umgang mit Rückschlägen und Selbstkritik, wenn etwas nicht wie geplant läuft."
+          ],
+          presetWentWell: [
+            "Regelmäßig an der frischen Luft gewesen und kleine Pausen eingeplant.",
+            "Rechtzeitig eine Grenze gesetzt und eine Aufgabe abgegeben bzw. verschoben.",
+            "In einer stressigen Situation einen Skill / Atemübung erfolgreich angewendet.",
+            "Trotz wenig Antrieb wichtige Alltagstermine wahrgenommen.",
+            "Offen mit einer vertrauten Person darüber gesprochen, wie es mir geht.",
+            "Feste Schlafenszeiten an mehreren Tagen gut eingehalten."
+          ],
+          presetDifficulties: [
+            "Abends im Bett starkes Grübeln, dadurch schwer in den Schlaf gefunden.",
+            "Plötzlicher Energieabfall nach Terminen – danach ging gar nichts mehr.",
+            "Reizüberflutung und hohe innere Anspannung in sozialen Situationen.",
+            "Wichtige Aufgaben immer wieder aufgeschoben und mich selbst dafür verurteilt.",
+            "Streit oder Missverständnis hat mich emotional noch tagelang beschäftigt.",
+            "Morgens extrem schwer aus dem Bett gekommen und den Tag kaum gestartet."
+          ],
+          presetHomework: [
+            "Hat gut geklappt – ich konnte die Übung an mehreren Tagen umsetzen.",
+            "Hat teilweise geklappt – an 1–2 Tagen umgesetzt, danach fehlte die Kraft.",
+            "Ich habe es versucht, bin aber an einer inneren Blockade hängengeblieben.",
+            "Leider gar nicht geschafft – der Alltag war zu voll / zu anstrengend.",
+            "Ich brauche heute noch einmal eine genauere Erklärung oder Anpassung der Übung."
+          ],
+          presetWishes: [
+            "Einfach mal alles loswerden und in Ruhe gehört werden, ohne sofort Lösungen zu suchen.",
+            "Gemeinsam meine Gedanken sortieren und wieder klare Struktur in die Woche bringen.",
+            "Konkrete, alltagstaugliche Strategien und Skills für akute Stressmomente erarbeiten.",
+            "Ehrliches Feedback und eine andere Perspektive von außen auf meine Situation.",
+            "Gefühle einordnen, Druck rausnehmen und das Tempo heute bewusst ruhiger halten.",
+            "Eine anstehende Entscheidung oder ein konkretes Gespräch Schritt für Schritt durchgehen."
+          ],
+          presetMedQuestions: [
+            "Müdigkeit und Konzentrationsprobleme am Vormittag ansprechen.",
+            "Wirkung und eventuelle Nebenwirkungen der aktuellen Medikation besprechen.",
+            "Neues Rezept / Folgeverordnung oder Bescheinigung ausstellen lassen.",
+            "Schlafstörungen (Ein- oder Durchschlafen) und mögliche Anpassungen klären.",
+            "Nächsten Termin abstimmen und organisatorische Fragen (z. B. Antrag, Krankschreibung) klären."
+          ]
+        }
       },
       en: {
         back: "← Back to Overview",
@@ -467,36 +555,85 @@
         stressLabel: "Inner Tension",
         mainTopicLabel: "1. My #1 Priority Today (If we only cover one thing):",
         mainTopicHint: "What weighs on you most or feels stuck right now?",
-        mainTopicPlaceholder: "e.g., Managing exhaustion after work / Preparing a tough conversation",
+        mainTopicPlaceholder: "Type your own notes or pick a typical scenario above...",
         wentWellLabel: "2. What went well since the last session?",
         wentWellHint: "Small wins, helpful skills, good moments.",
-        wentWellPlaceholder: "e.g., Went for two walks, said no when needed",
+        wentWellPlaceholder: "Type your own notes or pick an example above...",
         difficultiesLabel: "3. Where did I get stuck / What was hard?",
         difficultiesHint: "Triggers, setbacks, rumination loops, or conflicts.",
-        difficultiesPlaceholder: "e.g., Heavy rumination at night, trouble falling asleep",
+        difficultiesPlaceholder: "Type your own notes or pick an example above...",
         homeworkLabel: "4. Review of last agreement / practice:",
-        homeworkPlaceholder: "e.g., Worked partly—practiced on two days",
+        homeworkPlaceholder: "Type your own notes or pick a response above...",
         wishesLabel: "5. What would help me most in today's session?",
+        wishesHint: "What kind of support or session structure would help you most today?",
+        wishesPlaceholder: "Type your own wish or select an example above...",
         medQuestionsLabel: "6. Open Questions (e.g., medication, sleep, logistics):",
-        medQuestionsPlaceholder: "e.g., Mention morning fatigue, prescription refill",
+        medQuestionsPlaceholder: "Type your own questions or pick an example above...",
+        presetDefault: "💡 Pick & insert a typical example...",
         printBtn: "Print A4 / Save PDF",
         copyBtn: "Copy as text",
         clearBtn: "Clear fields",
         copiedMsg: "Session prep copied to clipboard.",
-        wishes: [
-          "Just vent & feel heard",
-          "Sort thoughts & find structure together",
-          "Concrete everyday strategies / tools",
-          "Honest feedback & a fresh perspective",
-          "Make sense of emotions & decompress",
-          "Keep today's pace gentle"
-        ]
+        presets: {
+          presetWith: [
+            "Individual Psychotherapy",
+            "Psychiatric Consultation / Specialist",
+            "Primary Nurse / Inpatient or Day-Clinic Check-in",
+            "General Practitioner Consultation",
+            "Social Services / Counseling Center"
+          ],
+          presetMainTopic: [
+            "Severe daily exhaustion – struggling to maintain even my basic routine.",
+            "Dealing with persistent rumination loops and inner restlessness.",
+            "Preparing for a conflict or difficult conversation at work or in my personal life.",
+            "Feeling overwhelmed by upcoming decisions and too many obligations.",
+            "Learning to set boundaries and say no in time without feeling guilty.",
+            "Handling setbacks and harsh self-criticism when things don't go as planned."
+          ],
+          presetWentWell: [
+            "Got outside regularly and scheduled short breaks during the day.",
+            "Set a boundary in time and delegated or postponed a task.",
+            "Successfully used a coping skill / breathing exercise during a stressful moment.",
+            "Followed through on important everyday appointments despite low drive.",
+            "Opened up honestly to a trusted person about how I am doing.",
+            "Maintained a consistent bedtime routine on several days."
+          ],
+          presetDifficulties: [
+            "Heavy rumination in bed at night, making it very hard to fall asleep.",
+            "Sudden energy crash after appointments – couldn't get anything done afterward.",
+            "Sensory overload and high inner tension in social situations.",
+            "Kept procrastinating on important tasks and beat myself up over it.",
+            "An argument or misunderstanding stayed with me emotionally for days.",
+            "Extremely hard to get out of bed in the morning and start the day."
+          ],
+          presetHomework: [
+            "Worked well – I managed to practice it on several days.",
+            "Worked partly – practiced on 1–2 days, then ran out of energy.",
+            "I tried, but hit an internal block and got stuck.",
+            "Didn't manage it at all – everyday life was too overwhelming.",
+            "I need a clearer explanation or a small adjustment to the exercise today."
+          ],
+          presetWishes: [
+            "Just vent and feel heard without jumping straight into problem-solving.",
+            "Sort through my thoughts together and bring clear structure back to my week.",
+            "Work on concrete, practical strategies and skills for acute stress moments.",
+            "Get honest feedback and a fresh outside perspective on my situation.",
+            "Make sense of my emotions, take off pressure, and keep today's pace gentle.",
+            "Walk step-by-step through an upcoming decision or difficult conversation."
+          ],
+          presetMedQuestions: [
+            "Address morning fatigue and trouble concentrating.",
+            "Discuss effectiveness and possible side effects of current medication.",
+            "Request a prescription refill or medical certificate.",
+            "Clarify sleep issues (falling or staying asleep) and possible adjustments.",
+            "Coordinate next appointment and paperwork / administrative questions."
+          ]
+        }
       }
     };
 
-    const STORAGE_KEY = "session_prep_v1";
+    const STORAGE_KEY = "session_prep_v2";
     let currentLang = "de";
-    let selectedWishes = new Set();
 
     const els = {
       backLink: document.getElementById("backLink"),
@@ -529,7 +666,8 @@
       homeworkLabel: document.getElementById("homeworkLabel"),
       homeworkReview: document.getElementById("homeworkReview"),
       wishesLabel: document.getElementById("wishesLabel"),
-      wishGrid: document.getElementById("wishGrid"),
+      wishesHint: document.getElementById("wishesHint"),
+      sessionWishes: document.getElementById("sessionWishes"),
       medQuestionsLabel: document.getElementById("medQuestionsLabel"),
       medQuestions: document.getElementById("medQuestions"),
       printBtn: document.getElementById("printBtn"),
@@ -557,8 +695,8 @@
           wentWell: els.wentWell.value,
           difficulties: els.difficulties.value,
           homework: els.homeworkReview.value,
-          medQuestions: els.medQuestions.value,
-          wishes: Array.from(selectedWishes)
+          wishes: els.sessionWishes.value,
+          medQuestions: els.medQuestions.value
         }));
       } catch (e) {}
     }
@@ -572,27 +710,50 @@
       }
     }
 
-    function renderWishes() {
-      const list = I18N[currentLang].wishes;
-      els.wishGrid.innerHTML = "";
-      list.forEach((label, idx) => {
-        const lbl = document.createElement("label");
-        lbl.className = "wish-item";
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = selectedWishes.has(idx);
-        cb.addEventListener("change", () => {
-          if (cb.checked) selectedWishes.add(idx);
-          else selectedWishes.delete(idx);
-          saveState();
+    function renderPresets() {
+      const t = I18N[currentLang];
+      Object.entries(t.presets).forEach(([selectId, items]) => {
+        const selectEl = document.getElementById(selectId);
+        if (!selectEl) return;
+        selectEl.innerHTML = "";
+
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.textContent = t.presetDefault;
+        selectEl.appendChild(defaultOpt);
+
+        items.forEach(text => {
+          const opt = document.createElement("option");
+          opt.value = text;
+          opt.textContent = text;
+          selectEl.appendChild(opt);
         });
-        const span = document.createElement("span");
-        span.textContent = label;
-        lbl.appendChild(cb);
-        lbl.appendChild(span);
-        els.wishGrid.appendChild(lbl);
       });
     }
+
+    document.querySelectorAll(".preset-select").forEach(selectEl => {
+      selectEl.addEventListener("change", () => {
+        const chosen = selectEl.value;
+        if (!chosen) return;
+
+        const targetId = selectEl.dataset.target;
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          const currentVal = targetEl.value.trim();
+          if (!currentVal) {
+            targetEl.value = chosen;
+          } else if (!currentVal.includes(chosen)) {
+            const separator = targetEl.tagName === "TEXTAREA" ? "\n• " : " | ";
+            targetEl.value = targetEl.tagName === "TEXTAREA" && !currentVal.startsWith("•")
+              ? `• ${currentVal}\n• ${chosen}`
+              : `${currentVal}${separator}${chosen}`;
+          }
+          targetEl.focus();
+          saveState();
+        }
+        selectEl.selectedIndex = 0;
+      });
+    });
 
     function applyLanguage(lang) {
       currentLang = lang;
@@ -626,13 +787,15 @@
       els.homeworkLabel.textContent = t.homeworkLabel;
       els.homeworkReview.placeholder = t.homeworkPlaceholder;
       els.wishesLabel.textContent = t.wishesLabel;
+      els.wishesHint.textContent = t.wishesHint;
+      els.sessionWishes.placeholder = t.wishesPlaceholder;
       els.medQuestionsLabel.textContent = t.medQuestionsLabel;
       els.medQuestions.placeholder = t.medQuestionsPlaceholder;
       els.printBtn.textContent = t.printBtn;
       els.copyBtn.textContent = t.copyBtn;
       els.clearBtn.textContent = t.clearBtn;
 
-      renderWishes();
+      renderPresets();
       saveState();
     }
 
@@ -647,7 +810,7 @@
       });
     });
 
-    [els.sessionDate, els.sessionWith, els.mainTopic, els.wentWell, els.difficulties, els.homeworkReview, els.medQuestions].forEach(el => {
+    [els.sessionDate, els.sessionWith, els.mainTopic, els.wentWell, els.difficulties, els.homeworkReview, els.sessionWishes, els.medQuestions].forEach(el => {
       el.addEventListener("input", saveState);
     });
 
@@ -655,25 +818,21 @@
 
     els.copyBtn.addEventListener("click", async () => {
       const t = I18N[currentLang];
-      const chosenWishes = Array.from(selectedWishes).map(i => t.wishes[i]).filter(Boolean);
       const lines = [
         `${t.printHeading} (${els.sessionDate.value || "-"})`,
         els.sessionWith.value ? `${t.withLabel}: ${els.sessionWith.value}` : "",
         `${t.moodLabel}: ${els.moodRange.value}/10 | ${t.energyLabel}: ${els.energyRange.value}/10 | ${t.stressLabel}: ${els.stressRange.value}/10`,
         "",
-        `${t.mainTopicLabel}
-${els.mainTopic.value || "-"}`,
+        `${t.mainTopicLabel}\n${els.mainTopic.value || "-"}`,
         "",
-        `${t.wentWellLabel}
-${els.wentWell.value || "-"}`,
+        `${t.wentWellLabel}\n${els.wentWell.value || "-"}`,
         "",
-        `${t.difficultiesLabel}
-${els.difficulties.value || "-"}`,
+        `${t.difficultiesLabel}\n${els.difficulties.value || "-"}`,
         "",
-        `${t.homeworkLabel} ${els.homeworkReview.value || "-"}`,
-        chosenWishes.length ? `${t.wishesLabel} ${chosenWishes.join(", ")}` : "",
-        els.medQuestions.value ? `${t.medQuestionsLabel}
-${els.medQuestions.value}` : ""
+        `${t.homeworkLabel}\n${els.homeworkReview.value || "-"}`,
+        "",
+        `${t.wishesLabel}\n${els.sessionWishes.value || "-"}`,
+        els.medQuestions.value ? `\n${t.medQuestionsLabel}\n${els.medQuestions.value}` : ""
       ].filter(Boolean).join("\n");
 
       try {
@@ -693,9 +852,8 @@ ${els.medQuestions.value}` : ""
       els.wentWell.value = "";
       els.difficulties.value = "";
       els.homeworkReview.value = "";
+      els.sessionWishes.value = "";
       els.medQuestions.value = "";
-      selectedWishes.clear();
-      renderWishes();
       saveState();
     });
 
@@ -711,8 +869,8 @@ ${els.medQuestions.value}` : ""
       els.wentWell.value = saved.wentWell || "";
       els.difficulties.value = saved.difficulties || "";
       els.homeworkReview.value = saved.homework || "";
+      els.sessionWishes.value = saved.wishes || "";
       els.medQuestions.value = saved.medQuestions || "";
-      selectedWishes = new Set(Array.isArray(saved.wishes) ? saved.wishes : []);
       updateSliderDisplays();
       applyLanguage(saved.lang || "de");
     } else {

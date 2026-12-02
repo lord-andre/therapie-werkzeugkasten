@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gefühle verstehen und wahrnehmen – Therapie-Werkzeugkasten</title>
+
+<style>
+:root {
+  --bg-app: #f8fafc;
+  --bg-panel: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #0d9488;
+  --accent-hover: #0f766e;
+  --accent-soft: #ccfbf1;
+  --accent-soft-text: #115e59;
+  --warn-bg: #fef3c7;
+  --warn-border: #d97706;
+  --warn-text: #78350f;
+  --ok-bg: #dcfce7;
+  --ok-border: #16a34a;
+  --err-bg: #fee2e2;
+  --err-border: #dc2626;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --radius: 14px;
+}
+
+/* Farbschemata */
+body.palette-calm {
+  --accent: #476d60;
+  --accent-hover: #36544a;
+  --accent-soft: #e3eee8;
+  --accent-soft-text: #294640;
+}
+
+body.palette-mono {
+  --accent: #334155;
+  --accent-hover: #1e293b;
+  --accent-soft: #e2e8f0;
+  --accent-soft-text: #0f172a;
+}
+
+/* Dark Mode */
+body.dark-mode {
+  --bg-app: #0b1120;
+  --bg-panel: #111827;
+  --bg-subtle: #1e293b;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-soft: rgba(45, 212, 191, 0.14);
+  --accent-soft-text: #99f6e4;
+  --warn-bg: rgba(217, 119, 6, 0.15);
+  --warn-border: #f59e0b;
+  --warn-text: #fde68a;
+  --ok-bg: rgba(22, 163, 74, 0.18);
+  --ok-border: #22c55e;
+  --err-bg: rgba(220, 38, 38, 0.18);
+  --err-border: #ef4444;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-mode.palette-calm {
+  --accent: #6ee7b7;
+  --accent-hover: #a7f3d0;
+  --accent-soft: rgba(110, 231, 183, 0.14);
+  --accent-soft-text: #a7f3d0;
+}
+
+body.dark-mode.palette-mono {
+  --accent: #cbd5e1;
+  --accent-hover: #f8fafc;
+  --accent-soft: rgba(148, 163, 184, 0.18);
+  --accent-soft-text: #e2e8f0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg-app);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.65;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* Standard-Header */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+}
+
+.header-inner {
+  max-width: 1640px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: 0.15s;
+}
+
+.back-link:hover {
+  color: var(--text-main);
+  border-color: var(--accent);
+}
+
+.brand h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text-main);
+}
+
+.badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ctrl-btn, .ctrl-select {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: 0.15s;
+}
+
+.ctrl-btn:hover, .ctrl-select:hover {
+  border-color: var(--accent);
+}
+
+/* Focus / Navigations-Leiste unter dem Header */
+.focus-bar {
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+}
+
+.focus-bar-inner {
+  max-width: 1640px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.focus-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.focus-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+.focus-pill {
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  padding: 4px 11px;
+  border-radius: 999px;
+  transition: 0.15s;
+}
+
+.focus-pill:hover, .focus-pill.visited {
+  border-color: var(--accent);
+  color: var(--accent-soft-text);
+  background: var(--accent-soft);
+}
+
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 220px;
+}
+
+.progress {
+  flex: 1;
+  height: 7px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Hauptbereich */
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 18px 72px;
+}
+
+.intro-banner {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 26px;
+  box-shadow: var(--shadow);
+  margin-bottom: 22px;
+}
+
+.intro-banner h2 {
+  margin: 0 0 6px;
+  font-size: 1.45rem;
+}
+
+.intro-banner p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.section {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 26px;
+  margin: 22px 0;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 115px;
+}
+
+.section-number {
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+h2 { font-size: 1.45rem; margin: 4px 0 12px; }
+h3 { font-size: 1.08rem; margin: 20px 0 10px; }
+
+.muted { color: var(--text-muted); }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  text-align: center;
+}
+
+.card p {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.select-card {
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font-weight: 600;
+  transition: 0.18s;
+  text-align: center;
+}
+
+.select-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.select-card.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+}
+
+.emoji {
+  font-size: 1.75rem;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.info {
+  background: var(--accent-soft);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  padding: 18px;
+  border-radius: 12px;
+  margin: 18px 0;
+}
+
+.info p:last-child { margin-bottom: 0; }
+
+.warning {
+  background: var(--warn-bg);
+  border-left: 4px solid var(--warn-border);
+  color: var(--warn-text);
+  padding: 15px 18px;
+  border-radius: 8px;
+  margin: 18px 0;
+  font-size: 0.95rem;
+}
+
+.question {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.question:last-child { border-bottom: none; }
+
+.answer {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  padding: 11px 14px;
+  margin: 7px 0;
+  border-radius: 9px;
+  transition: 0.15s;
+}
+
+.answer:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.answer.correct {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  font-weight: 600;
+}
+
+.answer.wrong {
+  background: var(--err-bg);
+  border-color: var(--err-border);
+}
+
+.feedback {
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-height: 22px;
+  margin-top: 4px;
+  color: var(--accent);
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin: 16px 0 6px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+input[type="text"], textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font: inherit;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+}
+
+input[type="text"]:focus, textarea:focus {
+  outline: 2px solid var(--accent);
+  border-color: transparent;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 75px;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.primary-btn {
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  padding: 11px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: 0.15s;
+}
+
+body.dark-mode .primary-btn {
+  color: #0b1120;
+}
+
+.primary-btn:hover {
+  background: var(--accent-hover);
+}
+
+.secondary-btn {
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: 0.15s;
+}
+
+.secondary-btn:hover {
+  border-color: var(--accent);
+}
+
+.result {
+  white-space: pre-wrap;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  padding: 18px;
+  border-radius: 12px;
+  margin-top: 18px;
+  font-family: inherit;
+}
+
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 28px 15px;
+  font-size: 0.85rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+
+/* Druckansicht */
+.print-only { display: none; }
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 10pt;
+    line-height: 1.45;
+  }
+
+  header, .focus-bar, main, footer {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+    color: #0f172a !important;
+  }
+
+  .print-header {
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 6mm;
+    margin-bottom: 6mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .print-header h1 {
+    font-size: 16pt;
+    margin: 0 0 2mm;
+  }
+
+  .print-meta {
+    font-size: 8.5pt;
+    color: #475569;
+  }
+
+  .print-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+    margin-bottom: 5mm;
+  }
+
+  .print-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 3.5mm;
+    background: #ffffff;
+    break-inside: avoid;
+  }
+
+  .print-box.full {
+    grid-column: 1 / -1;
+  }
+
+  .print-box h2 {
+    font-size: 11pt;
+    margin: 0 0 2mm;
+    color: #0f172a;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 1mm;
+  }
+
+  .print-box p, .print-box li {
+    margin: 1.5mm 0;
+    font-size: 9.2pt;
+  }
+
+  .print-reflection {
+    background: #f8fafc;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    padding: 4mm;
+    white-space: pre-wrap;
+    font-size: 9.5pt;
+    break-inside: avoid;
+  }
+}
+
+@media (max-width: 640px) {
+  .section { padding: 18px; }
+  header { padding: 10px 14px; }
+  .focus-bar { padding: 10px 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+      <h1 data-i18n="appTitle">Gefühle verstehen</h1>
+      <span class="badge" data-i18n="badgeText">7 Abschnitte · Psychoedukation & Reflexion</span>
+    </div>
+
+    <div class="controls">
+      <select class="ctrl-select" id="paletteSelect" aria-label="Farbschema" data-i18n-title="paletteTitle">
+        <option value="vibrant" data-i18n="palVibrant">🎨 Lebendig</option>
+        <option value="calm" data-i18n="palCalm">🌿 Sanft & Harmonisch</option>
+        <option value="mono" data-i18n="palMono">🖨️ Druckfreundlich Grau</option>
+      </select>
+
+      <button class="ctrl-btn" id="resetZoomBtn" type="button" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+      <button class="ctrl-btn" id="printBtn" type="button" data-i18n="printBtn">🖨️ Drucken</button>
+      <button class="ctrl-btn" id="langToggle" type="button">EN</button>
+      <button class="ctrl-btn" id="themeToggle" type="button" aria-label="Farbmodus umschalten">🌙</button>
+    </div>
+  </div>
+</header>
+
+<div class="focus-bar">
+  <div class="focus-bar-inner">
+    <nav class="focus-nav" aria-label="Abschnittsnavigation">
+      <span class="focus-label" data-i18n="navLabel">Bereiche:</span>
+      <a class="focus-pill" href="#grundlagen" data-sec="grundlagen" data-i18n="nav01">01 Grundlagen</a>
+      <a class="focus-pill" href="#unterscheiden" data-sec="unterscheiden" data-i18n="nav02">02 Unterscheiden</a>
+      <a class="focus-pill" href="#gefuehle" data-sec="gefuehle" data-i18n="nav03">03 Gefühle</a>
+      <a class="focus-pill" href="#koerper" data-sec="koerper" data-i18n="nav04">04 Körper</a>
+      <a class="focus-pill" href="#beduerfnisse" data-sec="beduerfnisse" data-i18n="nav05">05 Bedürfnisse</a>
+      <a class="focus-pill" href="#akzeptanz" data-sec="akzeptanz" data-i18n="nav06">06 Akzeptanz</a>
+      <a class="focus-pill" href="#reflexion" data-sec="reflexion" data-i18n="nav07">07 Reflexion</a>
+    </nav>
+
+    <div class="progress-wrap">
+      <div class="progress">
+        <div class="progress-fill" id="progress"></div>
+      </div>
+      <span class="progress-text" id="progressText">0 von 7 Abschnitten besucht</span>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <div class="intro-banner">
+    <h2 data-i18n="heroSubtitle">Wahrnehmen. Verstehen. Annehmen.</h2>
+    <p data-i18n="heroDesc">Ein interaktives Psychoedukations- und Selbstreflexionsmodul rund um Emotionen, Körpersignale und dahinterliegende Bedürfnisse.</p>
+  </div>
+
+  <!-- 01 GRUNDLAGEN -->
+  <section class="section" id="grundlagen">
+    <div class="section-number" data-i18n="sec01Tag">01 · GRUNDLAGEN</div>
+    <h2 data-i18n="sec01Title">Was sind Gefühle?</h2>
+
+    <p data-i18n="sec01P1">
+      Gefühle gehören zum Menschsein. Sie entstehen als Reaktion auf
+      unsere Wahrnehmung von Situationen, Gedanken und Erlebnissen.
+      Sie beeinflussen, wie wir denken, unseren Körper erleben und handeln.
+    </p>
+
+    <div class="info">
+      <strong data-i18n="sec01InfoStrong">Gefühle sind wichtige Signale.</strong>
+      <p data-i18n="sec01InfoText">
+        Sie helfen uns, Situationen einzuschätzen, auf unsere Umwelt
+        zu reagieren und unsere Bedürfnisse wahrzunehmen.
+      </p>
+    </div>
+
+    <h3 data-i18n="sec01Sub">Wozu brauchen wir Gefühle?</h3>
+
+    <div class="card-grid">
+      <div class="card">
+        <span class="emoji">🧭</span>
+        <strong data-i18n="func1Title">Orientierung</strong>
+        <p class="muted" data-i18n="func1Desc">Gefühle helfen uns, Situationen einzuschätzen.</p>
+      </div>
+      <div class="card">
+        <span class="emoji">🛡️</span>
+        <strong data-i18n="func2Title">Schutz</strong>
+        <p class="muted" data-i18n="func2Desc">Sie können uns vor Gefahren warnen.</p>
+      </div>
+      <div class="card">
+        <span class="emoji">🤝</span>
+        <strong data-i18n="func3Title">Verbindung</strong>
+        <p class="muted" data-i18n="func3Desc">Sie unterstützen zwischenmenschliche Beziehungen.</p>
+      </div>
+      <div class="card">
+        <span class="emoji">🌱</span>
+        <strong data-i18n="func4Title">Bedürfnisse</strong>
+        <p class="muted" data-i18n="func4Desc">Sie können uns zeigen, was uns wichtig ist.</p>
+      </div>
+    </div>
+
+    <div class="warning" data-i18n="sec01Warn">
+      Ein Gefühl ist weder gut noch schlecht. Auch unangenehme Gefühle
+      haben eine Funktion. Das bedeutet nicht, dass jedes Gefühl immer
+      eine zutreffende Einschätzung der Realität liefert.
+    </div>
+  </section>
+
+  <!-- 02 UNTERSCHEIDEN -->
+  <section class="section" id="unterscheiden">
+    <div class="section-number" data-i18n="sec02Tag">02 · WAHRNEHMUNG</div>
+    <h2 data-i18n="sec02Title">Gefühl, Gedanke oder Körperempfindung?</h2>
+
+    <p data-i18n="sec02P1">
+      Diese drei Dinge treten häufig gleichzeitig auf.
+      Trotzdem ist es hilfreich, sie unterscheiden zu können.
+    </p>
+
+    <div class="card-grid">
+      <div class="card">
+        <span class="emoji">❤️</span>
+        <strong data-i18n="diff1Title">Gefühl</strong>
+        <p data-i18n="diff1Desc">Angst, Freude, Trauer, Wut</p>
+      </div>
+      <div class="card">
+        <span class="emoji">💭</span>
+        <strong data-i18n="diff2Title">Gedanke</strong>
+        <p data-i18n="diff2Desc">„Ich schaffe das nicht.“</p>
+      </div>
+      <div class="card">
+        <span class="emoji">🫀</span>
+        <strong data-i18n="diff3Title">Körper</strong>
+        <p data-i18n="diff3Desc">Herzklopfen, Enge, Zittern</p>
+      </div>
+    </div>
+
+    <h3 data-i18n="sec02Sub">Teste dein Verständnis</h3>
+    <p class="muted" data-i18n="sec02SubHint">Ordne die folgenden Beispiele richtig zu.</p>
+
+    <div id="quiz">
+      <div class="question" data-qidx="0" data-correct="feeling">
+        <strong data-i18n="q1Text">1. Ich empfinde Angst.</strong>
+        <button class="answer" type="button" data-choice="feeling" onclick="check(this,'feeling')" data-i18n="optFeeling">Gefühl</button>
+        <button class="answer" type="button" data-choice="thought" onclick="check(this,'thought')" data-i18n="optThought">Gedanke</button>
+        <button class="answer" type="button" data-choice="body" onclick="check(this,'body')" data-i18n="optBody">Körperempfindung</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="question" data-qidx="1" data-correct="thought">
+        <strong data-i18n="q2Text">2. Ich werde bestimmt versagen.</strong>
+        <button class="answer" type="button" data-choice="feeling" onclick="check(this,'feeling')" data-i18n="optFeeling">Gefühl</button>
+        <button class="answer" type="button" data-choice="thought" onclick="check(this,'thought')" data-i18n="optThought">Gedanke</button>
+        <button class="answer" type="button" data-choice="body" onclick="check(this,'body')" data-i18n="optBody">Körperempfindung</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="question" data-qidx="2" data-correct="body">
+        <strong data-i18n="q3Text">3. Mein Brustkorb fühlt sich eng an.</strong>
+        <button class="answer" type="button" data-choice="feeling" onclick="check(this,'feeling')" data-i18n="optFeeling">Gefühl</button>
+        <button class="answer" type="button" data-choice="thought" onclick="check(this,'thought')" data-i18n="optThought">Gedanke</button>
+        <button class="answer" type="button" data-choice="body" onclick="check(this,'body')" data-i18n="optBody">Körperempfindung</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="question" data-qidx="3" data-correct="feeling">
+        <strong data-i18n="q4Text">4. Ich bin traurig.</strong>
+        <button class="answer" type="button" data-choice="feeling" onclick="check(this,'feeling')" data-i18n="optFeeling">Gefühl</button>
+        <button class="answer" type="button" data-choice="thought" onclick="check(this,'thought')" data-i18n="optThought">Gedanke</button>
+        <button class="answer" type="button" data-choice="body" onclick="check(this,'body')" data-i18n="optBody">Körperempfindung</button>
+        <div class="feedback"></div>
+      </div>
+    </div>
+    <p id="quizScore" class="muted">Beantwortete Fragen: 0 von 4</p>
+  </section>
+
+  <!-- 03 GEFÜHLE -->
+  <section class="section" id="gefuehle">
+    <div class="section-number" data-i18n="sec03Tag">03 · GEFÜHLSWELT</div>
+    <h2 data-i18n="sec03Title">Welche Gefühle gibt es?</h2>
+
+    <p data-i18n="sec03P1">
+      Es gibt viele verschiedene Gefühle. Manche sind angenehm,
+      andere unangenehm. Oft treten mehrere gleichzeitig auf.
+    </p>
+
+    <p class="muted" data-i18n="sec03Hint">Wähle ein Gefühl aus, um mehr darüber zu erfahren.</p>
+
+    <div class="card-grid" id="emotionCards">
+      <button class="select-card" type="button" data-emo="freude" onclick="showEmotion('freude',this)">
+        <span class="emoji">😊</span><span data-i18n="emoFreude">Freude</span>
+      </button>
+      <button class="select-card" type="button" data-emo="trauer" onclick="showEmotion('trauer',this)">
+        <span class="emoji">😢</span><span data-i18n="emoTrauer">Trauer</span>
+      </button>
+      <button class="select-card" type="button" data-emo="angst" onclick="showEmotion('angst',this)">
+        <span class="emoji">😨</span><span data-i18n="emoAngst">Angst</span>
+      </button>
+      <button class="select-card" type="button" data-emo="wut" onclick="showEmotion('wut',this)">
+        <span class="emoji">😠</span><span data-i18n="emoWut">Wut</span>
+      </button>
+      <button class="select-card" type="button" data-emo="scham" onclick="showEmotion('scham',this)">
+        <span class="emoji">🫣</span><span data-i18n="emoScham">Scham</span>
+      </button>
+      <button class="select-card" type="button" data-emo="ekel" onclick="showEmotion('ekel',this)">
+        <span class="emoji">🤢</span><span data-i18n="emoEkel">Ekel</span>
+      </button>
+    </div>
+
+    <div class="info" id="emotionInfo" aria-live="polite">
+      <strong data-i18n="emoDefaultTitle">Entdecke die Gefühlswelt</strong>
+      <p data-i18n="emoDefaultText">Wähle eines der Gefühle aus.</p>
+    </div>
+
+    <p class="muted" data-i18n="sec03Note">
+      Hinweis: Die Beispiele sind Orientierungshilfen.
+      Jeder Mensch erlebt Gefühle etwas anders.
+    </p>
+  </section>
+
+  <!-- 04 KÖRPER -->
+  <section class="section" id="koerper">
+    <div class="section-number" data-i18n="sec04Tag">04 · KÖRPERWAHRNEHMUNG</div>
+    <h2 data-i18n="sec04Title">Wo spüre ich Gefühle?</h2>
+
+    <p data-i18n="sec04P1">
+      Gefühle zeigen sich nicht nur in unseren Gedanken.
+      Häufig können wir sie auch körperlich wahrnehmen.
+    </p>
+
+    <p data-i18n="sec04P2">
+      Vielleicht bemerkst du Herzklopfen, ein flaues Gefühl im Bauch,
+      Druck auf der Brust oder angespannte Muskeln.
+    </p>
+
+    <h3 data-i18n="sec04Sub">Welche Körperempfindung nimmst du wahr?</h3>
+
+    <div class="card-grid" id="bodyCards">
+      <button class="select-card" type="button" data-body-id="chest" onclick="toggleBody(this)" data-i18n="bodyChest">Brust / Herz</button>
+      <button class="select-card" type="button" data-body-id="belly" onclick="toggleBody(this)" data-i18n="bodyBelly">Bauch</button>
+      <button class="select-card" type="button" data-body-id="throat" onclick="toggleBody(this)" data-i18n="bodyThroat">Hals / Kehle</button>
+      <button class="select-card" type="button" data-body-id="head" onclick="toggleBody(this)" data-i18n="bodyHead">Kopf</button>
+      <button class="select-card" type="button" data-body-id="arms" onclick="toggleBody(this)" data-i18n="bodyArms">Arme / Hände</button>
+      <button class="select-card" type="button" data-body-id="legs" onclick="toggleBody(this)" data-i18n="bodyLegs">Beine / Füße</button>
+      <button class="select-card" type="button" data-body-id="whole" onclick="toggleBody(this)" data-i18n="bodyWhole">Ganzer Körper</button>
+      <button class="select-card" type="button" data-body-id="none" onclick="toggleBody(this)" data-i18n="bodyNone">Nichts Bestimmtes</button>
+    </div>
+
+    <label for="sensation" data-i18n="sensationLabel">Wie fühlt sich das an?</label>
+    <textarea id="sensation" data-i18n-placeholder="sensationPlaceholder" placeholder="Zum Beispiel: Druck, Wärme, Kribbeln, Enge, Unruhe ..."></textarea>
+
+    <div class="warning" data-i18n="sec04Warn">
+      Du musst nicht zwingend etwas spüren. Auch Leere, Taubheit oder
+      Unsicherheit darüber, was du wahrnimmst, sind mögliche Erfahrungen.
+    </div>
+  </section>
+
+  <!-- 05 BEDÜRFNISSE -->
+  <section class="section" id="beduerfnisse">
+    <div class="section-number" data-i18n="sec05Tag">05 · BEDÜRFNISSE</div>
+    <h2 data-i18n="sec05Title">Was möchte mir das Gefühl sagen?</h2>
+
+    <p data-i18n="sec05P1">
+      Gefühle können Hinweise auf unsere Bedürfnisse geben.
+      Ein Bedürfnis ist etwas, das wir für unser Wohlbefinden benötigen.
+    </p>
+
+    <div class="card-grid">
+      <div class="card"><strong data-i18n="needMap1K">Angst</strong><p data-i18n="needMap1V">Sicherheit, Schutz</p></div>
+      <div class="card"><strong data-i18n="needMap2K">Trauer</strong><p data-i18n="needMap2V">Trost, Nähe, Verarbeitung</p></div>
+      <div class="card"><strong data-i18n="needMap3K">Wut</strong><p data-i18n="needMap3V">Grenzen, Respekt, Gerechtigkeit</p></div>
+      <div class="card"><strong data-i18n="needMap4K">Scham</strong><p data-i18n="needMap4V">Zugehörigkeit, Annahme</p></div>
+      <div class="card"><strong data-i18n="needMap5K">Freude</strong><p data-i18n="needMap5V">Ausdruck, Verbundenheit, Entfaltung</p></div>
+      <div class="card"><strong data-i18n="needMap6K">Ekel</strong><p data-i18n="needMap6V">Abstand, Schutz, Abgrenzung</p></div>
+    </div>
+
+    <div class="info">
+      <strong data-i18n="sec05InfoStrong">Wichtig:</strong>
+      <span data-i18n="sec05InfoText">
+        Diese Zuordnungen sind keine festen Regeln.
+        Dasselbe Gefühl kann unterschiedliche Bedürfnisse begleiten.
+        Entscheidend ist, was es für dich persönlich bedeutet.
+      </span>
+    </div>
+
+    <h3 data-i18n="sec05Sub">Was könnte ich gerade brauchen?</h3>
+
+    <div class="card-grid" id="needCards">
+      <button class="select-card" type="button" data-need-id="safety" onclick="toggleNeed(this)" data-i18n="needSafety">Sicherheit</button>
+      <button class="select-card" type="button" data-need-id="closeness" onclick="toggleNeed(this)" data-i18n="needCloseness">Nähe</button>
+      <button class="select-card" type="button" data-need-id="rest" onclick="toggleNeed(this)" data-i18n="needRest">Ruhe</button>
+      <button class="select-card" type="button" data-need-id="movement" onclick="toggleNeed(this)" data-i18n="needMovement">Bewegung</button>
+      <button class="select-card" type="button" data-need-id="recognition" onclick="toggleNeed(this)" data-i18n="needRecognition">Anerkennung</button>
+      <button class="select-card" type="button" data-need-id="autonomy" onclick="toggleNeed(this)" data-i18n="needAutonomy">Selbstbestimmung</button>
+      <button class="select-card" type="button" data-need-id="belonging" onclick="toggleNeed(this)" data-i18n="needBelonging">Zugehörigkeit</button>
+      <button class="select-card" type="button" data-need-id="distance" onclick="toggleNeed(this)" data-i18n="needDistance">Abstand</button>
+    </div>
+
+    <label for="otherNeed" data-i18n="otherNeedLabel">Oder ein anderes Bedürfnis?</label>
+    <input type="text" id="otherNeed" data-i18n-placeholder="otherNeedPlaceholder" placeholder="Mein Bedürfnis ...">
+  </section>
+
+  <!-- 06 AKZEPTANZ -->
+  <section class="section" id="akzeptanz">
+    <div class="section-number" data-i18n="sec06Tag">06 · AKZEPTANZ</div>
+    <h2 data-i18n="sec06Title">Gefühle zulassen und akzeptieren</h2>
+
+    <p data-i18n="sec06P1">
+      Nicht jedes Gefühl ist angenehm. Manchmal möchten wir bestimmte
+      Gefühle am liebsten vermeiden, unterdrücken oder loswerden.
+    </p>
+
+    <p data-i18n="sec06P2">
+      Akzeptanz bedeutet nicht, ein Gefühl gutzuheißen oder es dauerhaft
+      behalten zu müssen. Es bedeutet zunächst, anzuerkennen, dass es
+      gerade da ist.
+    </p>
+
+    <div class="info">
+      <strong data-i18n="sec06InfoStrong">Ein hilfreicher Gedanke:</strong>
+      <p data-i18n="sec06InfoText">
+        „Ich muss mein Gefühl nicht mögen, um es wahrnehmen zu dürfen.“
+      </p>
+    </div>
+
+    <h3 data-i18n="sec06Sub">Eine kleine Übung</h3>
+    <ol>
+      <li data-i18n="exStep1">Halte kurz inne.</li>
+      <li data-i18n="exStep2">Versuche wahrzunehmen, was gerade in dir vorgeht.</li>
+      <li data-i18n="exStep3">Gib dem Gefühl einen Namen, wenn das möglich ist.</li>
+      <li data-i18n="exStep4">Beobachte, ob du etwas im Körper bemerkst.</li>
+      <li data-i18n="exStep5">Versuche, das Erlebte für einen Moment sein zu lassen.</li>
+    </ol>
+
+    <div class="warning" data-i18n="sec06Warn">
+      Du musst diese Übung nicht durchführen, wenn sie dich überfordert.
+      Du kannst jederzeit abbrechen, dich orientieren oder eine andere
+      hilfreiche Strategie nutzen.
+    </div>
+  </section>
+
+  <!-- 07 REFLEXION -->
+  <section class="section" id="reflexion">
+    <div class="section-number" data-i18n="sec07Tag">07 · SELBSTREFLEXION</div>
+    <h2 data-i18n="sec07Title">Ein Moment nur für mich</h2>
+
+    <p data-i18n="sec07P1">
+      Nutze die folgenden Fragen, um deine aktuelle Wahrnehmung
+      festzuhalten. Es gibt keine richtigen oder falschen Antworten.
+    </p>
+
+    <label for="feeling" data-i18n="lblFeeling">Welches Gefühl nehme ich wahr?</label>
+    <input id="feeling" type="text" data-i18n-placeholder="phFeeling" placeholder="Zum Beispiel: Angst, Freude, Trauer ...">
+
+    <label for="intensity" data-i18n="lblIntensity">Wie intensiv ist das Gefühl?</label>
+    <input type="range" min="0" max="10" value="5" id="intensity"
+           oninput="document.getElementById('intensityValue').textContent=this.value">
+    <p><span data-i18n="intensityLabel">Intensität:</span> <strong id="intensityValue">5</strong> / 10</p>
+
+    <label for="thought" data-i18n="lblThought">Welche Gedanken begleiten das Gefühl?</label>
+    <textarea id="thought" data-i18n-placeholder="phThought" placeholder="Was geht mir durch den Kopf?"></textarea>
+
+    <label for="body" data-i18n="lblBody">Was nehme ich körperlich wahr?</label>
+    <textarea id="body" data-i18n-placeholder="phBody" placeholder="Welche Körperempfindungen bemerke ich?"></textarea>
+
+    <label for="need" data-i18n="lblNeed">Was könnte ich gerade brauchen?</label>
+    <input id="need" type="text" data-i18n-placeholder="phNeed" placeholder="Mein Bedürfnis ...">
+
+    <label for="action" data-i18n="lblAction">Was könnte mir jetzt guttun?</label>
+    <textarea id="action" data-i18n-placeholder="phAction" placeholder="Was kann ich selbst für mich tun?"></textarea>
+
+    <div class="btn-row">
+      <button class="primary-btn" type="button" onclick="createSummary()" data-i18n="btnCreateSummary">
+        Meine Reflexion zusammenstellen
+      </button>
+
+      <button class="secondary-btn" id="copyBtn" type="button" onclick="copySummary()" hidden data-i18n="btnCopySummary">
+        Zusammenfassung kopieren
+      </button>
+    </div>
+
+    <div id="summary" class="result" hidden aria-live="polite"></div>
+  </section>
+
+  <div class="info">
+    <strong data-i18n="closingTitle">Zum Abschluss</strong>
+    <p data-i18n="closingP1">
+      Gefühle wahrzunehmen ist eine Fähigkeit, die sich entwickeln darf.
+      Du musst nicht alles sofort verstehen. Jeder kleine Schritt zählt.
+    </p>
+    <p data-i18n="closingP2">
+      Sei geduldig und freundlich mit dir selbst.
+    </p>
+  </div>
+
+</main>
+
+<footer>
+  <span data-i18n="footerLine1">Therapie-Werkzeugkasten · Psychoedukation</span><br>
+  <span data-i18n="footerLine2">Ein Lernangebot zur Selbstreflexion</span>
+</footer>
+
+<!-- A4-Druckbereich -->
+<div class="print-only" id="printContainer"></div>
+
+<script>
+const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+const PALETTE_STORAGE_KEY = 'werkzeugkasten_palette';
+
+let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+let activeEmotionKey = null;
+
+const UI_TEXT = {
+  de: {
+    pageTitle: 'Gefühle verstehen und wahrnehmen – Therapie-Werkzeugkasten',
+    backLink: '← Übersicht',
+    appTitle: 'Gefühle verstehen',
+    badgeText: '7 Abschnitte · Psychoedukation & Reflexion',
+    paletteTitle: 'Farbschema wählen',
+    palVibrant: '🎨 Lebendig',
+    palCalm: '🌿 Sanft & Harmonisch',
+    palMono: '🖨️ Druckfreundlich Grau',
+    resetBtn: '⟲ Gesamtansicht',
+    printBtn: '🖨️ Drucken',
+    navLabel: 'Bereiche:',
+    nav01: '01 Grundlagen',
+    nav02: '02 Unterscheiden',
+    nav03: '03 Gefühle',
+    nav04: '04 Körper',
+    nav05: '05 Bedürfnisse',
+    nav06: '06 Akzeptanz',
+    nav07: '07 Reflexion',
+    progressFmt: '{n} von {total} Abschnitten besucht',
+    heroSubtitle: 'Wahrnehmen. Verstehen. Annehmen.',
+    heroDesc: 'Ein interaktives Psychoedukations- und Selbstreflexionsmodul rund um Emotionen, Körpersignale und dahinterliegende Bedürfnisse.',
+
+    sec01Tag: '01 · GRUNDLAGEN',
+    sec01Title: 'Was sind Gefühle?',
+    sec01P1: 'Gefühle gehören zum Menschsein. Sie entstehen als Reaktion auf unsere Wahrnehmung von Situationen, Gedanken und Erlebnissen. Sie beeinflussen, wie wir denken, unseren Körper erleben und handeln.',
+    sec01InfoStrong: 'Gefühle sind wichtige Signale.',
+    sec01InfoText: 'Sie helfen uns, Situationen einzuschätzen, auf unsere Umwelt zu reagieren und unsere Bedürfnisse wahrzunehmen.',
+    sec01Sub: 'Wozu brauchen wir Gefühle?',
+    func1Title: 'Orientierung',
+    func1Desc: 'Gefühle helfen uns, Situationen einzuschätzen.',
+    func2Title: 'Schutz',
+    func2Desc: 'Sie können uns vor Gefahren warnen.',
+    func3Title: 'Verbindung',
+    func3Desc: 'Sie unterstützen zwischenmenschliche Beziehungen.',
+    func4Title: 'Bedürfnisse',
+    func4Desc: 'Sie können uns zeigen, was uns wichtig ist.',
+    sec01Warn: 'Ein Gefühl ist weder gut noch schlecht. Auch unangenehme Gefühle haben eine Funktion. Das bedeutet nicht, dass jedes Gefühl immer eine zutreffende Einschätzung der Realität liefert.',
+
+    sec02Tag: '02 · WAHRNEHMUNG',
+    sec02Title: 'Gefühl, Gedanke oder Körperempfindung?',
+    sec02P1: 'Diese drei Dinge treten häufig gleichzeitig auf. Trotzdem ist es hilfreich, sie unterscheiden zu können.',
+    diff1Title: 'Gefühl',
+    diff1Desc: 'Angst, Freude, Trauer, Wut',
+    diff2Title: 'Gedanke',
+    diff2Desc: '„Ich schaffe das nicht.“',
+    diff3Title: 'Körper',
+    diff3Desc: 'Herzklopfen, Enge, Zittern',
+    sec02Sub: 'Teste dein Verständnis',
+    sec02SubHint: 'Ordne die folgenden Beispiele richtig zu.',
+    q1Text: '1. Ich empfinde Angst.',
+    q2Text: '2. Ich werde bestimmt versagen.',
+    q3Text: '3. Mein Brustkorb fühlt sich eng an.',
+    q4Text: '4. Ich bin traurig.',
+    optFeeling: 'Gefühl',
+    optThought: 'Gedanke',
+    optBody: 'Körperempfindung',
+    fbCorrect: 'Richtig! Gut erkannt.',
+    fbWrongFmt: 'Die richtige Antwort ist: {ans}.',
+    quizScoreFmt: 'Beantwortete Fragen: {n} von 4',
+
+    sec03Tag: '03 · GEFÜHLSWELT',
+    sec03Title: 'Welche Gefühle gibt es?',
+    sec03P1: 'Es gibt viele verschiedene Gefühle. Manche sind angenehm, andere unangenehm. Oft treten mehrere gleichzeitig auf.',
+    sec03Hint: 'Wähle ein Gefühl aus, um mehr darüber zu erfahren.',
+    emoFreude: 'Freude',
+    emoTrauer: 'Trauer',
+    emoAngst: 'Angst',
+    emoWut: 'Wut',
+    emoScham: 'Scham',
+    emoEkel: 'Ekel',
+    emoDefaultTitle: 'Entdecke die Gefühlswelt',
+    emoDefaultText: 'Wähle eines der Gefühle aus.',
+    emoFuncHeading: 'Welche Funktion kann das Gefühl haben?',
+    emoQuestHeading: 'Frage zur Selbstreflexion:',
+    sec03Note: 'Hinweis: Die Beispiele sind Orientierungshilfen. Jeder Mensch erlebt Gefühle etwas anders.',
+
+    sec04Tag: '04 · KÖRPERWAHRNEHMUNG',
+    sec04Title: 'Wo spüre ich Gefühle?',
+    sec04P1: 'Gefühle zeigen sich nicht nur in unseren Gedanken. Häufig können wir sie auch körperlich wahrnehmen.',
+    sec04P2: 'Vielleicht bemerkst du Herzklopfen, ein flaues Gefühl im Bauch, Druck auf der Brust oder angespannte Muskeln.',
+    sec04Sub: 'Welche Körperempfindung nimmst du wahr?',
+    bodyChest: 'Brust / Herz',
+    bodyBelly: 'Bauch',
+    bodyThroat: 'Hals / Kehle',
+    bodyHead: 'Kopf',
+    bodyArms: 'Arme / Hände',
+    bodyLegs: 'Beine / Füße',
+    bodyWhole: 'Ganzer Körper',
+    bodyNone: 'Nichts Bestimmtes',
+    sensationLabel: 'Wie fühlt sich das an?',
+    sensationPlaceholder: 'Zum Beispiel: Druck, Wärme, Kribbeln, Enge, Unruhe ...',
+    sec04Warn: 'Du musst nicht zwingend etwas spüren. Auch Leere, Taubheit oder Unsicherheit darüber, was du wahrnimmst, sind mögliche Erfahrungen.',
+
+    sec05Tag: '05 · BEDÜRFNISSE',
+    sec05Title: 'Was möchte mir das Gefühl sagen?',
+    sec05P1: 'Gefühle können Hinweise auf unsere Bedürfnisse geben. Ein Bedürfnis ist etwas, das wir für unser Wohlbefinden benötigen.',
+    needMap1K: 'Angst', needMap1V: 'Sicherheit, Schutz',
+    needMap2K: 'Trauer', needMap2V: 'Trost, Nähe, Verarbeitung',
+    needMap3K: 'Wut', needMap3V: 'Grenzen, Respekt, Gerechtigkeit',
+    needMap4K: 'Scham', needMap4V: 'Zugehörigkeit, Annahme',
+    needMap5K: 'Freude', needMap5V: 'Ausdruck, Verbundenheit, Entfaltung',
+    needMap6K: 'Ekel', needMap6V: 'Abstand, Schutz, Abgrenzung',
+    sec05InfoStrong: 'Wichtig:',
+    sec05InfoText: 'Diese Zuordnungen sind keine festen Regeln. Dasselbe Gefühl kann unterschiedliche Bedürfnisse begleiten. Entscheidend ist, was es für dich persönlich bedeutet.',
+    sec05Sub: 'Was könnte ich gerade brauchen?',
+    needSafety: 'Sicherheit',
+    needCloseness: 'Nähe',
+    needRest: 'Ruhe',
+    needMovement: 'Bewegung',
+    needRecognition: 'Anerkennung',
+    needAutonomy: 'Selbstbestimmung',
+    needBelonging: 'Zugehörigkeit',
+    needDistance: 'Abstand',
+    otherNeedLabel: 'Oder ein anderes Bedürfnis?',
+    otherNeedPlaceholder: 'Mein Bedürfnis ...',
+
+    sec06Tag: '06 · AKZEPTANZ',
+    sec06Title: 'Gefühle zulassen und akzeptieren',
+    sec06P1: 'Nicht jedes Gefühl ist angenehm. Manchmal möchten wir bestimmte Gefühle am liebsten vermeiden, unterdrücken oder loswerden.',
+    sec06P2: 'Akzeptanz bedeutet nicht, ein Gefühl gutzuheißen oder es dauerhaft behalten zu müssen. Es bedeutet zunächst, anzuerkennen, dass es gerade da ist.',
+    sec06InfoStrong: 'Ein hilfreicher Gedanke:',
+    sec06InfoText: '„Ich muss mein Gefühl nicht mögen, um es wahrnehmen zu dürfen.“',
+    sec06Sub: 'Eine kleine Übung',
+    exStep1: 'Halte kurz inne.',
+    exStep2: 'Versuche wahrzunehmen, was gerade in dir vorgeht.',
+    exStep3: 'Gib dem Gefühl einen Namen, wenn das möglich ist.',
+    exStep4: 'Beobachte, ob du etwas im Körper bemerkst.',
+    exStep5: 'Versuche, das Erlebte für einen Moment sein zu lassen.',
+    sec06Warn: 'Du musst diese Übung nicht durchführen, wenn sie dich überfordert. Du kannst jederzeit abbrechen, dich orientieren oder eine andere hilfreiche Strategie nutzen.',
+
+    sec07Tag: '07 · SELBSTREFLEXION',
+    sec07Title: 'Ein Moment nur für mich',
+    sec07P1: 'Nutze die folgenden Fragen, um deine aktuelle Wahrnehmung festzuhalten. Es gibt keine richtigen oder falschen Antworten.',
+    lblFeeling: 'Welches Gefühl nehme ich wahr?',
+    phFeeling: 'Zum Beispiel: Angst, Freude, Trauer ...',
+    lblIntensity: 'Wie intensiv ist das Gefühl?',
+    intensityLabel: 'Intensität:',
+    lblThought: 'Welche Gedanken begleiten das Gefühl?',
+    phThought: 'Was geht mir durch den Kopf?',
+    lblBody: 'Was nehme ich körperlich wahr?',
+    phBody: 'Welche Körperempfindungen bemerke ich?',
+    lblNeed: 'Was könnte ich gerade brauchen?',
+    phNeed: 'Mein Bedürfnis ...',
+    lblAction: 'Was könnte mir jetzt guttun?',
+    phAction: 'Was kann ich selbst für mich tun?',
+    btnCreateSummary: 'Meine Reflexion zusammenstellen',
+    btnCopySummary: 'Zusammenfassung kopieren',
+    btnCopied: 'Kopiert!',
+    btnCopyFail: 'Kopieren nicht möglich – Text markieren',
+
+    sumHeading: 'MEINE GEFÜHLSREFLEXION',
+    sumFeeling: 'Gefühl:',
+    sumNotNamed: 'Nicht benannt',
+    sumIntensity: 'Intensität:',
+    sumThoughts: 'Begleitende Gedanken:',
+    sumNotGiven: 'Nicht angegeben',
+    sumBody: 'Körperliche Wahrnehmung:',
+    sumNeed: 'Mögliches Bedürfnis:',
+    sumUnclear: 'Noch unklar',
+    sumAction: 'Was könnte mir guttun?',
+    sumOpen: 'Noch offen',
+    sumFooter: 'Ich darf mir Zeit nehmen, mich selbst besser kennenzulernen.',
+
+    closingTitle: 'Zum Abschluss',
+    closingP1: 'Gefühle wahrzunehmen ist eine Fähigkeit, die sich entwickeln darf. Du musst nicht alles sofort verstehen. Jeder kleine Schritt zählt.',
+    closingP2: 'Sei geduldig und freundlich mit dir selbst.',
+    footerLine1: 'Therapie-Werkzeugkasten · Psychoedukation',
+    footerLine2: 'Ein Lernangebot zur Selbstreflexion',
+
+    printSub: 'Therapie-Werkzeugkasten · Psychoedukation & Selbstreflexion',
+    printDateLbl: 'Ausdruck vom'
+  },
+  en: {
+    pageTitle: 'Understanding and Perceiving Emotions – Therapy Toolbox',
+    backLink: '← Overview',
+    appTitle: 'Understanding Emotions',
+    badgeText: '7 Sections · Psychoeducation & Reflection',
+    paletteTitle: 'Select color scheme',
+    palVibrant: '🎨 Vibrant',
+    palCalm: '🌿 Soft & Harmonious',
+    palMono: '🖨️ Print-Friendly Gray',
+    resetBtn: '⟲ Reset View',
+    printBtn: '🖨️ Print',
+    navLabel: 'Sections:',
+    nav01: '01 Basics',
+    nav02: '02 Distinguish',
+    nav03: '03 Emotions',
+    nav04: '04 Body',
+    nav05: '05 Needs',
+    nav06: '06 Acceptance',
+    nav07: '07 Reflection',
+    progressFmt: '{n} of {total} sections visited',
+    heroSubtitle: 'Perceive. Understand. Accept.',
+    heroDesc: 'An interactive psychoeducation and self-reflection module exploring emotions, bodily sensations, and underlying needs.',
+
+    sec01Tag: '01 · BASICS',
+    sec01Title: 'What are emotions?',
+    sec01P1: 'Emotions are a natural part of being human. They arise in response to how we perceive situations, thoughts, and experiences, influencing how we think, feel in our bodies, and act.',
+    sec01InfoStrong: 'Emotions are important signals.',
+    sec01InfoText: 'They help us evaluate situations, respond to our environment, and recognize our needs.',
+    sec01Sub: 'Why do we need emotions?',
+    func1Title: 'Orientation',
+    func1Desc: 'Emotions help us assess situations.',
+    func2Title: 'Protection',
+    func2Desc: 'They can warn us of potential danger.',
+    func3Title: 'Connection',
+    func3Desc: 'They support interpersonal relationships.',
+    func4Title: 'Needs',
+    func4Desc: 'They show us what matters to us.',
+    sec01Warn: 'An emotion is neither good nor bad. Even unpleasant emotions serve a purpose—though this does not mean every emotion always reflects an accurate assessment of reality.',
+
+    sec02Tag: '02 · PERCEPTION',
+    sec02Title: 'Emotion, thought, or bodily sensation?',
+    sec02P1: 'These three often occur simultaneously. Still, learning to tell them apart can be very helpful.',
+    diff1Title: 'Emotion',
+    diff1Desc: 'Fear, joy, sadness, anger',
+    diff2Title: 'Thought',
+    diff2Desc: '“I can’t do this.”',
+    diff3Title: 'Body',
+    diff3Desc: 'Racing heart, tightness, trembling',
+    sec02Sub: 'Test your understanding',
+    sec02SubHint: 'Match the following examples to the right category.',
+    q1Text: '1. I feel afraid.',
+    q2Text: '2. I am definitely going to fail.',
+    q3Text: '3. My chest feels tight.',
+    q4Text: '4. I feel sad.',
+    optFeeling: 'Emotion',
+    optThought: 'Thought',
+    optBody: 'Bodily sensation',
+    fbCorrect: 'Correct! Well spotted.',
+    fbWrongFmt: 'The correct answer is: {ans}.',
+    quizScoreFmt: 'Questions answered: {n} of 4',
+
+    sec03Tag: '03 · WORLD OF EMOTIONS',
+    sec03Title: 'What kinds of emotions exist?',
+    sec03P1: 'There are many different emotions. Some feel pleasant, others unpleasant. Often, several occur at the same time.',
+    sec03Hint: 'Select an emotion to learn more about it.',
+    emoFreude: 'Joy',
+    emoTrauer: 'Sadness',
+    emoAngst: 'Fear',
+    emoWut: 'Anger',
+    emoScham: 'Shame',
+    emoEkel: 'Disgust',
+    emoDefaultTitle: 'Explore the world of emotions',
+    emoDefaultText: 'Select one of the emotions above.',
+    emoFuncHeading: 'What function can this emotion serve?',
+    emoQuestHeading: 'Question for self-reflection:',
+    sec03Note: 'Note: These examples are meant as orientation. Everyone experiences emotions slightly differently.',
+
+    sec04Tag: '04 · BODY AWARENESS',
+    sec04Title: 'Where do I feel emotions?',
+    sec04P1: 'Emotions do not only show up in our thoughts. We can often perceive them physically as well.',
+    sec04P2: 'You might notice a racing heart, butterflies or unease in your stomach, pressure on your chest, or tense muscles.',
+    sec04Sub: 'Which bodily sensation do you notice?',
+    bodyChest: 'Chest / Heart',
+    bodyBelly: 'Stomach',
+    bodyThroat: 'Neck / Throat',
+    bodyHead: 'Head',
+    bodyArms: 'Arms / Hands',
+    bodyLegs: 'Legs / Feet',
+    bodyWhole: 'Whole body',
+    bodyNone: 'Nothing specific',
+    sensationLabel: 'What does it feel like?',
+    sensationPlaceholder: 'For example: pressure, warmth, tingling, tightness, restlessness ...',
+    sec04Warn: 'You do not have to feel anything specific. Emptiness, numbness, or uncertainty about what you notice are also valid experiences.',
+
+    sec05Tag: '05 · NEEDS',
+    sec05Title: 'What is this emotion trying to tell me?',
+    sec05P1: 'Emotions can point toward our needs. A need is something we require for our well-being.',
+    needMap1K: 'Fear', needMap1V: 'Safety, protection',
+    needMap2K: 'Sadness', needMap2V: 'Comfort, closeness, processing',
+    needMap3K: 'Anger', needMap3V: 'Boundaries, respect, fairness',
+    needMap4K: 'Shame', needMap4V: 'Belonging, acceptance',
+    needMap5K: 'Joy', needMap5V: 'Expression, connection, growth',
+    needMap6K: 'Disgust', needMap6V: 'Distance, protection, boundaries',
+    sec05InfoStrong: 'Important:',
+    sec05InfoText: 'These pairings are not rigid rules. The same emotion can accompany different needs. What matters most is what it means to you personally.',
+    sec05Sub: 'What might I need right now?',
+    needSafety: 'Safety',
+    needCloseness: 'Closeness',
+    needRest: 'Rest',
+    needMovement: 'Movement',
+    needRecognition: 'Recognition',
+    needAutonomy: 'Self-determination',
+    needBelonging: 'Belonging',
+    needDistance: 'Distance',
+    otherNeedLabel: 'Or another need?',
+    otherNeedPlaceholder: 'My need ...',
+
+    sec06Tag: '06 · ACCEPTANCE',
+    sec06Title: 'Allowing and accepting emotions',
+    sec06P1: 'Not every emotion is pleasant. Sometimes we want to avoid, suppress, or get rid of certain feelings.',
+    sec06P2: 'Acceptance does not mean approving of an emotion or having to keep it forever. First and foremost, it means acknowledging that it is present right now.',
+    sec06InfoStrong: 'A helpful thought:',
+    sec06InfoText: '“I don’t have to like my emotion in order to allow myself to feel it.”',
+    sec06Sub: 'A brief exercise',
+    exStep1: 'Pause for a moment.',
+    exStep2: 'Try to notice what is going on inside you right now.',
+    exStep3: 'Give the emotion a name, if possible.',
+    exStep4: 'Observe whether you notice anything in your body.',
+    exStep5: 'Try to let the experience simply be there for a moment.',
+    sec06Warn: 'You do not have to do this exercise if it feels overwhelming. You can stop at any time, orient yourself in the room, or use another helpful strategy.',
+
+    sec07Tag: '07 · SELF-REFLECTION',
+    sec07Title: 'A moment just for me',
+    sec07P1: 'Use the following prompts to capture your current awareness. There are no right or wrong answers.',
+    lblFeeling: 'Which emotion am I noticing?',
+    phFeeling: 'For example: fear, joy, sadness ...',
+    lblIntensity: 'How intense is the emotion?',
+    intensityLabel: 'Intensity:',
+    lblThought: 'Which thoughts accompany the emotion?',
+    phThought: 'What is going through my mind?',
+    lblBody: 'What do I notice physically?',
+    phBody: 'Which bodily sensations do I observe?',
+    lblNeed: 'What might I need right now?',
+    phNeed: 'My need ...',
+    lblAction: 'What could do me good right now?',
+    phAction: 'What can I do for myself?',
+    btnCreateSummary: 'Compile my reflection',
+    btnCopySummary: 'Copy summary',
+    btnCopied: 'Copied!',
+    btnCopyFail: 'Copy failed – please select text manually',
+
+    sumHeading: 'MY EMOTION REFLECTION',
+    sumFeeling: 'Emotion:',
+    sumNotNamed: 'Not specified',
+    sumIntensity: 'Intensity:',
+    sumThoughts: 'Accompanying thoughts:',
+    sumNotGiven: 'Not specified',
+    sumBody: 'Bodily awareness:',
+    sumNeed: 'Possible need:',
+    sumUnclear: 'Still unclear',
+    sumAction: 'What could do me good?',
+    sumOpen: 'Still open',
+    sumFooter: 'I am allowed to take time to get to know myself better.',
+
+    closingTitle: 'In Closing',
+    closingP1: 'Perceiving emotions is a skill that is allowed to grow over time. You do not have to understand everything right away. Every small step counts.',
+    closingP2: 'Be patient and kind with yourself.',
+    footerLine1: 'Therapy Toolbox · Psychoeducation',
+    footerLine2: 'An educational resource for self-reflection',
+
+    printSub: 'Therapy Toolbox · Psychoeducation & Self-Reflection',
+    printDateLbl: 'Printed on'
+  }
+};
+
+const emotionData = {
+  freude: {
+    de: {
+      title: '😊 Freude',
+      text: 'Freude entsteht häufig, wenn wir etwas Angenehmes erleben, ein Ziel erreichen oder uns verbunden fühlen.',
+      func: 'Sie unterstützt Motivation, Annäherung, Verbundenheit und das Erleben von Lebensqualität.',
+      question: 'Was bereitet mir Freude? Was möchte ich öfter erleben?'
+    },
+    en: {
+      title: '😊 Joy',
+      text: 'Joy often arises when we experience something pleasant, reach a goal, or feel connected to others.',
+      func: 'It supports motivation, openness, bonding, and a sense of well-being.',
+      question: 'What brings me joy? What would I like to experience more often?'
+    }
+  },
+  trauer: {
+    de: {
+      title: '😢 Trauer',
+      text: 'Trauer kann bei Verlusten, Enttäuschungen oder unerfüllten Wünschen entstehen.',
+      func: 'Sie kann helfen, Verluste zu verarbeiten und Unterstützung oder Nähe zu suchen.',
+      question: 'Was habe ich verloren? Was oder wer könnte mir jetzt guttun?'
+    },
+    en: {
+      title: '😢 Sadness',
+      text: 'Sadness can arise after losses, disappointments, or unfulfilled wishes.',
+      func: 'It can help us process loss and reach out for comfort, support, or closeness.',
+      question: 'What have I lost? What or who could support me right now?'
+    }
+  },
+  angst: {
+    de: {
+      title: '😨 Angst',
+      text: 'Angst entsteht häufig, wenn wir eine Situation als bedrohlich oder unsicher wahrnehmen.',
+      func: 'Sie bereitet uns darauf vor, Gefahren zu erkennen und uns zu schützen.',
+      question: 'Wovor habe ich Angst? Was würde mir Sicherheit geben?'
+    },
+    en: {
+      title: '😨 Fear',
+      text: 'Fear often arises when we perceive a situation as threatening or uncertain.',
+      func: 'It prepares us to recognize danger and protect ourselves.',
+      question: 'What am I afraid of? What would help me feel safe?'
+    }
+  },
+  wut: {
+    de: {
+      title: '😠 Wut',
+      text: 'Wut kann entstehen, wenn wir uns ungerecht behandelt, verletzt oder eingeschränkt fühlen.',
+      func: 'Sie kann uns helfen, Grenzen wahrzunehmen und für unsere Anliegen einzustehen.',
+      question: 'Welche Grenze wurde möglicherweise überschritten?'
+    },
+    en: {
+      title: '😠 Anger',
+      text: 'Anger can arise when we feel treated unfairly, hurt, or restricted.',
+      func: 'It can help us notice boundaries and stand up for what matters to us.',
+      question: 'Which boundary may have been crossed?'
+    }
+  },
+  scham: {
+    de: {
+      title: '🫣 Scham',
+      text: 'Scham kann entstehen, wenn wir befürchten, nicht zu genügen oder abgelehnt zu werden.',
+      func: 'Sie steht häufig im Zusammenhang mit Zugehörigkeit, sozialer Bewertung und unserem Selbstbild.',
+      question: 'Wovor habe ich Angst? Was würde mir helfen, mich angenommen zu fühlen?'
+    },
+    en: {
+      title: '🫣 Shame',
+      text: 'Shame can arise when we fear not being good enough or being rejected.',
+      func: 'It is often linked to belonging, social evaluation, and our self-image.',
+      question: 'What am I afraid of? What would help me feel accepted?'
+    }
+  },
+  ekel: {
+    de: {
+      title: '🤢 Ekel',
+      text: 'Ekel ist eine Reaktion auf etwas, das wir als unangenehm, abstoßend oder möglicherweise schädlich wahrnehmen.',
+      func: 'Er kann dazu beitragen, Abstand zu nehmen und uns zu schützen.',
+      question: 'Wovon möchte ich Abstand nehmen?'
+    },
+    en: {
+      title: '🤢 Disgust',
+      text: 'Disgust is a response to something we perceive as unpleasant, repulsive, or potentially harmful.',
+      func: 'It helps us create distance and protect ourselves.',
+      question: 'What do I want to distance myself from?'
+    }
+  }
+};
+
+function tr(key, params = {}) {
+  let str = (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+  Object.entries(params).forEach(([k, v]) => {
+    str = str.replace(`{${k}}`, v);
+  });
+  return str;
+}
+
+function getChoiceLabel(choiceKey) {
+  if (choiceKey === 'feeling') return tr('optFeeling');
+  if (choiceKey === 'thought') return tr('optThought');
+  return tr('optBody');
+}
+
+function applyLanguageUI() {
+  document.documentElement.lang = currentLang;
+  document.title = tr('pageTitle');
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = tr(el.dataset.i18n);
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = tr(el.dataset.i18nPlaceholder);
+  });
+
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    el.title = tr(el.dataset.i18nTitle);
+  });
+
+  document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+  // Dynamische Bereiche neu rendern
+  updateProgressUI();
+  updateQuizUI();
+  if (activeEmotionKey) {
+    renderEmotionInfo(activeEmotionKey);
+  } else {
+    document.getElementById('emotionInfo').innerHTML = `
+      <strong>${tr('emoDefaultTitle')}</strong>
+      <p>${tr('emoDefaultText')}</p>
+    `;
+  }
+  if (!document.getElementById('summary').hidden) {
+    createSummary();
+  }
+}
+
+function renderEmotionInfo(key) {
+  const e = emotionData[key][currentLang];
+  document.getElementById('emotionInfo').innerHTML = `
+    <strong>${e.title}</strong>
+    <p>${e.text}</p>
+    <strong>${tr('emoFuncHeading')}</strong>
+    <p>${e.func}</p>
+    <strong>${tr('emoQuestHeading')}</strong>
+    <p>${e.question}</p>
+  `;
+}
+
+function showEmotion(key, button) {
+  activeEmotionKey = key;
+  document.querySelectorAll('#emotionCards button').forEach(b => b.classList.remove('active'));
+  button.classList.add('active');
+  renderEmotionInfo(key);
+}
+
+function check(button, answer) {
+  const question = button.closest('.question');
+  if (question.dataset.done) return;
+
+  const correct = question.dataset.correct;
+  question.dataset.done = 'true';
+  question.dataset.userChoice = answer;
+
+  if (answer === correct) {
+    button.classList.add('correct');
+  } else {
+    button.classList.add('wrong');
+    question.querySelectorAll('.answer').forEach(b => {
+      if (b.dataset.choice === correct) b.classList.add('correct');
+    });
+  }
+
+  question.querySelectorAll('.answer').forEach(b => b.disabled = true);
+  updateQuizUI();
+}
+
+function updateQuizUI() {
+  const questions = document.querySelectorAll('#quiz .question');
+  let doneCount = 0;
+  questions.forEach(q => {
+    const fb = q.querySelector('.feedback');
+    if (q.dataset.done) {
+      doneCount++;
+      const correct = q.dataset.correct;
+      const userChoice = q.dataset.userChoice;
+      fb.textContent = userChoice === correct
+        ? tr('fbCorrect')
+        : tr('fbWrongFmt', { ans: getChoiceLabel(correct) });
+    } else {
+      fb.textContent = '';
+    }
+  });
+  document.getElementById('quizScore').textContent = tr('quizScoreFmt', { n: doneCount });
+}
+
+function toggleBody(button) {
+  button.classList.toggle('active');
+}
+
+function toggleNeed(button) {
+  button.classList.toggle('active');
+}
+
+function createSummary() {
+  const value = id => document.getElementById(id).value.trim();
+
+  const bodyAreas = [...document.querySelectorAll('#bodyCards .active')]
+    .map(b => b.textContent.trim()).join(', ') || tr('sumNotGiven');
+
+  const bodyNote = value('body') || value('sensation');
+
+  const needs = [...document.querySelectorAll('#needCards .active')]
+    .map(b => b.textContent.trim());
+
+  if (value('otherNeed')) needs.push(value('otherNeed'));
+
+  const result =
+`${tr('sumHeading')}
+
+${tr('sumFeeling')}
+${value('feeling') || tr('sumNotNamed')}
+
+${tr('sumIntensity')}
+${value('intensity')} / 10
+
+${tr('sumThoughts')}
+${value('thought') || tr('sumNotGiven')}
+
+${tr('sumBody')}
+${bodyAreas}${bodyNote ? '\n' + bodyNote : ''}
+
+${tr('sumNeed')}
+${needs.join(', ') || value('need') || tr('sumUnclear')}
+
+${tr('sumAction')}
+${value('action') || tr('sumOpen')}
+
+--------------------------------
+${tr('sumFooter')}`;
+
+  const summary = document.getElementById('summary');
+  summary.textContent = result;
+  summary.hidden = false;
+  const copyBtn = document.getElementById('copyBtn');
+  copyBtn.textContent = tr('btnCopySummary');
+  copyBtn.hidden = false;
+}
+
+function copySummary() {
+  const text = document.getElementById('summary').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById('copyBtn').textContent = tr('btnCopied');
+  }).catch(() => {
+    document.getElementById('copyBtn').textContent = tr('btnCopyFail');
+  });
+}
+
+// Fortschritt anhand besuchter Abschnitte
+const sections = [
+  'grundlagen', 'unterscheiden', 'gefuehle',
+  'koerper', 'beduerfnisse', 'akzeptanz', 'reflexion'
+];
+
+const visited = new Set();
+
+function updateProgressUI() {
+  const count = visited.size;
+  document.getElementById('progress').style.width =
+    (count / sections.length * 100) + '%';
+  document.getElementById('progressText').textContent =
+    tr('progressFmt', { n: count, total: sections.length });
+
+  document.querySelectorAll('.focus-pill[data-sec]').forEach(pill => {
+    pill.classList.toggle('visited', visited.has(pill.dataset.sec));
+  });
+}
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      visited.add(entry.target.id);
+      updateProgressUI();
+    }
+  });
+}, { threshold: 0.25 });
+
+sections.forEach(id => {
+  observer.observe(document.getElementById(id));
+});
+
+// Theme & Farbschema
+const themeToggle = document.getElementById('themeToggle');
+const paletteSelect = document.getElementById('paletteSelect');
+
+function applyTheme(isDark) {
+  document.body.classList.toggle('dark-mode', isDark);
+  themeToggle.textContent = isDark ? '☀️' : '🌙';
+  localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+}
+
+function applyPalette(palette) {
+  document.body.classList.remove('palette-calm', 'palette-mono');
+  if (palette === 'calm') document.body.classList.add('palette-calm');
+  if (palette === 'mono') document.body.classList.add('palette-mono');
+  paletteSelect.value = palette;
+  localStorage.setItem(PALETTE_STORAGE_KEY, palette);
+}
+
+themeToggle.addEventListener('click', () => {
+  applyTheme(!document.body.classList.contains('dark-mode'));
+});
+
+paletteSelect.addEventListener('change', e => {
+  applyPalette(e.target.value);
+});
+
+document.getElementById('langToggle').addEventListener('click', () => {
+  currentLang = currentLang === 'de' ? 'en' : 'de';
+  localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+  applyLanguageUI();
+});
+
+// Gesamtansicht / Reset
+document.getElementById('resetZoomBtn').addEventListener('click', () => {
+  activeEmotionKey = null;
+  document.querySelectorAll('.select-card.active').forEach(el => el.classList.remove('active'));
+
+  document.querySelectorAll('#quiz .question').forEach(q => {
+    delete q.dataset.done;
+    delete q.dataset.userChoice;
+    q.querySelectorAll('.answer').forEach(b => {
+      b.disabled = false;
+      b.classList.remove('correct', 'wrong');
+    });
+  });
+
+  ['sensation', 'otherNeed', 'feeling', 'thought', 'body', 'need', 'action'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('intensity').value = '5';
+  document.getElementById('intensityValue').textContent = '5';
+  document.getElementById('summary').hidden = true;
+  document.getElementById('copyBtn').hidden = true;
+
+  visited.clear();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  applyLanguageUI();
+});
+
+// A4-Druckansicht aufbauen
+function preparePrintView() {
+  const container = document.getElementById('printContainer');
+  const today = new Date().toLocaleDateString(currentLang === 'de' ? 'de-DE' : 'en-US');
+
+  // Aktuellen Reflexionstext erzeugen (falls noch nicht zusammengestellt, live aus Feldern bauen)
+  const val = id => document.getElementById(id).value.trim();
+  const bodyAreas = [...document.querySelectorAll('#bodyCards .active')].map(b => b.textContent.trim()).join(', ') || tr('sumNotGiven');
+  const bodyNote = val('body') || val('sensation');
+  const needs = [...document.querySelectorAll('#needCards .active')].map(b => b.textContent.trim());
+  if (val('otherNeed')) needs.push(val('otherNeed'));
+
+  const reflectionText = !document.getElementById('summary').hidden
+    ? document.getElementById('summary').textContent
+    : `${tr('sumHeading')}\n\n${tr('sumFeeling')} ${val('feeling') || tr('sumNotNamed')} (${val('intensity')}/10)\n${tr('sumThoughts')} ${val('thought') || tr('sumNotGiven')}\n${tr('sumBody')} ${bodyAreas}${bodyNote ? ' – ' + bodyNote : ''}\n${tr('sumNeed')} ${needs.join(', ') || val('need') || tr('sumUnclear')}\n${tr('sumAction')} ${val('action') || tr('sumOpen')}`;
+
+  const emoListHtml = Object.keys(emotionData).map(k => {
+    const item = emotionData[k][currentLang];
+    return `<p><strong>${item.title}:</strong> ${item.text} <em>(${item.func})</em></p>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="print-header">
+      <div>
+        <h1>${tr('appTitle')} – ${tr('heroSubtitle')}</h1>
+        <div class="print-meta">${tr('printSub')}</div>
+      </div>
+      <div class="print-meta">${tr('printDateLbl')}: ${today}</div>
+    </div>
+
+    <div class="print-grid">
+      <div class="print-box">
+        <h2>${tr('sec01Tag')}: ${tr('sec01Title')}</h2>
+        <p>${tr('sec01P1')}</p>
+        <p><strong>${tr('sec01InfoStrong')}</strong> ${tr('sec01InfoText')}</p>
+        <p><em>${tr('sec01Warn')}</em></p>
+      </div>
+
+      <div class="print-box">
+        <h2>${tr('sec02Tag')}: ${tr('sec02Title')}</h2>
+        <p>${tr('sec02P1')}</p>
+        <ul>
+          <li><strong>${tr('diff1Title')}:</strong> ${tr('diff1Desc')}</li>
+          <li><strong>${tr('diff2Title')}:</strong> ${tr('diff2Desc')}</li>
+          <li><strong>${tr('diff3Title')}:</strong> ${tr('diff3Desc')}</li>
+        </ul>
+      </div>
+
+      <div class="print-box full">
+        <h2>${tr('sec03Tag')}: ${tr('sec03Title')}</h2>
+        ${emoListHtml}
+      </div>
+
+      <div class="print-box">
+        <h2>${tr('sec05Tag')}: ${tr('sec05Title')}</h2>
+        <ul>
+          <li><strong>${tr('needMap1K')}:</strong> ${tr('needMap1V')}</li>
+          <li><strong>${tr('needMap2K')}:</strong> ${tr('needMap2V')}</li>
+          <li><strong>${tr('needMap3K')}:</strong> ${tr('needMap3V')}</li>
+          <li><strong>${tr('needMap4K')}:</strong> ${tr('needMap4V')}</li>
+          <li><strong>${tr('needMap5K')}:</strong> ${tr('needMap5V')}</li>
+          <li><strong>${tr('needMap6K')}:</strong> ${tr('needMap6V')}</li>
+        </ul>
+      </div>
+
+      <div class="print-box">
+        <h2>${tr('sec06Tag')}: ${tr('sec06Title')}</h2>
+        <p>${tr('sec06InfoText')}</p>
+        <ol>
+          <li>${tr('exStep1')}</li>
+          <li>${tr('exStep2')}</li>
+          <li>${tr('exStep3')}</li>
+          <li>${tr('exStep4')}</li>
+          <li>${tr('exStep5')}</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="print-reflection">${reflectionText}</div>
+  `;
+}
+
+document.getElementById('printBtn').addEventListener('click', () => {
+  preparePrintView();
+  window.print();
+});
+
+window.addEventListener('beforeprint', preparePrintView);
+
+// Initialisierung beim Laden
+applyTheme(localStorage.getItem(THEME_STORAGE_KEY) === 'dark');
+applyPalette(localStorage.getItem(PALETTE_STORAGE_KEY) || 'vibrant');
+applyLanguageUI();
+</script>
+
+</body>
+</html>
