@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interaktives Emotionsrad</title>
+  <title>Interaktives Emotionsrad (Ekman)</title>
   <style>
     :root {
       --bg-app: #f8fafc;
@@ -88,7 +88,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.55rem;
     }
 
     .search-box {
@@ -104,14 +104,14 @@
       padding: 0.45rem 2rem 0.45rem 0.85rem;
       border-radius: 0.5rem;
       font-size: 0.88rem;
-      width: 220px;
+      width: 200px;
       outline: none;
       transition: border-color 0.2s, width 0.2s;
     }
 
     .search-box input:focus {
       border-color: var(--accent);
-      width: 260px;
+      width: 235px;
     }
 
     .search-clear {
@@ -123,6 +123,7 @@
       cursor: pointer;
       font-size: 1rem;
       display: none;
+      padding: 0;
     }
 
     .search-clear.visible {
@@ -153,18 +154,24 @@
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 0.45rem 0.8rem;
+      padding: 0.45rem 0.72rem;
       border-radius: 0.5rem;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.15s ease;
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.35rem;
     }
 
     select:hover, button:hover {
+      border-color: var(--accent);
+    }
+
+    button.active-view {
+      background: var(--accent);
+      color: #ffffff;
       border-color: var(--accent);
     }
 
@@ -187,7 +194,7 @@
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 390px;
+      grid-template-columns: 1fr 395px;
       gap: 1.5rem;
       padding: 1.25rem 1.5rem;
       max-width: 1600px;
@@ -202,20 +209,22 @@
       }
     }
 
-    .wheel-stage {
+    .stage-panel {
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 1rem;
       box-shadow: var(--shadow);
-      padding: 1rem;
+      padding: 1rem 1.15rem;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      min-height: 720px;
       min-width: 0;
       width: 100%;
+    }
+
+    .wheel-stage {
+      min-height: 700px;
+      align-items: center;
+      justify-content: center;
     }
 
     .breadcrumb-bar {
@@ -225,9 +234,9 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 0.5rem;
-      padding: 0.35rem 0.5rem 0.75rem;
+      padding: 0.35rem 0.4rem 0.75rem;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.65rem;
       font-size: 0.88rem;
     }
 
@@ -257,12 +266,13 @@
 
     .svg-wrapper {
       width: 100%;
-      max-width: 760px;
+      max-width: 740px;
       min-width: 280px;
       aspect-ratio: 1 / 1;
       display: block;
       margin: 0 auto;
       position: relative;
+      touch-action: none;
     }
 
     svg#wheel {
@@ -270,12 +280,16 @@
       height: 100%;
       overflow: visible;
       user-select: none;
+      cursor: grab;
+    }
+
+    svg#wheel.grabbing {
+      cursor: grabbing;
     }
 
     .wedge-path {
       stroke: var(--wedge-stroke);
-      transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
-      cursor: pointer;
+      transition: opacity 0.2s ease, filter 0.2s ease;
     }
 
     .wedge-label {
@@ -298,9 +312,18 @@
       stroke: #ffffff !important;
     }
 
+    .pointer-hit {
+      stroke: #0f172a !important;
+      stroke-width: 2.8px !important;
+      filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.65));
+    }
+
+    body.dark-mode .pointer-hit {
+      stroke: #ffffff !important;
+    }
+
     .center-btn {
       cursor: pointer;
-      transition: transform 0.2s ease;
     }
 
     .center-btn:hover circle {
@@ -308,6 +331,132 @@
       stroke-width: 2.5px;
     }
 
+    .pointer-badge-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Listenansicht: links Grundemotionen, rechts die 8 Begriffe */
+    .list-view {
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .list-view.active {
+      display: flex;
+    }
+
+    .emotion-row {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    @media (max-width: 760px) {
+      .emotion-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .emotion-core-col {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      border-right: 1px solid var(--border);
+    }
+
+    @media (max-width: 760px) {
+      .emotion-core-col {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    .core-header-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      font-size: 1.08rem;
+      font-weight: 700;
+      justify-content: flex-start;
+      color: inherit;
+    }
+
+    .core-desc {
+      font-size: 0.83rem;
+      line-height: 1.45;
+      opacity: 0.92;
+    }
+
+    .core-meta-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      align-self: flex-start;
+    }
+
+    .emotion-terms-col {
+      padding: 0.85rem 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.6rem;
+      background: var(--bg-panel);
+    }
+
+    .term-card {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 0.6rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .term-card:hover,
+    .term-card.selected-term {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .term-card.dimmed-term {
+      opacity: 0.28;
+    }
+
+    .term-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .term-short {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Sidebar */
     .sidebar {
       display: flex;
       flex-direction: column;
@@ -397,17 +546,6 @@
       line-height: 1.4;
     }
 
-    .duplicate-note {
-      margin-top: 0.15rem;
-      padding: 0.55rem 0.75rem;
-      border-radius: 0.5rem;
-      background: var(--bg-subtle);
-      border-left: 3px solid #94a3b8;
-      font-size: 0.81rem;
-      line-height: 1.4;
-      color: var(--text-muted);
-    }
-
     .form-group {
       display: flex;
       flex-direction: column;
@@ -468,7 +606,6 @@
       border-radius: 0.6rem;
       padding: 0.7rem 0.85rem;
       font-size: 0.85rem;
-      position: relative;
     }
 
     .journal-item-header {
@@ -536,6 +673,139 @@
     .search-chip:hover {
       border-color: var(--accent);
     }
+
+    /* Druckbereich (nur beim Drucken sichtbar: Blatt 1 Rad, ab Blatt 2 Beschreibungen) */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        display: block;
+      }
+
+      header,
+      main,
+      .stage-panel,
+      .sidebar {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-page-wheel {
+        page-break-after: always;
+        break-after: page;
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 265mm;
+        text-align: center;
+      }
+
+      .print-title {
+        font-size: 16pt;
+        font-weight: 700;
+        margin-bottom: 3mm;
+        color: #0f172a;
+      }
+
+      .print-subtitle {
+        font-size: 9.5pt;
+        color: #475569;
+        margin-bottom: 6mm;
+      }
+
+      .print-wheel-box {
+        width: 175mm;
+        height: 175mm;
+        max-width: 100%;
+      }
+
+      .print-wheel-box svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .print-page-details {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      .print-section {
+        margin-bottom: 6mm;
+        border: 1px solid #cbd5e1;
+        border-radius: 3mm;
+        padding: 3.5mm 4.5mm;
+        break-inside: avoid;
+      }
+
+      .print-section-head {
+        display: flex;
+        align-items: center;
+        gap: 2.5mm;
+        margin-bottom: 1.5mm;
+      }
+
+      .print-swatch {
+        width: 4mm;
+        height: 4mm;
+        border-radius: 50%;
+        border: 1px solid rgba(15, 23, 42, 0.25);
+        flex-shrink: 0;
+      }
+
+      .print-core-title {
+        font-size: 12pt;
+        font-weight: 700;
+      }
+
+      .print-core-desc {
+        font-size: 9pt;
+        color: #334155;
+        margin-bottom: 2.5mm;
+        line-height: 1.35;
+      }
+
+      .print-terms-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2mm 4mm;
+      }
+
+      .print-term-item {
+        font-size: 8.2pt;
+        line-height: 1.32;
+        padding: 1.5mm 2mm;
+        background: #f8fafc;
+        border-radius: 1.5mm;
+        border-left: 2mm solid #94a3b8;
+        break-inside: avoid;
+      }
+
+      .print-term-name {
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .print-term-prompt {
+        display: block;
+        color: #475569;
+        font-style: italic;
+        margin-top: 0.5mm;
+      }
+    }
   </style>
 </head>
 <body>
@@ -543,14 +813,17 @@
     <div class="brand">
       <a class="back-link" id="backLink" href="./index.html" data-i18n="backLink" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
       <h1 data-i18n="appTitle">Interaktives Emotionsrad</h1>
-      <span class="badge" id="statsBadge">7 Kernemotionen · 41 Unterkategorien · 82 Nuancen</span>
+      <span class="badge" id="statsBadge">7 Grundemotionen · 56 Begriffe</span>
     </div>
 
     <div class="controls">
       <div class="search-box">
-        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Emotion suchen (z. B. Ratlos)..." autocomplete="off" />
+        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Emotion suchen (z. B. Staunen)..." autocomplete="off" />
         <button class="search-clear" id="searchClear" data-i18n-title="searchClearTitle" title="Suche löschen">✕</button>
       </div>
+
+      <button id="viewWheelBtn" class="active-view" data-i18n="viewWheelBtn">◎ Rad</button>
+      <button id="viewListBtn" data-i18n="viewListBtn">☰ Liste</button>
 
       <select id="paletteSelect" data-i18n-title="paletteTitle" title="Farbschema wählen">
         <option value="vibrant" data-i18n="paletteVibrant">Farben: Lebendig</option>
@@ -559,25 +832,34 @@
         <option value="mono" data-i18n="paletteMono">Farben: Druckfreundlich (Grau)</option>
       </select>
 
-      <button id="randomBtn" data-i18n="randomBtn" data-i18n-title="randomTitle" title="Zufällige Emotion für Reflexion auswählen">🎲 Zufallsimpuls</button>
+      <button id="spinBtn" data-i18n="spinBtn" data-i18n-title="spinTitle" title="Glücksrad anstupsen – Emotion bei 3 Uhr wird ausgewählt">🎡 Anstupsen</button>
       <button id="resetZoomBtn" data-i18n="resetZoomBtn" data-i18n-title="resetZoomTitle" title="Gesamtansicht wiederherstellen">⟲ Gesamtansicht</button>
+      <button id="printBtn" data-i18n="printBtn" data-i18n-title="printTitle" title="Rad auf Blatt 1, Beschreibungen ab Blatt 2 drucken">🖨️ Drucken</button>
       <button id="langToggle" data-i18n-title="langToggleTitle" title="Sprache wechseln (DE / EN)">EN</button>
       <button id="themeToggle" data-i18n-title="themeToggleTitle" title="Hell / Dunkel umschalten">🌙</button>
     </div>
   </header>
 
   <main>
-    <section class="wheel-stage">
+    <section class="stage-panel wheel-stage" id="wheelStage">
       <div class="breadcrumb-bar">
         <div class="breadcrumbs" id="breadcrumbs">
           <span class="crumb" data-zoom="all">Alle Emotionen</span>
         </div>
-        <span id="wheelHint" style="font-size: 0.8rem; color: var(--text-muted);">Klick auf Segment zum Zoomen · Klick ins Zentrum zum Zurücksetzen</span>
+        <span id="wheelHint" style="font-size: 0.8rem; color: var(--text-muted);">Ziehen zum Drehen · Klick auf Grundemotion zum Zoomen · Zeiger auf 3 Uhr</span>
       </div>
 
       <div class="svg-wrapper">
-        <svg id="wheel" viewBox="-420 -420 840 840" width="840" height="840" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="wheel" viewBox="-435 -420 885 840" width="885" height="840" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
+    </section>
+
+    <section class="stage-panel list-view" id="listStage">
+      <div class="breadcrumb-bar">
+        <strong id="listHeaderLabel">7 Grundemotionen nach Paul Ekman · Je 8 Begriffe</strong>
+        <span id="listHint" style="font-size: 0.8rem; color: var(--text-muted);">Links die Grundemotion, rechts die 8 Begriffe · Klick übernimmt in Check-in</span>
+      </div>
+      <div id="emotionListContainer" style="display: flex; flex-direction: column; gap: 0.9rem;"></div>
     </section>
 
     <aside class="sidebar">
@@ -593,14 +875,13 @@
           </div>
           <div class="selected-title" id="selTitle">Emotionsrad erkunden</div>
           <div class="selected-sub is-muted" id="selDesc">
-            Nutze die Suche oben, klicke auf eine Kernemotion zum Hineinzoomen oder halte einen Check-in fest.
+            Stupse das Rad an, drehe es per Maus/Finger oder klicke ein Feld direkt an.
           </div>
           <div class="reflection-hint" id="selHintBox" style="display: none;">
-            <span class="reflection-hint-label" id="selHintLabel">Reflexionsimpuls</span>
+            <span class="reflection-hint-label" id="selHintLabel">Reflexions- &amp; Körperimpuls</span>
             <span id="selHintText"></span>
           </div>
           <div class="selected-meta" id="selMeta" style="display: none;"></div>
-          <div class="duplicate-note" id="duplicateNote" style="display: none;"></div>
           <div class="search-results" id="searchResults"></div>
         </div>
       </div>
@@ -645,48 +926,64 @@
     </aside>
   </main>
 
+  <!-- Druckansicht: Blatt 1 = Rad, ab Blatt 2 = Beschreibungen & Impulse -->
+  <div class="print-only" id="printContainer">
+    <div class="print-page-wheel">
+      <div class="print-title" id="printWheelTitle">Emotionsrad nach Paul Ekman (7 Grundemotionen · 56 Begriffe)</div>
+      <div class="print-subtitle" id="printWheelSubtitle">Blatt 1: Emotionsrad · Ab Blatt 2: Beschreibungen &amp; Reflexions-/Körperimpulse</div>
+      <div class="print-wheel-box">
+        <svg id="printWheelSvg" viewBox="-420 -420 840 840" width="840" height="840" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </div>
+    <div class="print-page-details" id="printDetailsContent"></div>
+  </div>
+
   <script>
     const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
 
     const UI_TEXT = {
       de: {
-        pageTitle: 'Interaktives Emotionsrad',
+        pageTitle: 'Interaktives Emotionsrad (Ekman)',
         backLink: '← Übersicht',
         backTitle: 'Zurück zur Werkzeugkasten-Übersicht',
         appTitle: 'Interaktives Emotionsrad',
-        statsBadge: '7 Kernemotionen · 41 Unterkategorien · 82 Nuancen',
-        searchPlaceholder: 'Emotion suchen (z. B. Ratlos)...',
+        statsBadge: '7 Grundemotionen · 56 Begriffe',
+        searchPlaceholder: 'Emotion suchen (z. B. Staunen)...',
         searchClearTitle: 'Suche löschen',
+        viewWheelBtn: '◎ Rad',
+        viewListBtn: '☰ Liste',
         paletteTitle: 'Farbschema wählen',
         paletteVibrant: 'Farben: Lebendig',
         palettePastel: 'Farben: Sanft / Pastell',
         paletteEarth: 'Farben: Natur & Erde',
         paletteMono: 'Farben: Druckfreundlich (Grau)',
-        randomBtn: '🎲 Zufallsimpuls',
-        randomTitle: 'Zufällige Emotion für Reflexion auswählen',
+        spinBtn: '🎡 Anstupsen',
+        spinTitle: 'Glücksrad anstupsen – Emotion bei 3 Uhr wird ausgewählt',
         resetZoomBtn: '⟲ Gesamtansicht',
         resetZoomTitle: 'Gesamtansicht wiederherstellen',
+        printBtn: '🖨️ Drucken',
+        printTitle: 'Blatt 1: Emotionsrad · Ab Blatt 2: Beschreibungen & Impulse',
         langToggleTitle: 'Sprache wechseln (DE / EN)',
         themeToggleTitle: 'Hell / Dunkel umschalten',
         allEmotions: 'Alle Emotionen',
-        wheelHint: 'Klick auf Segment zum Zoomen · Klick ins Zentrum zum Zurücksetzen',
+        wheelHint: 'Ziehen zum Drehen · Klick auf Grundemotion zum Zoomen · Zeiger auf 3 Uhr',
+        listHeaderLabel: '7 Grundemotionen nach Paul Ekman · Je 8 Begriffe',
+        listHint: 'Links die Grundemotion, rechts die 8 Begriffe · Klick übernimmt in Check-in',
+        termsCountBadge: ' ',
         centerBack: '⟲ ZURÜCK',
-        centerEmotions: 'EMOTIONEN',
+        centerEmotions: 'EKMAN',
         centerShowAll: 'Alle zeigen',
         selectedCardTitle: 'Ausgewählte Emotion',
         readyBadge: 'Bereit',
-        defaultPath: 'Fahre über das Rad oder klicke ein Feld an',
+        spinningBadge: 'Dreht...',
+        defaultPath: 'Drehe das Rad oder klicke ein Feld an',
         defaultTitle: 'Emotionsrad erkunden',
-        defaultDesc: 'Nutze die Suche oben, klicke auf eine Kernemotion zum Hineinzoomen oder halte einen Check-in fest.',
+        defaultDesc: 'Stupse das Rad an, drehe es per Maus/Finger oder klicke ein Feld direkt an.',
         reflectionLabel: 'Reflexions- & Körperimpuls',
-        levelCore: 'Kernemotion',
-        levelSub: 'Unterkategorie',
-        levelFine: 'Feinabstufung',
-        metaCore: 'Einordnung: Kernbereich mit {count} feinen Emotionsnuancen (Klick zum Zoomen).',
-        metaSub: 'Einordnung: Unterkategorie von „{kern}“ ({count} Nuancen).',
-        metaFine: 'Einordnung: {kern} → {unter}.',
-        duplicateTitle: 'Mehrfach-Einordnung:',
-        duplicateBody: '„{name}“ taucht im Rad {count}× auf:',
+        levelCore: 'Grundemotion',
+        levelTerm: 'Begriff',
+        metaCore: 'Grundemotion nach Paul Ekman mit {count} zugehörigen Begriffen (Klick zum Zoomen).',
+        metaTerm: 'Einordnung: {kern} → {begriff}.',
         checkinCardTitle: 'Emotions-Check-in',
         localSavedLabel: 'Lokal gespeichert',
         intensityLabel: 'Intensität',
@@ -703,51 +1000,57 @@
         clearEntriesTitle: 'Verlauf löschen',
         emptyHistory: 'Noch keine Check-ins gespeichert.',
         deleteEntryTitle: 'Eintrag löschen',
-        alertSelectForCopy: 'Bitte wähle zuerst eine Emotion im Rad aus.',
-        alertSelectForSave: 'Bitte klicke zuerst eine Emotion im Rad an.',
+        alertSelectForCopy: 'Bitte wähle zuerst eine Emotion aus.',
+        alertSelectForSave: 'Bitte klicke zuerst eine Emotion an.',
         confirmClearAll: 'Alle gespeicherten Check-ins wirklich löschen?',
         alertNoExport: 'Keine Einträge zum Exportieren vorhanden.',
         csvHeaders: ['Datum', 'Emotion', 'Pfad', 'Intensität', 'Notiz'],
-        csvFilename: 'emotions-checkins.csv'
+        csvFilename: 'emotions-checkins.csv',
+        printWheelTitle: 'Emotionsrad nach Paul Ekman (7 Grundemotionen · 56 Begriffe)',
+        printWheelSubtitle: 'Blatt 1: Emotionsrad · Ab Blatt 2: Beschreibungen sowie Reflexions- & Körperimpulse'
       },
       en: {
-        pageTitle: 'Interactive Emotion Wheel',
+        pageTitle: 'Interactive Emotion Wheel (Ekman)',
         backLink: '← Overview',
         backTitle: 'Back to Therapy Toolbox overview',
         appTitle: 'Interactive Emotion Wheel',
-        statsBadge: '7 Core Emotions · 41 Subcategories · 82 Nuances',
-        searchPlaceholder: 'Search emotion (e.g. Perplexed)...',
+        statsBadge: '7 Core Emotions · 56 Terms',
+        searchPlaceholder: 'Search emotion (e.g. Wonder)...',
         searchClearTitle: 'Clear search',
+        viewWheelBtn: '◎ Wheel',
+        viewListBtn: '☰ List',
         paletteTitle: 'Choose color scheme',
         paletteVibrant: 'Colors: Vibrant',
         palettePastel: 'Colors: Soft / Pastel',
         paletteEarth: 'Colors: Nature & Earth',
         paletteMono: 'Colors: Print-Friendly (Gray)',
-        randomBtn: '🎲 Random Prompt',
-        randomTitle: 'Pick a random emotion for reflection',
+        spinBtn: '🎡 Spin Wheel',
+        spinTitle: 'Spin the wheel – selects the emotion at 3 o’clock',
         resetZoomBtn: '⟲ Full View',
         resetZoomTitle: 'Restore full wheel view',
+        printBtn: '🖨️ Print',
+        printTitle: 'Page 1: Wheel · Page 2+: Descriptions & Prompts',
         langToggleTitle: 'Switch language (DE / EN)',
         themeToggleTitle: 'Toggle light / dark mode',
         allEmotions: 'All Emotions',
-        wheelHint: 'Click a segment to zoom · Click the center to zoom out',
+        wheelHint: 'Drag to spin · Click core emotion to zoom · Pointer at 3 o’clock',
+        listHeaderLabel: '7 Core Emotions by Paul Ekman · 8 Terms Each',
+        listHint: 'Core emotion on the left, 8 terms on the right · Click to load into check-in',
+        termsCountBadge: ' ',
         centerBack: '⟲ BACK',
-        centerEmotions: 'EMOTIONS',
+        centerEmotions: 'EKMAN',
         centerShowAll: 'Show all',
         selectedCardTitle: 'Selected Emotion',
         readyBadge: 'Ready',
-        defaultPath: 'Hover over the wheel or click a segment',
+        spinningBadge: 'Spinning...',
+        defaultPath: 'Spin the wheel or click a segment',
         defaultTitle: 'Explore the Emotion Wheel',
-        defaultDesc: 'Use the search bar above, click a core emotion to zoom in, or log a check-in.',
+        defaultDesc: 'Spin the wheel with mouse/touch, press Spin, or click any segment directly.',
         reflectionLabel: 'Reflection & Body Prompt',
         levelCore: 'Core Emotion',
-        levelSub: 'Subcategory',
-        levelFine: 'Nuance',
-        metaCore: 'Category: Core domain with {count} fine nuances (click to zoom in).',
-        metaSub: 'Category: Subcategory of “{kern}” ({count} nuances).',
-        metaFine: 'Category: {kern} → {unter}.',
-        duplicateTitle: 'Multiple placement:',
-        duplicateBody: '“{name}” appears {count}× on the wheel:',
+        levelTerm: 'Term',
+        metaCore: 'Paul Ekman core emotion with {count} associated terms (click to zoom in).',
+        metaTerm: 'Path: {kern} → {begriff}.',
         checkinCardTitle: 'Emotion Check-In',
         localSavedLabel: 'Saved locally',
         intensityLabel: 'Intensity',
@@ -764,1340 +1067,860 @@
         clearEntriesTitle: 'Clear history',
         emptyHistory: 'No check-ins saved yet.',
         deleteEntryTitle: 'Delete entry',
-        alertSelectForCopy: 'Please select an emotion on the wheel first.',
-        alertSelectForSave: 'Please click an emotion on the wheel first.',
+        alertSelectForCopy: 'Please select an emotion first.',
+        alertSelectForSave: 'Please click an emotion first.',
         confirmClearAll: 'Really delete all saved check-ins?',
         alertNoExport: 'No entries available to export.',
         csvHeaders: ['Date', 'Emotion', 'Path', 'Intensity', 'Note'],
-        csvFilename: 'emotion-checkins.csv'
+        csvFilename: 'emotion-checkins.csv',
+        printWheelTitle: 'Emotion Wheel by Paul Ekman (7 Core Emotions · 56 Terms)',
+        printWheelSubtitle: 'Page 1: Emotion Wheel · Page 2+: Descriptions, Reflection & Body Prompts'
       }
     };
 
-    const EMOTION_TRANSLATIONS = {
-      "Ängstlich": "Fearful",
-      "Verängstigt": "Scared",
-      "Hilflos": "Helpless",
-      "Erschrocken": "Frightened",
-      "Besorgt": "Anxious",
-      "Überfordert": "Overwhelmed",
-      "Beunruhigt": "Worried",
-      "Unsicher": "Insecure",
-      "Unzulänglich": "Inadequate",
-      "Minderwertig": "Inferior",
-      "Schwach": "Weak",
-      "Wertlos": "Worthless",
-      "Bedeutungslos": "Insignificant",
-      "Zurückgewiesen": "Rejected",
-      "Ausgeschlossen": "Excluded",
-      "Verfolgt": "Persecuted",
-      "Bedroht": "Threatened",
-      "Nervös": "Nervous",
-      "Schutzlos": "Exposed",
-      "Wütend": "Angry",
-      "Enttäuscht": "Disappointed",
-      "Betrogen": "Betrayed",
-      "Respektlos behandelt": "Disrespected",
-      "Gedemütigt": "Humiliated",
-      "Verspottet": "Ridiculed",
-      "Verbittert": "Bitter",
-      "Empört": "Indignant",
-      "Verletzt": "Hurt",
-      "Sauer": "Mad",
-      "Zornig": "Furious",
-      "Eifersüchtig": "Jealous",
-      "Aggressiv": "Aggressive",
-      "Provoziert": "Provoked",
-      "Feindselig": "Hostile",
-      "Frustriert": "Frustrated",
-      "Aufgebracht": "Infuriated",
-      "Genervt": "Annoyed",
-      "Distanziert": "Withdrawn",
-      "Verschlossen": "Numb",
-      "Gefühllos": "Detached",
-      "Kritisch": "Critical",
-      "Skeptisch": "Skeptical",
-      "Abweisend": "Dismissive",
-      "Angewidert": "Disgusted",
-      "Missbilligend": "Disapproving",
-      "Urteilend": "Judgmental",
-      "Beschämt": "Ashamed",
-      "Entsetzt": "Appalled",
-      "Abgestoßen": "Repelled",
-      "Schrecklich": "Awful",
-      "Übel": "Nauseated",
-      "Widerwärtig": "Reviled",
-      "Zögerlich": "Hesitant",
-      "Traurig": "Sad",
-      "Niedergeschlagen": "Depressed",
-      "Leer": "Empty",
-      "Schuldig": "Guilty",
-      "Reumütig": "Remorseful",
-      "Verzweifelt": "Despair",
-      "Machtlos": "Powerless",
-      "Kummer": "Grief",
-      "Verletzlich": "Vulnerable",
-      "Zerbrechlich": "Fragile",
-      "Zum Opfer gemacht": "Victimized",
-      "Einsam": "Lonely",
-      "Verlassen": "Abandoned",
-      "Isoliert": "Isolated",
-      "Glücklich": "Happy",
-      "Verspielt": "Playful",
-      "Angeregt": "Aroused",
-      "Frech": "Cheeky",
-      "Zufrieden": "Content",
-      "Frei": "Free",
-      "Freudig": "Joyful",
-      "Interessiert": "Interested",
-      "Neugierig": "Curious",
-      "Wissbegierig": "Inquisitive",
-      "Stolz": "Proud",
-      "Erfolgreich": "Successful",
-      "Selbstsicher": "Confident",
-      "Angenommen": "Accepted",
-      "Respektiert": "Respected",
-      "Wertgeschätzt": "Valued",
-      "Kraftvoll": "Powerful",
-      "Mutig": "Courageous",
-      "Kreativ": "Creative",
-      "Friedvoll": "Peaceful",
-      "Liebevoll": "Loving",
-      "Dankbar": "Thankful",
-      "Vertrauensvoll": "Trusting",
-      "Einfühlsam": "Sensitive",
-      "Verbunden": "Intimate",
-      "Optimistisch": "Optimistic",
-      "Hoffnungsvoll": "Hopeful",
-      "Inspiriert": "Inspired",
-      "Überrascht": "Surprised",
-      "Aufgeschreckt": "Startled",
-      "Schockiert": "Shocked",
-      "Bestürzt": "Dismayed",
-      "Verwirrt": "Confused",
-      "Desillusioniert": "Disillusioned",
-      "Ratlos": "Perplexed",
-      "Erstaunt": "Amazed",
-      "Verblüfft": "Astonished",
-      "Ehrfurcht": "Awe",
-      "Aufgeregt": "Excited",
-      "Voller Vorfreude": "Eager",
-      "Energiegeladen": "Energetic",
-      "Unwohl": "Bad",
-      "Gelangweilt": "Bored",
-      "Gleichgültig": "Indifferent",
-      "Apathisch": "Apathetic",
-      "Beschäftigt": "Busy",
-      "Unter Druck": "Pressured",
-      "Gehetzt": "Rushed",
-      "Gestresst": "Stressed",
-      "Außer Kontrolle": "Out of control",
-      "Müde": "Tired",
-      "Schläfrig": "Sleepy",
-      "Unkonzentriert": "Unfocused"
+    // Sinnvoll im Kreis angeordnet: Valenz & Aktivierung (Freude -> Überraschung -> Wut -> Verachtung -> Ekel -> Angst -> Trauer)
+    const EKMAN_DATA = [
+      {
+        id: 'Freude',
+        en: 'Joy',
+        desc: {
+          de: 'Angenehmes Gefühl von Wohlsein, Lebensfreude, Stimmigkeit und Zuversicht, oft verbunden mit Weite und innerem Schwung.',
+          en: 'Pleasant feeling of well-being, zest, alignment, and confidence, often paired with openness and inner momentum.'
+        },
+        prompt: {
+          de: 'Wo spürst du diese Weite oder Wärme im Körper, und was trägt gerade dazu bei?',
+          en: 'Where do you notice this warmth or openness in your body, and what is contributing to it?'
+        },
+        terms: [
+          {
+            id: 'Begeisterung',
+            en: 'Enthusiasm',
+            desc: {
+              de: 'Lebendiger Schwung und innere Funken für ein Thema, ein Projekt oder einen Plan.',
+              en: 'Lively drive and inner spark for a topic, project, or plan.'
+            },
+            prompt: {
+              de: 'Welcher kleine nächste Schritt nutzt diesen Schwung am besten?',
+              en: 'What small next step best channels this momentum?'
+            }
+          },
+          {
+            id: 'Freudigkeit',
+            en: 'Joyfulness',
+            desc: {
+              de: 'Helle, herzliche Freude über einen gelungenen Moment oder eine schöne Begegnung.',
+              en: 'Bright, warm delight over a good moment or meaningful encounter.'
+            },
+            prompt: {
+              de: 'Mit wem oder wie möchtest du diesen Moment festhalten?',
+              en: 'How or with whom would you like to savor this moment?'
+            }
+          },
+          {
+            id: 'Zufriedenheit',
+            en: 'Contentment',
+            desc: {
+              de: 'Ruhiges Einverständnis mit der aktuellen Situation – ohne Mangelgefühl oder Hast.',
+              en: 'Calm acceptance of the present moment without a sense of lack or rush.'
+            },
+            prompt: {
+              de: 'Wie fühlt sich dein Atem an, wenn gerade nichts erzwungen werden muss?',
+              en: 'How does your breathing feel when nothing has to be forced?'
+            }
+          },
+          {
+            id: 'Dankbarkeit',
+            en: 'Gratitude',
+            desc: {
+              de: 'Anerkennung für etwas Unterstützendes, Wertvolles oder Verlässliches im eigenen Leben.',
+              en: 'Appreciation for something supportive, valuable, or reliable in your life.'
+            },
+            prompt: {
+              de: 'Welche konkrete Unterstützung oder Ressource wird gerade sichtbar?',
+              en: 'Which specific support or resource becomes visible right now?'
+            }
+          },
+          {
+            id: 'Stolz',
+            en: 'Pride',
+            desc: {
+              de: 'Gesunde Wertschätzung der eigenen Anstrengung, Haltung oder gemeisterten Schritte.',
+              en: 'Healthy recognition of your own effort, stance, or mastered steps.'
+            },
+            prompt: {
+              de: 'Worauf darfst du dir heute einen ruhigen, ehrlichen Schulterklopfer geben?',
+              en: 'What deserves a quiet, honest pat on the back today?'
+            }
+          },
+          {
+            id: 'Zuversicht',
+            en: 'Confidence',
+            desc: {
+              de: 'Ruhiges Vertrauen darauf, Herausforderungen bewältigen zu können und auf gutem Weg zu sein.',
+              en: 'Calm trust that challenges can be met and that you are on a solid track.'
+            },
+            prompt: {
+              de: 'Welche frühere Erfahrung stützt diese Zuversicht gerade?',
+              en: 'Which past experience supports this confidence right now?'
+            }
+          },
+          {
+            id: 'Geborgenheit',
+            en: 'Warmth & Safety',
+            desc: {
+              de: 'Gefühl von Schutz, Angenommensein und emotionaler Sicherheit im Kontakt oder Raum.',
+              en: 'Sense of protection, acceptance, and emotional safety in connection or space.'
+            },
+            prompt: {
+              de: 'Wo im Körper lässt die Schutzspannung gerade ein Stück nach?',
+              en: 'Where in your body is protective tension easing up a little?'
+            }
+          },
+          {
+            id: 'Leichtigkeit',
+            en: 'Lightness',
+            desc: {
+              de: 'Spielerische Unbeschwertheit und Entlastung von innerem Druck oder Schwere.',
+              en: 'Playful ease and relief from inner pressure or heaviness.'
+            },
+            prompt: {
+              de: 'Was hilft dir, diese Leichtigkeit auch bei alltäglichen Aufgaben zu behalten?',
+              en: 'What helps you keep this lightness during everyday tasks too?'
+            }
+          }
+        ]
+      },
+      {
+        id: 'Überraschung',
+        en: 'Surprise',
+        desc: {
+          de: 'Kurze, unwillkürliche Reaktion auf etwas Unerwartetes – zunächst neutral, bis das Gehirn es einordnet.',
+          en: 'Brief, involuntary response to something unexpected—initially neutral until your mind makes sense of it.'
+        },
+        prompt: {
+          de: 'Nimm dir einen Atemzug zur Orientierung: Was war genau anders als erwartet?',
+          en: 'Take a breath to orient yourself: what exactly differed from what you expected?'
+        },
+        terms: [
+          {
+            id: 'Staunen',
+            en: 'Wonder',
+            desc: {
+              de: 'Offenes, oft wohlwollendes Innehalten über etwas Ungewöhnliches oder Beeindruckendes.',
+              en: 'Open, often appreciative pausing over something unusual or impressive.'
+            },
+            prompt: {
+              de: 'Was weitet gerade deinen Blick über den gewohnten Alltag hinaus?',
+              en: 'What is widening your perspective beyond everyday routine right now?'
+            }
+          },
+          {
+            id: 'Verblüffung',
+            en: 'Astonishment',
+            desc: {
+              de: 'Überraschung über eine unerwartete Wendung, die bestehende Annahmen kurz ins Wanken bringt.',
+              en: 'Surprise at an unexpected twist that briefly unsettles existing assumptions.'
+            },
+            prompt: {
+              de: 'Welche Annahme über die Situation darf jetzt überprüft werden?',
+              en: 'Which assumption about the situation can be re-examined now?'
+            }
+          },
+          {
+            id: 'Ehrfurcht',
+            en: 'Awe',
+            desc: {
+              de: 'Tiefes Staunen und Respekt angesichts großer Zusammenhänge, Natur oder bewegenden Erlebens.',
+              en: 'Deep wonder and respect in the presence of vast scale, nature, or moving moments.'
+            },
+            prompt: {
+              de: 'Wie wirkt dieses Gefühl auf den Maßstab deiner aktuellen Sorgen?',
+              en: 'How does this feeling shift the scale of your current worries?'
+            }
+          },
+          {
+            id: 'Neugier',
+            en: 'Curiosity',
+            desc: {
+              de: 'Wache, suchende Aufmerksamkeit für das, was als Nächstes zu entdecken ist.',
+              en: 'Alert, exploratory attention toward what can be discovered next.'
+            },
+            prompt: {
+              de: 'Welche Frage möchtest du jetzt ohne sofortiges Urteil erforschen?',
+              en: 'Which question would you like to explore right now without rushing to judgment?'
+            }
+          },
+          {
+            id: 'Aufgeschrecktsein',
+            en: 'Startlement',
+            desc: {
+              de: 'Plötzliches Zusammenfahren oder Aufschrecken durch einen unerwarteten Reiz.',
+              en: 'Sudden jolt or startle caused by an unexpected stimulus.'
+            },
+            prompt: {
+              de: 'Spüre kurz beide Füße am Boden – die Schreckreaktion darf jetzt abklingen.',
+              en: 'Feel both feet on the floor briefly—the startle response can settle now.'
+            }
+          },
+          {
+            id: 'Fassungslosigkeit',
+            en: 'Dismay',
+            desc: {
+              de: 'Sprachloses Innehalten, wenn ein Ereignis kaum greifbar oder schwer fassbar wirkt.',
+              en: 'Speechless pause when an event feels hard to grasp or take in.'
+            },
+            prompt: {
+              de: 'Du musst nicht sofort alles verstehen – was brauchst du für die nächsten Minuten?',
+              en: 'You do not have to grasp everything at once—what do you need for the next few minutes?'
+            }
+          },
+          {
+            id: 'Verwirrung',
+            en: 'Confusion',
+            desc: {
+              de: 'Unklare Orientierung, wenn Informationen widersprüchlich oder unübersichtlich sind.',
+              en: 'Unclear orientation when information is conflicting or hard to sort.'
+            },
+            prompt: {
+              de: 'Hilft es, die Punkte kurz aufzuschreiben und einen nach dem anderen zu sortieren?',
+              en: 'Would jotting down the points and sorting them one by one help?'
+            }
+          },
+          {
+            id: 'Ratlosigkeit',
+            en: 'Perplexity',
+            desc: {
+              de: 'Das Gefühl, vor einer Frage oder Lage zu stehen, für die gerade keine Lösung greifbar ist.',
+              en: 'Facing a question or situation with no clear answer or solution immediately at hand.'
+            },
+            prompt: {
+              de: 'Welche Information oder welche Person kann dir jetzt Orientierung geben?',
+              en: 'What information or person can offer you orientation right now?'
+            }
+          }
+        ]
+      },
+      {
+        id: 'Wut',
+        en: 'Anger',
+        desc: {
+          de: 'Mobilisierende Reaktion auf Grenzverletzungen, Ungerechtigkeit oder Blockaden; stellt Energie für Schutz und Klärung bereit.',
+          en: 'Mobilizing response to crossed boundaries, unfairness, or obstacles; provides energy for protection and clarity.'
+        },
+        prompt: {
+          de: 'Welche Grenze oder welcher Wert wurde berührt, und wo sitzt die Spannung im Körper?',
+          en: 'Which boundary or value was touched, and where do you feel the tension in your body?'
+        },
+        terms: [
+          {
+            id: 'Frustration',
+            en: 'Frustration',
+            desc: {
+              de: 'Anspannung, wenn ein Vorhaben trotz Mühe stockt, blockiert ist oder nicht vorankommt.',
+              en: 'Tension when an effort stalls, hits a wall, or makes little progress despite trying.'
+            },
+            prompt: {
+              de: 'Hilft eine kurze Pause, ein Perspektivwechsel oder ein kleinerer Teilschritt?',
+              en: 'Would a brief break, a new angle, or a smaller step help right now?'
+            }
+          },
+          {
+            id: 'Gereiztheit',
+            en: 'Irritability',
+            desc: {
+              de: 'Dünnhäutige Empfindlichkeit und geringe Geduld gegenüber Reizen, Fragen oder Störungen.',
+              en: 'Thin-skinned sensitivity and low patience toward stimuli, questions, or interruptions.'
+            },
+            prompt: {
+              de: 'Steckt hinter der Gereiztheit eigentlich Müdigkeit, Hunger oder Überlastung?',
+              en: 'Is tiredness, hunger, or overload actually underneath this irritability?'
+            }
+          },
+          {
+            id: 'Genervtsein',
+            en: 'Annoyance',
+            desc: {
+              de: 'Anhaltende Reibung durch wiederkehrende Verzögerungen, Pannen oder kleine Zumutungen.',
+              en: 'Ongoing friction from repeated delays, glitches, or minor hassles.'
+            },
+            prompt: {
+              de: 'Welche kleine Störung lässt sich jetzt abstellen, um Luft zu gewinnen?',
+              en: 'Which small hassle can you turn off right now to get some breathing room?'
+            }
+          },
+          {
+            id: 'Empörung',
+            en: 'Indignation',
+            desc: {
+              de: 'Klarer, oft moralisch gefärbter Widerspruch gegen etwas Unfaires oder Unangebrachtes.',
+              en: 'Clear, often values-driven pushback against something unfair or inappropriate.'
+            },
+            prompt: {
+              de: 'Welcher Grundsatz ist dir hier wichtig, und wie lässt er sich sachlich vertreten?',
+              en: 'Which principle matters to you here, and how can you state it clearly?'
+            }
+          },
+          {
+            id: 'Ärger',
+            en: 'Annoyed Anger',
+            desc: {
+              de: 'Deutlicher Unmut über ein Verhalten, eine Absage oder eine ungerechte Wendung.',
+              en: 'Clear displeasure over behavior, a setback, or an unfair turn of events.'
+            },
+            prompt: {
+              de: 'Was genau ärgert dich: der Sachverhalt selbst oder die Art des Umgangs?',
+              en: 'What specifically bothers you: the issue itself or how it was handled?'
+            }
+          },
+          {
+            id: 'Zorn',
+            en: 'Rage',
+            desc: {
+              de: 'Sehr starke, heiße Wut mit hoher körperlicher Aktivierung und schnellem Reaktionsdrang.',
+              en: 'Intense, hot anger with high physical arousal and a strong urge to react fast.'
+            },
+            prompt: {
+              de: 'Erst ruhig ausatmen und Spannung abbauen, bevor du handelst oder antwortest.',
+              en: 'Exhale slowly and release physical tension first before acting or replying.'
+            }
+          },
+          {
+            id: 'Trotz',
+            en: 'Defiance',
+            desc: {
+              de: 'Widerständiger Drang, sich fremdem Druck oder Bevormundung nicht zu beugen.',
+              en: 'Resistant urge not to bend to outside pressure or control.'
+            },
+            prompt: {
+              de: 'Wo möchtest du deine eigene Selbstbestimmung klar und konstruktiv wahren?',
+              en: 'Where do you want to protect your autonomy clearly and constructively?'
+            }
+          },
+          {
+            id: 'Groll',
+            en: 'Resentment',
+            desc: {
+              de: 'Nachwirkender Ärger über erlebte Benachteiligung oder ungeklärte Kränkungen.',
+              en: 'Lingering anger over perceived unfairness or unresolved hurts.'
+            },
+            prompt: {
+              de: 'Was hält den Groll noch fest – und was bräuchtest du für einen sauberen Abschluss?',
+              en: 'What is keeping this resentment alive—and what would help you bring closure?'
+            }
+          }
+        ]
+      },
+      {
+        id: 'Verachtung',
+        en: 'Contempt',
+        desc: {
+          de: 'Kühle oder überlegene Abwertung gegenüber Personen, Haltungen oder Regeln – oft als Distanz- oder Schutzstrategie.',
+          en: 'Cool or superior devaluation toward people, attitudes, or rules—often serving as distance or protection.'
+        },
+        prompt: {
+          de: 'Wovor schützt dich diese innere Distanz gerade, und wo entsteht dadurch Enge?',
+          en: 'What is this inner distance protecting you from right now, and where does it narrow your view?'
+        },
+        terms: [
+          {
+            id: 'Geringschätzung',
+            en: 'Disdain',
+            desc: {
+              de: 'Herablassendes Bewerten von etwas als minderwertig oder nicht ernst zu nehmen.',
+              en: 'Looking down on something as inferior or not worth taking seriously.'
+            },
+            prompt: {
+              de: 'Wo entsteht hier ein Gefühl der Überlegenheit – und was könnte dahinter liegen?',
+              en: 'Where is a sense of superiority showing up here—and what might sit beneath it?'
+            }
+          },
+          {
+            id: 'Skepsis',
+            en: 'Skepticism',
+            desc: {
+              de: 'Prüfendes, vorsichtiges Hinterfragen von Behauptungen, Versprechen oder Absichten.',
+              en: 'Critical, cautious questioning of claims, promises, or intentions.'
+            },
+            prompt: {
+              de: 'Welche konkreten Fakten oder Belege brauchst du für eine nüchterne Prüfung?',
+              en: 'What concrete facts or evidence do you need for a grounded check?'
+            }
+          },
+          {
+            id: 'Zynismus',
+            en: 'Cynicism',
+            desc: {
+              de: 'Sarkastische oder ernüchterte Haltung, die hinter allem eigennützige Motive vermutet.',
+              en: 'Sarcastic or hardened stance assuming self-serving motives behind everything.'
+            },
+            prompt: {
+              de: 'Welche Enttäuschung steckt hinter dem Zynismus – und wem wünschst du eigentlich Vertrauen?',
+              en: 'What disappointment sits behind this cynicism—and where would you actually like to trust?'
+            }
+          },
+          {
+            id: 'Spott',
+            en: 'Derision',
+            desc: {
+              de: 'Belächeln oder Verhöhnen, oft um eigene Unsicherheit oder Distanz zu überspielen.',
+              en: 'Mocking or jeering, often masking insecurity or keeping emotional distance.'
+            },
+            prompt: {
+              de: 'Welches echte Bedürfnis oder welche Unsicherheit steht hinter dem Spott?',
+              en: 'What real need or insecurity is behind the mockery?'
+            }
+          },
+          {
+            id: 'Arroganz',
+            en: 'Arrogance',
+            desc: {
+              de: 'Betonte Überheblichkeit, die andere abwertet und echten Austausch erschwert.',
+              en: 'Pronounced haughtiness that devalues others and blocks genuine exchange.'
+            },
+            prompt: {
+              de: 'Was würde passieren, wenn du für einen Moment echte Offenheit zulässt?',
+              en: 'What might shift if you allowed genuine openness for a moment?'
+            }
+          },
+          {
+            id: 'Überheblichkeit',
+            en: 'Haughtiness',
+            desc: {
+              de: 'Sich-über-andere-Stellen, oft verbunden mit mangelnder Bereitschaft zur Selbstprüfung.',
+              en: 'Placing oneself above others, often paired with low willingness for self-reflection.'
+            },
+            prompt: {
+              de: 'Wo könnte ein unvoreingenommener Blick dir selbst neue Einsicht bringen?',
+              en: 'Where could an open-minded look bring you new insight yourself?'
+            }
+          },
+          {
+            id: 'Ablehnung',
+            en: 'Rejection',
+            desc: {
+              de: 'Klares Zurückweisen einer Idee, Zumutung oder Kontaktaufnahme.',
+              en: 'Clear refusal or turning away from an idea, demand, or approach.'
+            },
+            prompt: {
+              de: 'Ist das ein klares Nein zur Sache – oder eine Schutzgrenze für deine Energie?',
+              en: 'Is this a clear no to the matter—or a protective boundary for your energy?'
+            }
+          },
+          {
+            id: 'Abwertung',
+            en: 'Belittlement',
+            desc: {
+              de: 'Kleiner- und Schlechter machen von Leistungen, Gefühlen oder Menschen.',
+              en: 'Minimizing or putting down achievements, feelings, or people.'
+            },
+            prompt: {
+              de: 'Wie fühlt es sich an, wenn du ohne Abwertung auf die Situation schaust?',
+              en: 'How does it feel to look at the situation without putting anything down?'
+            }
+          }
+        ]
+      },
+      {
+        id: 'Ekel',
+        en: 'Disgust',
+        desc: {
+          de: 'Schützende Abwehrreaktion gegen körperlich, sensorisch oder moralisch Abstoßendes – mit Impuls zur Abgrenzung.',
+          en: 'Protective aversion against what feels physically, sensorily, or morally repulsive—with an urge to pull back.'
+        },
+        prompt: {
+          de: 'Wovon möchtest du dich im Moment klar abgrenzen, und wie reagiert dein Magen oder Brustkorb?',
+          en: 'What do you want to distance yourself from right now, and how do your stomach or chest respond?'
+        },
+        terms: [
+          {
+            id: 'Abscheu',
+            en: 'Revulsion',
+            desc: {
+              de: 'Starke innere Abwehr und Widerstreben gegen etwas als abstoßend Erlebtes.',
+              en: 'Strong inner aversion and recoil toward something experienced as repulsive.'
+            },
+            prompt: {
+              de: 'Welcher Abstand oder welche klare Grenze hilft dir jetzt, wieder Ruhe zu finden?',
+              en: 'What distance or clear boundary helps you settle again right now?'
+            }
+          },
+          {
+            id: 'Widerwille',
+            en: 'Distaste',
+            desc: {
+              de: 'Deutliches Sträuben dagegen, etwas zu tun, zu essen oder zu ertragen.',
+              en: 'Clear reluctance or recoil against doing, tasting, or enduring something.'
+            },
+            prompt: {
+              de: 'Muss dieser Schritt wirklich jetzt geschehen, oder gibt es eine stimmigere Alternative?',
+              en: 'Does this step truly have to happen now, or is there a better-fitting alternative?'
+            }
+          },
+          {
+            id: 'Übelkeit',
+            en: 'Nausea',
+            desc: {
+              de: 'Körperliches Flausein im Magen – durch Sinnesreize, Stress oder starke innere Abwehr.',
+              en: 'Physical stomach queasiness triggered by sensory input, stress, or strong aversion.'
+            },
+            prompt: {
+              de: 'Frische Luft, ruhiges Atmen oder ein Schluck Wasser können den Körper entlasten.',
+              en: 'Fresh air, slow breathing, or a sip of water can ease the physical discomfort.'
+            }
+          },
+          {
+            id: 'Entsetzen',
+            en: 'Appalled Shock',
+            desc: {
+              de: 'Erschütterung und Abwehr angesichts eines als verwerflich oder schockierend erlebten Vorgangs.',
+              en: 'Shock and recoil in the face of something experienced as appallingly wrong.'
+            },
+            prompt: {
+              de: 'Nimm dir einen Moment, um Boden unter den Füßen zu spüren und das Geschehene einzuordnen.',
+              en: 'Take a moment to feel solid ground beneath your feet and process what happened.'
+            }
+          },
+          {
+            id: 'Abgestoßenheit',
+            en: 'Repulsion',
+            desc: {
+              de: 'Unmittelbarer Rückzugsimpuls, wenn etwas als unpassend oder abstoßend empfunden wird.',
+              en: 'Immediate urge to pull back when something feels unappealing or repulsive.'
+            },
+            prompt: {
+              de: 'Was brauchst du, um wieder ein klares, sauberes und stimmiges Gefühl herzustellen?',
+              en: 'What do you need to restore a clear, clean, and grounded feeling?'
+            }
+          },
+          {
+            id: 'Missbilligung',
+            en: 'Disapproval',
+            desc: {
+              de: 'Deutliche Ablehnung eines Verhaltens oder einer Entscheidung, die den eigenen Werten widerspricht.',
+              en: 'Clear rejection of behavior or a decision that clashes with your values.'
+            },
+            prompt: {
+              de: 'Welcher persönliche Wert wurde hier berührt, und was ist deine Konsequenz daraus?',
+              en: 'Which personal value was touched here, and what is your constructive next step?'
+            }
+          },
+          {
+            id: 'Befremden',
+            en: 'Alienation',
+            desc: {
+              de: 'Unbehagliches Fremdheitsgefühl, wenn etwas vertraute Regeln oder Erwartungen verletzt.',
+              en: 'Uneasy sense of strangeness when something violates familiar norms or expectations.'
+            },
+            prompt: {
+              de: 'Was wirkt hier gerade so fremd – und ist es gefährlich oder einfach ungewohnt?',
+              en: 'What feels so unfamiliar right now—and is it harmful or simply new?'
+            }
+          },
+          {
+            id: 'Schamgefühl',
+            en: 'Shame',
+            desc: {
+              de: 'Schmerzhaftes Gefühl, als Person unzureichend oder bloßgestellt zu sein – oft mit Versteckimpuls.',
+              en: 'Painful feeling of being flawed or exposed as a person—often bringing an urge to hide.'
+            },
+            prompt: {
+              de: 'Scham wächst im Verborgenen – ein wohlwollender, fairer Blick auf dich entlastet.',
+              en: 'Shame grows in hiding—a kind, fair look at yourself brings relief.'
+            }
+          }
+        ]
+      },
+      {
+        id: 'Angst',
+        en: 'Fear',
+        desc: {
+          de: 'Warnsignal bei wahrgenommener Unsicherheit, Überforderung oder Bedrohung; aktiviert Vorsicht, Schutz oder Rückzug.',
+          en: 'Alarm signal around perceived uncertainty, overload, or threat; activates caution, protection, or withdrawal.'
+        },
+        prompt: {
+          de: 'Wo spürst du die Anspannung im Körper, und was würde dir im Moment etwas Sicherheit geben?',
+          en: 'Where do you feel tension in your body, and what would give you a bit of safety right now?'
+        },
+        terms: [
+          {
+            id: 'Sorge',
+            en: 'Worry',
+            desc: {
+              de: 'Kreisende Gedanken um mögliche Schwierigkeiten, Risiken oder zukünftige Folgen.',
+              en: 'Circling thoughts about potential problems, risks, or future outcomes.'
+            },
+            prompt: {
+              de: 'Was betrifft heute – und was liegt erst in der Zukunft und lässt sich jetzt nicht lösen?',
+              en: 'What belongs to today—and what belongs to the future and cannot be solved right now?'
+            }
+          },
+          {
+            id: 'Beunruhigung',
+            en: 'Unease',
+            desc: {
+              de: 'Innere Unruhe oder ein ungutes Gefühl, wenn etwas offen, unklar oder unsicher ist.',
+              en: 'Inner restlessness or an uneasy feeling when something is open, unclear, or uncertain.'
+            },
+            prompt: {
+              de: 'Welche kleine Klärung oder Struktur würde diese Unruhe spürbar senken?',
+              en: 'What small bit of clarity or structure would noticeably lower this unease?'
+            }
+          },
+          {
+            id: 'Nervosität',
+            en: 'Nervousness',
+            desc: {
+              de: 'Körperliche Unruhe und Kribbeln vor einer Aufgabe, Prüfung oder Begegnung.',
+              en: 'Physical jitteriness and butterflies ahead of a task, test, or social moment.'
+            },
+            prompt: {
+              de: 'Spürst du das Kribbeln eher im Bauch, in den Händen oder im Atem?',
+              en: 'Do you notice the jitteriness more in your stomach, hands, or breathing?'
+            }
+          },
+          {
+            id: 'Unsicherheit',
+            en: 'Insecurity',
+            desc: {
+              de: 'Zweifel an der eigenen Einschätzung, dem richtigen Weg oder der eigenen Wirkung.',
+              en: 'Doubt in your own judgment, chosen path, or how you come across.'
+            },
+            prompt: {
+              de: 'Muss der Schritt perfekt sein – oder reicht ein erster, gut genuger Versuch?',
+              en: 'Does this step have to be perfect—or is a first good-enough try enough?'
+            }
+          },
+          {
+            id: 'Überforderung',
+            en: 'Overwhelm',
+            desc: {
+              de: 'Eindruck, wenn Reize, Aufgaben oder Gefühle kurzfristig zu viel oder kaum steuerbar sind.',
+              en: 'Impression that demands, stimuli, or feelings are briefly too much or hard to manage.'
+            },
+            prompt: {
+              de: 'Was darfst du für die nächsten 15 Minuten bewusst pausieren oder reduzieren?',
+              en: 'What can you deliberately pause or scale back for the next 15 minutes?'
+            }
+          },
+          {
+            id: 'Hilflosigkeit',
+            en: 'Helplessness',
+            desc: {
+              de: 'Gefühl, einer Lage ausgesetzt zu sein und keinen eigenen Einfluss oder Ausweg zu sehen.',
+              en: 'Feeling exposed to a situation with no immediate influence or way out in sight.'
+            },
+            prompt: {
+              de: 'Was ist der kleinste Bereich, in dem du trotzdem selbst wählen kannst?',
+              en: 'What is the smallest area where you can still make your own choice?'
+            }
+          },
+          {
+            id: 'Panik',
+            en: 'Panic',
+            desc: {
+              de: 'Plötzliche, überwältigende Alarmwelle mit starker körperlicher Erregung und Flucht- oder Erstarrungsdrang.',
+              en: 'Sudden, overwhelming surge of alarm with intense physical arousal and urge to flee or freeze.'
+            },
+            prompt: {
+              de: 'Lege eine Hand auf Brust oder Bauch, atme langsam aus und benenne fünf Dinge im Raum.',
+              en: 'Place a hand on chest or belly, exhale slowly, and name five things you see in the room.'
+            }
+          },
+          {
+            id: 'Schutzlosigkeit',
+            en: 'Vulnerability',
+            desc: {
+              de: 'Gefühl, ohne Rückhalt oder Puffer direkt Belastungen, Blicken oder Kritik ausgesetzt zu sein.',
+              en: 'Feeling directly exposed to strain, scrutiny, or criticism without a buffer.'
+            },
+            prompt: {
+              de: 'Was wirkt für dich gerade wie ein kleiner Schutzraum – Ruhe, Rückzug oder Unterstützung?',
+              en: 'What acts like a small shelter for you right now—quiet, stepping back, or support?'
+            }
+          }
+        ]
+      },
+      {
+        id: 'Trauer',
+        en: 'Sadness',
+        desc: {
+          de: 'Natürliche Antwort auf Verlust, Abschied oder Enttäuschung; dämpft Tempo und lädt zu Ruhe, Mitgefühl und Verarbeitung ein.',
+          en: 'Natural response to loss, parting, or disappointment; slows pace and invites rest, compassion, and processing.'
+        },
+        prompt: {
+          de: 'Was wurde hier vermisst oder losgelassen, und welche sanfte Fürsorge tut dir jetzt gut?',
+          en: 'What was missed or let go of here, and what gentle care feels supportive right now?'
+        },
+        terms: [
+          {
+            id: 'Niedergeschlagenheit',
+            en: 'Dejection',
+            desc: {
+              de: 'Gedrückte Stimmung mit spürbarer Schwere, wenig Antrieb und gedämpfter Zuversicht.',
+              en: 'Low mood with noticeable heaviness, low drive, and muted optimism.'
+            },
+            prompt: {
+              de: 'Welche kleine, sanfte Tätigkeit verlangt gerade nichts von dir, tut dir aber gut?',
+              en: 'What small, gentle activity asks little of you right now while feeling supportive?'
+            }
+          },
+          {
+            id: 'Enttäuschung',
+            en: 'Disappointment',
+            desc: {
+              de: 'Schmerz oder Ernüchterung, wenn eine Erwartung, Hoffnung oder Zusage nicht erfüllt wurde.',
+              en: 'Hurt or letdown when an expectation, hope, or promise goes unmet.'
+            },
+            prompt: {
+              de: 'Welche konkrete Hoffnung oder Erwartung stand dahinter – und wie darf sie betrauert werden?',
+              en: 'Which specific hope or expectation was behind this—and how can that letdown be honored?'
+            }
+          },
+          {
+            id: 'Einsamkeit',
+            en: 'Loneliness',
+            desc: {
+              de: 'Sehnsucht nach echter Nähe, Verstandenwerden oder Zugehörigkeit.',
+              en: 'Longing for genuine closeness, being understood, or belonging.'
+            },
+            prompt: {
+              de: 'Welche kleine, machbare Form von Kontakt oder Austausch passt heute zu deiner Kraft?',
+              en: 'What small, realistic form of contact or exchange fits your energy today?'
+            }
+          },
+          {
+            id: 'Kummer',
+            en: 'Grief',
+            desc: {
+              de: 'Tiefer, oft anhaltender Herzschmerz über einen Verlust, Abschied oder etwas Vermisstes.',
+              en: 'Deep, often lingering heartache over a loss, goodbye, or something dearly missed.'
+            },
+            prompt: {
+              de: 'Kummer zeigt, wie wichtig dir etwas war. Gib dir Zeit und wohlwollende Begleitung.',
+              en: 'Grief shows how much something mattered. Give yourself time and kind support.'
+            }
+          },
+          {
+            id: 'Leere',
+            en: 'Emptiness',
+            desc: {
+              de: 'Gefühl innerer Stille oder Ausgebranntheit, als wäre gerade wenig Resonanz oder Energie da.',
+              en: 'Sense of inner quietness or depletion, as if little energy or resonance is available.'
+            },
+            prompt: {
+              de: 'Leere folgt oft auf lange Anspannung. Druck rausnehmen zählt jetzt mehr als Funktionieren.',
+              en: 'Emptiness often follows prolonged strain. Easing pressure matters more than performing right now.'
+            }
+          },
+          {
+            id: 'Schmerz',
+            en: 'Heartache',
+            desc: {
+              de: 'Seelischer Schmerz durch Kränkung, Trennung oder eine schmerzhafte Erfahrung.',
+              en: 'Emotional ache from hurt, separation, or a painful experience.'
+            },
+            prompt: {
+              de: 'Wo im Brust- oder Halsbereich spürst du diesen Schmerz, und was hilft beim Atmen?',
+              en: 'Where in your chest or throat do you feel this ache, and what helps your breathing?'
+            }
+          },
+          {
+            id: 'Verlassenheit',
+            en: 'Abandonment',
+            desc: {
+              de: 'Schmerz darüber, allein gelassen worden zu sein oder wichtigen Rückhalt verloren zu haben.',
+              en: 'Pain at having been left alone or having lost important support.'
+            },
+            prompt: {
+              de: 'Wer oder was gibt dir im Alltag Verlässlichkeit und verankerten Halt?',
+              en: 'Who or what offers you reliability and steadiness in everyday life?'
+            }
+          },
+          {
+            id: 'Melancholie',
+            en: 'Melancholy',
+            desc: {
+              de: 'Nachdenkliche, sanft-traurige Stimmung mit Sinn für Vergänglichkeit und Tiefe.',
+              en: 'Thoughtful, gently wistful mood attuned to transience and depth.'
+            },
+            prompt: {
+              de: 'Braucht diese nachdenkliche Stimmung gerade Ruhe, Musik oder ein ehrliches Gespräch?',
+              en: 'Does this reflective mood call for quiet, music, or an honest conversation right now?'
+            }
+          }
+        ]
+      }
+    ];
+
+    const PALETTES = {
+      vibrant: {
+        'Freude':       '#EAB308',
+        'Überraschung': '#14B8A6',
+        'Wut':          '#EF4444',
+        'Verachtung':   '#8B5CF6',
+        'Ekel':         '#84CC16',
+        'Angst':        '#F97316',
+        'Trauer':       '#3B82F6'
+      },
+      pastel: {
+        'Freude':       '#FACC15',
+        'Überraschung': '#2DD4BF',
+        'Wut':          '#F87171',
+        'Verachtung':   '#A78BFA',
+        'Ekel':         '#A3E635',
+        'Angst':        '#FB923C',
+        'Trauer':       '#60A5FA'
+      },
+      earth: {
+        'Freude':       '#CA8A04',
+        'Überraschung': '#0F766E',
+        'Wut':          '#B91C1C',
+        'Verachtung':   '#6D28D9',
+        'Ekel':         '#4D7C0F',
+        'Angst':        '#C2410C',
+        'Trauer':       '#1D4ED8'
+      },
+      mono: {
+        'Freude':       '#A1A1AA',
+        'Überraschung': '#71717A',
+        'Wut':          '#3F3F46',
+        'Verachtung':   '#52525B',
+        'Ekel':         '#71717A',
+        'Angst':        '#52525B',
+        'Trauer':       '#3F3F46'
+      }
     };
 
-    const EMOTION_DETAILS = {
-  "Ängstlich": {
-    "de": [
-      "Weist auf wahrgenommene Unsicherheit, Überforderung oder Bedrohung hin und aktiviert oft Vorsicht, Rückzug oder Alarmbereitschaft.",
-      "Wo spürst du die Anspannung im Körper, und was würde dir gerade etwas Sicherheit geben?"
-    ],
-    "en": [
-      "Signals perceived uncertainty, overload, or threat, often activating caution, withdrawal, or heightened alertness.",
-      "Where do you feel this tension in your body, and what would give you a bit more safety right now?"
-    ]
-  },
-  "Verängstigt": {
-    "de": [
-      "Deutliche Angst- oder Schreckreaktion auf eine unmittelbare Gefahr, einen plötzlichen Reiz oder eine unübersichtliche Situation.",
-      "Hilft dir ein kurzer Blick in den Raum, um zu prüfen, ob du im Moment tatsächlich in Sicherheit bist?"
-    ],
-    "en": [
-      "A distinct fear or startle response to an immediate threat, sudden trigger, or overwhelming situation.",
-      "Does looking around the room briefly help you check whether you are actually safe right now?"
-    ]
-  },
-  "Hilflos": {
-    "de": [
-      "Das Gefühl, einer Situation ausgeliefert zu sein und im Moment keinen eigenen Einfluss oder Ausweg zu sehen.",
-      "Was ist der kleinste Schritt, den du trotz allem selbst entscheiden kannst?"
-    ],
-    "en": [
-      "The feeling of being at the mercy of a situation with no immediate influence or way out in sight.",
-      "What is the smallest step you can still choose for yourself right now?"
-    ]
-  },
-  "Erschrocken": {
-    "de": [
-      "Plötzliches Zusammenzucken oder Aufschrecken durch etwas Unerwartetes, das den Körper sofort in Alarm versetzt.",
-      "Dein Nervensystem hat schnell reagiert – ein langsames Ausatmen kann helfen, den Puls wieder zu beruhigen."
-    ],
-    "en": [
-      "A sudden flinch or jolt triggered by something unexpected that puts the body on instant alert.",
-      "Your nervous system reacted fast—a slow exhale can help bring your heart rate back down."
-    ]
-  },
-  "Besorgt": {
-    "de": [
-      "Kreisende Gedanken um mögliche Probleme, Risiken oder darum, ob etwas gut ausgeht.",
-      "Welche Sorge betrifft gerade den heutigen Tag, und was liegt erst in der Zukunft?"
-    ],
-    "en": [
-      "Recurring thoughts about potential problems, risks, or whether things will turn out well.",
-      "Which part of this worry concerns today, and what belongs to the future?"
-    ]
-  },
-  "Überfordert": {
-    "de": [
-      "Entsteht, wenn Anforderungen, Reize oder Gefühle kurzfristig als zu viel oder kaum noch steuerbar erlebt werden.",
-      "Was darfst du für die nächsten 15 Minuten bewusst pausieren oder vereinfachen?"
-    ],
-    "en": [
-      "Arises when demands, stimuli, or emotions feel like too much or hard to manage in the moment.",
-      "What can you deliberately pause or simplify for the next 15 minutes?"
-    ]
-  },
-  "Beunruhigt": {
-    "de": [
-      "Eine innere Unruhe oder ein ungutes Bauchgefühl, wenn etwas unklar bleibt oder sich verändert.",
-      "Welche konkrete Information oder Klärung würde diese Unruhe spürbar verringern?"
-    ],
-    "en": [
-      "An inner restlessness or uneasy gut feeling when something remains unclear or is shifting.",
-      "What concrete information or clarification would noticeably ease this restlessness?"
-    ]
-  },
-  "Unsicher": {
-    "de": [
-      "Zweifel an den eigenen Fähigkeiten, an der richtigen Entscheidung oder daran, wie man auf andere wirkt.",
-      "Musst du das jetzt perfekt lösen, oder reicht ein erster vorsichtiger Versuch?"
-    ],
-    "en": [
-      "Doubt in your own abilities, in making the right decision, or in how you come across to others.",
-      "Do you have to solve this perfectly right now, or is a first tentative step enough?"
-    ]
-  },
-  "Unzulänglich": {
-    "de": [
-      "Der Eindruck, den eigenen oder fremden Erwartungen nicht zu genügen.",
-      "Wessen Maßstab legst du gerade an dich an – und wäre er einem guten Freund gegenüber fair?"
-    ],
-    "en": [
-      "The impression of falling short of your own or others' expectations.",
-      "Whose standard are you applying to yourself right now—and would it be fair to a close friend?"
-    ]
-  },
-  "Minderwertig": {
-    "de": [
-      "Schmerzhafter Vergleich mit anderen, verbunden mit dem Gefühl, weniger wert zu sein oder weniger zu können.",
-      "Ein Vergleich zeigt immer nur einen Ausschnitt – welche eigene Stärke übersiehst du gerade?"
-    ],
-    "en": [
-      "A painful comparison with others, paired with feeling worth less or less capable.",
-      "Comparisons only show a narrow slice—which personal strength are you overlooking right now?"
-    ]
-  },
-  "Schwach": {
-    "de": [
-      "Ein Gefühl geringer Kraft, Belastbarkeit oder Durchsetzungsfähigkeit – körperlich wie seelisch.",
-      "Schwäche darf ein Signal für Erholung sein, kein Urteil über deinen Wert."
-    ],
-    "en": [
-      "A sense of low strength, resilience, or assertiveness—physically or emotionally.",
-      "Feeling weak can be a signal to rest, not a judgment on your worth."
-    ]
-  },
-  "Wertlos": {
-    "de": [
-      "Tiefes Gefühl, nicht zu zählen oder keinen positiven Beitrag zu leisten – häufig verbunden mit Erschöpfung oder Selbstabwertung.",
-      "Das ist ein belastender Gedanke, keine Tatsache. Wer oder was erinnert dich daran, dass du wichtig bist?"
-    ],
-    "en": [
-      "A deep sense of not mattering or contributing—often linked to exhaustion or harsh self-criticism.",
-      "This is a heavy thought, not a fact. Who or what reminds you that you matter?"
-    ]
-  },
-  "Bedeutungslos": {
-    "de": [
-      "Der Eindruck, übersehen zu werden oder keinen spürbaren Platz im eigenen Umfeld zu haben.",
-      "Wo fühlst du dich normalerweise gesehen oder gebraucht, auch im Kleinen?"
-    ],
-    "en": [
-      "The impression of being overlooked or having no noticeable place in your surroundings.",
-      "Where do you usually feel seen or needed, even in small ways?"
-    ]
-  },
-  "Zurückgewiesen": {
-    "de": [
-      "Schmerz nach einer Absage, Abwendung oder fehlenden Resonanz durch andere Menschen.",
-      "Eine Ablehnung betrifft eine Situation oder Passung – nicht deinen gesamten Wert als Mensch."
-    ],
-    "en": [
-      "Pain following a rejection, turning away, or lack of resonance from others.",
-      "A rejection concerns a specific situation or fit—not your overall worth as a person."
-    ]
-  },
-  "Ausgeschlossen": {
-    "de": [
-      "Das Gefühl, außen vor zu stehen und nicht dazuzugehören, während andere verbunden scheinen.",
-      "Gibt es eine Person oder einen Ort, wo du dich willkommen fühlst und Kontakt aufnehmen kannst?"
-    ],
-    "en": [
-      "The feeling of standing on the outside and not belonging while others seem connected.",
-      "Is there a person or place where you feel welcome and can reach out?"
-    ]
-  },
-  "Verfolgt": {
-    "de": [
-      "Starker Eindruck, unfair beobachtet, kritisiert oder gezielt unter Druck gesetzt zu werden.",
-      "Was lässt sich gerade nüchtern prüfen, und wo tut dir innerer Abstand gut?"
-    ],
-    "en": [
-      "A strong impression of being unfairly watched, criticized, or deliberately pressured.",
-      "What can be checked calmly right now, and where would inner distance help?"
-    ]
-  },
-  "Bedroht": {
-    "de": [
-      "Alarmzustand, wenn körperliche Unversehrtheit, Grenzen, Sicherheit oder Selbstwert in Gefahr scheinen.",
-      "Welche Grenze oder Unterstützung brauchst du jetzt, um dich wieder geschützter zu fühlen?"
-    ],
-    "en": [
-      "An alert state when physical safety, boundaries, security, or self-worth seem at risk.",
-      "What boundary or support do you need right now to feel more protected?"
-    ]
-  },
-  "Nervös": {
-    "de": [
-      "Körperliche und innere Unruhe vor etwas Ungewissem, einer Aufgabe oder einer sozialen Situation.",
-      "Spürst du das Kribbeln eher im Bauch, in den Händen oder in der Atmung?"
-    ],
-    "en": [
-      "Physical and inner jitteriness ahead of something uncertain, a task, or a social situation.",
-      "Do you notice the restlessness more in your stomach, your hands, or your breathing?"
-    ]
-  },
-  "Schutzlos": {
-    "de": [
-      "Das Gefühl, ohne Rückhalt oder Puffer direkt Kritik, Reizen oder Belastungen ausgesetzt zu sein.",
-      "Was wirkt für dich gerade wie ein kleiner Schutzraum – Ruhe, Rückzug oder ein vertrautes Gespräch?"
-    ],
-    "en": [
-      "The feeling of being directly exposed to criticism, stimuli, or stress without a buffer.",
-      "What acts like a small shelter for you right now—quiet, stepping back, or a trusted conversation?"
-    ]
-  },
-  "Wütend": {
-    "de": [
-      "Reaktion auf Grenzverletzungen, Ungerechtigkeit oder blockierte Ziele; stellt Energie für Schutz und Klärung bereit.",
-      "Welche Grenze wurde hier berührt, und wie lässt sich die Energie konstruktiv kanalisieren?"
-    ],
-    "en": [
-      "A response to crossed boundaries, unfairness, or blocked goals; mobilizes energy for protection and clarity.",
-      "Which boundary was touched here, and how can this energy be channeled constructively?"
-    ]
-  },
-  "Enttäuscht": {
-    "de": [
-      "Entsteht, wenn eine Hoffnung, Erwartung oder Zusage nicht erfüllt wurde.",
-      "Welche konkrete Erwartung lag dahinter – und war sie ausgesprochen oder still vorausgesetzt?"
-    ],
-    "en": [
-      "Arises when a hope, expectation, or promise goes unfulfilled.",
-      "What specific expectation was behind this—and was it spoken aloud or quietly assumed?"
-    ]
-  },
-  "Betrogen": {
-    "de": [
-      "Tiefer Vertrauensbruch durch Unehrlichkeit, Hintergehen oder gebrochene Absprachen.",
-      "Was brauchst du jetzt an Klarheit oder Abstand, um dich vor weiterem Schaden zu schützen?"
-    ],
-    "en": [
-      "A deep breach of trust caused by dishonesty, deception, or broken agreements.",
-      "What clarity or distance do you need right now to protect yourself from further harm?"
-    ]
-  },
-  "Respektlos behandelt": {
-    "de": [
-      "Das Gefühl, übergangen, abgewertet oder nicht auf Augenhöhe wahrgenommen zu werden.",
-      "Wie kannst du deinen Standpunkt ruhig, aber deutlich vertreten?"
-    ],
-    "en": [
-      "The feeling of being bypassed, devalued, or not treated as an equal.",
-      "How can you state your position calmly yet clearly?"
-    ]
-  },
-  "Gedemütigt": {
-    "de": [
-      "Verletzung der eigenen Würde, oft verbunden mit Bloßstellung oder Ohnmacht vor anderen.",
-      "Nimm dir Raum, um das Geschehene zu sortieren – deine Würde hängt nicht vom Verhalten anderer ab."
-    ],
-    "en": [
-      "A wound to your dignity, often linked to public exposure or powerlessness in front of others.",
-      "Take space to process what happened—your dignity does not depend on how others behave."
-    ]
-  },
-  "Verspottet": {
-    "de": [
-      "Kränkung darüber, belächelt, nicht ernst genommen oder zur Zielscheibe gemacht zu werden.",
-      "Was daran hat dich am meisten getroffen, und mit wem kannst du offen darüber sprechen?"
-    ],
-    "en": [
-      "Hurt at being mocked, not taken seriously, or made the target of jokes.",
-      "What part of it stung the most, and who can you talk to openly about it?"
-    ]
-  },
-  "Verbittert": {
-    "de": [
-      "Länger anhaltender Groll über erlebte Ungerechtigkeit oder Kränkungen, die nicht geklärt wurden.",
-      "Was hält den Groll noch fest – und was bräuchtest du, um inneren Ballast abzugeben?"
-    ],
-    "en": [
-      "Long-lingering resentment over past unfairness or hurts that remained unresolved.",
-      "What is still keeping the resentment alive—and what would help you release some of that weight?"
-    ]
-  },
-  "Empört": {
-    "de": [
-      "Heftige moralische Entrüstung über etwas, das als eindeutig unfair, falsch oder grenzüberschreitend erlebt wird.",
-      "Welcher Wert ist dir hier besonders wichtig geworden?"
-    ],
-    "en": [
-      "Strong moral outrage at something experienced as clearly unfair, wrong, or boundary-crossing.",
-      "Which personal value became especially important to you here?"
-    ]
-  },
-  "Verletzt": {
-    "de": [
-      "Seelischer Schmerz durch Worte, Handlungen oder mangelnde Rücksichtnahme anderer.",
-      "Hinter Verletzung steckt oft ein unerfülltes Bedürfnis nach Wertschätzung, Nähe oder Fairness."
-    ],
-    "en": [
-      "Emotional pain caused by someone's words, actions, or lack of consideration.",
-      "Beneath hurt often lies an unmet need for appreciation, closeness, or fairness."
-    ]
-  },
-  "Sauer": {
-    "de": [
-      "Deutlicher Ärger über ein Verhalten, eine Panne oder eine ungerechte Situation.",
-      "Was genau macht dich gerade sauer – die Sache selbst oder die Art, wie damit umgegangen wurde?"
-    ],
-    "en": [
-      "Clear anger about someone's behavior, a mishap, or an unfair situation.",
-      "What specifically is making you mad—the issue itself or the way it was handled?"
-    ]
-  },
-  "Zornig": {
-    "de": [
-      "Starke, heiße Wut mit hoher körperlicher Anspannung und dem Impuls, sofort einzugreifen.",
-      "Erst kurz durchatmen und Spannung abbauen, bevor du handelst oder antwortest."
-    ],
-    "en": [
-      "Intense, hot anger with high physical tension and an urge to act immediately.",
-      "Pause to breathe and release tension first before acting or replying."
-    ]
-  },
-  "Eifersüchtig": {
-    "de": [
-      "Mischung aus Ärger, Verlustangst und Vergleich, wenn Aufmerksamkeit oder Zuneigung anderen gilt.",
-      "Welche Angst vor Verlust oder Zu-kurz-Kommen versteckt sich hinter dem Ärger?"
-    ],
-    "en": [
-      "A mix of anger, fear of loss, and comparison when attention or affection goes to someone else.",
-      "What fear of losing out or being replaced is hiding behind the anger?"
-    ]
-  },
-  "Aggressiv": {
-    "de": [
-      "Starker Impuls zum Angriff oder zur harten Abwehr, um sich durchzusetzen oder Druck loszuwerden.",
-      "Bewegung, kaltes Wasser oder Abstand helfen, den Impuls zu steuern, ohne Schaden anzurichten."
-    ],
-    "en": [
-      "A strong urge to attack or push back hard in order to assert yourself or discharge pressure.",
-      "Movement, cold water, or stepping away can help regulate the impulse safely."
-    ]
-  },
-  "Provoziert": {
-    "de": [
-      "Das Gefühl, absichtlich gereizt, getestet oder zu einer heftigen Reaktion gedrängt zu werden.",
-      "Du entscheidest, ob du auf den Köder anspringst oder bewusst bei dir bleibst."
-    ],
-    "en": [
-      "The feeling of being deliberately baited, tested, or pushed toward an intense reaction.",
-      "You get to choose whether to take the bait or stay grounded in your own pace."
-    ]
-  },
-  "Feindselig": {
-    "de": [
-      "Scharfe innere Abwehr und Ablehnung gegenüber einer Person oder Gruppe.",
-      "Wovor versucht dich diese harte Haltung gerade zu schützen?"
-    ],
-    "en": [
-      "Sharp inner resistance and rejection toward a person or group.",
-      "What is this hardened stance trying to protect you from right now?"
-    ]
-  },
-  "Frustriert": {
-    "de": [
-      "Anspannung, wenn ein Vorhaben trotz Anstrengung stockt, blockiert ist oder nicht gelingt.",
-      "Hilft gerade ein kurzer Perspektivwechsel, eine Pause oder ein anderer Lösungsweg?"
-    ],
-    "en": [
-      "Tension when an effort stalls, hits a wall, or fails to work despite trying.",
-      "Would a brief change of perspective, a break, or a different approach help right now?"
-    ]
-  },
-  "Aufgebracht": {
-    "de": [
-      "Erregter Ärger, der noch nachwirkt und das Gedankenkreisen über einen Vorfall antreibt.",
-      "Was brauchst du, um innerlich etwas abzukühlen, bevor du das Thema wieder aufgreifst?"
-    ],
-    "en": [
-      "Agitated anger that lingers and keeps thoughts circling around an incident.",
-      "What do you need to cool down internally before revisiting the issue?"
-    ]
-  },
-  "Genervt": {
-    "de": [
-      "Anhaltende Reibung durch wiederkehrende Störungen, Verzögerungen oder kleine Zumutungen, oft mit sinkender Geduld.",
-      "Welche kleine Störquelle lässt sich jetzt abstellen, damit deine Geduld nicht weiter kippt?"
-    ],
-    "en": [
-      "Ongoing friction from repeated interruptions, delays, or minor hassles, often with fading patience.",
-      "Which small source of irritation can you turn off right now to protect your patience?"
-    ]
-  },
-  "Distanziert": {
-    "de": [
-      "Inneres Abrücken, um sich vor Überreizung, Konflikten oder Enttäuschungen zu schützen.",
-      "Ist dieser Abstand gerade eine hilfreiche Pause – oder zieht er dich ungewollt in den Rückzug?"
-    ],
-    "en": [
-      "Stepping back emotionally to protect yourself from overstimulation, conflict, or disappointment.",
-      "Is this distance a helpful breather right now—or is it pulling you into unwanted withdrawal?"
-    ]
-  },
-  "Verschlossen": {
-    "de": [
-      "Zurückhalten von Gefühlen und Gedanken, weil Offenheit sich gerade unsicher oder anstrengend anfühlt.",
-      "Du musst dich nicht sofort öffnen – es reicht zu wissen, dass du dein Tempo selbst bestimmst."
-    ],
-    "en": [
-      "Holding back feelings and thoughts because openness feels unsafe or exhausting right now.",
-      "You don't have to open up immediately—it's enough to know you set your own pace."
-    ]
-  },
-  "Gefühllos": {
-    "de": [
-      "Emotionale Taubheit oder innere Leere als Schutzreaktion bei zu viel Stress oder Schmerz.",
-      "Manchmal schaltet das System auf Sparflamme. Sanfte Sinnesreize (Wärme, Tee, Boden spüren) helfen beim Landen."
-    ],
-    "en": [
-      "Emotional numbness or inner flatness as a protective response to too much stress or pain.",
-      "Sometimes the system switches to low power. Gentle sensory cues (warmth, tea, feeling your feet) help ground you."
-    ]
-  },
-  "Kritisch": {
-    "de": [
-      "Scharfer, prüfender Blick auf Fehler, Schwächen oder Unstimmigkeiten bei anderen oder bei sich selbst.",
-      "Was fällt dir positiv auf, wenn du den Fokus bewusst für einen Moment weitest?"
-    ],
-    "en": [
-      "A sharp, scrutinizing focus on flaws, weaknesses, or inconsistencies in others or yourself.",
-      "What stands out positively if you intentionally widen your focus for a moment?"
-    ]
-  },
-  "Skeptisch": {
-    "de": [
-      "Vorsichtiges Hinterfragen und Zurückhaltung, bevor man einer Aussage oder Situation vertraut.",
-      "Welche Fakten oder Erfahrungen würden dir helfen, zu einer klaren Einschätzung zu kommen?"
-    ],
-    "en": [
-      "Cautious questioning and reserve before trusting a statement or situation.",
-      "What facts or experiences would help you reach a clear assessment?"
-    ]
-  },
-  "Abweisend": {
-    "de": [
-      "Kühle oder abwehrende Haltung, um Nähe, Bitten oder Einmischung auf Abstand zu halten.",
-      "Geht es um ein klares Nein in der Sache – oder steckt Erschöpfung dahinter?"
-    ],
-    "en": [
-      "A cool or defensive stance meant to keep closeness, requests, or interference at arm's length.",
-      "Is this a clear no on the matter itself—or is exhaustion behind it?"
-    ]
-  },
-  "Angewidert": {
-    "de": [
-      "Starke Abwehrreaktion gegen etwas, das körperlich, geschmacklich oder moralisch als abstoßend erlebt wird.",
-      "Wovon möchtest du dich im Moment klar abgrenzen oder entfernen?"
-    ],
-    "en": [
-      "A strong defensive reaction against something experienced as physically, sensorily, or morally repulsive.",
-      "What do you want to clearly distance or separate yourself from right now?"
-    ]
-  },
-  "Missbilligend": {
-    "de": [
-      "Deutliche innere Ablehnung gegenüber einem Verhalten, das den eigenen Werten widerspricht.",
-      "Welcher persönliche Maßstab wird hier verletzt?"
-    ],
-    "en": [
-      "Clear inner disapproval of behavior that clashes with your own values.",
-      "Which personal standard is being crossed here?"
-    ]
-  },
-  "Urteilend": {
-    "de": [
-      "Schnelle Bewertung in Richtig oder Falsch, oft verbunden mit innerer Härte.",
-      "Was könnte hinter dem Verhalten stecken, das auf den ersten Blick nicht sichtbar ist?"
-    ],
-    "en": [
-      "Quickly categorizing things as right or wrong, often with inner harshness.",
-      "What might be behind the behavior that isn't visible at first glance?"
-    ]
-  },
-  "Beschämt": {
-    "de": [
-      "Das schmerzhafte Gefühl, bloßgestellt zu sein oder als Person nicht in Ordnung zu sein.",
-      "Scham wächst im Verborgenen – ein wohlwollender Blick auf dich selbst entschärft sie."
-    ],
-    "en": [
-      "The painful feeling of being exposed or flawed as a person.",
-      "Shame grows in isolation—a compassionate look at yourself helps defuse it."
-    ]
-  },
-  "Entsetzt": {
-    "de": [
-      "Fassungslosigkeit und starke Abwehr angesichts eines schockierenden oder unbegreiflichen Geschehens.",
-      "Nimm dir einen Moment, um den ersten Schock sacken zu lassen und festen Boden unter den Füßen zu spüren."
-    ],
-    "en": [
-      "Shock and strong aversion in the face of something disturbing or incomprehensible.",
-      "Take a moment to let the initial shock settle and feel solid ground beneath your feet."
-    ]
-  },
-  "Abgestoßen": {
-    "de": [
-      "Unmittelbarer Impuls, zurückzuweichen und Kontakt mit etwas Unangenehmem zu vermeiden.",
-      "Was brauchst du, um wieder ein angenehmes, sauberes oder stimmiges Gefühl herzustellen?"
-    ],
-    "en": [
-      "An immediate urge to recoil and avoid contact with something unpleasant.",
-      "What do you need to restore a comfortable, clean, or grounded feeling?"
-    ]
-  },
-  "Schrecklich": {
-    "de": [
-      "Starkes körperliches oder emotionales Unbehagen, bei dem sich alles in einem sträubt.",
-      "Welcher kleine Schritt bringt dir jetzt sofort etwas Erleichterung?"
-    ],
-    "en": [
-      "Intense physical or emotional discomfort where everything inside resists.",
-      "What small step can bring you a bit of relief right away?"
-    ]
-  },
-  "Übel": {
-    "de": [
-      "Körperliches flaues Gefühl im Magen – ausgelöst durch Reize, Stress oder starke emotionale Belastung.",
-      "Frische Luft, ruhiges Atmen oder ein Schluck Wasser können den Körper oft spürbar entlasten."
-    ],
-    "en": [
-      "Physical queasiness in the stomach—triggered by sensory input, stress, or heavy emotional strain.",
-      "Fresh air, slow breathing, or a sip of water can often ease the physical discomfort."
-    ]
-  },
-  "Widerwärtig": {
-    "de": [
-      "Ausgeprägte Abscheu gegenüber etwas, das als zutiefst unangenehm oder unzumutbar erlebt wird.",
-      "Erlaube dir, Abstand zu gewinnen, sofern die Situation es zulässt."
-    ],
-    "en": [
-      "Pronounced revulsion toward something experienced as deeply unpleasant or intolerable.",
-      "Allow yourself to step away if the situation permits."
-    ]
-  },
-  "Zögerlich": {
-    "de": [
-      "Inneres Stocken und Zurückweichen, weil etwas sich nicht stimmig anfühlt oder Zweifel weckt.",
-      "Auf dieses Zögern zu hören kann helfen, vorschnelle Entscheidungen zu vermeiden."
-    ],
-    "en": [
-      "Inner hesitation and holding back because something feels off or raises doubts.",
-      "Listening to this hesitation can help you avoid rushing into a decision."
-    ]
-  },
-  "Traurig": {
-    "de": [
-      "Natürliche Reaktion auf Verlust, Abschied oder Enttäuschung; lädt zum Innehalten und zur Fürsorge ein.",
-      "Trauer braucht selten schnelle Lösungen, sondern eher Raum, Mitgefühl und Ruhe."
-    ],
-    "en": [
-      "A natural response to loss, parting, or disappointment; invites slowing down and self-care.",
-      "Sadness rarely needs quick fixes—it mostly calls for space, compassion, and rest."
-    ]
-  },
-  "Niedergeschlagen": {
-    "de": [
-      "Gedrückte Stimmung mit wenig Antrieb, Schwere und gedämpfter Zuversicht.",
-      "Welche kleine, sanfte Tätigkeit tut dir gut, ohne dich zu überfordern?"
-    ],
-    "en": [
-      "Low mood with little drive, heaviness, and muted optimism.",
-      "What small, gentle activity feels supportive without overwhelming you?"
-    ]
-  },
-  "Leer": {
-    "de": [
-      "Gefühl innerer Stille oder Ausgebranntheit, als wäre gerade kaum Energie oder Resonanz da.",
-      "Leere folgt oft auf lange Anspannung. Druck rausnehmen ist jetzt wichtiger als funktionieren."
-    ],
-    "en": [
-      "A sense of inner hollowness or burnout, as if little energy or resonance is available.",
-      "Emptiness often follows prolonged strain. Taking off pressure matters more right now than performing."
-    ]
-  },
-  "Schuldig": {
-    "de": [
-      "Das Bewusstsein, jemandem geschadet oder gegen eigene Werte verstoßen zu haben.",
-      "Hilfreiche Schuld fragt nach Verantwortung und Wiedergutmachung – nicht nach Selbstbestrafung."
-    ],
-    "en": [
-      "Awareness of having hurt someone or acted against your own values.",
-      "Constructive guilt asks about responsibility and repair—not self-punishment."
-    ]
-  },
-  "Reumütig": {
-    "de": [
-      "Aufrichtiges Bedauern über ein eigenes Verhalten, verbunden mit dem Wunsch, es besser zu machen.",
-      "Lässt sich etwas klären oder ansprechen, oder darfst du aus der Erfahrung lernen und loslassen?"
-    ],
-    "en": [
-      "Sincere regret over past behavior, paired with a wish to do better.",
-      "Can something be clarified or repaired, or can you learn from the experience and let go?"
-    ]
-  },
-  "Verzweifelt": {
-    "de": [
-      "Starke Not, wenn ein Problem ausweglos erscheint und die eigenen Kräfte erschöpft wirken.",
-      "In solchen Momenten musst du das nicht allein tragen – wen kannst du jetzt einbeziehen?"
-    ],
-    "en": [
-      "Acute distress when a problem seems hopeless and your own strength feels depleted.",
-      "You don't have to carry this alone in moments like this—who can you reach out to right now?"
-    ]
-  },
-  "Machtlos": {
-    "de": [
-      "Das Gefühl, nichts ausrichten oder verändern zu können, obwohl einem die Sache wichtig ist.",
-      "Wo endet dein Einflussbereich – und wo kannst du trotzdem gut für dich sorgen?"
-    ],
-    "en": [
-      "The feeling of being unable to influence or change something that matters deeply to you.",
-      "Where does your circle of influence end—and how can you still take good care of yourself?"
-    ]
-  },
-  "Kummer": {
-    "de": [
-      "Tiefer, anhaltender Herzschmerz über einen Verlust, eine Trennung oder etwas Vermisstes.",
-      "Kummer zeigt, was dir wichtig war. Gib dir Zeit und wohlwollende Begleitung."
-    ],
-    "en": [
-      "Deep, lingering heartache over a loss, separation, or something dearly missed.",
-      "Grief reflects what mattered to you. Give yourself time and kind support."
-    ]
-  },
-  "Verletzlich": {
-    "de": [
-      "Offener, ungeschützter Zustand, in dem Worte und Eindrücke besonders tief berühren.",
-      "Verletzlichkeit ist keine Schwäche, braucht aber ein sicheres, achtsames Umfeld."
-    ],
-    "en": [
-      "An open, unguarded state in which words and impressions touch you especially deeply.",
-      "Vulnerability is not weakness, though it benefits from a safe, mindful environment."
-    ]
-  },
-  "Zerbrechlich": {
-    "de": [
-      "Das Gefühl, emotional dünnhäutig zu sein und wenig Belastung abfedern zu können.",
-      "Behandle dich heute besonders behutsam – wie etwas Wertvolles, das Schutz braucht."
-    ],
-    "en": [
-      "Feeling emotionally thin-skinned and unable to absorb much extra strain.",
-      "Treat yourself gently today—like something valuable that needs careful handling."
-    ]
-  },
-  "Zum Opfer gemacht": {
-    "de": [
-      "Erleben, unfair behandelt oder überrollt worden zu sein, ohne sich wehren zu können.",
-      "Es ist wichtig, Unrecht klar zu benennen – und Schritt für Schritt wieder eigene Handlungsräume zurückzugewinnen."
-    ],
-    "en": [
-      "Experiencing being treated unfairly or overrun without being able to defend yourself.",
-      "Naming unfairness clearly matters—alongside gradually reclaiming your own agency."
-    ]
-  },
-  "Einsam": {
-    "de": [
-      "Sehnsucht nach echter Verbindung, Verständnis oder Zugehörigkeit – auch inmitten anderer Menschen.",
-      "Welche kleine Form von Kontakt wäre heute machbar, ohne dich zu überfordern?"
-    ],
-    "en": [
-      "Longing for genuine connection, understanding, or belonging—even when around other people.",
-      "What small form of connection feels doable today without overwhelming you?"
-    ]
-  },
-  "Verlassen": {
-    "de": [
-      "Schmerz darüber, allein gelassen worden zu sein oder wichtigen Rückhalt verloren zu haben.",
-      "Wer oder was gibt dir im Alltag Verlässlichkeit und Halt?"
-    ],
-    "en": [
-      "Pain at having been left alone or having lost important support.",
-      "Who or what offers you reliability and steadiness in daily life?"
-    ]
-  },
-  "Isoliert": {
-    "de": [
-      "Gefühl, vom Austausch und Leben um einen herum abgeschnitten zu sein.",
-      "Schon ein kurzer Ortswechsel oder eine kurze Nachricht kann die innere Abgeschlossenheit etwas öffnen."
-    ],
-    "en": [
-      "Feeling cut off from exchange and life around you.",
-      "Even a brief change of scenery or a short message can gently open up that sense of isolation."
-    ]
-  },
-  "Glücklich": {
-    "de": [
-      "Wohlbefinden, Leichtigkeit und Stimmigkeit, wenn Bedürfnisse erfüllt sind oder etwas gelingt.",
-      "Nimm dir einen kurzen Moment, um dieses Gefühl bewusst wahrzunehmen und zu verankern."
-    ],
-    "en": [
-      "Well-being, ease, and alignment when needs are met or something goes well.",
-      "Take a brief moment to consciously notice and savor this feeling."
-    ]
-  },
-  "Verspielt": {
-    "de": [
-      "Unbeschwerte Lust am Ausprobieren, Humor und spontaner Leichtigkeit ohne Leistungsdruck.",
-      "Was bringt gerade diese Leichtigkeit hervor – und wie kannst du ihr etwas Raum geben?"
-    ],
-    "en": [
-      "Lighthearted delight in experimenting, humor, and spontaneity without pressure to perform.",
-      "What is sparking this lightness right now—and how can you give it a bit more room?"
-    ]
-  },
-  "Angeregt": {
-    "de": [
-      "Lebendige Wachheit und positive Aktivierung durch ein Gespräch, eine Idee oder einen Reiz.",
-      "Wohin möchte diese frische Aufmerksamkeit gerade fließen?"
-    ],
-    "en": [
-      "Lively alertness and positive activation sparked by a conversation, idea, or stimulus.",
-      "Where does this fresh attention want to flow right now?"
-    ]
-  },
-  "Frech": {
-    "de": [
-      "Humorvolle, leicht übermütige Lebendigkeit mit einem Augenzwinkern.",
-      "Ein Zeichen dafür, dass gerade genügend Sicherheit und Spielraum für Humor da sind."
-    ],
-    "en": [
-      "Playful, slightly mischievous liveliness with a wink.",
-      "A sign that there is enough safety and breathing room for humor right now."
-    ]
-  },
-  "Zufrieden": {
-    "de": [
-      "Ruhiges Einverständnis mit dem, was gerade ist – ohne Mangelgefühl oder Hast.",
-      "Was trägt im Moment besonders zu dieser Stimmigkeit bei?"
-    ],
-    "en": [
-      "Calm acceptance of what is right now—without a sense of lack or rush.",
-      "What is contributing most to this sense of alignment at the moment?"
-    ]
-  },
-  "Frei": {
-    "de": [
-      "Gefühl von Spielraum, Selbstbestimmung und Entlastung von Druck oder Einengung.",
-      "Wie fühlt sich diese Weite im Körper an, z. B. in Schultern und Atmung?"
-    ],
-    "en": [
-      "A sense of breathing room, self-determination, and relief from pressure or restriction.",
-      "How does this spaciousness feel in your body, such as in your shoulders and breathing?"
-    ]
-  },
-  "Freudig": {
-    "de": [
-      "Helle, herzliche Freude über einen schönen Moment, eine Begegnung oder ein Erlebnis.",
-      "Mit wem möchtest du diese Freude teilen – oder einfach still genießen?"
-    ],
-    "en": [
-      "Bright, warm joy over a good moment, an encounter, or an experience.",
-      "Who would you like to share this joy with—or simply enjoy quietly?"
-    ]
-  },
-  "Interessiert": {
-    "de": [
-      "Wache Hinwendung zu einem Thema, einer Person oder einer Beobachtung.",
-      "Was genau hat deine Aufmerksamkeit geweckt?"
-    ],
-    "en": [
-      "Alert engagement with a topic, a person, or an observation.",
-      "What specifically caught your attention?"
-    ]
-  },
-  "Neugierig": {
-    "de": [
-      "Offene Entdeckerfreude ohne Vorurteil – bereit, etwas Neues kennenzulernen.",
-      "Neugier ist ein guter Gegenpol zu Angst und Starre. Was möchtest du genauer erkunden?"
-    ],
-    "en": [
-      "Open-minded eagerness to explore without judgment—ready to discover something new.",
-      "Curiosity is a great counterbalance to fear and rigidity. What would you like to explore closer?"
-    ]
-  },
-  "Wissbegierig": {
-    "de": [
-      "Gezieltes Interesse daran, Zusammenhänge zu verstehen und dazuzulernen.",
-      "Welche Frage beschäftigt dich gerade besonders?"
-    ],
-    "en": [
-      "Focused drive to understand how things work and learn more.",
-      "Which question is engaging you most right now?"
-    ]
-  },
-  "Stolz": {
-    "de": [
-      "Anerkennung der eigenen Leistung, Ausdauer oder Haltung.",
-      "Erlaube dir, deinen eigenen Anteil an diesem Schritt klar zu würdigen."
-    ],
-    "en": [
-      "Recognition of your own effort, perseverance, or stance.",
-      "Allow yourself to clearly acknowledge your own part in this step."
-    ]
-  },
-  "Erfolgreich": {
-    "de": [
-      "Befriedigendes Gefühl, ein Ziel erreicht oder eine Hürde gemeistert zu haben.",
-      "Was hat dir geholfen, dranzubleiben und das umzusetzen?"
-    ],
-    "en": [
-      "A rewarding feeling of having reached a goal or overcome a hurdle.",
-      "What helped you stick with it and follow through?"
-    ]
-  },
-  "Selbstsicher": {
-    "de": [
-      "Ruhiges Vertrauen in die eigene Urteilskraft und Fähigkeit, mit Situationen umzugehen.",
-      "Merke dir dieses Gefühl als Anker für Tage, an denen Zweifel lauter sind."
-    ],
-    "en": [
-      "Calm trust in your own judgment and ability to handle situations.",
-      "Keep this feeling in mind as an anchor for days when doubts feel louder."
-    ]
-  },
-  "Angenommen": {
-    "de": [
-      "Wohltuendes Gefühl, so willkommen zu sein, wie man ist – ohne sich verstellen zu müssen.",
-      "Wo erlebst du diese Annahme gerade, und wie wirkt sie auf deine innere Ruhe?"
-    ],
-    "en": [
-      "A comforting sense of being welcome as you are—without having to put on a front.",
-      "Where are you experiencing this acceptance right now, and how does it affect your calm?"
-    ]
-  },
-  "Respektiert": {
-    "de": [
-      "Erleben, dass eigene Grenzen, Meinungen und Würde geachtet werden.",
-      "Respekt auf Augenhöhe stärkt Vertrauen und Sicherheit."
-    ],
-    "en": [
-      "Experiencing that your boundaries, opinions, and dignity are honored.",
-      "Mutual respect strengthens trust and safety."
-    ]
-  },
-  "Wertgeschätzt": {
-    "de": [
-      "Das Gefühl, gesehen zu werden und für das eigene Dasein oder Tun Anerkennung zu erfahren.",
-      "Welche Geste oder Rückmeldung hat dir das gezeigt?"
-    ],
-    "en": [
-      "Feeling seen and appreciated for who you are or what you contribute.",
-      "What gesture or feedback showed you this?"
-    ]
-  },
-  "Kraftvoll": {
-    "de": [
-      "Spürbare innere Stärke, Tatkraft und Handlungsfähigkeit.",
-      "Wofür möchtest du diese Kraft heute sinnvoll einsetzen?"
-    ],
-    "en": [
-      "Noticeable inner strength, drive, and capacity to act.",
-      "How would you like to put this strength to good use today?"
-    ]
-  },
-  "Mutig": {
-    "de": [
-      "Bereitschaft, trotz Unsicherheit oder Angst einen wichtigen Schritt zu gehen.",
-      "Mut heißt nicht, keine Angst zu haben – sondern trotzdem handlungsfähig zu bleiben."
-    ],
-    "en": [
-      "Willingness to take an important step despite uncertainty or fear.",
-      "Courage isn't the absence of fear—it's choosing to act anyway."
-    ]
-  },
-  "Kreativ": {
-    "de": [
-      "Freude am Gestalten, Kombinieren und Finden neuer Ideen oder Ausdrucksformen.",
-      "Welcher Einfall möchte gerade ausprobiert oder festgehalten werden?"
-    ],
-    "en": [
-      "Joy in creating, combining, and finding fresh ideas or ways of expressing yourself.",
-      "Which idea wants to be tested or captured right now?"
-    ]
-  },
-  "Friedvoll": {
-    "de": [
-      "Tiefe innere Ruhe, Ausgeglichenheit und Versöhnlichkeit mit dem Moment.",
-      "Achte auf den ruhigen Atem und die Entspannung im Körper."
-    ],
-    "en": [
-      "Deep inner calm, balance, and ease with the present moment.",
-      "Notice your steady breath and the relaxation in your body."
-    ]
-  },
-  "Liebevoll": {
-    "de": [
-      "Herzliche Wärme, Wohlwollen und Fürsorge gegenüber anderen oder sich selbst.",
-      "Wem oder was gilt diese Wärme gerade?"
-    ],
-    "en": [
-      "Warmth, goodwill, and care toward others or yourself.",
-      "Who or what is receiving this warmth right now?"
-    ]
-  },
-  "Dankbar": {
-    "de": [
-      "Bewusste Wertschätzung für etwas Gutes, Unterstützendes oder Selbstverständliches.",
-      "Dankbarkeit lenkt den Blick auf Ressourcen, die auch in schwierigen Phasen tragen."
-    ],
-    "en": [
-      "Conscious appreciation for something good, supportive, or easily taken for granted.",
-      "Gratitude shifts attention toward resources that sustain you even in tough times."
-    ]
-  },
-  "Vertrauensvoll": {
-    "de": [
-      "Zuversicht und innere Sicherheit im Kontakt mit anderen oder im Lauf der Dinge.",
-      "Was hat dieses Vertrauen wachsen lassen?"
-    ],
-    "en": [
-      "Confidence and inner safety in connection with others or the unfolding of events.",
-      "What helped this trust grow?"
-    ]
-  },
-  "Einfühlsam": {
-    "de": [
-      "Aufmerksames Mitschwingen und Verstehen für die Gefühle und Lage eines anderen Menschen.",
-      "Achte darauf, mitzufühlen, ohne die Last des anderen komplett selbst zu schultern."
-    ],
-    "en": [
-      "Attentive resonance and understanding for another person's feelings and situation.",
-      "Notice how you can empathize without carrying the other person's burden entirely yourself."
-    ]
-  },
-  "Verbunden": {
-    "de": [
-      "Wohltuendes Gefühl von Nähe, Zugehörigkeit und echtem Miteinander.",
-      "Soziale Verbundenheit ist einer der stärksten Schutzfaktoren für seelische Gesundheit."
-    ],
-    "en": [
-      "A comforting sense of closeness, belonging, and genuine togetherness.",
-      "Social connection is one of the strongest protective factors for mental well-being."
-    ]
-  },
-  "Optimistisch": {
-    "de": [
-      "Zuversichtlicher Blick nach vorn, verbunden mit dem Zutrauen, dass sich Lösungen finden.",
-      "Welcher konkrete Lichtblick stärkt diese Zuversicht?"
-    ],
-    "en": [
-      "A hopeful outlook ahead, paired with confidence that solutions can be found.",
-      "What concrete bright spot is strengthening this optimism?"
-    ]
-  },
-  "Hoffnungsvoll": {
-    "de": [
-      "Sanfte Zuversicht, dass Besserung, Unterstützung oder ein positiver Ausgang möglich ist.",
-      "Was hält diese Hoffnung gerade lebendig?"
-    ],
-    "en": [
-      "Gentle confidence that improvement, support, or a positive outcome is possible.",
-      "What is keeping this hope alive right now?"
-    ]
-  },
-  "Inspiriert": {
-    "de": [
-      "Innerer Schwung und Begeisterung durch einen Impuls, der neue Möglichkeiten eröffnet.",
-      "Welchen kleinen ersten Schritt möchtest du aus dieser Inspiration mitnehmen?"
-    ],
-    "en": [
-      "Inner momentum and enthusiasm sparked by an insight that opens new possibilities.",
-      "What small first step would you like to carry forward from this inspiration?"
-    ]
-  },
-  "Überrascht": {
-    "de": [
-      "Kurzes Innehalten, wenn etwas anders eintritt als erwartet – neutral bis es eingeordnet ist.",
-      "Gib dir einen Moment zur Orientierung: Ist das Unerwartete hilfreich, neutral oder belastend?"
-    ],
-    "en": [
-      "A brief pause when something happens differently than expected—neutral until processed.",
-      "Give yourself a moment to orient: is the unexpected event helpful, neutral, or stressful?"
-    ]
-  },
-  "Aufgeschreckt": {
-    "de": [
-      "Plötzliche Unterbrechung der Ruhe durch ein unerwartetes Ereignis oder eine Nachricht.",
-      "Erst einmal ankommen und sortieren, bevor du sofort reagieren musst."
-    ],
-    "en": [
-      "A sudden interruption of calm by an unexpected event or piece of news.",
-      "Take a moment to settle and sort things out before feeling pressured to react."
-    ]
-  },
-  "Schockiert": {
-    "de": [
-      "Starke Erstarrung oder Fassungslosigkeit nach einer heftigen, unvorbereiteten Erfahrung.",
-      "Bei Schock helfen einfache Orientierung, Wärme, Ruhe und ein verlässlicher Ansprechpartner."
-    ],
-    "en": [
-      "Strong freeze or disbelief following an intense, sudden experience.",
-      "When shocked, simple grounding, warmth, calm, and a trusted person help most."
-    ]
-  },
-  "Bestürzt": {
-    "de": [
-      "Betroffenheit und Traurigkeit über eine unerwartete schlechte Nachricht.",
-      "Nimm dir Zeit, die Nachricht zu verarbeiten, statt sofort funktionieren zu müssen."
-    ],
-    "en": [
-      "Dismay and sorrow over unexpected bad news.",
-      "Give yourself time to absorb the news rather than forcing yourself to push through right away."
-    ]
-  },
-  "Verwirrt": {
-    "de": [
-      "Viele Eindrücke oder widersprüchliche Informationen, die sich gerade nicht klar ordnen lassen.",
-      "Hilft es, die Punkte kurz aufzuschreiben oder einen nach dem anderen anzuschauen?"
-    ],
-    "en": [
-      "Too many impressions or conflicting pieces of information that are hard to sort right now.",
-      "Would jotting down the points or looking at them one at a time help?"
-    ]
-  },
-  "Desillusioniert": {
-    "de": [
-      "Ernüchterung, wenn eine Vorstellung oder Hoffnung der Realität nicht standhält.",
-      "Auch wenn es schmerzt: Klarheit schafft eine realistischere Grundlage für die nächsten Schritte."
-    ],
-    "en": [
-      "Sobering realization when an expectation or hope does not hold up against reality.",
-      "Even when it stings, clarity creates a more realistic foundation for next steps."
-    ]
-  },
-  "Ratlos": {
-    "de": [
-      "Beschreibt das Gefühl, vor einer Situation oder Frage zu stehen, für die gerade keine passende Erklärung oder Lösung greifbar ist.",
-      "Nicht sofort eine Lösung zu haben ist normal – wen oder welche Information kannst du hinzuziehen?"
-    ],
-    "en": [
-      "Describes facing a situation or question without an obvious explanation or solution at hand.",
-      "Not having an instant answer is normal—who or what information can you consult?"
-    ]
-  },
-  "Erstaunt": {
-    "de": [
-      "Angenehme oder neugierige Verwunderung über etwas Unerwartetes oder Beeindruckendes.",
-      "Ein Moment des Staunens öffnet den Blick über den Alltag hinaus."
-    ],
-    "en": [
-      "Pleasant or curious wonder at something unexpected or impressive.",
-      "A moment of amazement widens your perspective beyond everyday routine."
-    ]
-  },
-  "Verblüfft": {
-    "de": [
-      "Sprachlose Verwunderung über eine unerwartete Wendung oder Beobachtung.",
-      "Was an dieser Wendung hat dich am meisten überrascht?"
-    ],
-    "en": [
-      "Speechless wonder at an unexpected turn or observation.",
-      "What part of this turn surprised you the most?"
-    ]
-  },
-  "Ehrfurcht": {
-    "de": [
-      "Tiefes Staunen und Respekt angesichts von Größe, Schönheit oder etwas Bewegendem.",
-      "Ehrfurcht erdet oft und rückt eigene Sorgen in einen größeren Zusammenhang."
-    ],
-    "en": [
-      "Deep wonder and respect in the presence of vastness, beauty, or something deeply moving.",
-      "Awe often grounds us and places personal worries into a larger perspective."
-    ]
-  },
-  "Aufgeregt": {
-    "de": [
-      "Hohe innere Spannung und Energie vor etwas Neuem, Wichtigem oder Spannendem.",
-      "Aufregung und Vorfreude liegen körperlich nah beieinander – tiefes Atmen lenkt die Energie."
-    ],
-    "en": [
-      "High inner energy and anticipation ahead of something new, important, or exciting.",
-      "Excitement and nervousness feel physically similar—deep breathing helps channel the energy."
-    ]
-  },
-  "Voller Vorfreude": {
-    "de": [
-      "Lebhafte, positive Erwartung auf ein kommendes Ereignis oder Treffen.",
-      "Worauf freust du dich dabei am meisten?"
-    ],
-    "en": [
-      "Lively, positive anticipation for an upcoming event or meeting.",
-      "What are you looking forward to most about it?"
-    ]
-  },
-  "Energiegeladen": {
-    "de": [
-      "Hohe Wachheit, Schwung und Bewegungs- oder Tatendrang.",
-      "Nutze den Schwung bewusst – und plane danach auch wieder eine ruhige Landung ein."
-    ],
-    "en": [
-      "High alertness, momentum, and drive to move or get things done.",
-      "Use the momentum intentionally—and plan a calm wind-down afterward too."
-    ]
-  },
-  "Unwohl": {
-    "de": [
-      "Diffuses körperliches oder seelisches Missbehagen als frühes Signal für Überlastung, Müdigkeit oder Reizüberflutung.",
-      "Oft ein wichtiger Frühindikator: Was braucht dein Körper oder Kopf gerade am ehesten?"
-    ],
-    "en": [
-      "Diffuse physical or emotional discomfort acting as an early signal of overload, fatigue, or overstimulation.",
-      "Often an important early cue: what does your body or mind need most right now?"
-    ]
-  },
-  "Gelangweilt": {
-    "de": [
-      "Unterforderung oder fehlender Sinn in der aktuellen Tätigkeit, oft begleitet von Unruhe oder Trägheit.",
-      "Brauchst du gerade geistige Anregung, Abwechslung – oder eigentlich eher echte Ruhe?"
-    ],
-    "en": [
-      "Understimulation or lack of meaning in what you're doing, often paired with restlessness or sluggishness.",
-      "Do you need mental stimulation and variety right now—or actually genuine rest?"
-    ]
-  },
-  "Gleichgültig": {
-    "de": [
-      "Geringe innere Beteiligung – Dinge berühren einen im Moment kaum positiv oder negativ.",
-      "Kann ein Zeichen von Müdigkeit oder innerem Abstand sein. Was hat dir sonst Bedeutung gegeben?"
-    ],
-    "en": [
-      "Low inner engagement—things barely register as positive or negative at the moment.",
-      "Can be a sign of fatigue or inner detachment. What usually feels meaningful to you?"
-    ]
-  },
-  "Apathisch": {
-    "de": [
-      "Ausgeprägte Antriebslosigkeit und Teilnahmslosigkeit, oft nach längerer Erschöpfung oder Überforderung.",
-      "Setze dir jetzt nur winzige, reizarme Schritte – und sprich bei längerem Anhalten mit jemandem darüber."
-    ],
-    "en": [
-      "Marked lack of drive and responsiveness, often following prolonged exhaustion or overload.",
-      "Keep steps tiny and low-stimulation right now—and reach out to someone if this persists."
-    ]
-  },
-  "Beschäftigt": {
-    "de": [
-      "Hohe Dichte an Aufgaben oder Reizen, die Aufmerksamkeit binden und wenig Freiraum lassen.",
-      "Was davon ist wirklich wichtig – und was läuft nur aus Gewohnheit mit?"
-    ],
-    "en": [
-      "A high density of tasks or stimuli occupying your attention and leaving little breathing room.",
-      "Which of these tasks truly matters—and what is only running on autopilot?"
-    ]
-  },
-  "Unter Druck": {
-    "de": [
-      "Spürbare Enge durch Zeitvorgaben, Erwartungen oder das Gefühl, keine Fehler machen zu dürfen.",
-      "Wo kannst du kurz den Fuß vom Gas nehmen oder Prioritäten neu sortieren?"
-    ],
-    "en": [
-      "Noticeable tightness from deadlines, expectations, or feeling there is no room for error.",
-      "Where can you briefly ease off the gas or re-sort priorities?"
-    ]
-  },
-  "Gehetzt": {
-    "de": [
-      "Inneres und äußeres Tempo, bei dem kaum noch Pausen zwischen den Schritten bleiben.",
-      "Einmal bewusst anhalten und drei ruhige Atemzüge nehmen unterbricht den Autopiloten."
-    ],
-    "en": [
-      "An inner and outer rush that leaves almost no pause between steps.",
-      "Stopping intentionally for three slow breaths interrupts the autopilot."
-    ]
-  },
-  "Gestresst": {
-    "de": [
-      "Anhaltende Alarm- und Anspannungsreaktion, wenn Anforderungen die aktuellen Kraftreserven übersteigen.",
-      "Welche eine Sache lässt sich heute streichen, verschieben oder abgeben?"
-    ],
-    "en": [
-      "Sustained alert and tension response when demands exceed your current energy reserves.",
-      "What one thing can be dropped, postponed, or delegated today?"
-    ]
-  },
-  "Außer Kontrolle": {
-    "de": [
-      "Das Gefühl, den Überblick oder die Steuerung über Abläufe oder eigene Reaktionen zu verlieren.",
-      "Fokussiere dich auf etwas unmittelbar Steuerbares: deine Atmung, deine Sitzhaltung oder den nächsten kleinen Schritt."
-    ],
-    "en": [
-      "The feeling of losing grip or control over events or your own reactions.",
-      "Focus on something immediately within your control: your breathing, posture, or the next tiny step."
-    ]
-  },
-  "Müde": {
-    "de": [
-      "Körperliches oder geistiges Bedürfnis nach Ruhe, Regeneration und Reizreduktion.",
-      "Müdigkeit ist kein Makel, sondern ein klares biologisches Signal für Erholung."
-    ],
-    "en": [
-      "Physical or mental need for rest, recovery, and lower stimulation.",
-      "Tiredness is not a flaw—it is a clear biological signal for recovery."
-    ]
-  },
-  "Schläfrig": {
-    "de": [
-      "Akutes Schlafbedürfnis mit sinkender Wachheit und schweren Augenlidern.",
-      "Wenn möglich: kurze Ruhepause einlegen statt nur mit Koffein oder Willenskraft gegenzusteuern."
-    ],
-    "en": [
-      "Acute need for sleep with fading alertness and heavy eyelids.",
-      "If possible, take a short rest rather than pushing through on willpower alone."
-    ]
-  },
-  "Unkonzentriert": {
-    "de": [
-      "Die Aufmerksamkeit springt leicht ab – oft ein Hinweis auf Müdigkeit, Stress oder Reizüberflutung.",
-      "Störreize reduzieren, eine kurze Pause machen und danach mit einer einzigen kleinen Aufgabe starten."
-    ],
-    "en": [
-      "Attention drifts easily—often a cue of fatigue, stress, or sensory overload.",
-      "Reduce distractions, take a short break, and restart with a single small task."
-    ]
-  }
-};
+    let currentPalette = 'vibrant';
+    let currentView = 'wheel'; // 'wheel' | 'list'
+    let zoomKern = null;
+    let lockedNode = null;
+    let hoveredNode = null;
+    let searchQuery = '';
+
+    // Rotations- & Glücksrad-Status (Zeiger auf 3 Uhr = 0°)
+    let wheelRotation = 0; // in Grad
+    let angularVelocity = 0; // Grad pro Frame (~60fps)
+    let isSpinning = false;
+    let spinRafId = null;
+    let isDraggingWheel = false;
+    let dragMoved = false;
+    let dragStartAngle = 0;
+    let dragStartRotation = 0;
+    let lastDragAngle = 0;
+    let lastDragTime = 0;
+    let pointerTickBounce = 0;
+    let lastSectorIndexAtPointer = -1;
+    let pointerHitTermKey = null;
+
+    const allNodes = [];
+    const termLookup = {};
+
+    EKMAN_DATA.forEach(core => {
+      core.terms.forEach(term => {
+        termLookup[`${core.id}::${term.id}`] = { core, term };
+      });
+    });
 
     function getCurrentLang() {
       return localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
@@ -2116,101 +1939,31 @@
       return str;
     }
 
-    function emotionLabel(deName, lang = getCurrentLang()) {
-      if (!deName) return '';
-      if (lang === 'en') {
-        return EMOTION_TRANSLATIONS[deName] || deName;
-      }
-      return deName;
+    function getCoreObj(coreId) {
+      return EKMAN_DATA.find(c => c.id === coreId) || null;
     }
 
-    function getEmotionDetail(deName, lang = getCurrentLang()) {
-      const entry = EMOTION_DETAILS[deName];
-      if (!entry) return null;
-      return entry[lang] || entry.de || null;
+    function getTermObj(coreId, termId) {
+      return termLookup[`${coreId}::${termId}`]?.term || null;
     }
 
-    function formatPath(kern, unter, fein, lang = getCurrentLang()) {
-      const parts = [emotionLabel(kern, lang)];
-      if (unter) parts.push(emotionLabel(unter, lang));
-      if (fein) parts.push(emotionLabel(fein, lang));
+    function coreLabel(coreId, lang = getCurrentLang()) {
+      const c = getCoreObj(coreId);
+      if (!c) return coreId || '';
+      return lang === 'en' ? c.en : c.id;
+    }
+
+    function termLabel(coreId, termId, lang = getCurrentLang()) {
+      const t = getTermObj(coreId, termId);
+      if (!t) return termId || '';
+      return lang === 'en' ? t.en : t.id;
+    }
+
+    function formatPath(kernId, termId = null, lang = getCurrentLang()) {
+      const parts = [coreLabel(kernId, lang)];
+      if (termId) parts.push(termLabel(kernId, termId, lang));
       return parts.join(' → ');
     }
-
-    const EMOTION_DATA = [{"name": "Ängstlich", "children": [{"name": "Verängstigt", "children": [{"name": "Hilflos"}, {"name": "Erschrocken"}]}, {"name": "Besorgt", "children": [{"name": "Überfordert"}, {"name": "Beunruhigt"}]}, {"name": "Unsicher", "children": [{"name": "Unzulänglich"}, {"name": "Minderwertig"}]}, {"name": "Schwach", "children": [{"name": "Wertlos"}, {"name": "Bedeutungslos"}]}, {"name": "Zurückgewiesen", "children": [{"name": "Ausgeschlossen"}, {"name": "Verfolgt"}]}, {"name": "Bedroht", "children": [{"name": "Nervös"}, {"name": "Schutzlos"}]}]}, {"name": "Wütend", "children": [{"name": "Enttäuscht", "children": [{"name": "Betrogen"}, {"name": "Respektlos behandelt"}]}, {"name": "Gedemütigt", "children": [{"name": "Respektlos behandelt"}, {"name": "Verspottet"}]}, {"name": "Verbittert", "children": [{"name": "Empört"}, {"name": "Verletzt"}]}, {"name": "Sauer", "children": [{"name": "Zornig"}, {"name": "Eifersüchtig"}]}, {"name": "Aggressiv", "children": [{"name": "Provoziert"}, {"name": "Feindselig"}]}, {"name": "Frustriert", "children": [{"name": "Aufgebracht"}, {"name": "Genervt"}]}, {"name": "Distanziert", "children": [{"name": "Verschlossen"}, {"name": "Gefühllos"}]}, {"name": "Kritisch", "children": [{"name": "Skeptisch"}, {"name": "Abweisend"}]}]}, {"name": "Angewidert", "children": [{"name": "Missbilligend", "children": [{"name": "Urteilend"}, {"name": "Beschämt"}]}, {"name": "Enttäuscht", "children": [{"name": "Entsetzt"}, {"name": "Abgestoßen"}]}, {"name": "Schrecklich", "children": [{"name": "Übel"}, {"name": "Widerwärtig"}]}, {"name": "Abgestoßen", "children": [{"name": "Entsetzt"}, {"name": "Zögerlich"}]}]}, {"name": "Traurig", "children": [{"name": "Verletzt", "children": [{"name": "Beschämt"}, {"name": "Enttäuscht"}]}, {"name": "Niedergeschlagen", "children": [{"name": "Minderwertig"}, {"name": "Leer"}]}, {"name": "Schuldig", "children": [{"name": "Reumütig"}, {"name": "Beschämt"}]}, {"name": "Verzweifelt", "children": [{"name": "Machtlos"}, {"name": "Kummer"}]}, {"name": "Verletzlich", "children": [{"name": "Zerbrechlich"}, {"name": "Zum Opfer gemacht"}]}, {"name": "Einsam", "children": [{"name": "Verlassen"}, {"name": "Isoliert"}]}]}, {"name": "Glücklich", "children": [{"name": "Verspielt", "children": [{"name": "Angeregt"}, {"name": "Frech"}]}, {"name": "Zufrieden", "children": [{"name": "Frei"}, {"name": "Freudig"}]}, {"name": "Interessiert", "children": [{"name": "Neugierig"}, {"name": "Wissbegierig"}]}, {"name": "Stolz", "children": [{"name": "Erfolgreich"}, {"name": "Selbstsicher"}]}, {"name": "Angenommen", "children": [{"name": "Respektiert"}, {"name": "Wertgeschätzt"}]}, {"name": "Kraftvoll", "children": [{"name": "Mutig"}, {"name": "Kreativ"}]}, {"name": "Friedvoll", "children": [{"name": "Liebevoll"}, {"name": "Dankbar"}]}, {"name": "Vertrauensvoll", "children": [{"name": "Einfühlsam"}, {"name": "Verbunden"}]}, {"name": "Optimistisch", "children": [{"name": "Hoffnungsvoll"}, {"name": "Inspiriert"}]}]}, {"name": "Überrascht", "children": [{"name": "Aufgeschreckt", "children": [{"name": "Schockiert"}, {"name": "Bestürzt"}]}, {"name": "Verwirrt", "children": [{"name": "Desillusioniert"}, {"name": "Ratlos"}]}, {"name": "Erstaunt", "children": [{"name": "Verblüfft"}, {"name": "Ehrfurcht"}]}, {"name": "Aufgeregt", "children": [{"name": "Voller Vorfreude"}, {"name": "Energiegeladen"}]}]}, {"name": "Unwohl", "children": [{"name": "Gelangweilt", "children": [{"name": "Gleichgültig"}, {"name": "Apathisch"}]}, {"name": "Beschäftigt", "children": [{"name": "Unter Druck"}, {"name": "Gehetzt"}]}, {"name": "Gestresst", "children": [{"name": "Überfordert"}, {"name": "Außer Kontrolle"}]}, {"name": "Müde", "children": [{"name": "Schläfrig"}, {"name": "Unkonzentriert"}]}]}];
-
-    const PALETTES = {
-      vibrant: {
-        'Ängstlich':  '#F59E0B',
-        'Wütend':     '#EF4444',
-        'Angewidert': '#A855F7',
-        'Traurig':    '#3B82F6',
-        'Glücklich':  '#FACC15',
-        'Überrascht': '#14B8A6',
-        'Unwohl':     '#64748B'
-      },
-      pastel: {
-        'Ängstlich':  '#FBBF24',
-        'Wütend':     '#F87171',
-        'Angewidert': '#C084FC',
-        'Traurig':    '#60A5FA',
-        'Glücklich':  '#FDE047',
-        'Überrascht': '#2DD4BF',
-        'Unwohl':     '#94A3B8'
-      },
-      earth: {
-        'Ängstlich':  '#D97706',
-        'Wütend':     '#B91C1C',
-        'Angewidert': '#7E22CE',
-        'Traurig':    '#1D4ED8',
-        'Glücklich':  '#65A30D',
-        'Überrascht': '#0F766E',
-        'Unwohl':     '#57534E'
-      },
-      mono: {
-        'Ängstlich':  '#52525B',
-        'Wütend':     '#3F3F46',
-        'Angewidert': '#71717A',
-        'Traurig':    '#52525B',
-        'Glücklich':  '#A1A1AA',
-        'Überrascht': '#71717A',
-        'Unwohl':     '#3F3F46'
-      }
-    };
-
-    let currentPalette = 'vibrant';
-    let zoomFilter = null;
-    let lockedNode = null;
-    let hoveredNode = null;
-    let searchQuery = '';
-
-    const allNodes = [];
-    const nameOccurrences = {};
-
-    EMOTION_DATA.forEach((kNode, kIdx) => {
-      const kLeaves = kNode.children.reduce((acc, u) => acc + u.children.length, 0);
-      kNode._leafCount = kLeaves;
-      kNode._idx = kIdx;
-
-      kNode.children.forEach((uNode, uIdx) => {
-        uNode._leafCount = uNode.children.length;
-        uNode._kern = kNode.name;
-        uNode._idx = uIdx;
-
-        uNode.children.forEach((fNode, fIdx) => {
-          fNode._kern = kNode.name;
-          fNode._unter = uNode.name;
-          fNode._idx = fIdx;
-          const key = fNode.name;
-          if (!nameOccurrences[key]) nameOccurrences[key] = [];
-          nameOccurrences[key].push({
-            kern: kNode.name,
-            unter: uNode.name,
-            fein: fNode.name
-          });
-        });
-      });
-    });
 
     function hexToRgb(hex) {
       const clean = hex.replace('#', '');
@@ -2239,7 +1992,7 @@
         [r, g, b] = m.map(Number);
       }
       const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      return luminance > 0.62 ? '#0f172a' : '#ffffff';
+      return luminance > 0.6 ? '#0f172a' : '#ffffff';
     }
 
     function describeArc(rInner, rOuter, startDeg, endDeg) {
@@ -2287,166 +2040,289 @@
       return el;
     }
 
-    function getFilteredTree() {
-      if (!zoomFilter) return EMOTION_DATA;
-      if (zoomFilter.level === 1) {
-        return EMOTION_DATA.filter(k => k.name === zoomFilter.kern);
-      }
-      if (zoomFilter.level === 2) {
-        return EMOTION_DATA
-          .filter(k => k.name === zoomFilter.kern)
-          .map(k => ({
-            ...k,
-            children: k.children.filter(u => u.name === zoomFilter.unter)
-          }));
-      }
-      return EMOTION_DATA;
+    function normalizeDeg(deg) {
+      return ((deg % 360) + 360) % 360;
     }
 
-    function renderWheel() {
+    // Bestimmt das Segment, das aktuell exakt auf 3 Uhr (0°) unter dem Zeiger steht
+    function getNodeAtThreeOClock() {
+      const termNodes = allNodes.filter(n => n.level === 2);
+      if (!termNodes.length) return null;
+
+      // In SVG-Koordinaten liegt 3 Uhr bei Winkel 0°.
+      // Durch wheelRotation wurde ein lokaler Winkel alpha auf (alpha + wheelRotation) gedreht.
+      // Gesucht ist der lokale Winkel localAngle mit (localAngle + wheelRotation) ≡ 0 (mod 360).
+      const localAngle = normalizeDeg(-wheelRotation);
+
+      for (const node of termNodes) {
+        const s = normalizeDeg(node.startDeg);
+        const e = normalizeDeg(node.endDeg);
+        if (Math.abs(node.endDeg - node.startDeg) >= 359.99) {
+          return node;
+        }
+        if (s < e) {
+          if (localAngle >= s && localAngle < e) return node;
+        } else {
+          // Wrap-around über 0°/360°
+          if (localAngle >= s || localAngle < e) return node;
+        }
+      }
+      return termNodes[0];
+    }
+
+    // Passt die Textrotation dynamisch an die aktuelle Raddrehung an, damit Texte auf der rechten Seite (3 Uhr) normal lesbar stehen
+    function updateLabelOrientations() {
+      allNodes.forEach(node => {
+        if (!node.textEl) return;
+        const worldMid = normalizeDeg(node.midDeg + wheelRotation);
+        let rot = node.midDeg;
+        if (worldMid > 90 && worldMid < 270) {
+          rot = node.midDeg + 180;
+        }
+        if (node.isFullCircle) {
+          rot = -wheelRotation;
+        }
+        node.textEl.setAttribute(
+          'transform',
+          `rotate(${rot.toFixed(2)} ${node.tx.toFixed(2)} ${node.ty.toFixed(2)})`
+        );
+      });
+    }
+
+    function applyWheelTransform() {
+      const rotGroup = document.getElementById('wheelRotGroup');
+      if (rotGroup) {
+        rotGroup.setAttribute('transform', `rotate(${wheelRotation.toFixed(3)})`);
+      }
+      updateLabelOrientations();
+
+      const pointerGroup = document.getElementById('wheelPointer3OClock');
+      if (pointerGroup) {
+        pointerGroup.setAttribute(
+          'transform',
+          `translate(412, 0) rotate(${pointerTickBounce.toFixed(2)})`
+        );
+      }
+    }
+
+    // 2-Stufen-Rad: Ring 1 (r0..r1) = 7 Grundemotionen, Ring 2 (r1..r2) = je 8 Begriffe (56 gesamt)
+    function buildWheelIntoSvg(svg, options = {}) {
+      const {
+        interactive = true,
+        zoomFilter = null,
+        forceLight = false,
+        collectNodes = false,
+        showPointer = false
+      } = options;
+
       const lang = getCurrentLang();
-      const svg = document.getElementById('wheel');
-      if (!svg) return;
       svg.innerHTML = '';
-      allNodes.length = 0;
+      if (collectNodes) allNodes.length = 0;
 
-      const tree = getFilteredTree();
-      const totalLeaves = tree.reduce(
-        (sum, k) => sum + k.children.reduce((s, u) => s + u.children.length, 0),
-        0
-      );
+      const tree = zoomFilter
+        ? EKMAN_DATA.filter(c => c.id === zoomFilter)
+        : EKMAN_DATA;
 
-      const anglePerLeaf = 360 / totalLeaves;
-      const r0 = 54;
-      const r1 = 155;
-      const r2 = 270;
-      const r3 = 405;
+      const totalTerms = tree.reduce((sum, c) => sum + c.terms.length, 0);
+      const anglePerTerm = 360 / totalTerms;
+
+      const r0 = 62;
+      const r1 = 192;
+      const r2 = 405;
 
       const palette = PALETTES[currentPalette];
+      const isDark = !forceLight && document.body.classList.contains('dark-mode');
+
+      const rotGroup = createSvgElement('g', {
+        id: interactive ? 'wheelRotGroup' : ''
+      });
+      svg.appendChild(rotGroup);
+
       let currentAngle = -90;
 
-      tree.forEach(kNode => {
-        const kLeaves = kNode.children.reduce((s, u) => s + u.children.length, 0);
-        const kSpan = kLeaves * anglePerLeaf;
-        const kStart = currentAngle;
-        const kEnd = currentAngle + kSpan;
+      tree.forEach(core => {
+        const coreSpan = core.terms.length * anglePerTerm;
+        const coreStart = currentAngle;
+        const coreEnd = currentAngle + coreSpan;
 
-        const baseHex = palette[kNode.name] || '#64748b';
-        const c1 = baseHex;
-        const c2 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.25 : 0.30);
-        const c3 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.50 : 0.55);
+        const baseHex = palette[core.id] || '#64748b';
+        const cCore = baseHex;
+        const cTerm = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.35 : 0.42);
 
-        const kInfo = {
+        const coreInfo = {
           level: 1,
-          name: kNode.name,
-          kern: kNode.name,
-          unter: null,
-          fein: null,
-          color: c1,
-          count: kLeaves
+          name: core.id,
+          kern: core.id,
+          term: null,
+          color: cCore,
+          count: core.terms.length,
+          startDeg: coreStart,
+          endDeg: coreEnd
         };
-        drawSegment(svg, r0, r1, kStart, kEnd, c1, emotionLabel(kNode.name, lang), 13.5, kInfo);
 
-        let uAngle = kStart;
-        kNode.children.forEach(uNode => {
-          const uLeaves = uNode.children.length;
-          const uSpan = uLeaves * anglePerLeaf;
-          const uStart = uAngle;
-          const uEnd = uAngle + uSpan;
-
-          const uInfo = {
-            level: 2,
-            name: uNode.name,
-            kern: kNode.name,
-            unter: uNode.name,
-            fein: null,
-            color: c2,
-            count: uLeaves
-          };
-          drawSegment(svg, r1, r2, uStart, uEnd, c2, emotionLabel(uNode.name, lang), zoomFilter ? 13 : 10.5, uInfo);
-
-          let fAngle = uStart;
-          uNode.children.forEach(fNode => {
-            const fStart = fAngle;
-            const fEnd = fAngle + anglePerLeaf;
-
-            const fInfo = {
-              level: 3,
-              name: fNode.name,
-              kern: kNode.name,
-              unter: uNode.name,
-              fein: fNode.name,
-              color: c3,
-              count: 1
-            };
-            const dispLabel = emotionLabel(fNode.name, lang);
-            const fontSize = zoomFilter ? 12.5 : (dispLabel.length > 16 ? 8.6 : 9.6);
-            drawSegment(svg, r2, r3, fStart, fEnd, c3, dispLabel, fontSize, fInfo);
-
-            fAngle = fEnd;
-          });
-
-          uAngle = uEnd;
+        drawSegmentIntoSvg(rotGroup, {
+          rIn: r0,
+          rOut: r1,
+          startDeg: coreStart,
+          endDeg: coreEnd,
+          fill: cCore,
+          label: coreLabel(core.id, lang),
+          fontSize: zoomFilter ? 16 : 14,
+          strokeWidth: 2.2,
+          info: coreInfo,
+          interactive,
+          collectNodes
         });
 
-        currentAngle = kEnd;
+        let termAngle = coreStart;
+        core.terms.forEach(term => {
+          const tStart = termAngle;
+          const tEnd = termAngle + anglePerTerm;
+          const dispTerm = termLabel(core.id, term.id, lang);
+
+          const termInfo = {
+            level: 2,
+            name: term.id,
+            kern: core.id,
+            term: term.id,
+            color: cTerm,
+            count: 1,
+            startDeg: tStart,
+            endDeg: tEnd
+          };
+
+          const fontSize = zoomFilter
+            ? 14
+            : (dispTerm.length > 15 ? 9.2 : dispTerm.length > 11 ? 10.2 : 11.2);
+
+          drawSegmentIntoSvg(rotGroup, {
+            rIn: r1,
+            rOut: r2,
+            startDeg: tStart,
+            endDeg: tEnd,
+            fill: cTerm,
+            label: dispTerm,
+            fontSize,
+            strokeWidth: 1.2,
+            info: termInfo,
+            interactive,
+            collectNodes
+          });
+
+          termAngle = tEnd;
+        });
+
+        currentAngle = coreEnd;
       });
 
-      const centerGroup = createSvgElement('g', { class: 'center-btn' });
+      // Feststehendes Zentrum
+      const centerGroup = createSvgElement('g', {
+        class: interactive ? 'center-btn' : ''
+      });
       const centerCircle = createSvgElement('circle', {
         cx: 0,
         cy: 0,
         r: r0 - 3,
-        fill: document.body.classList.contains('dark-mode') ? '#111827' : '#ffffff',
-        stroke: document.body.classList.contains('dark-mode') ? '#334155' : '#cbd5e1',
-        'stroke-width': 1.5
+        fill: isDark ? '#111827' : '#ffffff',
+        stroke: isDark ? '#334155' : '#cbd5e1',
+        'stroke-width': 1.6
       });
+
       const centerText1 = createSvgElement('text', {
         x: 0,
-        y: zoomFilter ? -4 : 4,
+        y: zoomFilter ? -5 : 4,
         'text-anchor': 'middle',
-        fill: document.body.classList.contains('dark-mode') ? '#f1f5f9' : '#0f172a',
-        'font-size': '10.5',
+        fill: isDark ? '#f1f5f9' : '#0f172a',
+        'font-size': '11.5',
         'font-weight': '700'
       });
       centerText1.textContent = zoomFilter ? tr('centerBack') : tr('centerEmotions');
-
       centerGroup.appendChild(centerCircle);
       centerGroup.appendChild(centerText1);
 
       if (zoomFilter) {
         const centerText2 = createSvgElement('text', {
           x: 0,
-          y: 11,
+          y: 12,
           'text-anchor': 'middle',
-          fill: document.body.classList.contains('dark-mode') ? '#94a3b8' : '#64748b',
-          'font-size': '8.5'
+          fill: isDark ? '#94a3b8' : '#64748b',
+          'font-size': '9'
         });
         centerText2.textContent = tr('centerShowAll');
         centerGroup.appendChild(centerText2);
       }
 
-      centerGroup.addEventListener('click', () => {
-        if (zoomFilter) {
-          if (zoomFilter.level === 2) {
-            zoomFilter = { level: 1, kern: zoomFilter.kern };
-          } else {
-            zoomFilter = null;
+      if (interactive) {
+        centerGroup.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isSpinning) stopSpin(false);
+          if (zoomFilter) {
+            zoomKern = null;
+            updateBreadcrumbs();
+            renderWheel();
           }
-          updateBreadcrumbs();
-          renderWheel();
-        }
-      });
+        });
+      }
 
       svg.appendChild(centerGroup);
-      applyHighlights();
+
+      // Feststehender Glücksrad-Zeiger auf 3 Uhr (rechts, zeigt nach links ins Rad)
+      if (showPointer) {
+        const pointerGroup = createSvgElement('g', {
+          id: 'wheelPointer3OClock',
+          transform: 'translate(412, 0)'
+        });
+
+        const pointerShadow = createSvgElement('polygon', {
+          points: '-16,2 18,-13 18,17',
+          fill: 'rgba(15, 23, 42, 0.22)'
+        });
+
+        const pointerShape = createSvgElement('polygon', {
+          points: '-16,0 18,-14 18,14',
+          fill: isDark ? '#60a5fa' : '#2563eb',
+          stroke: isDark ? '#0f172a' : '#ffffff',
+          'stroke-width': '2.2',
+          'stroke-linejoin': 'round'
+        });
+
+        const pointerPin = createSvgElement('circle', {
+          cx: 12,
+          cy: 0,
+          r: 3.5,
+          fill: '#ffffff'
+        });
+
+        pointerGroup.appendChild(pointerShadow);
+        pointerGroup.appendChild(pointerShape);
+        pointerGroup.appendChild(pointerPin);
+        svg.appendChild(pointerGroup);
+      }
+
+      if (interactive) {
+        applyWheelTransform();
+      }
     }
 
-    function drawSegment(svg, rIn, rOut, startDeg, endDeg, fill, label, fontSize, info) {
+    function drawSegmentIntoSvg(svg, cfg) {
+      const {
+        rIn,
+        rOut,
+        startDeg,
+        endDeg,
+        fill,
+        label,
+        fontSize,
+        strokeWidth,
+        info,
+        interactive,
+        collectNodes
+      } = cfg;
+
       const path = createSvgElement('path', {
         d: describeArc(rIn, rOut, startDeg, endDeg),
-        fill: fill,
-        'stroke-width': info.level === 1 ? 2.2 : info.level === 2 ? 1.5 : 1.1,
+        fill,
+        'stroke-width': strokeWidth,
         class: 'wedge-path'
       });
 
@@ -2455,15 +2331,15 @@
       const rText = (rIn + rOut) / 2;
       const tx = rText * Math.cos(midRad);
       const ty = rText * Math.sin(midRad);
+      const isFullCircle = endDeg - startDeg >= 359.99;
 
-      let norm = ((midDeg % 360) + 360) % 360;
-      let rot = norm;
+      let norm = normalizeDeg(midDeg + wheelRotation);
+      let rot = midDeg;
       if (norm > 90 && norm < 270) {
-        rot = norm + 180;
+        rot = midDeg + 180;
       }
-
-      if (endDeg - startDeg >= 359.99) {
-        rot = 0;
+      if (isFullCircle) {
+        rot = -wheelRotation;
       }
 
       const textEl = createSvgElement('text', {
@@ -2478,58 +2354,425 @@
       });
       textEl.textContent = label;
 
-      info.pathEl = path;
-      info.textEl = textEl;
-      allNodes.push(info);
+      info.midDeg = midDeg;
+      info.tx = tx;
+      info.ty = ty;
+      info.isFullCircle = isFullCircle;
 
-      path.addEventListener('mouseenter', () => {
-        hoveredNode = info;
-        updateInfoPanel(info);
-        applyHighlights();
-      });
+      if (collectNodes) {
+        info.pathEl = path;
+        info.textEl = textEl;
+        allNodes.push(info);
+      }
 
-      path.addEventListener('mouseleave', () => {
-        hoveredNode = null;
-        if (lockedNode) {
-          updateInfoPanel(lockedNode);
-        } else {
-          resetInfoPanelToDefault();
-        }
-        applyHighlights();
-      });
-
-      path.addEventListener('touchstart', () => {
-        hoveredNode = info;
-        updateInfoPanel(info);
-      }, { passive: true });
-
-      path.addEventListener('click', () => {
-        lockedNode = info;
-        updateInfoPanel(info);
-
-        if (info.level === 1) {
-          if (zoomFilter && zoomFilter.level === 1 && zoomFilter.kern === info.kern) {
-            zoomFilter = null;
-          } else {
-            zoomFilter = { level: 1, kern: info.kern };
-          }
-          updateBreadcrumbs();
-          renderWheel();
-        } else if (info.level === 2) {
-          if (zoomFilter && zoomFilter.level === 2 && zoomFilter.unter === info.unter) {
-            zoomFilter = { level: 1, kern: info.kern };
-          } else {
-            zoomFilter = { level: 2, kern: info.kern, unter: info.unter };
-          }
-          updateBreadcrumbs();
-          renderWheel();
-        } else {
+      if (interactive) {
+        path.addEventListener('mouseenter', () => {
+          if (isSpinning || isDraggingWheel) return;
+          hoveredNode = info;
+          updateInfoPanel(info);
           applyHighlights();
-        }
-      });
+        });
+
+        path.addEventListener('mouseleave', () => {
+          if (isSpinning || isDraggingWheel) return;
+          hoveredNode = null;
+          if (lockedNode) {
+            updateInfoPanel(lockedNode);
+          } else {
+            resetInfoPanelToDefault();
+          }
+          applyHighlights();
+        });
+
+        path.addEventListener('click', () => {
+          if (dragMoved || isSpinning) return;
+          pointerHitTermKey = null;
+          lockedNode = info;
+          updateInfoPanel(info);
+
+          if (info.level === 1) {
+            zoomKern = (zoomKern === info.kern) ? null : info.kern;
+            updateBreadcrumbs();
+            renderWheel();
+          } else {
+            applyHighlights();
+          }
+        });
+      }
 
       svg.appendChild(path);
       svg.appendChild(textEl);
+    }
+
+    function renderWheel() {
+      const svg = document.getElementById('wheel');
+      if (!svg) return;
+      buildWheelIntoSvg(svg, {
+        interactive: true,
+        zoomFilter: zoomKern,
+        collectNodes: true,
+        showPointer: true
+      });
+      applyHighlights();
+    }
+
+    // Glücksrad-Physik & Dragging
+    function getSvgPointerAngleDeg(clientX, clientY) {
+      const svg = document.getElementById('wheel');
+      const rect = svg.getBoundingClientRect();
+      // Mittelpunkt des Rads liegt in der viewBox bei (0,0) innerhalb [-435..450] (Breite 885) und [-420..420] (Höhe 840)
+      const cx = rect.left + (435 / 885) * rect.width;
+      const cy = rect.top + 0.5 * rect.height;
+      return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+    }
+
+    function shortestAngleDelta(fromDeg, toDeg) {
+      let diff = toDeg - fromDeg;
+      while (diff > 180) diff -= 360;
+      while (diff < -180) diff += 360;
+      return diff;
+    }
+
+    function stopSpin(selectAtPointer = true) {
+      if (spinRafId) {
+        cancelAnimationFrame(spinRafId);
+        spinRafId = null;
+      }
+      isSpinning = false;
+      angularVelocity = 0;
+      pointerTickBounce = 0;
+      applyWheelTransform();
+
+      if (selectAtPointer) {
+        const hit = getNodeAtThreeOClock();
+        if (hit) {
+          lockedNode = hit;
+          hoveredNode = null;
+          pointerHitTermKey = `${hit.kern}::${hit.term}`;
+          updateInfoPanel(hit);
+          applyHighlights();
+          highlightSelectedTermCard();
+        }
+      }
+    }
+
+    function startSpinAnimation(initialVelocity) {
+      if (spinRafId) {
+        cancelAnimationFrame(spinRafId);
+        spinRafId = null;
+      }
+
+      if (currentView !== 'wheel') {
+        setView('wheel');
+      }
+
+      // Falls gezoomt war, auf Gesamtansicht zurückwechseln, damit alle 56 Begriffe im Glücksrad mitspielen
+      if (zoomKern) {
+        zoomKern = null;
+        updateBreadcrumbs();
+        renderWheel();
+      }
+
+      isSpinning = true;
+      hoveredNode = null;
+      pointerHitTermKey = null;
+      angularVelocity = initialVelocity;
+      document.getElementById('ringLevelBadge').textContent = tr('spinningBadge');
+      applyHighlights();
+
+      const friction = 0.985;
+      const minVelocity = 0.045;
+      const totalTerms = EKMAN_DATA.reduce((sum, c) => sum + c.terms.length, 0);
+      const sectorSpan = 360 / totalTerms;
+
+      function step() {
+        if (!isSpinning) return;
+
+        wheelRotation = normalizeDeg(wheelRotation + angularVelocity);
+        angularVelocity *= friction;
+
+        // Zeiger-Wippen beim Überqueren der Segmentgrenzen
+        const currentSectorIdx = Math.floor(normalizeDeg(-wheelRotation + 90) / sectorSpan);
+        if (currentSectorIdx !== lastSectorIndexAtPointer) {
+          lastSectorIndexAtPointer = currentSectorIdx;
+          const dir = angularVelocity >= 0 ? -1 : 1;
+          pointerTickBounce = dir * Math.min(18, Math.max(6, Math.abs(angularVelocity) * 1.4));
+        } else {
+          pointerTickBounce *= 0.72;
+        }
+
+        // Live-Vorschau des aktuellen Feldes bei 3 Uhr
+        const currentAtPointer = getNodeAtThreeOClock();
+        if (currentAtPointer) {
+          updateInfoPanel(currentAtPointer);
+        }
+
+        applyWheelTransform();
+
+        if (Math.abs(angularVelocity) < minVelocity) {
+          stopSpin(true);
+          return;
+        }
+
+        spinRafId = requestAnimationFrame(step);
+      }
+
+      spinRafId = requestAnimationFrame(step);
+    }
+
+    function spinRandomly() {
+      const direction = Math.random() < 0.25 ? -1 : 1;
+      const speed = direction * (16 + Math.random() * 14);
+      startSpinAnimation(speed);
+    }
+
+    function setupWheelDragControls() {
+      const svg = document.getElementById('wheel');
+      if (!svg) return;
+
+      svg.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        // Klick ins Zentrum nicht als Drag starten
+        if (e.target.closest('.center-btn')) return;
+
+        if (isSpinning) {
+          stopSpin(false);
+        }
+
+        isDraggingWheel = true;
+        dragMoved = false;
+        svg.classList.add('grabbing');
+
+        const angle = getSvgPointerAngleDeg(e.clientX, e.clientY);
+        dragStartAngle = angle;
+        dragStartRotation = wheelRotation;
+        lastDragAngle = angle;
+        lastDragTime = performance.now();
+        angularVelocity = 0;
+
+        try {
+          svg.setPointerCapture(e.pointerId);
+        } catch {}
+      });
+
+      svg.addEventListener('pointermove', (e) => {
+        if (!isDraggingWheel) return;
+        const now = performance.now();
+        const angle = getSvgPointerAngleDeg(e.clientX, e.clientY);
+        const deltaFromStart = shortestAngleDelta(dragStartAngle, angle);
+
+        if (Math.abs(deltaFromStart) > 3) {
+          dragMoved = true;
+        }
+
+        const stepDelta = shortestAngleDelta(lastDragAngle, angle);
+        const dt = Math.max(1, now - lastDragTime);
+        // Geschwindigkeit auf ~16.67ms Frame normieren und leicht glätten
+        const instantVel = (stepDelta / dt) * 16.67;
+        angularVelocity = angularVelocity * 0.45 + instantVel * 0.55;
+
+        wheelRotation = normalizeDeg(dragStartRotation + deltaFromStart);
+        lastDragAngle = angle;
+        lastDragTime = now;
+
+        const currentAtPointer = getNodeAtThreeOClock();
+        if (currentAtPointer && dragMoved) {
+          updateInfoPanel(currentAtPointer);
+        }
+
+        applyWheelTransform();
+      });
+
+      function endDrag(e) {
+        if (!isDraggingWheel) return;
+        isDraggingWheel = false;
+        svg.classList.remove('grabbing');
+        try {
+          svg.releasePointerCapture(e.pointerId);
+        } catch {}
+
+        const timeSinceMove = performance.now() - lastDragTime;
+        if (dragMoved && timeSinceMove < 90 && Math.abs(angularVelocity) > 0.65) {
+          const cappedVel = Math.max(-36, Math.min(36, angularVelocity * 1.15));
+          startSpinAnimation(cappedVel);
+        } else if (dragMoved) {
+          // Langsam hingedreht und losgelassen -> Emotion auf 3 Uhr übernehmen
+          const hit = getNodeAtThreeOClock();
+          if (hit) {
+            lockedNode = hit;
+            pointerHitTermKey = `${hit.kern}::${hit.term}`;
+            updateInfoPanel(hit);
+            applyHighlights();
+            highlightSelectedTermCard();
+          }
+        }
+
+        setTimeout(() => {
+          dragMoved = false;
+        }, 0);
+      }
+
+      svg.addEventListener('pointerup', endDrag);
+      svg.addEventListener('pointercancel', endDrag);
+    }
+
+    function renderListView() {
+      const lang = getCurrentLang();
+      const container = document.getElementById('emotionListContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const palette = PALETTES[currentPalette];
+      const q = searchQuery.trim().toLowerCase();
+      const active = hoveredNode || lockedNode;
+
+      EKMAN_DATA.forEach(core => {
+        const baseHex = palette[core.id] || '#64748b';
+        const termBg = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.35 : 0.42);
+        const coreTextColor = getContrastColor(baseHex);
+
+        const row = document.createElement('div');
+        row.className = 'emotion-row';
+
+        const coreCol = document.createElement('div');
+        coreCol.className = 'emotion-core-col';
+        coreCol.style.background = baseHex;
+        coreCol.style.color = coreTextColor;
+
+        const coreBtn = document.createElement('button');
+        coreBtn.className = 'core-header-btn';
+        coreBtn.style.color = coreTextColor;
+        coreBtn.textContent = coreLabel(core.id, lang);
+
+        const coreInfoObj = {
+          level: 1,
+          name: core.id,
+          kern: core.id,
+          term: null,
+          color: baseHex,
+          count: core.terms.length
+        };
+
+        coreBtn.onclick = () => {
+          lockedNode = coreInfoObj;
+          updateInfoPanel(coreInfoObj);
+          highlightSelectedTermCard();
+        };
+
+        const coreDesc = document.createElement('p');
+        coreDesc.className = 'core-desc';
+        coreDesc.textContent = core.desc[lang] || core.desc.de;
+
+        const coreBadge = document.createElement('span');
+        coreBadge.className = 'core-meta-pill';
+        coreBadge.textContent = tr('termsCountBadge');
+
+        coreCol.appendChild(coreBtn);
+        coreCol.appendChild(coreDesc);
+        coreCol.appendChild(coreBadge);
+
+        const termsCol = document.createElement('div');
+        termsCol.className = 'emotion-terms-col';
+
+        core.terms.forEach(term => {
+          const termInfoObj = {
+            level: 2,
+            name: term.id,
+            kern: core.id,
+            term: term.id,
+            color: termBg,
+            count: 1
+          };
+
+          const dispTerm = termLabel(core.id, term.id, lang);
+          const dispDesc = term.desc[lang] || term.desc.de;
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'term-card';
+          card.dataset.coreId = core.id;
+          card.dataset.termId = term.id;
+
+          const matchesSearch = q.length > 0 && (
+            term.id.toLowerCase().includes(q) ||
+            term.en.toLowerCase().includes(q) ||
+            core.id.toLowerCase().includes(q) ||
+            core.en.toLowerCase().includes(q) ||
+            dispDesc.toLowerCase().includes(q)
+          );
+
+          if (q.length > 0 && !matchesSearch) {
+            card.classList.add('dimmed-term');
+          }
+
+          if (active && active.level === 2 && active.kern === core.id && active.term === term.id) {
+            card.classList.add('selected-term');
+          }
+
+          const dot = document.createElement('span');
+          dot.className = 'color-dot';
+          dot.style.background = baseHex;
+
+          const topLine = document.createElement('div');
+          topLine.style.display = 'flex';
+          topLine.style.alignItems = 'center';
+          topLine.style.gap = '0.4rem';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'term-name';
+          nameSpan.textContent = dispTerm;
+
+          topLine.appendChild(dot);
+          topLine.appendChild(nameSpan);
+
+          const descSpan = document.createElement('span');
+          descSpan.className = 'term-short';
+          descSpan.textContent = dispDesc;
+
+          card.appendChild(topLine);
+          card.appendChild(descSpan);
+
+          card.onclick = () => {
+            lockedNode = termInfoObj;
+            updateInfoPanel(termInfoObj);
+            highlightSelectedTermCard();
+          };
+
+          termsCol.appendChild(card);
+        });
+
+        row.appendChild(coreCol);
+        row.appendChild(termsCol);
+        container.appendChild(row);
+      });
+    }
+
+    function highlightSelectedTermCard() {
+      const active = hoveredNode || lockedNode;
+      document.querySelectorAll('.term-card').forEach(el => {
+        const isSel = !!(
+          active &&
+          active.level === 2 &&
+          el.dataset.coreId === active.kern &&
+          el.dataset.termId === active.term
+        );
+        el.classList.toggle('selected-term', isSel);
+      });
+    }
+
+    function setView(viewName) {
+      currentView = viewName;
+      const isWheel = viewName === 'wheel';
+      document.getElementById('wheelStage').style.display = isWheel ? 'flex' : 'none';
+      document.getElementById('listStage').classList.toggle('active', !isWheel);
+      document.getElementById('viewWheelBtn').classList.toggle('active-view', isWheel);
+      document.getElementById('viewListBtn').classList.toggle('active-view', !isWheel);
+      if (!isWheel) {
+        if (isSpinning) stopSpin(false);
+        renderListView();
+      } else {
+        renderWheel();
+      }
     }
 
     function isRelated(target, active) {
@@ -2540,14 +2783,7 @@
       if (active.level === 2) {
         return (
           (target.level === 1 && target.kern === active.kern) ||
-          (target.kern === active.kern && target.unter === active.unter)
-        );
-      }
-      if (active.level === 3) {
-        return (
-          (target.level === 1 && target.kern === active.kern) ||
-          (target.level === 2 && target.kern === active.kern && target.unter === active.unter) ||
-          (target.level === 3 && target.kern === active.kern && target.unter === active.unter && target.fein === active.fein)
+          (target.kern === active.kern && target.term === active.term)
         );
       }
       return true;
@@ -2555,8 +2791,10 @@
 
     function nodeMatchesQuery(node, q) {
       if (!q) return false;
-      const deMatch = node.name.toLowerCase().includes(q);
-      const enMatch = emotionLabel(node.name, 'en').toLowerCase().includes(q);
+      const deMatch = node.name.toLowerCase().includes(q) || node.kern.toLowerCase().includes(q);
+      const enMatch =
+        coreLabel(node.kern, 'en').toLowerCase().includes(q) ||
+        (node.term ? termLabel(node.kern, node.term, 'en').toLowerCase().includes(q) : false);
       return deMatch || enMatch;
     }
 
@@ -2566,9 +2804,15 @@
 
       allNodes.forEach(node => {
         const matchesSearch = q.length > 0 && nodeMatchesQuery(node, q);
-        node.pathEl.classList.toggle('search-match', matchesSearch);
+        const isPointerHit = !isSpinning && pointerHitTermKey === `${node.kern}::${node.term}`;
 
-        if (q.length > 0) {
+        node.pathEl.classList.toggle('search-match', matchesSearch);
+        node.pathEl.classList.toggle('pointer-hit', isPointerHit);
+
+        if (isSpinning) {
+          node.pathEl.classList.remove('dimmed');
+          node.textEl.classList.remove('dimmed');
+        } else if (q.length > 0) {
           node.pathEl.classList.toggle('dimmed', !matchesSearch);
           node.textEl.classList.toggle('dimmed', !matchesSearch);
         } else if (active) {
@@ -2580,6 +2824,20 @@
           node.textEl.classList.remove('dimmed');
         }
       });
+
+      if (currentView === 'list') {
+        document.querySelectorAll('.term-card').forEach(card => {
+          const cId = card.dataset.coreId;
+          const tId = card.dataset.termId;
+          const tObj = getTermObj(cId, tId);
+          const match = !q ||
+            tId.toLowerCase().includes(q) ||
+            (tObj && tObj.en.toLowerCase().includes(q)) ||
+            cId.toLowerCase().includes(q) ||
+            coreLabel(cId, 'en').toLowerCase().includes(q);
+          card.classList.toggle('dimmed-term', !match);
+        });
+      }
     }
 
     function resetInfoPanelToDefault() {
@@ -2592,7 +2850,6 @@
       descEl.classList.add('is-muted');
       document.getElementById('selHintBox').style.display = 'none';
       document.getElementById('selMeta').style.display = 'none';
-      document.getElementById('duplicateNote').style.display = 'none';
     }
 
     function updateInfoPanel(info) {
@@ -2606,54 +2863,48 @@
       const hintTextEl = document.getElementById('selHintText');
       const metaEl = document.getElementById('selMeta');
       const badgeEl = document.getElementById('ringLevelBadge');
-      const dupEl = document.getElementById('duplicateNote');
 
-      const displayName = emotionLabel(info.name, lang);
-      const displayKern = emotionLabel(info.kern, lang);
-      const displayUnter = emotionLabel(info.unter, lang);
-      const detail = getEmotionDetail(info.name, lang);
+      const coreObj = getCoreObj(info.kern);
+      const termObj = info.term ? getTermObj(info.kern, info.term) : null;
+      const sourceObj = termObj || coreObj;
+
+      const displayName = info.level === 1
+        ? coreLabel(info.kern, lang)
+        : termLabel(info.kern, info.term, lang);
 
       dot.style.background = info.color;
       titleEl.textContent = displayName;
       descEl.classList.remove('is-muted');
 
-      if (info.level === 1) {
+      if (isSpinning) {
+        badgeEl.textContent = tr('spinningBadge');
+      } else if (info.level === 1) {
         badgeEl.textContent = tr('levelCore');
-        pathEl.textContent = displayKern;
-        metaEl.textContent = tr('metaCore', { count: info.count });
-      } else if (info.level === 2) {
-        badgeEl.textContent = tr('levelSub');
-        pathEl.textContent = formatPath(info.kern, info.unter, null, lang);
-        metaEl.textContent = tr('metaSub', { kern: displayKern, count: info.count });
       } else {
-        badgeEl.textContent = tr('levelFine');
-        pathEl.textContent = formatPath(info.kern, info.unter, info.fein, lang);
-        metaEl.textContent = tr('metaFine', { unter: displayUnter, kern: displayKern });
+        badgeEl.textContent = tr('levelTerm');
+      }
+
+      if (info.level === 1) {
+        pathEl.textContent = coreLabel(info.kern, lang);
+        metaEl.textContent = tr('metaCore', { count: info.count });
+      } else {
+        pathEl.textContent = formatPath(info.kern, info.term, lang);
+        metaEl.textContent = tr('metaTerm', {
+          kern: coreLabel(info.kern, lang),
+          begriff: displayName
+        });
       }
       metaEl.style.display = 'block';
 
-      if (detail) {
-        descEl.textContent = detail[0];
-        if (detail[1]) {
-          hintLabelEl.textContent = tr('reflectionLabel');
-          hintTextEl.textContent = detail[1];
-          hintBoxEl.style.borderLeftColor = info.color;
-          hintBoxEl.style.display = 'block';
-        } else {
-          hintBoxEl.style.display = 'none';
-        }
+      if (sourceObj) {
+        descEl.textContent = sourceObj.desc[lang] || sourceObj.desc.de;
+        hintLabelEl.textContent = tr('reflectionLabel');
+        hintTextEl.textContent = sourceObj.prompt[lang] || sourceObj.prompt.de;
+        hintBoxEl.style.borderLeftColor = PALETTES[currentPalette][info.kern] || 'var(--accent)';
+        hintBoxEl.style.display = 'block';
       } else {
         descEl.textContent = metaEl.textContent;
         hintBoxEl.style.display = 'none';
-      }
-
-      const occ = nameOccurrences[info.name];
-      if (occ && occ.length > 1) {
-        dupEl.style.display = 'block';
-        const formattedOcc = occ.map(o => formatPath(o.kern, o.unter, o.fein, lang));
-        dupEl.innerHTML = `<strong>${tr('duplicateTitle')}</strong> ${tr('duplicateBody', { name: displayName, count: occ.length })}<br>• ${formattedOcc.join('<br>• ')}`;
-      } else {
-        dupEl.style.display = 'none';
       }
     }
 
@@ -2667,13 +2918,13 @@
       rootCrumb.className = 'crumb';
       rootCrumb.textContent = tr('allEmotions');
       rootCrumb.onclick = () => {
-        zoomFilter = null;
+        zoomKern = null;
         updateBreadcrumbs();
         renderWheel();
       };
       container.appendChild(rootCrumb);
 
-      if (zoomFilter && zoomFilter.kern) {
+      if (zoomKern) {
         const sep = document.createElement('span');
         sep.className = 'crumb-sep';
         sep.textContent = '›';
@@ -2681,27 +2932,91 @@
 
         const kCrumb = document.createElement('span');
         kCrumb.className = 'crumb';
-        kCrumb.textContent = emotionLabel(zoomFilter.kern, lang);
-        kCrumb.onclick = () => {
-          zoomFilter = { level: 1, kern: zoomFilter.kern };
-          updateBreadcrumbs();
-          renderWheel();
-        };
+        kCrumb.textContent = coreLabel(zoomKern, lang);
         container.appendChild(kCrumb);
       }
-
-      if (zoomFilter && zoomFilter.unter) {
-        const sep2 = document.createElement('span');
-        sep2.className = 'crumb-sep';
-        sep2.textContent = '›';
-        container.appendChild(sep2);
-
-        const uCrumb = document.createElement('span');
-        uCrumb.className = 'crumb';
-        uCrumb.textContent = emotionLabel(zoomFilter.unter, lang);
-        container.appendChild(uCrumb);
-      }
     }
+
+    // Druckansicht aufbauen: Blatt 1 = Rad, ab Blatt 2 = Beschreibungen & Impulse
+    function preparePrintView() {
+      const lang = getCurrentLang();
+      document.getElementById('printWheelTitle').textContent = tr('printWheelTitle');
+      document.getElementById('printWheelSubtitle').textContent = tr('printWheelSubtitle');
+
+      const printSvg = document.getElementById('printWheelSvg');
+      buildWheelIntoSvg(printSvg, {
+        interactive: false,
+        zoomFilter: null,
+        forceLight: true,
+        collectNodes: false,
+        showPointer: false
+      });
+
+      const detailsContainer = document.getElementById('printDetailsContent');
+      detailsContainer.innerHTML = '';
+      const palette = PALETTES[currentPalette];
+
+      EKMAN_DATA.forEach(core => {
+        const baseHex = palette[core.id] || '#64748b';
+        const section = document.createElement('div');
+        section.className = 'print-section';
+
+        const head = document.createElement('div');
+        head.className = 'print-section-head';
+
+        const swatch = document.createElement('span');
+        swatch.className = 'print-swatch';
+        swatch.style.background = baseHex;
+
+        const title = document.createElement('span');
+        title.className = 'print-core-title';
+        title.textContent = coreLabel(core.id, lang);
+
+        head.appendChild(swatch);
+        head.appendChild(title);
+
+        const desc = document.createElement('p');
+        desc.className = 'print-core-desc';
+        desc.textContent = core.desc[lang] || core.desc.de;
+
+        const grid = document.createElement('div');
+        grid.className = 'print-terms-grid';
+
+        core.terms.forEach(term => {
+          const item = document.createElement('div');
+          item.className = 'print-term-item';
+          item.style.borderLeftColor = baseHex;
+
+          const tName = document.createElement('span');
+          tName.className = 'print-term-name';
+          tName.textContent = `${termLabel(core.id, term.id, lang)}: `;
+
+          const tDesc = document.createElement('span');
+          tDesc.textContent = term.desc[lang] || term.desc.de;
+
+          const tPrompt = document.createElement('span');
+          tPrompt.className = 'print-term-prompt';
+          tPrompt.textContent = `${tr('reflectionLabel')}: ${term.prompt[lang] || term.prompt.de}`;
+
+          item.appendChild(tName);
+          item.appendChild(tDesc);
+          item.appendChild(tPrompt);
+          grid.appendChild(item);
+        });
+
+        section.appendChild(head);
+        section.appendChild(desc);
+        section.appendChild(grid);
+        detailsContainer.appendChild(section);
+      });
+    }
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      preparePrintView();
+      window.print();
+    });
+
+    window.addEventListener('beforeprint', preparePrintView);
 
     const searchInput = document.getElementById('searchInput');
     const searchClear = document.getElementById('searchClear');
@@ -2728,14 +3043,42 @@
       const q = searchQuery.trim().toLowerCase();
       if (!q) return;
 
-      const matches = allNodes.filter(n => nodeMatchesQuery(n, q));
+      const matches = [];
+      EKMAN_DATA.forEach(core => {
+        const cMatch = core.id.toLowerCase().includes(q) || core.en.toLowerCase().includes(q);
+        if (cMatch) {
+          matches.push({
+            level: 1,
+            name: core.id,
+            kern: core.id,
+            term: null,
+            color: PALETTES[currentPalette][core.id] || '#64748b',
+            count: core.terms.length
+          });
+        }
+        core.terms.forEach(term => {
+          const tMatch = term.id.toLowerCase().includes(q) || term.en.toLowerCase().includes(q);
+          if (tMatch) {
+            matches.push({
+              level: 2,
+              name: term.id,
+              kern: core.id,
+              term: term.id,
+              color: mixWithWhite(PALETTES[currentPalette][core.id] || '#64748b', 0.42),
+              count: 1
+            });
+          }
+        });
+      });
+
       matches.slice(0, 12).forEach(m => {
         const chip = document.createElement('span');
         chip.className = 'search-chip';
-        const dispName = emotionLabel(m.name, lang);
-        const dispKern = emotionLabel(m.kern, lang);
-        chip.textContent = m.level === 3 ? `${dispName} (${dispKern})` : dispName;
+        const dispName = m.level === 1 ? coreLabel(m.kern, lang) : termLabel(m.kern, m.term, lang);
+        const dispKern = coreLabel(m.kern, lang);
+        chip.textContent = m.level === 2 ? `${dispName} (${dispKern})` : dispName;
         chip.onclick = () => {
+          pointerHitTermKey = null;
           lockedNode = m;
           updateInfoPanel(m);
           searchQuery = '';
@@ -2743,43 +3086,47 @@
           searchClear.classList.remove('visible');
           searchResults.innerHTML = '';
           applyHighlights();
+          highlightSelectedTermCard();
         };
         searchResults.appendChild(chip);
       });
     }
 
-    document.getElementById('randomBtn').addEventListener('click', () => {
-      const leaves = allNodes.filter(n => n.level === 3);
-      if (!leaves.length) return;
-      const pick = leaves[Math.floor(Math.random() * leaves.length)];
-      lockedNode = pick;
-      updateInfoPanel(pick);
-      applyHighlights();
+    document.getElementById('viewWheelBtn').addEventListener('click', () => setView('wheel'));
+    document.getElementById('viewListBtn').addEventListener('click', () => setView('list'));
+
+    document.getElementById('spinBtn').addEventListener('click', () => {
+      spinRandomly();
     });
 
     document.getElementById('resetZoomBtn').addEventListener('click', () => {
-      zoomFilter = null;
+      if (isSpinning) stopSpin(false);
+      zoomKern = null;
       lockedNode = null;
       hoveredNode = null;
+      pointerHitTermKey = null;
+      wheelRotation = 0;
       searchQuery = '';
       searchInput.value = '';
       searchClear.classList.remove('visible');
       searchResults.innerHTML = '';
       resetInfoPanelToDefault();
       updateBreadcrumbs();
-      renderWheel();
+      if (currentView === 'wheel') renderWheel();
+      else renderListView();
     });
 
     document.getElementById('paletteSelect').addEventListener('change', (e) => {
       currentPalette = e.target.value;
-      renderWheel();
+      if (currentView === 'wheel') renderWheel();
+      else renderListView();
     });
 
     const themeToggle = document.getElementById('themeToggle');
     themeToggle.addEventListener('click', () => {
       document.body.classList.toggle('dark-mode');
       themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
-      renderWheel();
+      if (currentView === 'wheel') renderWheel();
     });
 
     const intensityRange = document.getElementById('intensityRange');
@@ -2794,7 +3141,7 @@
         alert(tr('alertSelectForCopy'));
         return;
       }
-      const pathText = formatPath(current.kern, current.unter, current.fein, getCurrentLang());
+      const pathText = formatPath(current.kern, current.term, getCurrentLang());
       navigator.clipboard?.writeText(pathText);
       const btn = document.getElementById('copyTextBtn');
       const old = btn.textContent;
@@ -2802,7 +3149,7 @@
       setTimeout(() => (btn.textContent = old), 1400);
     });
 
-    const STORAGE_KEY = 'emotionsrad_checkins_v1';
+    const STORAGE_KEY = 'emotionsrad_ekman_checkins_v1';
 
     function loadEntries() {
       try {
@@ -2834,11 +3181,11 @@
         const item = document.createElement('div');
         item.className = 'journal-item';
 
-        const displayEmotion = entry.emotionKey
-          ? emotionLabel(entry.emotionKey, lang)
+        const displayEmotion = entry.kernKey
+          ? (entry.termKey ? termLabel(entry.kernKey, entry.termKey, lang) : coreLabel(entry.kernKey, lang))
           : entry.emotion;
-        const displayPath = (entry.kernKey || entry.unterKey || entry.feinKey)
-          ? formatPath(entry.kernKey, entry.unterKey, entry.feinKey, lang)
+        const displayPath = entry.kernKey
+          ? formatPath(entry.kernKey, entry.termKey, lang)
           : entry.path;
 
         item.innerHTML = `
@@ -2888,13 +3235,11 @@
 
       const entries = loadEntries();
       entries.unshift({
-        emotionKey: target.name,
         kernKey: target.kern,
-        unterKey: target.unter,
-        feinKey: target.fein,
-        emotion: emotionLabel(target.name, lang),
-        path: formatPath(target.kern, target.unter, target.fein, lang),
-        color: target.color,
+        termKey: target.term,
+        emotion: target.term ? termLabel(target.kern, target.term, lang) : coreLabel(target.kern, lang),
+        path: formatPath(target.kern, target.term, lang),
+        color: PALETTES[currentPalette][target.kern] || target.color,
         intensity,
         note,
         date: dateStr
@@ -2918,9 +3263,11 @@
       }
       const rows = [tr('csvHeaders')];
       entries.forEach(e => {
-        const displayEmotion = e.emotionKey ? emotionLabel(e.emotionKey, lang) : e.emotion;
-        const displayPath = (e.kernKey || e.unterKey || e.feinKey)
-          ? formatPath(e.kernKey, e.unterKey, e.feinKey, lang)
+        const displayEmotion = e.kernKey
+          ? (e.termKey ? termLabel(e.kernKey, e.termKey, lang) : coreLabel(e.kernKey, lang))
+          : e.emotion;
+        const displayPath = e.kernKey
+          ? formatPath(e.kernKey, e.termKey, lang)
           : e.path;
         rows.push([
           e.date,
@@ -2958,12 +3305,15 @@
       document.getElementById('backLink').title = tr('backTitle');
       document.getElementById('statsBadge').textContent = tr('statsBadge');
       document.getElementById('wheelHint').textContent = tr('wheelHint');
+      document.getElementById('listHeaderLabel').textContent = tr('listHeaderLabel');
+      document.getElementById('listHint').textContent = tr('listHint');
       document.getElementById('exportCsvBtn').title = tr('exportCsvTitle');
       document.getElementById('clearEntriesBtn').title = tr('clearEntriesTitle');
       document.getElementById('langToggle').textContent = lang === 'de' ? 'EN' : 'DE';
 
       updateBreadcrumbs();
-      renderWheel();
+      if (currentView === 'wheel') renderWheel();
+      else renderListView();
       renderEntries();
       if (searchQuery.trim()) {
         renderSearchChips();
@@ -2983,6 +3333,7 @@
     });
 
     function initApp() {
+      setupWheelDragControls();
       applyLanguageUI();
     }
 
