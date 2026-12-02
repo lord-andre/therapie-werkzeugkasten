@@ -65,7 +65,7 @@
       border: 1px solid var(--border);
     }
 
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 
     .focus-bar {
       background: var(--bg-panel);
@@ -93,13 +93,13 @@
     .search-box { position: relative; display: flex; align-items: center; }
     .search-box input {
       background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
-      padding: 0.42rem 1.9rem 0.42rem 0.8rem; border-radius: 0.5rem; font-size: 0.86rem;
-      width: 215px; outline: none; transition: border-color 0.2s, width 0.2s;
+      padding: 0.42rem 1.9rem 0.42rem 0.8rem; border-radius: 0.5rem; font-size: 0.85rem;
+      width: 195px; outline: none; transition: border-color 0.2s, width 0.2s;
     }
-    .search-box input:focus { border-color: var(--accent); width: 255px; }
+    .search-box input:focus { border-color: var(--accent); width: 230px; }
     .search-clear {
       position: absolute; right: 0.5rem; background: none; border: none;
-      color: var(--text-muted); cursor: pointer; font-size: 1rem; display: none;
+      color: var(--text-muted); cursor: pointer; font-size: 1rem; display: none; padding: 0;
     }
     .search-clear.visible { display: block; }
 
@@ -113,10 +113,12 @@
 
     select, button {
       background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
-      padding: 0.42rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 500;
+      padding: 0.42rem 0.7rem; border-radius: 0.5rem; font-size: 0.83rem; font-weight: 500;
       cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 0.35rem;
     }
     select:hover, button:hover { border-color: var(--accent); }
+    button.active-view { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    #langToggle { min-width: 44px; justify-content: center; font-weight: 700; }
     button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
     button.primary:hover { background: var(--accent-hover); }
 
@@ -126,16 +128,19 @@
     }
     @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
 
-    .wheel-stage {
+    .stage-panel {
       background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
-      box-shadow: var(--shadow); padding: 1rem; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; position: relative; min-height: 730px;
+      box-shadow: var(--shadow); padding: 1rem 1.15rem; display: flex; flex-direction: column;
       min-width: 0; width: 100%;
+    }
+
+    .wheel-stage {
+      align-items: center; justify-content: center; position: relative; min-height: 730px;
     }
 
     .breadcrumb-bar {
       width: 100%; display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 0.5rem; padding: 0.35rem 0.5rem 0.75rem;
+      flex-wrap: wrap; gap: 0.5rem; padding: 0.35rem 0.4rem 0.75rem;
       border-bottom: 1px solid var(--border); margin-bottom: 0.5rem; font-size: 0.86rem;
     }
     .breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
@@ -148,21 +153,93 @@
 
     .svg-wrapper {
       width: 100%; max-width: 760px; min-width: 280px; aspect-ratio: 1 / 1;
-      display: block; margin: 0 auto; position: relative;
+      display: block; margin: 0 auto; position: relative; touch-action: none;
     }
-    svg#wheel { width: 100%; height: 100%; overflow: visible; user-select: none; }
+    svg#wheel { width: 100%; height: 100%; overflow: visible; user-select: none; cursor: grab; }
+    svg#wheel.grabbing { cursor: grabbing; }
 
-    .wedge-path { stroke: var(--wedge-stroke); transition: opacity 0.2s ease, filter 0.2s ease; cursor: pointer; }
+    .wedge-path { stroke: var(--wedge-stroke); transition: opacity 0.2s ease, filter 0.2s ease; }
     .wedge-label { pointer-events: none; font-weight: 600; transition: opacity 0.2s ease; }
-    .dimmed { opacity: 0.18 !important; }
+    .dimmed { opacity: 0.20 !important; }
     .search-match {
       stroke: #0f172a !important; stroke-width: 2.8px !important;
-      filter: drop-shadow(0 0 5px rgba(99, 102, 241, 0.7));
+      filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.75));
     }
     body.dark-mode .search-match { stroke: #ffffff !important; }
+    .pointer-hit {
+      stroke: #0f172a !important; stroke-width: 2.8px !important;
+      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.7));
+    }
+    body.dark-mode .pointer-hit { stroke: #ffffff !important; }
     .center-btn { cursor: pointer; }
     .center-btn:hover circle { stroke: var(--accent); stroke-width: 2.5px; }
 
+    /* Listenansicht */
+    .list-view { display: none; flex-direction: column; gap: 1rem; width: 100%; }
+    .list-view.active { display: flex; }
+
+    .region-row {
+      display: grid; grid-template-columns: 235px 1fr; gap: 1rem;
+      border: 1px solid var(--border); border-radius: 0.85rem;
+      background: var(--bg-subtle); overflow: hidden;
+    }
+    @media (max-width: 760px) { .region-row { grid-template-columns: 1fr; } }
+
+    .region-core-col {
+      padding: 1rem; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 0.65rem; border-right: 1px solid var(--border);
+    }
+    @media (max-width: 760px) {
+      .region-core-col { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    .core-header-btn {
+      background: none; border: none; padding: 0; text-align: left;
+      font-size: 1.08rem; font-weight: 700; justify-content: flex-start; color: inherit;
+    }
+    .core-desc { font-size: 0.83rem; line-height: 1.45; opacity: 0.94; }
+    .core-meta-pill {
+      display: inline-block; font-size: 0.72rem; font-weight: 600;
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22); align-self: flex-start;
+    }
+
+    .zones-container {
+      padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.85rem;
+      background: var(--bg-panel);
+    }
+    .zone-group { display: flex; flex-direction: column; gap: 0.45rem; }
+    .zone-title-btn {
+      background: none; border: none; padding: 0; font-size: 0.82rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);
+      justify-content: flex-start;
+    }
+    .zone-title-btn:hover { color: var(--accent); }
+
+    .signals-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 0.55rem;
+    }
+
+    .signal-card {
+      text-align: left; display: flex; flex-direction: column; align-items: flex-start;
+      gap: 0.25rem; padding: 0.62rem 0.75rem; border-radius: 0.6rem;
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .signal-card:hover, .signal-card.selected-signal {
+      border-color: var(--accent); transform: translateY(-1px);
+    }
+    .signal-card.dimmed-signal { opacity: 0.25; }
+    .signal-name { font-size: 0.88rem; font-weight: 700; color: var(--text-main); }
+    .signal-short { font-size: 0.77rem; color: var(--text-muted); line-height: 1.35; }
+    .signal-mini-tags { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.15rem; }
+    .signal-mini-tag {
+      font-size: 0.66rem; font-weight: 600; padding: 0.1rem 0.4rem;
+      border-radius: 0.3rem; background: var(--bg-panel); color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Sidebar */
     .sidebar { display: flex; flex-direction: column; gap: 1.1rem; }
     .card {
       background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
@@ -179,16 +256,24 @@
     .color-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
     .selected-title { font-size: 1.38rem; font-weight: 700; line-height: 1.22; }
 
-    .focus-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.15rem; }
+    .focus-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.1rem; }
     .focus-tag {
       font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 0.35rem;
       background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
     }
 
+    .selected-sub { font-size: 0.89rem; color: var(--text-main); line-height: 1.48; }
+    .selected-sub.is-muted { color: var(--text-muted); }
+
     .instruction-box {
-      margin-top: 0.25rem; padding: 0.75rem 0.85rem; border-radius: 0.6rem;
+      margin-top: 0.15rem; padding: 0.65rem 0.85rem; border-radius: 0.6rem;
       background: var(--bg-subtle); border-left: 3px solid var(--accent);
-      font-size: 0.9rem; line-height: 1.48; color: var(--text-main);
+      font-size: 0.86rem; line-height: 1.46; color: var(--text-main);
+    }
+    .instruction-label {
+      display: block; font-size: 0.71rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); margin-bottom: 0.2rem;
     }
 
     .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.8rem; }
@@ -225,98 +310,253 @@
     .delete-entry { background: none; border: none; color: var(--text-muted); padding: 0.1rem 0.3rem; font-size: 0.85rem; }
     .delete-entry:hover { color: #ef4444; }
     .empty-state { font-size: 0.84rem; color: var(--text-muted); text-align: center; padding: 0.85rem 0.5rem; }
-    .search-results { margin-top: 0.4rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .search-results { margin-top: 0.35rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
     .search-chip {
       font-size: 0.77rem; padding: 0.22rem 0.55rem; border-radius: 999px;
       background: var(--bg-subtle); border: 1px solid var(--border); cursor: pointer;
     }
     .search-chip:hover { border-color: var(--accent); }
 
+    /* Druckbereich (Blatt 1: Rad, ab Blatt 2: Regionen, Zonen, Signale & Entlastungsimpulse) */
+    .print-only { display: none; }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        display: block;
+      }
+
+      header,
+      .focus-bar,
+      main,
+      .stage-panel,
+      .sidebar {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-page-wheel {
+        page-break-after: always;
+        break-after: page;
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 265mm;
+        text-align: center;
+      }
+
+      .print-title {
+        font-size: 16pt;
+        font-weight: 700;
+        margin-bottom: 3mm;
+        color: #0f172a;
+      }
+
+      .print-subtitle {
+        font-size: 9.5pt;
+        color: #475569;
+        margin-bottom: 6mm;
+      }
+
+      .print-wheel-box {
+        width: 178mm;
+        height: 178mm;
+        max-width: 100%;
+      }
+
+      .print-wheel-box svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .print-page-details {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      .print-section {
+        margin-bottom: 5.5mm;
+        border: 1px solid #cbd5e1;
+        border-radius: 3mm;
+        padding: 3.5mm 4.5mm;
+        break-inside: avoid;
+      }
+
+      .print-section-head {
+        display: flex;
+        align-items: center;
+        gap: 2.5mm;
+        margin-bottom: 2mm;
+      }
+
+      .print-swatch {
+        width: 4mm;
+        height: 4mm;
+        border-radius: 50%;
+        border: 1px solid rgba(15, 23, 42, 0.25);
+        flex-shrink: 0;
+      }
+
+      .print-core-title {
+        font-size: 11.5pt;
+        font-weight: 700;
+      }
+
+      .print-zone-block {
+        margin-bottom: 2.5mm;
+        break-inside: avoid;
+      }
+
+      .print-zone-title {
+        font-size: 8.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #475569;
+        margin-bottom: 1.2mm;
+      }
+
+      .print-terms-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.8mm 3.5mm;
+      }
+
+      .print-term-item {
+        font-size: 8pt;
+        line-height: 1.3;
+        padding: 1.4mm 2mm;
+        background: #f8fafc;
+        border-radius: 1.5mm;
+        border-left: 2mm solid #94a3b8;
+        break-inside: avoid;
+      }
+
+      .print-term-name {
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .print-term-prompt {
+        display: block;
+        color: #334155;
+        font-style: italic;
+        margin-top: 0.4mm;
+      }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <a class="back-link" href="./index.html" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
-      <h1>Körper-Landkarte / Symptom- & Spannungsrad</h1>
-      <span class="badge">7 Körperregionen · 28 Zonen · 84 Körpersignale</span>
+      <a class="back-link" id="backLink" href="./index.html" data-i18n="backLink" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
+      <h1 data-i18n="appTitle">Körper-Landkarte / Symptom- &amp; Spannungsrad</h1>
+      <span class="badge" id="statsBadge">7 Körperregionen · 28 Zonen · 84 Körpersignale</span>
     </div>
 
     <div class="controls">
       <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Körpersignal oder Region suchen..." autocomplete="off" />
-        <button class="search-clear" id="searchClear" title="Suche löschen">✕</button>
+        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Körpersignal oder Region suchen..." autocomplete="off" />
+        <button class="search-clear" id="searchClear" data-i18n-title="searchClearTitle" title="Suche löschen">✕</button>
       </div>
 
-      <select id="paletteSelect" title="Farbschema wählen">
-        <option value="vibrant">Farben: Lebendig</option>
-        <option value="calm">Farben: Sanft & Harmonisch</option>
-        <option value="mono">Farben: Druckfreundlich (Grau)</option>
+      <button id="viewWheelBtn" class="active-view" data-i18n="viewWheelBtn">◎ Rad</button>
+      <button id="viewListBtn" data-i18n="viewListBtn">☰ Liste</button>
+
+      <select id="paletteSelect" data-i18n-title="paletteTitle" title="Farbschema wählen">
+        <option value="vibrant" data-i18n="paletteVibrant">Farben: Lebendig</option>
+        <option value="calm" data-i18n="paletteCalm">Farben: Sanft &amp; Harmonisch</option>
+        <option value="mono" data-i18n="paletteMono">Farben: Druckfreundlich (Grau)</option>
       </select>
 
-      <button id="randomBtn" title="Zufälligen Impuls auswählen">🎲 Body-Scan Impuls</button>
-      <button id="resetZoomBtn" title="Gesamtansicht wiederherstellen">⟲ Gesamtansicht</button>
-      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+      <button id="spinBtn" data-i18n="spinBtn" data-i18n-title="spinTitle" title="Rad anstupsen – Signal bei 3 Uhr wird ausgewählt">🎡 Anstupsen</button>
+      <button id="resetZoomBtn" data-i18n="resetZoomBtn" data-i18n-title="resetZoomTitle" title="Gesamtansicht wiederherstellen">⟲ Gesamtansicht</button>
+      <button id="printBtn" data-i18n="printBtn" data-i18n-title="printTitle" title="Blatt 1: Körperrad · Ab Blatt 2: Signale & Entlastungsimpulse drucken">🖨️ Drucken</button>
+      <button id="langToggle" data-i18n-title="langToggleTitle" title="Sprache wechseln (DE / EN)">EN</button>
+      <button id="themeToggle" data-i18n-title="themeToggleTitle" title="Hell / Dunkel umschalten">🌙</button>
     </div>
   </header>
 
   <div class="focus-bar">
-    <span class="focus-label">Signal-Muster:</span>
-    <button class="focus-pill active" data-focus="ALL">Alle Signale (84)</button>
-    <button class="focus-pill" data-focus="Akutstress">⚡ Akutstress & Alarm</button>
-    <button class="focus-pill" data-focus="Überlastung">🔋 Daueranspannung & Erschöpfung</button>
-    <button class="focus-pill" data-focus="Psychosomatik">🌊 Psychosomatik & Schutzspannung</button>
+    <span class="focus-label" data-i18n="focusLabel">Signal-Muster:</span>
+    <button class="focus-pill active" data-focus="ALL" data-i18n="focusAll">Alle Signale (84)</button>
+    <button class="focus-pill" data-focus="Akutstress" data-i18n="focusAkutstress">⚡ Akutstress &amp; Alarm</button>
+    <button class="focus-pill" data-focus="Überlastung" data-i18n="focusUeberlastung">🔋 Daueranspannung &amp; Erschöpfung</button>
+    <button class="focus-pill" data-focus="Psychosomatik" data-i18n="focusPsychosomatik">🌊 Psychosomatik &amp; Schutzspannung</button>
   </div>
 
   <main>
-    <section class="wheel-stage">
+    <section class="stage-panel wheel-stage" id="wheelStage">
       <div class="breadcrumb-bar">
         <div class="breadcrumbs" id="breadcrumbs">
           <span class="crumb">Ganzer Körper</span>
         </div>
-        <span style="font-size: 0.79rem; color: var(--text-muted);">Klick auf Segment zum Zoomen · Klick ins Zentrum zum Zurücksetzen</span>
+        <span id="wheelHint" style="font-size: 0.79rem; color: var(--text-muted);">Ziehen zum Drehen · Klick zum Zoomen · Zeiger auf 3 Uhr</span>
       </div>
 
       <div class="svg-wrapper">
-        <svg id="wheel" viewBox="-425 -425 850 850" width="850" height="850" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="wheel" viewBox="-435 -425 890 850" width="890" height="850" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
+    </section>
+
+    <section class="stage-panel list-view" id="listStage">
+      <div class="breadcrumb-bar">
+        <strong id="listHeaderLabel">7 Körperregionen · 28 Zonen · 84 Körpersignale</strong>
+        <span id="listHint" style="font-size: 0.79rem; color: var(--text-muted);">Links die Körperregion, rechts Zonen &amp; Signale · Klick übernimmt in Check-in</span>
+      </div>
+      <div id="bodyListContainer" style="display: flex; flex-direction: column; gap: 0.95rem;"></div>
     </section>
 
     <aside class="sidebar">
       <div class="card">
         <h2>
-          <span>Körpersignal & Impuls</span>
+          <span data-i18n="selectedCardTitle">Körpersignal &amp; Impuls</span>
           <span id="ringLevelBadge" class="badge">Übersicht</span>
         </h2>
         <div class="selection-display">
           <div class="path-pill">
             <span class="color-dot" id="selColorDot" style="background: #ef4444;"></span>
-            <span id="selPath">Fahre über das Rad oder wähle oben einen Fokus</span>
+            <span id="selPath">Drehe das Rad oder wähle oben ein Signal-Muster</span>
           </div>
           <div class="selected-title" id="selTitle">Wo meldet sich dein Körper gerade?</div>
           <div class="focus-tags" id="focusTags"></div>
-          <div class="instruction-box" id="selDesc">Unser Körper zeigt Stress und Überforderung oft lange vor dem Kopf. Wähle eine Körperregion aus, um typische <strong>Spannungssignale und direkte Entlastungsimpulse</strong> zu sehen.</div>
+          <div class="selected-sub is-muted" id="selDesc">Unser Körper zeigt Stress und Überforderung oft lange vor dem Kopf. Wähle eine Körperregion aus, um typische Spannungssignale und direkte Entlastungsimpulse zu sehen.</div>
+          <div class="instruction-box" id="selImpulseBox" style="display: none;">
+            <span class="instruction-label" id="selImpulseLabel">Entlastungsimpuls</span>
+            <span id="selImpulseText"></span>
+          </div>
           <div class="search-results" id="searchResults"></div>
         </div>
       </div>
 
       <div class="card">
         <h2>
-          <span>Körper-Check-in</span>
-          <span style="font-size: 0.72rem; font-weight: 400; text-transform: none;">Intensität & Entlastung</span>
+          <span data-i18n="checkinCardTitle">Körper-Check-in</span>
+          <span data-i18n="checkinSubLabel" style="font-size: 0.72rem; font-weight: 400; text-transform: none;">Intensität &amp; Entlastung</span>
         </h2>
 
         <div class="tension-grid">
           <div class="form-group" style="margin-bottom:0;">
             <label for="slider1Range">
-              <span>Spannung / Symptom</span>
+              <span data-i18n="slider1Label">Spannung / Symptom</span>
               <span id="slider1Val">7 / 10</span>
             </label>
             <input type="range" id="slider1Range" min="0" max="10" value="7" />
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="slider2Range">
-              <span>Nach Impuls</span>
+              <span data-i18n="slider2Label">Nach Impuls</span>
               <span id="slider2Val">4 / 10</span>
             </label>
             <input type="range" id="slider2Range" min="0" max="10" value="4" />
@@ -324,22 +564,22 @@
         </div>
 
         <div class="form-group">
-          <label for="noteInput">Wahrnehmung / Auslöser / Was hat geholfen?</label>
-          <textarea id="noteInput" placeholder="z. B. Kiefer stark gepresst nach Telefonat – Zunge gelöst und Nacken gewärmt..."></textarea>
+          <label for="noteInput" data-i18n="noteLabel">Wahrnehmung / Auslöser / Was hat geholfen?</label>
+          <textarea id="noteInput" data-i18n-placeholder="notePlaceholder" placeholder="z. B. Kiefer stark gepresst nach Telefonat – Zunge gelöst und Nacken gewärmt..."></textarea>
         </div>
 
         <div class="btn-row">
-          <button class="primary" id="saveEntryBtn" style="flex: 1; justify-content: center;">✓ Körpersignal protokollieren</button>
-          <button id="copyTextBtn" title="Inhalt in Zwischenablage kopieren">📋 Kopieren</button>
+          <button class="primary" id="saveEntryBtn" data-i18n="saveEntryBtn" style="flex: 1; justify-content: center;">✓ Körpersignal protokollieren</button>
+          <button id="copyTextBtn" data-i18n="copyBtn" data-i18n-title="copyTitle" title="Inhalt in Zwischenablage kopieren">📋 Kopieren</button>
         </div>
       </div>
 
       <div class="card">
         <h2>
-          <span>Körper-Landkarten-Log (<span id="entryCount">0</span>)</span>
+          <span><span data-i18n="historyTitle">Körper-Landkarten-Log</span> (<span id="entryCount">0</span>)</span>
           <div style="display: flex; gap: 0.35rem;">
-            <button id="exportCsvBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Als CSV exportieren">CSV</button>
-            <button id="clearEntriesBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Verlauf löschen">Leeren</button>
+            <button id="exportCsvBtn" data-i18n="exportCsvBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Als CSV exportieren">CSV</button>
+            <button id="clearEntriesBtn" data-i18n="clearEntriesBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Verlauf löschen">Leeren</button>
           </div>
         </h2>
         <div class="journal-list" id="journalList">
@@ -349,18 +589,1262 @@
     </aside>
   </main>
 
-  <script>
-    const WHEEL_DATA = [{"name": "Kopf & Gesicht", "children": [{"name": "Stirn & Schläfen", "children": [{"name": "Stirndruck / Bandgefühl", "focus": ["Überlastung", "Psychosomatik"], "desc": "Gefühl eines engen Stirnbands oder Drucks hinter der Stirn. Impuls: Stirn sanft ausstreichen, Blick in die Ferne schweifen lassen."}, {"name": "Schläfenpochen", "focus": ["Akutstress", "Überlastung"], "desc": "Spürbares Pulsieren an den Schläfen bei Anspannung oder Zeitdruck. Impuls: 4–6-Atemrhythmus und Reize für 5 Minuten reduzieren."}, {"name": "Augenmüdigkeit / Flimmern", "focus": ["Überlastung"], "desc": "Brennende, starre oder überreizte Augen nach Dauerfokus. Impuls: Augen kurz schließen, Handflächen wärmend auflegen (Palmieren)."}]}, {"name": "Kiefer & Mund", "children": [{"name": "Zähne zusammenbeißen", "focus": ["Akutstress", "Überlastung"], "desc": "Unbewusstes Pressen der Kaumuskulatur (Bruxismus), oft bei unterdrücktem Ärger. Impuls: Zungenspitze locker hinter die Schneidezähne legen, Kiefer hängen lassen."}, {"name": "Kiefergelenk-Steifigkeit", "focus": ["Psychosomatik", "Überlastung"], "desc": "Verhärtung vor den Ohren beim Öffnen oder Sprechen. Impuls: Wangenmuskeln mit den Fingerspitzen kreisend massieren."}, {"name": "Trockener Mund / Lippenpressen", "focus": ["Akutstress"], "desc": "Typische Sympathikus-Reaktion auf Alarmbereitschaft. Impuls: Einen Schluck Wasser langsam im Mund bewegen und schlucken."}]}, {"name": "Sinne & Wahrnehmung", "children": [{"name": "Lärm- & Lichtempfindlichkeit", "focus": ["Überlastung", "Akutstress"], "desc": "Reizfilter sind erschöpft, Geräusche wirken schrill. Impuls: Ohrstöpsel/Kopfhörer nutzen oder kurz einen ruhigen Raum aufsuchen."}, {"name": "Benommenheit / Wattegefühl", "focus": ["Akutstress", "Psychosomatik"], "desc": "Schwindel oder Gefühl, nicht ganz da zu sein (Dissoziations-Vorstufe). Impuls: Füße fest in den Boden drücken und 5 Gegenstände benennen."}, {"name": "Gedankenrasen im Kopf", "focus": ["Überlastung", "Akutstress"], "desc": "Gefühl von Hitze oder Überfülle im Kopf. Impuls: Kalten Waschlappen an Stirn/Nacken halten und Gedanken aufschreiben."}]}, {"name": "Kopfhaut & Ohren", "children": [{"name": "Kopfhaut-Spannung", "focus": ["Überlastung"], "desc": "Empfindliche oder gespannte Schädeldecke bei Dauergrübeln. Impuls: Kopfhaut mit allen zehn Fingern sanft verschieben."}, {"name": "Ohrgeräusche / Rauschen", "focus": ["Überlastung", "Psychosomatik"], "desc": "Zunehmendes Summen oder Druckgefühl auf den Ohren unter Stress. Impuls: Kiefer entspannen und Nacken wärmen."}, {"name": "Hitze im Gesicht / Erröten", "focus": ["Akutstress"], "desc": "Rasche Durchblutungsreaktion bei Scham, Ärger oder Aufregung. Impuls: Kühle Luft atmen, Handgelenke unter kaltes Wasser halten."}]}]}, {"name": "Hals & Nacken", "children": [{"name": "Kehle & Stimme", "children": [{"name": "Kloß im Hals (Globusgefühl)", "focus": ["Psychosomatik", "Akutstress"], "desc": "Engegefühl im Kehlkopf ohne organische Ursache – oft bei ungesagten Worten oder Tränen. Impuls: Sanft summen oder ein warmes Getränk trinken."}, {"name": "Enge beim Schlucken", "focus": ["Akutstress", "Psychosomatik"], "desc": "Verkrampfung der vorderen Halsmuskulatur unter Anspannung. Impuls: Mehrmals tief gähnen, um den Rachenraum zu weiten."}, {"name": "Belegte / gepresste Stimme", "focus": ["Akutstress"], "desc": "Flache, hochgezogene Stimmlage durch Anspannung der Stimmlippen. Impuls: Ausatmen mit einem weichen ‚Mmmm‘-Ton."}]}, {"name": "Nacken & Halswirbel", "children": [{"name": "Steifer Nacken", "focus": ["Überlastung", "Psychosomatik"], "desc": "Schutzspannung im oberen Nacken bei hoher Verantwortung oder Wachsamkeit. Impuls: Kopf langsam wie ein Pendel von rechts nach links neigen."}, {"name": "Ziehen am Hinterkopf", "focus": ["Überlastung"], "desc": "Spannung am Übergang zwischen Schädelbasis und Halswirbelsäule. Impuls: Mit den Daumen sanften Druck an der Schädelkante halten."}, {"name": "Schildkröten-Haltung", "focus": ["Akutstress", "Überlastung"], "desc": "Kopf nach vorn geschoben, Nacken verkürzt (Flucht-/Alarmhaltung). Impuls: Kinn sanft nach hinten ziehen und Hinterkopf lang machen."}]}, {"name": "Schultergürtel", "children": [{"name": "Hochgezogene Schultern", "focus": ["Akutstress", "Überlastung"], "desc": "Schultern kleben fast an den Ohrläppchen. Impuls: 5 Sekunden kräftig hochziehen, dann mit einem Seufzer fallen lassen."}, {"name": "Trapezmuskel-Hartspann", "focus": ["Überlastung", "Psychosomatik"], "desc": "Schmerzhafte Verhärtungen zwischen Hals und Schulterdach. Impuls: Wärme aufliegen und langsame Schulterkreise rückwärts machen."}, {"name": "Schwere Last auf den Schultern", "focus": ["Psychosomatik", "Überlastung"], "desc": "Körperliches Spiegelbild von ‚zu viel tragen müssen‘. Impuls: Arme ausschütteln und eine Aufgabe bewusst abgeben."}]}, {"name": "Halsseiten", "children": [{"name": "Spannung am Kopfwender", "focus": ["Überlastung"], "desc": "Ziehen seitlich am Hals bei Daueranspannung. Impuls: Blick sanft nach rechts/links drehen, ohne zu zerren."}, {"name": "Spürbarer Puls am Hals", "focus": ["Akutstress"], "desc": "Deutlich wahrnehmbarer Herzschlag an der Halsschlagader. Impuls: Sitzposition einnehmen und Ausatmung verlängern."}, {"name": "Kältegefühl im Nacken", "focus": ["Akutstress", "Psychosomatik"], "desc": "Frösteln oder Gänsehaut im Nackenbereich bei Schreck oder Unsicherheit. Impuls: Schal umlegen oder Nacken mit den Händen wärmen."}]}]}, {"name": "Brust & Atem", "children": [{"name": "Atemrhythmus", "children": [{"name": "Flache Brustatmung", "focus": ["Akutstress", "Überlastung"], "desc": "Atem bleibt im oberen Brustkorb hängen, Bauch bewegt sich kaum. Impuls: Eine Hand auf den Bauch legen und dorthin atmen."}, {"name": "Luft anhalten (Atem-Stopp)", "focus": ["Akutstress"], "desc": "Unbewusstes Einfrieren des Atems bei Schreck oder Konzentration. Impuls: Bewusst hörbar ausatmen, Einatmung kommt von selbst."}, {"name": "Schnelles Hecheln / Hyperventilation", "focus": ["Akutstress"], "desc": "Zu schnelles Atmen mit Kribbeln in Fingern oder Lippen. Impuls: Gegen geschürzte Lippen (Lippenbremse) langsam ausatmen."}]}, {"name": "Brustkorb & Herz", "children": [{"name": "Engegefühl / Druck auf der Brust", "focus": ["Akutstress", "Psychosomatik"], "desc": "Beklemmendes Gefühl hinter dem Brustbein bei Angst oder Trauer. Impuls: Arme weit öffnen, Brustbein heben und langsam ausatmen."}, {"name": "Herzklopfen / Herzrasen", "focus": ["Akutstress"], "desc": "Beschleunigter oder kräftiger Herzschlag durch Adrenalin. Impuls: Kaltes Wasser ins Gesicht und 6 Sekunden lang ausatmen."}, {"name": "Herzstolpern unter Stress", "focus": ["Psychosomatik", "Überlastung"], "desc": "Vereinzelte spürbare Extraschläge in Ruhephasen nach Stress (ärztlich abklären, wenn neu). Impuls: Ruhig hinsetzen und Körper erden."}]}, {"name": "Zwerchfell & Rippen", "children": [{"name": "Festes Zwerchfell", "focus": ["Akutstress", "Psychosomatik"], "desc": "Blockiertes Gefühl unter dem Rippenbogen – tiefes Durchatmen gelingt schwer. Impuls: Sanft unter den Rippenbögen ausstreichen und gähnen."}, {"name": "Seitenstechen / Rippenzug", "focus": ["Überlastung"], "desc": "Spannung in der Zwischenrippenmuskulatur bei flacher Atmung. Impuls: Einen Arm über den Kopf strecken und die Flanke dehnen."}, {"name": "Seufzer-Bedürfnis", "focus": ["Überlastung", "Psychosomatik"], "desc": "Häufiges unwillkürliches Seufzen als Versuch des Körpers, Spannung zu lösen. Impuls: 3 physiologische Seufzer bewusst ausführen."}]}, {"name": "Brustraum-Gefühl", "children": [{"name": "Schwere / Traurigkeit in der Brust", "focus": ["Psychosomatik"], "desc": "Dumpfes, schweres Gefühl im Herzraum. Impuls: Warme Hand auf die Brustmitte legen und das Gefühl freundlich wahrnehmen."}, {"name": "Innere Unruhe / Flattern", "focus": ["Akutstress"], "desc": "Nervöses Vibrieren im Brustkorb wie vor einer Prüfung. Impuls: Zügig 5 Minuten gehen, um Adrenalin abzubauen."}, {"name": "Panzer-Gefühl (Schutzschild)", "focus": ["Psychosomatik", "Überlastung"], "desc": "Gefühl einer harten, undurchlässigen Brustwand. Impuls: Schulterblätter sanft zusammenführen und wieder lösen."}]}]}, {"name": "Bauch & Mitte", "children": [{"name": "Magen & Oberbauch", "children": [{"name": "Knoten / Stein im Magen", "focus": ["Akutstress", "Psychosomatik"], "desc": "Zusammengezogener Magen bei Sorge, Konflikten oder Erwartungsdruck. Impuls: Wärmflasche auflegen oder warmen Tee schluckweise trinken."}, {"name": "Flaues Gefühl / Übelkeit", "focus": ["Akutstress"], "desc": "Vegetative Reaktion auf Überforderung oder Ekel/Angst. Impuls: Frische Luft atmen und an Pfefferminze oder Zitrone riechen."}, {"name": "Sodbrennen / Magendruck", "focus": ["Psychosomatik", "Überlastung"], "desc": "Stressbedingte Überempfindlichkeit der Magenschleimhaut. Impuls: Langsam essen, Reizstoffe pausieren, Bauch entspannen."}]}, {"name": "Darm & Unterbauch", "children": [{"name": "Bauchkrämpfe / Grummeln", "focus": ["Psychosomatik", "Akutstress"], "desc": "Darmnervensystem reagiert direkt auf psychischen Stress (Bauch-Hirn-Achse). Impuls: Bauch im Uhrzeigersinn sanft kreisend massieren."}, {"name": "Plötzlicher Stuhldrang", "focus": ["Akutstress"], "desc": "Akute Kampf-oder-Flucht-Entleerungsreaktion des vegetativen Nervensystems. Impuls: Ruhe bewahren, Toilette aufsuchen, danach langsam atmen."}, {"name": "Völlegefühl / Blähbauch", "focus": ["Psychosomatik", "Überlastung"], "desc": "Verlangsamte Verdauung unter Daueranspannung. Impuls: Einengende Kleidung lockern und kurzen Verdauungsspaziergang machen."}]}, {"name": "Solarplexus & Kern", "children": [{"name": "Eingezogener Bauch", "focus": ["Überlastung", "Psychosomatik"], "desc": "Dauerhaft angespannte Bauchdecke, um ‚Haltung zu bewahren‘. Impuls: Bauchdecke bewusst weich werden und nach vorne sinken lassen."}, {"name": "Leeregefühl / Loch im Bauch", "focus": ["Psychosomatik"], "desc": "Gefühl von Haltlosigkeit oder emotionalem Hunger in der Körpermitte. Impuls: Kissen fest vor den Bauch halten."}, {"name": "Kribbeln / Aufregung im Bauch", "focus": ["Akutstress"], "desc": "Starke vegetative Erregung vor wichtigen Ereignissen. Impuls: 3-mal tief in den Unterbauch atmen."}]}, {"name": "Appetit & Energie", "children": [{"name": "Appetitlosigkeit unter Stress", "focus": ["Akutstress", "Überlastung"], "desc": "Verdauung wird im Alarmmodus heruntergefahren. Impuls: Kleine, leicht verdauliche Portion essen, sobald der Puls sinkt."}, {"name": "Stress-Heißhunger", "focus": ["Überlastung", "Psychosomatik"], "desc": "Versuch des Körpers, schnelle Energie oder Beruhigung über Essen zu holen. Impuls: Kurz innehalten: Brauche ich gerade Nahrung oder Pause?"}, {"name": "Kälte im Bauchraum", "focus": ["Psychosomatik"], "desc": "Minderdurchblutung der Körpermitte bei Rückzug oder Erschöpfung. Impuls: Beide Hände wärmend auf den Unterbauch legen."}]}]}, {"name": "Rücken & Wirbelsäule", "children": [{"name": "Oberer Rücken", "children": [{"name": "Stechen zwischen den Schulterblättern", "focus": ["Überlastung", "Psychosomatik"], "desc": "Muskuläre Verspannung rund um die Brustwirbelsäule. Impuls: Arme vor der Brust überkreuzen und oberen Rücken rund dehnen."}, {"name": "Rundrücken / Einrollen", "focus": ["Psychosomatik", "Überlastung"], "desc": "Schutzhaltung bei Erschöpfung oder Niedergeschlagenheit. Impuls: Im Türrahmen stehen und Brustraum sanft öffnen."}, {"name": "Kältegefühl entlang der Wirbelsäule", "focus": ["Akutstress"], "desc": "Schreck- oder Angstschauer den Rücken hinunter. Impuls: Rücken an eine warme Lehne anlehnen."}]}, {"name": "Unterer Rücken (LWS)", "children": [{"name": "Dumpfer Kreuzschmerz", "focus": ["Überlastung", "Psychosomatik"], "desc": "Überlastung der Lendenwirbelsäule bei innerem Druck und wenig Ausgleich. Impuls: Beine im 90°-Winkel hochlegen (Stufenlagerung)."}, {"name": "Blockade-Gefühl im Kreuz", "focus": ["Überlastung"], "desc": "Steifigkeit beim Aufrichten oder Bücken nach langem Sitzen/Anspannung. Impuls: Becken im Sitzen sanft vor- und zurückkippen."}, {"name": "Hohlkreuz-Spannung", "focus": ["Akutstress", "Überlastung"], "desc": "Überstreckung des unteren Rückens durch dauernde Einsatzbereitschaft. Impuls: Knie leicht beugen und Steißbein sinken lassen."}]}, {"name": "Becken & Gesäß", "children": [{"name": "Angespannte Gesäßmuskeln", "focus": ["Akutstress", "Überlastung"], "desc": "Unbewusstes Zusammenkneifen beim Sitzen oder Stehen (Fluchtbereitschaft). Impuls: Sitzhöcker auf der Stuhlfläche spüren und loslassen."}, {"name": "Fester Beckenboden", "focus": ["Psychosomatik", "Überlastung"], "desc": "Chronisches Hochziehen des Beckenbodens bei Stress. Impuls: Mit der Ausatmung den Beckenboden weich nach unten sinken lassen."}, {"name": "Hüftbeuger-Verkürzung", "focus": ["Überlastung"], "desc": "Ziehen in der Leiste durch langes Sitzen und Schutzspannung. Impuls: Aufstehen und einen sanften Ausfallschritt dehnen."}]}, {"name": "Haltung & Achse", "children": [{"name": "Gefühl des Einknickens", "focus": ["Psychosomatik", "Überlastung"], "desc": "Körperliche Erschöpfung, als fehle der innere Halt. Impuls: Rücken bewusst an einer Wand oder Stuhllehne abstützen."}, {"name": "Brettharte Aufrichtung", "focus": ["Akutstress"], "desc": "Überkontrollierte, starre Körperhaltung ohne Beweglichkeit. Impuls: Wirbelsäule sanft wie eine Welle bewegen."}, {"name": "Erschöpfungsschwere im Rücken", "focus": ["Überlastung"], "desc": "Signalisierte Grenze nach langer Belastungsphase. Impuls: 15 Minuten flach hinlegen und nichts leisten."}]}]}, {"name": "Arme & Hände", "children": [{"name": "Hände & Finger", "children": [{"name": "Geballte Fäuste", "focus": ["Akutstress"], "desc": "Kampfbereitschaft bei Wut, Ohnmacht oder starkem inneren Widerstand. Impuls: Fäuste 5 Sek. fest drücken, dann Finger weit spreizen."}, {"name": "Kalte / schwitzige Hände", "focus": ["Akutstress"], "desc": "Vegetative Umverteilung der Durchblutung in Alarmphasen. Impuls: Hände aneinander reiben, bis spürbare Wärme entsteht."}, {"name": "Zittern in den Fingern", "focus": ["Akutstress", "Überlastung"], "desc": "Adrenalinüberschuss oder Erschöpfungszittern. Impuls: Hände locker ausschütteln und eine Tasse mit beiden Händen halten."}]}, {"name": "Unterarme & Handgelenke", "children": [{"name": "Verkrampfte Unterarme", "focus": ["Überlastung"], "desc": "Spannung vom Greifen, Tippen oder Festhalten. Impuls: Handgelenke langsam kreisen und Unterarme ausstreichen."}, {"name": "Kribbeln / Taubheitsgefühl", "focus": ["Akutstress", "Überlastung"], "desc": "Oft Folge von flacher Atmung oder starker Nackenspannung. Impuls: Ruhig ausatmen und Arme neben dem Körper lockern."}, {"name": "Impuls zuzupacken / wegzustoßen", "focus": ["Akutstress"], "desc": "Körperlicher Abwehr- oder Grenzimpuls. Impuls: Mit beiden Händen kontrolliert gegen eine Wand drücken."}]}, {"name": "Oberarme & Ellbogen", "children": [{"name": "Angedrückte Oberarme", "focus": ["Akutstress", "Psychosomatik"], "desc": "Arme sind eng an den Oberkörper gepresst (Sich-klein-Machen). Impuls: Arme ausbreiten und Raum einnehmen."}, {"name": "Schwere / kraftlose Arme", "focus": ["Überlastung", "Psychosomatik"], "desc": "Gefühl, die Arme kaum heben zu können bei tiefer Erschöpfung. Impuls: Arme bequem auf Lehnen oder Kissen ablegen."}, {"name": "Unruhe in den Armen", "focus": ["Akutstress"], "desc": "Bewegungsdrang, der nicht weiß, wohin. Impuls: 30 Sekunden Arme schwingen."}]}, {"name": "Greifen & Loslassen", "children": [{"name": "Festhalten an Gegenständen", "focus": ["Akutstress"], "desc": "Klammern an Handy, Stift oder Tasche als Sicherheitsanker. Impuls: Bewusst einen strukturierten Stressball kneten."}, {"name": "Haut-Zupfen / Kratzen", "focus": ["Akutstress", "Psychosomatik"], "desc": "Unbewusste Spannungsabfuhr über die Haut an Fingern oder Armen. Impuls: Händen eine alternative Aufgabe geben (Igelball, Knetmasse)."}, {"name": "Wärme- & Kraftlosigkeit", "focus": ["Überlastung"], "desc": "Zeichen, dass Pausen und Regeneration überfällig sind. Impuls: Hände in warmem Wasser baden."}]}]}, {"name": "Beine & Füße", "children": [{"name": "Füße & Zehen", "children": [{"name": "Eingerollte / verkrampfte Zehen", "focus": ["Akutstress", "Überlastung"], "desc": "Unbewusstes Festkrallen im Schuh bei innerer Unsicherheit. Impuls: Schuhe ausziehen, Zehen spreizen und abrollen."}, {"name": "Eiskalte Füße", "focus": ["Akutstress", "Psychosomatik"], "desc": "Typisch bei längerer Sympathikus-Aktivierung oder Rückzug. Impuls: Warme Socken anziehen oder Füße kräftig massieren."}, {"name": "Fehlender Bodenkontakt", "focus": ["Akutstress"], "desc": "Gefühl zu schweben oder unsicher zu stehen. Impuls: Fersen, Außenkanten und Ballen bewusst in den Boden pressen."}]}, {"name": "Waden & Schienbeine", "children": [{"name": "Gespannte Waden (Sprungbereitschaft)", "focus": ["Akutstress"], "desc": "Muskulatur ist bereit zum Losrennen (Fluchtimpuls). Impuls: Mehrmals auf die Zehenspitzen gehen und Fersen absetzen."}, {"name": "Wadenkrampf-Neigung", "focus": ["Überlastung"], "desc": "Übermüdete Muskulatur durch Daueranspannung oder Flüssigkeitsmangel. Impuls: Wade sanft dehnen und Wasser trinken."}, {"name": "Schwere / bleierne Unterschenkel", "focus": ["Überlastung", "Psychosomatik"], "desc": "Gefühl, nicht vom Fleck zu kommen. Impuls: Beine hochlegen und sanft ausstreichen."}]}, {"name": "Oberschenkel & Knie", "children": [{"name": "Beinwippen / Zappeln", "focus": ["Akutstress", "Überlastung"], "desc": "Rhythmisches Wippen als Selbstberuhigung und Spannungsabfuhr. Impuls: Bewusst 2 Minuten aufstehen und gehen."}, {"name": "Weiche / wackelige Knie", "focus": ["Akutstress"], "desc": "Schreck- oder Angstreaktion mit plötzlich nachlassender Kraft. Impuls: Hinsetzen, anlehnen und Füße stabil aufstellen."}, {"name": "Durchgedrückte Kniegelenke", "focus": ["Akutstress", "Überlastung"], "desc": "Starres Stehen ohne Federung. Impuls: Knie minimal entriegeln (‚weiche Knie‘)."}]}, {"name": "Stand & Bewegung", "children": [{"name": "Fluchtimpuls in den Beinen", "focus": ["Akutstress"], "desc": "Starker Drang, sofort aufzuspringen und wegzulaufen. Impuls: Zügigen Spaziergang machen statt den Impuls zu unterdrücken."}, {"name": "Erstarrung / Wie angewurzelt", "focus": ["Akutstress", "Psychosomatik"], "desc": "Freeze-Reaktion bei Überwältigung. Impuls: Zuerst nur die großen Zehen bewegen, dann langsam Gewicht verlagern."}, {"name": "Unruhige Beine am Abend", "focus": ["Überlastung"], "desc": "Verzögerte Spannungsentladung nach einem übervollen Tag. Impuls: Wechselwarme Fußdusche oder sanftes Dehnen."}]}]}];
+  <!-- Druckansicht: Blatt 1 = Rad, ab Blatt 2 = Regionen, Zonen, Signale & Entlastungsimpulse -->
+  <div class="print-only" id="printContainer">
+    <div class="print-page-wheel">
+      <div class="print-title" id="printWheelTitle">Körper-Landkarte / Symptom- &amp; Spannungsrad (7 Regionen · 28 Zonen · 84 Signale)</div>
+      <div class="print-subtitle" id="printWheelSubtitle">Blatt 1: Körper-Spannungsrad · Ab Blatt 2: Körpersignale &amp; direkte Entlastungsimpulse</div>
+      <div class="print-wheel-box">
+        <svg id="printWheelSvg" viewBox="-425 -425 850 850" width="850" height="850" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </div>
+    <div class="print-page-details" id="printDetailsContent"></div>
+  </div>
 
-    const PALETTES = {"vibrant": {"Kopf & Gesicht": "#EF4444", "Hals & Nacken": "#F97316", "Brust & Atem": "#EC4899", "Bauch & Mitte": "#F59E0B", "Rücken & Wirbelsäule": "#6366F1", "Arme & Hände": "#0EA5E9", "Beine & Füße": "#10B981"}, "calm": {"Kopf & Gesicht": "#F87171", "Hals & Nacken": "#FB923C", "Brust & Atem": "#F472B6", "Bauch & Mitte": "#FBBF24", "Rücken & Wirbelsäule": "#818CF8", "Arme & Hände": "#38BDF8", "Beine & Füße": "#34D399"}, "mono": {"Kopf & Gesicht": "#3F3F46", "Hals & Nacken": "#52525B", "Brust & Atem": "#71717A", "Bauch & Mitte": "#3F3F46", "Rücken & Wirbelsäule": "#52525B", "Arme & Hände": "#71717A", "Beine & Füße": "#3F3F46"}};
+  <script>
+    const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+
+    const FOCUS_META = {
+      'Akutstress': { de: 'Akutstress', en: 'Acute Stress' },
+      'Überlastung': { de: 'Überlastung', en: 'Overload' },
+      'Psychosomatik': { de: 'Psychosomatik', en: 'Psychosomatic' }
+    };
+
+    const UI_TEXT = {
+      de: {
+        pageTitle: 'Körper-Landkarte / Symptom- & Spannungsrad',
+        backLink: '← Übersicht',
+        backTitle: 'Zurück zur Werkzeugkasten-Übersicht',
+        appTitle: 'Körper-Landkarte / Symptom- & Spannungsrad',
+        statsBadge: '7 Körperregionen · 28 Zonen · 84 Körpersignale',
+        searchPlaceholder: 'Körpersignal oder Region suchen...',
+        searchClearTitle: 'Suche löschen',
+        viewWheelBtn: '◎ Rad',
+        viewListBtn: '☰ Liste',
+        paletteTitle: 'Farbschema wählen',
+        paletteVibrant: 'Farben: Lebendig',
+        paletteCalm: 'Farben: Sanft & Harmonisch',
+        paletteMono: 'Farben: Druckfreundlich (Grau)',
+        spinBtn: '🎡 Anstupsen',
+        spinTitle: 'Rad anstupsen – Signal bei 3 Uhr wird ausgewählt',
+        resetZoomBtn: '⟲ Gesamtansicht',
+        resetZoomTitle: 'Gesamtansicht wiederherstellen',
+        printBtn: '🖨️ Drucken',
+        printTitle: 'Blatt 1: Körperrad · Ab Blatt 2: Signale & Entlastungsimpulse drucken',
+        langToggleTitle: 'Sprache wechseln (DE / EN)',
+        themeToggleTitle: 'Hell / Dunkel umschalten',
+        focusLabel: 'Signal-Muster:',
+        focusAll: 'Alle Signale (84)',
+        focusAkutstress: '⚡ Akutstress & Alarm',
+        focusUeberlastung: '🔋 Daueranspannung & Erschöpfung',
+        focusPsychosomatik: '🌊 Psychosomatik & Schutzspannung',
+        wholeBody: 'Ganzer Körper',
+        wheelHint: 'Ziehen zum Drehen · Klick zum Zoomen · Zeiger auf 3 Uhr',
+        listHeaderLabel: '7 Körperregionen · 28 Zonen · 84 Körpersignale',
+        listHint: 'Links die Körperregion, rechts Zonen & Signale · Klick übernimmt in Check-in',
+        regionSignalsBadge: '{count} Signale',
+        centerBack: '⟲ ZURÜCK',
+        centerBody: 'KÖRPER-RAD',
+        centerShowAll: 'Alle zeigen',
+        selectedCardTitle: 'Körpersignal & Impuls',
+        overviewBadge: 'Übersicht',
+        spinningBadge: 'Dreht...',
+        defaultPath: 'Drehe das Rad oder wähle oben ein Signal-Muster',
+        defaultTitle: 'Wo meldet sich dein Körper gerade?',
+        defaultDesc: 'Unser Körper zeigt Stress und Überforderung oft lange vor dem Kopf. Wähle eine Körperregion aus, um typische Spannungssignale und direkte Entlastungsimpulse zu sehen.',
+        impulseLabel: 'Entlastungsimpuls',
+        levelRegion: 'Körperregion',
+        levelZone: 'Körperzone',
+        levelSignal: 'Körpersignal',
+        descRegion: 'Körperregion „{name}“ mit {count} zugeordneten Körpersignalen (Klick zum Zoomen).',
+        descZone: 'Körperzone „{name}“ ({region}) – enthält {count} spezifische Körpersignale.',
+        checkinCardTitle: 'Körper-Check-in',
+        checkinSubLabel: 'Intensität & Entlastung',
+        slider1Label: 'Spannung / Symptom',
+        slider2Label: 'Nach Impuls',
+        noteLabel: 'Wahrnehmung / Auslöser / Was hat geholfen?',
+        notePlaceholder: 'z. B. Kiefer stark gepresst nach Telefonat – Zunge gelöst und Nacken gewärmt...',
+        saveEntryBtn: '✓ Körpersignal protokollieren',
+        copyBtn: '📋 Kopieren',
+        copiedBtn: '✓ Kopiert',
+        copyTitle: 'Inhalt in Zwischenablage kopieren',
+        historyTitle: 'Körper-Landkarten-Log',
+        exportCsvBtn: 'CSV',
+        exportCsvTitle: 'Als CSV exportieren',
+        clearEntriesBtn: 'Leeren',
+        clearEntriesTitle: 'Verlauf löschen',
+        emptyHistory: 'Noch keine Einträge gespeichert.',
+        deleteEntryTitle: 'Löschen',
+        logSliderSummary: 'Spannung / Symptom: {v1}/10 · Nach Impuls: {v2}/10',
+        alertSelectForCopy: 'Bitte wähle zuerst ein Feld im Rad aus.',
+        alertSelectForSave: 'Bitte klicke zuerst ein Segment im Rad an.',
+        confirmClearAll: 'Alle gespeicherten Einträge wirklich löschen?',
+        alertNoExport: 'Keine Einträge zum Exportieren vorhanden.',
+        csvHeaders: ['Datum', 'Eintrag', 'Bereich', 'Spannung / Symptom', 'Nach Impuls', 'Notiz'],
+        csvFilename: 'koerper-spannungs-log.csv',
+        printWheelTitle: 'Körper-Landkarte / Symptom- & Spannungsrad (7 Regionen · 28 Zonen · 84 Signale)',
+        printWheelSubtitle: 'Blatt 1: Körper-Spannungsrad · Ab Blatt 2: Körpersignale & direkte Entlastungsimpulse'
+      },
+      en: {
+        pageTitle: 'Body Map / Symptom & Tension Wheel',
+        backLink: '← Overview',
+        backTitle: 'Back to Therapy Toolbox overview',
+        appTitle: 'Body Map / Symptom & Tension Wheel',
+        statsBadge: '7 Body Regions · 28 Zones · 84 Body Signals',
+        searchPlaceholder: 'Search body signal or region...',
+        searchClearTitle: 'Clear search',
+        viewWheelBtn: '◎ Wheel',
+        viewListBtn: '☰ List',
+        paletteTitle: 'Choose color scheme',
+        paletteVibrant: 'Colors: Vibrant',
+        paletteCalm: 'Colors: Soft & Harmonic',
+        paletteMono: 'Colors: Print-Friendly (Gray)',
+        spinBtn: '🎡 Spin Wheel',
+        spinTitle: 'Spin the wheel – selects the signal at 3 o’clock',
+        resetZoomBtn: '⟲ Full View',
+        resetZoomTitle: 'Restore full wheel view',
+        printBtn: '🖨️ Print',
+        printTitle: 'Page 1: Body Wheel · Page 2+: Signals & Relief Prompts',
+        langToggleTitle: 'Switch language (DE / EN)',
+        themeToggleTitle: 'Toggle light / dark mode',
+        focusLabel: 'Signal Pattern:',
+        focusAll: 'All Signals (84)',
+        focusAkutstress: '⚡ Acute Stress & Alarm',
+        focusUeberlastung: '🔋 Chronic Tension & Exhaustion',
+        focusPsychosomatik: '🌊 Psychosomatic & Guarding',
+        wholeBody: 'Whole Body',
+        wheelHint: 'Drag to spin · Click to zoom · Pointer at 3 o’clock',
+        listHeaderLabel: '7 Body Regions · 28 Zones · 84 Body Signals',
+        listHint: 'Body region on the left, zones & signals on the right · Click to load into check-in',
+        regionSignalsBadge: '{count} Signals',
+        centerBack: '⟲ BACK',
+        centerBody: 'BODY WHEEL',
+        centerShowAll: 'Show all',
+        selectedCardTitle: 'Body Signal & Prompt',
+        overviewBadge: 'Overview',
+        spinningBadge: 'Spinning...',
+        defaultPath: 'Spin the wheel or pick a signal pattern above',
+        defaultTitle: 'Where is your body speaking up right now?',
+        defaultDesc: 'Our body often signals stress and overload well before our mind catches up. Select a body region to explore typical tension signals and direct relief prompts.',
+        impulseLabel: 'Relief Prompt',
+        levelRegion: 'Body Region',
+        levelZone: 'Body Zone',
+        levelSignal: 'Body Signal',
+        descRegion: 'Body region “{name}” with {count} associated body signals (click to zoom in).',
+        descZone: 'Body zone “{name}” ({region}) – includes {count} specific body signals.',
+        checkinCardTitle: 'Body Check-In',
+        checkinSubLabel: 'Intensity & Relief',
+        slider1Label: 'Tension / Symptom',
+        slider2Label: 'After Prompt',
+        noteLabel: 'Sensation / Trigger / What helped?',
+        notePlaceholder: 'e.g. Jaw clenched tightly after phone call – relaxed tongue and warmed neck...',
+        saveEntryBtn: '✓ Log body signal',
+        copyBtn: '📋 Copy',
+        copiedBtn: '✓ Copied',
+        copyTitle: 'Copy details to clipboard',
+        historyTitle: 'Body Map Log',
+        exportCsvBtn: 'CSV',
+        exportCsvTitle: 'Export as CSV',
+        clearEntriesBtn: 'Clear',
+        clearEntriesTitle: 'Clear history',
+        emptyHistory: 'No entries saved yet.',
+        deleteEntryTitle: 'Delete',
+        logSliderSummary: 'Tension / Symptom: {v1}/10 · After prompt: {v2}/10',
+        alertSelectForCopy: 'Please select a segment on the wheel first.',
+        alertSelectForSave: 'Please click a segment on the wheel first.',
+        confirmClearAll: 'Really delete all saved entries?',
+        alertNoExport: 'No entries available to export.',
+        csvHeaders: ['Date', 'Entry', 'Region / Zone', 'Tension / Symptom', 'After Prompt', 'Note'],
+        csvFilename: 'body-tension-log.csv',
+        printWheelTitle: 'Body Map / Symptom & Tension Wheel (7 Regions · 28 Zones · 84 Signals)',
+        printWheelSubtitle: 'Page 1: Body Tension Wheel · Page 2+: Body Signals & Direct Relief Prompts'
+      }
+    };
+
+    const WHEEL_DATA = [
+      {
+        name: "Kopf & Gesicht",
+        en: "Head & Face",
+        children: [
+          {
+            name: "Stirn & Schläfen",
+            en: "Forehead & Temples",
+            children: [
+              {
+                name: "Stirndruck / Bandgefühl",
+                en: "Forehead Pressure / Tight Band",
+                focus: ["Überlastung", "Psychosomatik"],
+                desc: "Gefühl eines engen Stirnbands oder Drucks hinter der Stirn.",
+                descEn: "Sensation of a tight headband or pressure behind the forehead.",
+                impulse: "Stirn sanft ausstreichen, Blick in die Ferne schweifen lassen.",
+                impulseEn: "Gently smooth your forehead outward and let your gaze drift into the distance."
+              },
+              {
+                name: "Schläfenpochen",
+                en: "Throbbing Temples",
+                focus: ["Akutstress", "Überlastung"],
+                desc: "Spürbares Pulsieren an den Schläfen bei Anspannung oder Zeitdruck.",
+                descEn: "Noticeable pulsing at the temples under tension or time pressure.",
+                impulse: "4–6-Atemrhythmus und Reize für 5 Minuten reduzieren.",
+                impulseEn: "Use a 4–6 breathing rhythm and reduce sensory input for 5 minutes."
+              },
+              {
+                name: "Augenmüdigkeit / Flimmern",
+                en: "Eye Fatigue / Flickering",
+                focus: ["Überlastung"],
+                desc: "Brennende, starre oder überreizte Augen nach Dauerfokus.",
+                descEn: "Burning, fixed, or overstimulated eyes after sustained focus.",
+                impulse: "Augen kurz schließen, Handflächen wärmend auflegen (Palmieren).",
+                impulseEn: "Close your eyes briefly and cup warm palms gently over them (palming)."
+              }
+            ]
+          },
+          {
+            name: "Kiefer & Mund",
+            en: "Jaw & Mouth",
+            children: [
+              {
+                name: "Zähne zusammenbeißen",
+                en: "Clenching Teeth",
+                focus: ["Akutstress", "Überlastung"],
+                desc: "Unbewusstes Pressen der Kaumuskulatur (Bruxismus), oft bei unterdrücktem Ärger.",
+                descEn: "Unconscious clenching of jaw muscles (bruxism), often tied to suppressed anger.",
+                impulse: "Zungenspitze locker hinter die Schneidezähne legen, Kiefer hängen lassen.",
+                impulseEn: "Rest the tip of your tongue lightly behind your upper front teeth and let your jaw drop."
+              },
+              {
+                name: "Kiefergelenk-Steifigkeit",
+                en: "Jaw Joint Stiffness",
+                focus: ["Psychosomatik", "Überlastung"],
+                desc: "Verhärtung vor den Ohren beim Öffnen oder Sprechen.",
+                descEn: "Tightness just in front of the ears when opening the mouth or speaking.",
+                impulse: "Wangenmuskeln mit den Fingerspitzen kreisend massieren.",
+                impulseEn: "Massage your cheek and jaw muscles in small circles with your fingertips."
+              },
+              {
+                name: "Trockener Mund / Lippenpressen",
+                en: "Dry Mouth / Pressed Lips",
+                focus: ["Akutstress"],
+                desc: "Typische Sympathikus-Reaktion auf Alarmbereitschaft.",
+                descEn: "Classic sympathetic nervous system response to heightened alertness.",
+                impulse: "Einen Schluck Wasser langsam im Mund bewegen und schlucken.",
+                impulseEn: "Swish a sip of water slowly around your mouth before swallowing."
+              }
+            ]
+          },
+          {
+            name: "Sinne & Wahrnehmung",
+            en: "Senses & Perception",
+            children: [
+              {
+                name: "Lärm- & Lichtempfindlichkeit",
+                en: "Noise & Light Sensitivity",
+                focus: ["Überlastung", "Akutstress"],
+                desc: "Reizfilter sind erschöpft, Geräusche wirken schrill.",
+                descEn: "Sensory filters are depleted; everyday sounds and lights feel harsh.",
+                impulse: "Ohrstöpsel/Kopfhörer nutzen oder kurz einen ruhigen Raum aufsuchen.",
+                impulseEn: "Put on earplugs or headphones, or step into a quiet, dim space briefly."
+              },
+              {
+                name: "Benommenheit / Wattegefühl",
+                en: "Lightheadedness / Cotton-Wool Head",
+                focus: ["Akutstress", "Psychosomatik"],
+                desc: "Schwindel oder Gefühl, nicht ganz da zu sein (Dissoziations-Vorstufe).",
+                descEn: "Dizziness or feeling spaced out / not fully present (early dissociation cue).",
+                impulse: "Füße fest in den Boden drücken und 5 Gegenstände benennen.",
+                impulseEn: "Press both feet firmly into the floor and name 5 objects around you."
+              },
+              {
+                name: "Gedankenrasen im Kopf",
+                en: "Racing Thoughts / Mental Overheat",
+                focus: ["Überlastung", "Akutstress"],
+                desc: "Gefühl von Hitze oder Überfülle im Kopf.",
+                descEn: "Sense of heat, crowding, or mental overload inside the head.",
+                impulse: "Kalten Waschlappen an Stirn/Nacken halten und Gedanken aufschreiben.",
+                impulseEn: "Hold a cool cloth against forehead or neck and jot down your thoughts."
+              }
+            ]
+          },
+          {
+            name: "Kopfhaut & Ohren",
+            en: "Scalp & Ears",
+            children: [
+              {
+                name: "Kopfhaut-Spannung",
+                en: "Scalp Tightness",
+                focus: ["Überlastung"],
+                desc: "Empfindliche oder gespannte Schädeldecke bei Dauergrübeln.",
+                descEn: "Tender or tight scalp fascia during prolonged rumination.",
+                impulse: "Kopfhaut mit allen zehn Fingern sanft verschieben.",
+                impulseEn: "Gently mobilize your scalp using all ten fingertips."
+              },
+              {
+                name: "Ohrgeräusche / Rauschen",
+                en: "Ear Ringing / Rushing Sound",
+                focus: ["Überlastung", "Psychosomatik"],
+                desc: "Zunehmendes Summen oder Druckgefühl auf den Ohren unter Stress.",
+                descEn: "Increasing humming, ringing, or ear pressure under stress.",
+                impulse: "Kiefer entspannen und Nacken wärmen.",
+                impulseEn: "Release your jaw and apply gentle warmth to your neck."
+              },
+              {
+                name: "Hitze im Gesicht / Erröten",
+                en: "Facial Heat / Flushing",
+                focus: ["Akutstress"],
+                desc: "Rasche Durchblutungsreaktion bei Scham, Ärger oder Aufregung.",
+                descEn: "Rapid blood-flow surge triggered by embarrassment, anger, or excitement.",
+                impulse: "Kühle Luft atmen, Handgelenke unter kaltes Wasser halten.",
+                impulseEn: "Breathe cool air and run cool water over your wrists."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Hals & Nacken",
+        en: "Throat & Neck",
+        children: [
+          {
+            name: "Kehle & Stimme",
+            en: "Throat & Voice",
+            children: [
+              {
+                name: "Kloß im Hals (Globusgefühl)",
+                en: "Lump in Throat (Globus)",
+                focus: ["Psychosomatik", "Akutstress"],
+                desc: "Engegefühl im Kehlkopf ohne organische Ursache – oft bei ungesagten Worten oder Tränen.",
+                descEn: "Tightness in the throat without physical blockage—often tied to unspoken words or held-back tears.",
+                impulse: "Sanft summen oder ein warmes Getränk trinken.",
+                impulseEn: "Hum softly on the exhale or sip a warm drink."
+              },
+              {
+                name: "Enge beim Schlucken",
+                en: "Tightness When Swallowing",
+                focus: ["Akutstress", "Psychosomatik"],
+                desc: "Verkrampfung der vorderen Halsmuskulatur unter Anspannung.",
+                descEn: "Constriction of the front neck muscles under tension.",
+                impulse: "Mehrmals tief gähnen, um den Rachenraum zu weiten.",
+                impulseEn: "Yawn deeply several times to widen and soften the throat."
+              },
+              {
+                name: "Belegte / gepresste Stimme",
+                en: "Strained / Tight Voice",
+                focus: ["Akutstress"],
+                desc: "Flache, hochgezogene Stimmlage durch Anspannung der Stimmlippen.",
+                descEn: "Shallow, raised pitch caused by vocal cord tension.",
+                impulse: "Ausatmen mit einem weichen ‚Mmmm‘-Ton.",
+                impulseEn: "Exhale with a soft, resonant “Mmmm” sound."
+              }
+            ]
+          },
+          {
+            name: "Nacken & Halswirbel",
+            en: "Nape & Cervical Spine",
+            children: [
+              {
+                name: "Steifer Nacken",
+                en: "Stiff Neck",
+                focus: ["Überlastung", "Psychosomatik"],
+                desc: "Schutzspannung im oberen Nacken bei hoher Verantwortung oder Wachsamkeit.",
+                descEn: "Protective guarding in the upper neck from high responsibility or vigilance.",
+                impulse: "Kopf langsam wie ein Pendel von rechts nach links neigen.",
+                impulseEn: "Slowly tilt your head side to side like a gentle pendulum."
+              },
+              {
+                name: "Ziehen am Hinterkopf",
+                en: "Pulling at Skull Base",
+                focus: ["Überlastung"],
+                desc: "Spannung am Übergang zwischen Schädelbasis und Halswirbelsäule.",
+                descEn: "Tension where the base of the skull meets the cervical spine.",
+                impulse: "Mit den Daumen sanften Druck an der Schädelkante halten.",
+                impulseEn: "Apply gentle, steady thumb pressure along the lower edge of your skull."
+              },
+              {
+                name: "Schildkröten-Haltung",
+                en: "Turtle Posture (Forward Head)",
+                focus: ["Akutstress", "Überlastung"],
+                desc: "Kopf nach vorn geschoben, Nacken verkürzt (Flucht-/Alarmhaltung).",
+                descEn: "Head pushed forward and neck shortened (alarm/escape posture).",
+                impulse: "Kinn sanft nach hinten ziehen und Hinterkopf lang machen.",
+                impulseEn: "Gently tuck your chin back and lengthen the back of your neck."
+              }
+            ]
+          },
+          {
+            name: "Schultergürtel",
+            en: "Shoulder Girdle",
+            children: [
+              {
+                name: "Hochgezogene Schultern",
+                en: "Raised Shoulders",
+                focus: ["Akutstress", "Überlastung"],
+                desc: "Schultern kleben fast an den Ohrläppchen.",
+                descEn: "Shoulders crept up close to your earlobes.",
+                impulse: "5 Sekunden kräftig hochziehen, dann mit einem Seufzer fallen lassen.",
+                impulseEn: "Shrug your shoulders up firmly for 5 seconds, then drop them with a sigh."
+              },
+              {
+                name: "Trapezmuskel-Hartspann",
+                en: "Tight Trapezius Knots",
+                focus: ["Überlastung", "Psychosomatik"],
+                desc: "Schmerzhafte Verhärtungen zwischen Hals und Schulterdach.",
+                descEn: "Tender muscle knots between the neck and outer shoulders.",
+                impulse: "Wärme auflegen und langsame Schulterkreise rückwärts machen.",
+                impulseEn: "Apply warmth and roll your shoulders slowly backward."
+              },
+              {
+                name: "Schwere Last auf den Schultern",
+                en: "Heavy Weight on Shoulders",
+                focus: ["Psychosomatik", "Überlastung"],
+                desc: "Körperliches Spiegelbild von ‚zu viel tragen müssen‘.",
+                descEn: "Physical reflection of feeling like you are carrying too much.",
+                impulse: "Arme ausschütteln und eine Aufgabe bewusst abgeben.",
+                impulseEn: "Shake out your arms and consciously set down or delegate one task."
+              }
+            ]
+          },
+          {
+            name: "Halsseiten",
+            en: "Sides of Neck",
+            children: [
+              {
+                name: "Spannung am Kopfwender",
+                en: "Side-Neck Muscle Strain",
+                focus: ["Überlastung"],
+                desc: "Ziehen seitlich am Hals bei Daueranspannung.",
+                descEn: "Pulling along the sides of the neck during sustained stress.",
+                impulse: "Blick sanft nach rechts/links drehen, ohne zu zerren.",
+                impulseEn: "Turn your gaze gently left and right without forcing a stretch."
+              },
+              {
+                name: "Spürbarer Puls am Hals",
+                en: "Pounding Pulse in Neck",
+                focus: ["Akutstress"],
+                desc: "Deutlich wahrnehmbarer Herzschlag an der Halsschlagader.",
+                descEn: "Clearly felt heartbeat along the carotid artery.",
+                impulse: "Sitzposition einnehmen und Ausatmung verlängern.",
+                impulseEn: "Sit down comfortably and lengthen each exhale."
+              },
+              {
+                name: "Kältegefühl im Nacken",
+                en: "Coldness in Nape",
+                focus: ["Akutstress", "Psychosomatik"],
+                desc: "Frösteln oder Gänsehaut im Nackenbereich bei Schreck oder Unsicherheit.",
+                descEn: "Chills or goosebumps at the nape from fright or insecurity.",
+                impulse: "Schal umlegen oder Nacken mit den Händen wärmen.",
+                impulseEn: "Wrap a scarf around your neck or warm your nape with your hands."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Brust & Atem",
+        en: "Chest & Breath",
+        children: [
+          {
+            name: "Atemrhythmus",
+            en: "Breathing Rhythm",
+            children: [
+              {
+                name: "Flache Brustatmung",
+                en: "Shallow Chest Breathing",
+                focus: ["Akutstress", "Überlastung"],
+                desc: "Atem bleibt im oberen Brustkorb hängen, Bauch bewegt sich kaum.",
+                descEn: "Breath stays high in the upper chest with minimal belly movement.",
+                impulse: "Eine Hand auf den Bauch legen und dorthin atmen.",
+                impulseEn: "Place one hand on your belly and guide your breath down into it."
+              },
+              {
+                name: "Luft anhalten (Atem-Stopp)",
+                en: "Breath Holding",
+                focus: ["Akutstress"],
+                desc: "Unbewusstes Einfrieren des Atems bei Schreck oder Konzentration.",
+                descEn: "Unconsciously freezing your breath during startle or intense focus.",
+                impulse: "Bewusst hörbar ausatmen, Einatmung kommt von selbst.",
+                impulseEn: "Exhale audibly and fully; let the inhale return on its own."
+              },
+              {
+                name: "Schnelles Hecheln / Hyperventilation",
+                en: "Rapid Panting / Hyperventilation",
+                focus: ["Akutstress"],
+                desc: "Zu schnelles Atmen mit Kribbeln in Fingern oder Lippen.",
+                descEn: "Over-breathing accompanied by tingling in fingers or lips.",
+                impulse: "Gegen geschürzte Lippen (Lippenbremse) langsam ausatmen.",
+                impulseEn: "Exhale slowly through pursed lips as if blowing through a straw."
+              }
+            ]
+          },
+          {
+            name: "Brustkorb & Herz",
+            en: "Ribcage & Heart",
+            children: [
+              {
+                name: "Engegefühl / Druck auf der Brust",
+                en: "Chest Tightness / Pressure",
+                focus: ["Akutstress", "Psychosomatik"],
+                desc: "Beklemmendes Gefühl hinter dem Brustbein bei Angst oder Trauer.",
+                descEn: "Constricting pressure behind the breastbone during fear or grief.",
+                impulse: "Arme weit öffnen, Brustbein heben und langsam ausatmen.",
+                impulseEn: "Open your arms wide, lift your sternum gently, and exhale slowly."
+              },
+              {
+                name: "Herzklopfen / Herzrasen",
+                en: "Pounding / Racing Heart",
+                focus: ["Akutstress"],
+                desc: "Beschleunigter oder kräftiger Herzschlag durch Adrenalin.",
+                descEn: "Accelerated or forceful heartbeat driven by adrenaline.",
+                impulse: "Kaltes Wasser ins Gesicht und 6 Sekunden lang ausatmen.",
+                impulseEn: "Splash cool water on your face and exhale for 6 seconds."
+              },
+              {
+                name: "Herzstolpern unter Stress",
+                en: "Stress Heart Flutters",
+                focus: ["Psychosomatik", "Überlastung"],
+                desc: "Vereinzelte spürbare Extraschläge in Ruhephasen nach Stress (ärztlich abklären, wenn neu).",
+                descEn: "Occasional skipped-beat sensations when winding down after stress (consult a doctor if new).",
+                impulse: "Ruhig hinsetzen und Körper erden.",
+                impulseEn: "Sit down calmly and ground your body through your feet."
+              }
+            ]
+          },
+          {
+            name: "Zwerchfell & Rippen",
+            en: "Diaphragm & Ribs",
+            children: [
+              {
+                name: "Festes Zwerchfell",
+                en: "Locked Diaphragm",
+                focus: ["Akutstress", "Psychosomatik"],
+                desc: "Blockiertes Gefühl unter dem Rippenbogen – tiefes Durchatmen gelingt schwer.",
+                descEn: "Blocked sensation beneath the rib arch making deep breaths hard.",
+                impulse: "Sanft unter den Rippenbögen ausstreichen und gähnen.",
+                impulseEn: "Sweep your fingers gently along the lower rib margins and yawn."
+              },
+              {
+                name: "Seitenstechen / Rippenzug",
+                en: "Side Stitch / Rib Pull",
+                focus: ["Überlastung"],
+                desc: "Spannung in der Zwischenrippenmuskulatur bei flacher Atmung.",
+                descEn: "Intercostal muscle tightness caused by shallow breathing.",
+                impulse: "Einen Arm über den Kopf strecken und die Flanke dehnen.",
+                impulseEn: "Reach one arm overhead and gently stretch your side ribs."
+              },
+              {
+                name: "Seufzer-Bedürfnis",
+                en: "Frequent Sighing Urge",
+                focus: ["Überlastung", "Psychosomatik"],
+                desc: "Häufiges unwillkürliches Seufzen als Versuch des Körpers, Spannung zu lösen.",
+                descEn: "Repeated involuntary sighs as the body tries to reset tension.",
+                impulse: "3 physiologische Seufzer bewusst ausführen.",
+                impulseEn: "Take 3 deliberate physiological sighs (double inhale, long exhale)."
+              }
+            ]
+          },
+          {
+            name: "Brustraum-Gefühl",
+            en: "Chest Cavity Sensation",
+            children: [
+              {
+                name: "Schwere / Traurigkeit in der Brust",
+                en: "Heaviness / Sadness in Chest",
+                focus: ["Psychosomatik"],
+                desc: "Dumpfes, schweres Gefühl im Herzraum.",
+                descEn: "Dull, heavy ache centered in the chest.",
+                impulse: "Warme Hand auf die Brustmitte legen und das Gefühl freundlich wahrnehmen.",
+                impulseEn: "Place a warm hand over the center of your chest and acknowledge the feeling kindly."
+              },
+              {
+                name: "Innere Unruhe / Flattern",
+                en: "Inner Restlessness / Fluttering",
+                focus: ["Akutstress"],
+                desc: "Nervöses Vibrieren im Brustkorb wie vor einer Prüfung.",
+                descEn: "Nervous fluttering inside the ribcage like before an exam.",
+                impulse: "Zügig 5 Minuten gehen, um Adrenalin abzubauen.",
+                impulseEn: "Walk briskly for 5 minutes to metabolize excess adrenaline."
+              },
+              {
+                name: "Panzer-Gefühl (Schutzschild)",
+                en: "Armored Chest / Shielding",
+                focus: ["Psychosomatik", "Überlastung"],
+                desc: "Gefühl einer harten, undurchlässigen Brustwand.",
+                descEn: "Sensation of a rigid, guarded wall across the front of the chest.",
+                impulse: "Schulterblätter sanft zusammenführen und wieder lösen.",
+                impulseEn: "Gently draw your shoulder blades together and release."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Bauch & Mitte",
+        en: "Belly & Core",
+        children: [
+          {
+            name: "Magen & Oberbauch",
+            en: "Stomach & Upper Belly",
+            children: [
+              {
+                name: "Knoten / Stein im Magen",
+                en: "Knot / Stone in Stomach",
+                focus: ["Akutstress", "Psychosomatik"],
+                desc: "Zusammengezogener Magen bei Sorge, Konflikten oder Erwartungsdruck.",
+                descEn: "Contracted stomach during worry, conflict, or performance pressure.",
+                impulse: "Wärmflasche auflegen oder warmen Tee schluckweise trinken.",
+                impulseEn: "Place a warm compress on your stomach or sip warm herbal tea."
+              },
+              {
+                name: "Flaues Gefühl / Übelkeit",
+                en: "Queasiness / Nausea",
+                focus: ["Akutstress"],
+                desc: "Vegetative Reaktion auf Überforderung oder Ekel/Angst.",
+                descEn: "Autonomic response to overwhelm, fear, or disgust.",
+                impulse: "Frische Luft atmen und an Pfefferminze oder Zitrone riechen.",
+                impulseEn: "Step into fresh air and inhale a clean scent like peppermint or lemon."
+              },
+              {
+                name: "Sodbrennen / Magendruck",
+                en: "Heartburn / Stomach Pressure",
+                focus: ["Psychosomatik", "Überlastung"],
+                desc: "Stressbedingte Überempfindlichkeit der Magenschleimhaut.",
+                descEn: "Stress-related sensitivity and pressure in the upper stomach.",
+                impulse: "Langsam essen, Reizstoffe pausieren, Bauch entspannen.",
+                impulseEn: "Eat slowly, pause irritants like coffee, and soften your belly."
+              }
+            ]
+          },
+          {
+            name: "Darm & Unterbauch",
+            en: "Gut & Lower Belly",
+            children: [
+              {
+                name: "Bauchkrämpfe / Grummeln",
+                en: "Abdominal Cramps / Churning",
+                focus: ["Psychosomatik", "Akutstress"],
+                desc: "Darmnervensystem reagiert direkt auf psychischen Stress (Bauch-Hirn-Achse).",
+                descEn: "Enteric nervous system reacting directly to stress via the gut-brain axis.",
+                impulse: "Bauch im Uhrzeigersinn sanft kreisend massieren.",
+                impulseEn: "Massage your abdomen in slow clockwise circles."
+              },
+              {
+                name: "Plötzlicher Stuhldrang",
+                en: "Sudden Bowel Urgency",
+                focus: ["Akutstress"],
+                desc: "Akute Kampf-oder-Flucht-Entleerungsreaktion des vegetativen Nervensystems.",
+                descEn: "Acute fight-or-flight autonomic clearance response.",
+                impulse: "Ruhe bewahren, Toilette aufsuchen, danach langsam atmen.",
+                impulseEn: "Stay calm, use the restroom, and take slow breaths afterward."
+              },
+              {
+                name: "Völlegefühl / Blähbauch",
+                en: "Bloating / Fullness",
+                focus: ["Psychosomatik", "Überlastung"],
+                desc: "Verlangsamte Verdauung unter Daueranspannung.",
+                descEn: "Slowed digestion under prolonged nervous tension.",
+                impulse: "Einengende Kleidung lockern und kurzen Verdauungsspaziergang machen.",
+                impulseEn: "Loosen tight waistbands and take a short, gentle walk."
+              }
+            ]
+          },
+          {
+            name: "Solarplexus & Kern",
+            en: "Solar Plexus & Core",
+            children: [
+              {
+                name: "Eingezogener Bauch",
+                en: "Held-In Belly",
+                focus: ["Überlastung", "Psychosomatik"],
+                desc: "Dauerhaft angespannte Bauchdecke, um ‚Haltung zu bewahren‘.",
+                descEn: "Chronically braced abdominal wall to stay composed.",
+                impulse: "Bauchdecke bewusst weich werden und nach vorne sinken lassen.",
+                impulseEn: "Consciously let your belly soften and relax outward."
+              },
+              {
+                name: "Leeregefühl / Loch im Bauch",
+                en: "Hollow / Pit in Stomach",
+                focus: ["Psychosomatik"],
+                desc: "Gefühl von Haltlosigkeit oder emotionalem Hunger in der Körpermitte.",
+                descEn: "Sensation of hollowness or emotional vulnerability in the center.",
+                impulse: "Kissen fest vor den Bauch halten.",
+                impulseEn: "Hold a firm pillow against your midsection for grounding."
+              },
+              {
+                name: "Kribbeln / Aufregung im Bauch",
+                en: "Butterflies / Stomach Flutter",
+                focus: ["Akutstress"],
+                desc: "Starke vegetative Erregung vor wichtigen Ereignissen.",
+                descEn: "Strong autonomic arousal ahead of important events.",
+                impulse: "3-mal tief in den Unterbauch atmen.",
+                impulseEn: "Take 3 slow, deep breaths down into your lower belly."
+              }
+            ]
+          },
+          {
+            name: "Appetit & Energie",
+            en: "Appetite & Energy",
+            children: [
+              {
+                name: "Appetitlosigkeit unter Stress",
+                en: "Stress Loss of Appetite",
+                focus: ["Akutstress", "Überlastung"],
+                desc: "Verdauung wird im Alarmmodus heruntergefahren.",
+                descEn: "Digestion is paused while the body stays in alarm mode.",
+                impulse: "Kleine, leicht verdauliche Portion essen, sobald der Puls sinkt.",
+                impulseEn: "Eat a small, easily digestible snack once your pulse settles."
+              },
+              {
+                name: "Stress-Heißhunger",
+                en: "Stress Cravings",
+                focus: ["Überlastung", "Psychosomatik"],
+                desc: "Versuch des Körpers, schnelle Energie oder Beruhigung über Essen zu holen.",
+                descEn: "Body seeking fast fuel or soothing via quick food.",
+                impulse: "Kurz innehalten: Brauche ich gerade Nahrung oder Pause?",
+                impulseEn: "Pause briefly and ask: do I need food right now, or a real break?"
+              },
+              {
+                name: "Kälte im Bauchraum",
+                en: "Coldness in Core",
+                focus: ["Psychosomatik"],
+                desc: "Minderdurchblutung der Körpermitte bei Rückzug oder Erschöpfung.",
+                descEn: "Reduced warmth in the core during withdrawal or fatigue.",
+                impulse: "Beide Hände wärmend auf den Unterbauch legen.",
+                impulseEn: "Rest both warm hands over your lower belly."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Rücken & Wirbelsäule",
+        en: "Back & Spine",
+        children: [
+          {
+            name: "Oberer Rücken",
+            en: "Upper Back",
+            children: [
+              {
+                name: "Stechen zwischen den Schulterblättern",
+                en: "Ache Between Shoulder Blades",
+                focus: ["Überlastung", "Psychosomatik"],
+                desc: "Muskuläre Verspannung rund um die Brustwirbelsäule.",
+                descEn: "Muscular tightness along the thoracic spine between the shoulder blades.",
+                impulse: "Arme vor der Brust überkreuzen und oberen Rücken rund dehnen.",
+                impulseEn: "Cross your arms in front of your chest and gently round your upper back."
+              },
+              {
+                name: "Rundrücken / Einrollen",
+                en: "Slumped / Curled Posture",
+                focus: ["Psychosomatik", "Überlastung"],
+                desc: "Schutzhaltung bei Erschöpfung oder Niedergeschlagenheit.",
+                descEn: "Protective curling inward during fatigue or low mood.",
+                impulse: "Im Türrahmen stehen und Brustraum sanft öffnen.",
+                impulseEn: "Stand in a doorway and gently open your chest."
+              },
+              {
+                name: "Kältegefühl entlang der Wirbelsäule",
+                en: "Chills Down the Spine",
+                focus: ["Akutstress"],
+                desc: "Schreck- oder Angstschauer den Rücken hinunter.",
+                descEn: "Shiver of fright or alarm running down the spine.",
+                impulse: "Rücken an eine warme Lehne anlehnen.",
+                impulseEn: "Lean your back against a warm, supportive backrest."
+              }
+            ]
+          },
+          {
+            name: "Unterer Rücken (LWS)",
+            en: "Lower Back (Lumbar)",
+            children: [
+              {
+                name: "Dumpfer Kreuzschmerz",
+                en: "Dull Lower Back Ache",
+                focus: ["Überlastung", "Psychosomatik"],
+                desc: "Überlastung der Lendenwirbelsäule bei innerem Druck und wenig Ausgleich.",
+                descEn: "Lumbar strain from inner pressure and too little recovery.",
+                impulse: "Beine im 90°-Winkel hochlegen (Stufenlagerung).",
+                impulseEn: "Lie down with calves resting at a 90° angle on a chair or couch."
+              },
+              {
+                name: "Blockade-Gefühl im Kreuz",
+                en: "Lower Back Stiffness / Lock",
+                focus: ["Überlastung"],
+                desc: "Steifigkeit beim Aufrichten oder Bücken nach langem Sitzen/Anspannung.",
+                descEn: "Stiffness when standing up or bending after prolonged sitting or tension.",
+                impulse: "Becken im Sitzen sanft vor- und zurückkippen.",
+                impulseEn: "Gently tilt your pelvis forward and backward while seated."
+              },
+              {
+                name: "Hohlkreuz-Spannung",
+                en: "Over-Arched Lower Back",
+                focus: ["Akutstress", "Überlastung"],
+                desc: "Überstreckung des unteren Rückens durch dauernde Einsatzbereitschaft.",
+                descEn: "Hyperextension of the lower back from constant readiness.",
+                impulse: "Knie leicht beugen und Steißbein sinken lassen.",
+                impulseEn: "Soften your knees slightly and let your tailbone drop."
+              }
+            ]
+          },
+          {
+            name: "Becken & Gesäß",
+            en: "Pelvis & Glutes",
+            children: [
+              {
+                name: "Angespannte Gesäßmuskeln",
+                en: "Clenched Glutes",
+                focus: ["Akutstress", "Überlastung"],
+                desc: "Unbewusstes Zusammenkneifen beim Sitzen oder Stehen (Fluchtbereitschaft).",
+                descEn: "Unconscious glute clenching while sitting or standing (readiness to bolt).",
+                impulse: "Sitzhöcker auf der Stuhlfläche spüren und loslassen.",
+                impulseEn: "Feel your sit bones on the chair and consciously let the muscles soften."
+              },
+              {
+                name: "Fester Beckenboden",
+                en: "Tight Pelvic Floor",
+                focus: ["Psychosomatik", "Überlastung"],
+                desc: "Chronisches Hochziehen des Beckenbodens bei Stress.",
+                descEn: "Chronic lifting and holding of the pelvic floor under stress.",
+                impulse: "Mit der Ausatmung den Beckenboden weich nach unten sinken lassen.",
+                impulseEn: "Let your pelvic floor soften and drop downward on each exhale."
+              },
+              {
+                name: "Hüftbeuger-Verkürzung",
+                en: "Tight Hip Flexors",
+                focus: ["Überlastung"],
+                desc: "Ziehen in der Leiste durch langes Sitzen und Schutzspannung.",
+                descEn: "Pulling at the front of the hip from sitting and protective bracing.",
+                impulse: "Aufstehen und einen sanften Ausfallschritt dehnen.",
+                impulseEn: "Stand up and take a gentle, low lunge stretch."
+              }
+            ]
+          },
+          {
+            name: "Haltung & Achse",
+            en: "Posture & Axis",
+            children: [
+              {
+                name: "Gefühl des Einknickens",
+                en: "Feeling of Buckling / Collapse",
+                focus: ["Psychosomatik", "Überlastung"],
+                desc: "Körperliche Erschöpfung, als fehle der innere Halt.",
+                descEn: "Physical exhaustion as if inner structural support is fading.",
+                impulse: "Rücken bewusst an einer Wand oder Stuhllehne abstützen.",
+                impulseEn: "Rest your back deliberately against a wall or firm chair back."
+              },
+              {
+                name: "Brettharte Aufrichtung",
+                en: "Board-Rigid Posture",
+                focus: ["Akutstress"],
+                desc: "Überkontrollierte, starre Körperhaltung ohne Beweglichkeit.",
+                descEn: "Over-controlled, rigid upright posture lacking natural fluidity.",
+                impulse: "Wirbelsäule sanft wie eine Welle bewegen.",
+                impulseEn: "Move your spine gently like a wave from tailbone to neck."
+              },
+              {
+                name: "Erschöpfungsschwere im Rücken",
+                en: "Exhaustion Heaviness in Back",
+                focus: ["Überlastung"],
+                desc: "Signalisierte Grenze nach langer Belastungsphase.",
+                descEn: "Clear limit signal after an extended period of strain.",
+                impulse: "15 Minuten flach hinlegen und nichts leisten.",
+                impulseEn: "Lie flat for 15 minutes with zero obligations."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Arme & Hände",
+        en: "Arms & Hands",
+        children: [
+          {
+            name: "Hände & Finger",
+            en: "Hands & Fingers",
+            children: [
+              {
+                name: "Geballte Fäuste",
+                en: "Clenched Fists",
+                focus: ["Akutstress"],
+                desc: "Kampfbereitschaft bei Wut, Ohnmacht oder starkem inneren Widerstand.",
+                descEn: "Fight readiness during anger, helplessness, or strong inner resistance.",
+                impulse: "Fäuste 5 Sek. fest drücken, dann Finger weit spreizen.",
+                impulseEn: "Squeeze fists tightly for 5 seconds, then spread fingers wide."
+              },
+              {
+                name: "Kalte / schwitzige Hände",
+                en: "Cold / Sweaty Hands",
+                focus: ["Akutstress"],
+                desc: "Vegetative Umverteilung der Durchblutung in Alarmphasen.",
+                descEn: "Autonomic blood-flow shift away from extremities during alarm.",
+                impulse: "Hände aneinander reiben, bis spürbare Wärme entsteht.",
+                impulseEn: "Rub your palms together briskly until warmth returns."
+              },
+              {
+                name: "Zittern in den Fingern",
+                en: "Trembling Fingers",
+                focus: ["Akutstress", "Überlastung"],
+                desc: "Adrenalinüberschuss oder Erschöpfungszittern.",
+                descEn: "Adrenaline surge or fatigue tremor in the hands.",
+                impulse: "Hände locker ausschütteln und eine Tasse mit beiden Händen halten.",
+                impulseEn: "Shake out your hands loosely and hold a warm mug with both hands."
+              }
+            ]
+          },
+          {
+            name: "Unterarme & Handgelenke",
+            en: "Forearms & Wrists",
+            children: [
+              {
+                name: "Verkrampfte Unterarme",
+                en: "Cramped Forearms",
+                focus: ["Überlastung"],
+                desc: "Spannung vom Greifen, Tippen oder Festhalten.",
+                descEn: "Tension built up from gripping, typing, or holding on.",
+                impulse: "Handgelenke langsam kreisen und Unterarme ausstreichen.",
+                impulseEn: "Circle your wrists slowly and stroke down your forearms."
+              },
+              {
+                name: "Kribbeln / Taubheitsgefühl",
+                en: "Tingling / Numbness",
+                focus: ["Akutstress", "Überlastung"],
+                desc: "Oft Folge von flacher Atmung oder starker Nackenspannung.",
+                descEn: "Often linked to shallow breathing or tight neck and shoulder muscles.",
+                impulse: "Ruhig ausatmen und Arme neben dem Körper lockern.",
+                impulseEn: "Exhale slowly and let your arms hang loose at your sides."
+              },
+              {
+                name: "Impuls zuzupacken / wegzustoßen",
+                en: "Urge to Grab / Push Away",
+                focus: ["Akutstress"],
+                desc: "Körperlicher Abwehr- oder Grenzimpuls.",
+                descEn: "Physical boundary or defensive push-away impulse.",
+                impulse: "Mit beiden Händen kontrolliert gegen eine Wand drücken.",
+                impulseEn: "Press both hands firmly and steadily against a solid wall."
+              }
+            ]
+          },
+          {
+            name: "Oberarme & Ellbogen",
+            en: "Upper Arms & Elbows",
+            children: [
+              {
+                name: "Angedrückte Oberarme",
+                en: "Arms Pressed to Torso",
+                focus: ["Akutstress", "Psychosomatik"],
+                desc: "Arme sind eng an den Oberkörper gepresst (Sich-klein-Machen).",
+                descEn: "Upper arms pinned tightly to the ribs (making yourself small).",
+                impulse: "Arme ausbreiten und Raum einnehmen.",
+                impulseEn: "Stretch your arms out wide and claim your physical space."
+              },
+              {
+                name: "Schwere / kraftlose Arme",
+                en: "Heavy / Weak Arms",
+                focus: ["Überlastung", "Psychosomatik"],
+                desc: "Gefühl, die Arme kaum heben zu können bei tiefer Erschöpfung.",
+                descEn: "Feeling like lifting your arms takes huge effort due to deep fatigue.",
+                impulse: "Arme bequem auf Lehnen oder Kissen ablegen.",
+                impulseEn: "Support your arms comfortably on armrests or pillows."
+              },
+              {
+                name: "Unruhe in den Armen",
+                en: "Restlessness in Arms",
+                focus: ["Akutstress"],
+                desc: "Bewegungsdrang, der nicht weiß, wohin.",
+                descEn: "Pent-up urge to move with nowhere to go.",
+                impulse: "30 Sekunden Arme schwingen.",
+                impulseEn: "Swing your arms freely back and forth for 30 seconds."
+              }
+            ]
+          },
+          {
+            name: "Greifen & Loslassen",
+            en: "Gripping & Letting Go",
+            children: [
+              {
+                name: "Festhalten an Gegenständen",
+                en: "Clinging to Objects",
+                focus: ["Akutstress"],
+                desc: "Klammern an Handy, Stift oder Tasche als Sicherheitsanker.",
+                descEn: "Gripping a phone, pen, or bag tightly as a safety anchor.",
+                impulse: "Bewusst einen strukturierten Stressball kneten.",
+                impulseEn: "Consciously squeeze and release a textured stress ball."
+              },
+              {
+                name: "Haut-Zupfen / Kratzen",
+                en: "Skin Picking / Scratching",
+                focus: ["Akutstress", "Psychosomatik"],
+                desc: "Unbewusste Spannungsabfuhr über die Haut an Fingern oder Armen.",
+                descEn: "Unconscious tension discharge through picking or scratching skin.",
+                impulse: "Händen eine alternative Aufgabe geben (Igelball, Knetmasse).",
+                impulseEn: "Give your hands a soothing tactile alternative (spiky ball, putty)."
+              },
+              {
+                name: "Wärme- & Kraftlosigkeit",
+                en: "Cold & Depleted Hands",
+                focus: ["Überlastung"],
+                desc: "Zeichen, dass Pausen und Regeneration überfällig sind.",
+                descEn: "Sign that rest and recovery are overdue.",
+                impulse: "Hände in warmem Wasser baden.",
+                impulseEn: "Soak your hands in warm water for a few minutes."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Beine & Füße",
+        en: "Legs & Feet",
+        children: [
+          {
+            name: "Füße & Zehen",
+            en: "Feet & Toes",
+            children: [
+              {
+                name: "Eingerollte / verkrampfte Zehen",
+                en: "Curled / Cramped Toes",
+                focus: ["Akutstress", "Überlastung"],
+                desc: "Unbewusstes Festkrallen im Schuh bei innerer Unsicherheit.",
+                descEn: "Unconsciously gripping inside shoes during inner uncertainty.",
+                impulse: "Schuhe ausziehen, Zehen spreizen und abrollen.",
+                impulseEn: "Kick off your shoes, spread your toes, and roll through your feet."
+              },
+              {
+                name: "Eiskalte Füße",
+                en: "Ice-Cold Feet",
+                focus: ["Akutstress", "Psychosomatik"],
+                desc: "Typisch bei längerer Sympathikus-Aktivierung oder Rückzug.",
+                descEn: "Common during prolonged sympathetic activation or withdrawal.",
+                impulse: "Warme Socken anziehen oder Füße kräftig massieren.",
+                impulseEn: "Put on warm socks or massage your soles briskly."
+              },
+              {
+                name: "Fehlender Bodenkontakt",
+                en: "Unsteady / Floating Feet",
+                focus: ["Akutstress"],
+                desc: "Gefühl zu schweben oder unsicher zu stehen.",
+                descEn: "Feeling ungrounded, floaty, or unsteady on your feet.",
+                impulse: "Fersen, Außenkanten und Ballen bewusst in den Boden pressen.",
+                impulseEn: "Press heels, outer edges, and balls of both feet into the floor."
+              }
+            ]
+          },
+          {
+            name: "Waden & Schienbeine",
+            en: "Calves & Shins",
+            children: [
+              {
+                name: "Gespannte Waden (Sprungbereitschaft)",
+                en: "Coiled Calves (Ready to Bolt)",
+                focus: ["Akutstress"],
+                desc: "Muskulatur ist bereit zum Losrennen (Fluchtimpuls).",
+                descEn: "Calf muscles primed to sprint away (flight impulse).",
+                impulse: "Mehrmals auf die Zehenspitzen gehen und Fersen absetzen.",
+                impulseEn: "Rise onto your tiptoes several times and lower your heels slowly."
+              },
+              {
+                name: "Wadenkrampf-Neigung",
+                en: "Calf Cramp Tendency",
+                focus: ["Überlastung"],
+                desc: "Übermüdete Muskulatur durch Daueranspannung oder Flüssigkeitsmangel.",
+                descEn: "Overworked calf muscles from chronic tension or dehydration.",
+                impulse: "Wade sanft dehnen und Wasser trinken.",
+                impulseEn: "Stretch your calf gently and drink a glass of water."
+              },
+              {
+                name: "Schwere / bleierne Unterschenkel",
+                en: "Heavy / Leaden Lower Legs",
+                focus: ["Überlastung", "Psychosomatik"],
+                desc: "Gefühl, nicht vom Fleck zu kommen.",
+                descEn: "Feeling weighed down, as if you cannot move forward.",
+                impulse: "Beine hochlegen und sanft ausstreichen.",
+                impulseEn: "Elevate your legs and stroke upward gently."
+              }
+            ]
+          },
+          {
+            name: "Oberschenkel & Knie",
+            en: "Thighs & Knees",
+            children: [
+              {
+                name: "Beinwippen / Zappeln",
+                en: "Leg Bouncing / Fidgeting",
+                focus: ["Akutstress", "Überlastung"],
+                desc: "Rhythmisches Wippen als Selbstberuhigung und Spannungsabfuhr.",
+                descEn: "Rhythmic bouncing to self-soothe and discharge pent-up energy.",
+                impulse: "Bewusst 2 Minuten aufstehen und gehen.",
+                impulseEn: "Stand up intentionally and walk around for 2 minutes."
+              },
+              {
+                name: "Weiche / wackelige Knie",
+                en: "Weak / Wobbly Knees",
+                focus: ["Akutstress"],
+                desc: "Schreck- oder Angstreaktion mit plötzlich nachlassender Kraft.",
+                descEn: "Startle or fear response causing sudden weakness in the knees.",
+                impulse: "Hinsetzen, anlehnen und Füße stabil aufstellen.",
+                impulseEn: "Sit down, lean back, and plant both feet firmly."
+              },
+              {
+                name: "Durchgedrückte Kniegelenke",
+                en: "Locked Knees",
+                focus: ["Akutstress", "Überlastung"],
+                desc: "Starres Stehen ohne Federung.",
+                descEn: "Rigid standing with locked joints and zero bounce.",
+                impulse: "Knie minimal entriegeln (‚weiche Knie‘).",
+                impulseEn: "Unlock your knees slightly into a soft, springy stance."
+              }
+            ]
+          },
+          {
+            name: "Stand & Bewegung",
+            en: "Stance & Movement",
+            children: [
+              {
+                name: "Fluchtimpuls in den Beinen",
+                en: "Flight Urge in Legs",
+                focus: ["Akutstress"],
+                desc: "Starker Drang, sofort aufzuspringen und wegzulaufen.",
+                descEn: "Strong urge to jump up and walk or run away immediately.",
+                impulse: "Zügigen Spaziergang machen statt den Impuls zu unterdrücken.",
+                impulseEn: "Take a brisk walk instead of suppressing the movement urge."
+              },
+              {
+                name: "Erstarrung / Wie angewurzelt",
+                en: "Freezing / Rooted to the Spot",
+                focus: ["Akutstress", "Psychosomatik"],
+                desc: "Freeze-Reaktion bei Überwältigung.",
+                descEn: "Freeze response when feeling overwhelmed.",
+                impulse: "Zuerst nur die großen Zehen bewegen, dann langsam Gewicht verlagern.",
+                impulseEn: "Start by wiggling just your big toes, then slowly shift your weight."
+              },
+              {
+                name: "Unruhige Beine am Abend",
+                en: "Restless Legs in the Evening",
+                focus: ["Überlastung"],
+                desc: "Verzögerte Spannungsentladung nach einem übervollen Tag.",
+                descEn: "Delayed tension discharge after an overloaded day.",
+                impulse: "Wechselwarme Fußdusche oder sanftes Dehnen.",
+                impulseEn: "Try a contrast warm-cool foot rinse or gentle leg stretching."
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const PALETTES = {
+      vibrant: {
+        "Kopf & Gesicht": "#EF4444",
+        "Hals & Nacken": "#F97316",
+        "Brust & Atem": "#EC4899",
+        "Bauch & Mitte": "#F59E0B",
+        "Rücken & Wirbelsäule": "#6366F1",
+        "Arme & Hände": "#0EA5E9",
+        "Beine & Füße": "#10B981"
+      },
+      calm: {
+        "Kopf & Gesicht": "#F87171",
+        "Hals & Nacken": "#FB923C",
+        "Brust & Atem": "#F472B6",
+        "Bauch & Mitte": "#FBBF24",
+        "Rücken & Wirbelsäule": "#818CF8",
+        "Arme & Hände": "#38BDF8",
+        "Beine & Füße": "#34D399"
+      },
+      mono: {
+        "Kopf & Gesicht": "#3F3F46",
+        "Hals & Nacken": "#52525B",
+        "Brust & Atem": "#71717A",
+        "Bauch & Mitte": "#3F3F46",
+        "Rücken & Wirbelsäule": "#52525B",
+        "Arme & Hände": "#71717A",
+        "Beine & Füße": "#3F3F46"
+      }
+    };
 
     let currentPalette = 'vibrant';
+    let currentView = 'wheel'; // 'wheel' | 'list'
     let activeFocus = 'ALL';
     let zoomFilter = null;
     let lockedNode = null;
     let hoveredNode = null;
     let searchQuery = '';
+
+    // Rotations- & Glücksrad-Status (Zeiger auf 3 Uhr = 0°)
+    let wheelRotation = 0;
+    let angularVelocity = 0;
+    let isSpinning = false;
+    let spinRafId = null;
+    let isDraggingWheel = false;
+    let dragMoved = false;
+    let dragStartAngle = 0;
+    let dragStartRotation = 0;
+    let lastDragAngle = 0;
+    let lastDragTime = 0;
+    let pointerTickBounce = 0;
+    let lastSectorIndexAtPointer = -1;
+    let pointerHitSignalKey = null;
+
     const allNodes = [];
+    const regionLookup = {};
+    const zoneLookup = {};
+    const signalLookup = {};
+
+    WHEEL_DATA.forEach(reg => {
+      regionLookup[reg.name] = reg;
+      reg.children.forEach(zone => {
+        zoneLookup[`${reg.name}::${zone.name}`] = { reg, zone };
+        zone.children.forEach(sig => {
+          signalLookup[`${reg.name}::${zone.name}::${sig.name}`] = { reg, zone, sig };
+        });
+      });
+    });
+
+    function getCurrentLang() {
+      return localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+    }
+
+    function setCurrentLang(lang) {
+      localStorage.setItem(LANG_STORAGE_KEY, lang === 'en' ? 'en' : 'de');
+    }
+
+    function tr(key, params = {}) {
+      const lang = getCurrentLang();
+      let str = (UI_TEXT[lang] && UI_TEXT[lang][key]) || UI_TEXT.de[key] || key;
+      Object.entries(params).forEach(([k, v]) => {
+        str = str.replace(`{${k}}`, v);
+      });
+      return str;
+    }
+
+    function regionLabel(regKey, lang = getCurrentLang()) {
+      const r = regionLookup[regKey];
+      if (!r) return regKey || '';
+      return lang === 'en' ? r.en : r.name;
+    }
+
+    function zoneLabel(regKey, zoneKey, lang = getCurrentLang()) {
+      const z = zoneLookup[`${regKey}::${zoneKey}`]?.zone;
+      if (!z) return zoneKey || '';
+      return lang === 'en' ? z.en : z.name;
+    }
+
+    function signalLabel(regKey, zoneKey, sigKey, lang = getCurrentLang()) {
+      const s = signalLookup[`${regKey}::${zoneKey}::${sigKey}`]?.sig;
+      if (!s) return sigKey || '';
+      return lang === 'en' ? s.en : s.name;
+    }
+
+    function focusLabel(focusKey, lang = getCurrentLang()) {
+      const f = FOCUS_META[focusKey];
+      if (!f) return focusKey;
+      return lang === 'en' ? f.en : f.de;
+    }
+
+    function formatPath(kernKey, unterKey = null, feinKey = null, lang = getCurrentLang()) {
+      const parts = [regionLabel(kernKey, lang)];
+      if (unterKey) parts.push(zoneLabel(kernKey, unterKey, lang));
+      if (feinKey) parts.push(signalLabel(kernKey, unterKey, feinKey, lang));
+      return parts.join(' → ');
+    }
 
     function hexToRgb(hex) {
       const clean = hex.replace('#', '');
@@ -419,6 +1903,10 @@
       return el;
     }
 
+    function normalizeDeg(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
     function getFilteredTree() {
       if (!zoomFilter) return WHEEL_DATA;
       if (zoomFilter.level === 1) return WHEEL_DATA.filter(k => k.name === zoomFilter.kern);
@@ -453,17 +1941,93 @@
       return lines.slice(0, 2);
     }
 
-    function renderWheel() {
-      const svg = document.getElementById('wheel');
-      svg.innerHTML = '';
-      allNodes.length = 0;
+    // Bestimmt das äußere Körpersignal-Segment auf 3 Uhr (0°) unter dem Zeiger
+    function getNodeAtThreeOClock() {
+      const leafNodes = allNodes.filter(n => n.level === 3);
+      if (!leafNodes.length) return null;
 
-      const tree = getFilteredTree();
+      const localAngle = normalizeDeg(-wheelRotation);
+      for (const node of leafNodes) {
+        const s = normalizeDeg(node.startDeg);
+        const e = normalizeDeg(node.endDeg);
+        if (Math.abs(node.endDeg - node.startDeg) >= 359.99) return node;
+        if (s < e) {
+          if (localAngle >= s && localAngle < e) return node;
+        } else {
+          if (localAngle >= s || localAngle < e) return node;
+        }
+      }
+      return leafNodes[0];
+    }
+
+    function updateLabelOrientations() {
+      allNodes.forEach(node => {
+        if (!node.textEl) return;
+        const worldMid = normalizeDeg(node.midDeg + wheelRotation);
+        let rot = node.midDeg;
+        if (worldMid > 90 && worldMid < 270) {
+          rot = node.midDeg + 180;
+        }
+        if (node.isFullCircle) {
+          rot = -wheelRotation;
+        }
+        node.textEl.setAttribute(
+          'transform',
+          `rotate(${rot.toFixed(2)} ${node.tx.toFixed(2)} ${node.ty.toFixed(2)})`
+        );
+      });
+    }
+
+    function applyWheelTransform() {
+      const rotGroup = document.getElementById('wheelRotGroup');
+      if (rotGroup) {
+        rotGroup.setAttribute('transform', `rotate(${wheelRotation.toFixed(3)})`);
+      }
+      updateLabelOrientations();
+
+      const pointerGroup = document.getElementById('wheelPointer3OClock');
+      if (pointerGroup) {
+        pointerGroup.setAttribute(
+          'transform',
+          `translate(418, 0) rotate(${pointerTickBounce.toFixed(2)})`
+        );
+      }
+    }
+
+    function buildWheelIntoSvg(svg, options = {}) {
+      const {
+        interactive = true,
+        activeZoom = null,
+        forceLight = false,
+        collectNodes = false,
+        showPointer = false
+      } = options;
+
+      const lang = getCurrentLang();
+      svg.innerHTML = '';
+      if (collectNodes) allNodes.length = 0;
+
+      const tree = !activeZoom
+        ? WHEEL_DATA
+        : activeZoom.level === 1
+          ? WHEEL_DATA.filter(k => k.name === activeZoom.kern)
+          : WHEEL_DATA.filter(k => k.name === activeZoom.kern).map(k => ({
+              ...k,
+              children: k.children.filter(u => u.name === activeZoom.unter)
+            }));
+
       const totalLeaves = tree.reduce((sum, k) => sum + k.children.reduce((s, u) => s + u.children.length, 0), 0);
       const anglePerLeaf = 360 / totalLeaves;
       const r0 = 56, r1 = 158, r2 = 272, r3 = 412;
 
       const palette = PALETTES[currentPalette];
+      const isDark = !forceLight && document.body.classList.contains('dark-mode');
+
+      const rotGroup = createSvgElement('g', {
+        id: interactive ? 'wheelRotGroup' : ''
+      });
+      svg.appendChild(rotGroup);
+
       let currentAngle = -90;
 
       tree.forEach(kNode => {
@@ -479,10 +2043,15 @@
         const kFocusSet = new Set();
         kNode.children.forEach(u => u.children.forEach(f => f.focus.forEach(fc => kFocusSet.add(fc))));
 
-        drawSegment(svg, r0, r1, kStart, kEnd, c1, kNode.name, 12.2, {
-          level: 1, name: kNode.name, kern: kNode.name, unter: null, fein: null,
-          color: c1, count: kLeaves, focus: Array.from(kFocusSet),
-          desc: `Kernbereich „${kNode.name}“ mit ${kLeaves} zugeordneten Einträgen.`
+        drawSegmentIntoSvg(rotGroup, {
+          rIn: r0, rOut: r1, startDeg: kStart, endDeg: kEnd,
+          fill: c1, label: regionLabel(kNode.name, lang), fontSize: 12.2,
+          info: {
+            level: 1, name: kNode.name, kern: kNode.name, unter: null, fein: null,
+            color: c1, count: kLeaves, focus: Array.from(kFocusSet),
+            startDeg: kStart, endDeg: kEnd
+          },
+          interactive, collectNodes
         });
 
         let uAngle = kStart;
@@ -494,19 +2063,33 @@
           const uFocusSet = new Set();
           uNode.children.forEach(f => f.focus.forEach(fc => uFocusSet.add(fc)));
 
-          drawSegment(svg, r1, r2, uStart, uEnd, c2, uNode.name, zoomFilter ? 13 : 10.2, {
-            level: 2, name: uNode.name, kern: kNode.name, unter: uNode.name, fein: null,
-            color: c2, count: uLeaves, focus: Array.from(uFocusSet),
-            desc: `Unterbereich „${uNode.name}“ (${kNode.name}) – enthält ${uLeaves} spezifische Punkte.`
+          drawSegmentIntoSvg(rotGroup, {
+            rIn: r1, rOut: r2, startDeg: uStart, endDeg: uEnd,
+            fill: c2, label: zoneLabel(kNode.name, uNode.name, lang),
+            fontSize: activeZoom ? 13 : 10.2,
+            info: {
+              level: 2, name: uNode.name, kern: kNode.name, unter: uNode.name, fein: null,
+              color: c2, count: uLeaves, focus: Array.from(uFocusSet),
+              startDeg: uStart, endDeg: uEnd
+            },
+            interactive, collectNodes
           });
 
           let fAngle = uStart;
           uNode.children.forEach(fNode => {
             const fStart = fAngle, fEnd = fAngle + anglePerLeaf;
-            const fontSize = zoomFilter ? 12.5 : (fNode.name.length > 20 ? 8.1 : 9.1);
-            drawSegment(svg, r2, r3, fStart, fEnd, c3, fNode.name, fontSize, {
-              level: 3, name: fNode.name, kern: kNode.name, unter: uNode.name, fein: fNode.name,
-              color: c3, count: 1, focus: fNode.focus, desc: fNode.desc
+            const dispSig = signalLabel(kNode.name, uNode.name, fNode.name, lang);
+            const fontSize = activeZoom ? 12.2 : (dispSig.length > 20 ? 8.0 : 9.0);
+
+            drawSegmentIntoSvg(rotGroup, {
+              rIn: r2, rOut: r3, startDeg: fStart, endDeg: fEnd,
+              fill: c3, label: dispSig, fontSize,
+              info: {
+                level: 3, name: fNode.name, kern: kNode.name, unter: uNode.name, fein: fNode.name,
+                color: c3, count: 1, focus: fNode.focus,
+                startDeg: fStart, endDeg: fEnd
+              },
+              interactive, collectNodes
             });
             fAngle = fEnd;
           });
@@ -517,8 +2100,10 @@
         currentAngle = kEnd;
       });
 
-      const centerGroup = createSvgElement('g', { class: 'center-btn' });
-      const isDark = document.body.classList.contains('dark-mode');
+      // Feststehendes Zentrum
+      const centerGroup = createSvgElement('g', {
+        class: interactive ? 'center-btn' : ''
+      });
       const centerCircle = createSvgElement('circle', {
         cx: 0, cy: 0, r: r0 - 3,
         fill: isDark ? '#111827' : '#ffffff',
@@ -526,36 +2111,72 @@
         'stroke-width': 1.5
       });
       const centerText1 = createSvgElement('text', {
-        x: 0, y: zoomFilter ? -4 : 4, 'text-anchor': 'middle',
+        x: 0, y: activeZoom ? -4 : 4, 'text-anchor': 'middle',
         fill: isDark ? '#f1f5f9' : '#0f172a', 'font-size': '9.5', 'font-weight': '700'
       });
-      centerText1.textContent = zoomFilter ? '⟲ ZURÜCK' : 'KÖRPER-RAD';
+      centerText1.textContent = activeZoom ? tr('centerBack') : tr('centerBody');
 
       centerGroup.appendChild(centerCircle);
       centerGroup.appendChild(centerText1);
 
-      if (zoomFilter) {
+      if (activeZoom) {
         const centerText2 = createSvgElement('text', {
           x: 0, y: 11, 'text-anchor': 'middle',
           fill: isDark ? '#94a3b8' : '#64748b', 'font-size': '8.5'
         });
-        centerText2.textContent = 'Alle zeigen';
+        centerText2.textContent = tr('centerShowAll');
         centerGroup.appendChild(centerText2);
       }
 
-      centerGroup.addEventListener('click', () => {
-        if (zoomFilter) {
-          zoomFilter = zoomFilter.level === 2 ? { level: 1, kern: zoomFilter.kern } : null;
-          updateBreadcrumbs();
-          renderWheel();
-        }
-      });
+      if (interactive) {
+        centerGroup.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isSpinning) stopSpin(false);
+          if (zoomFilter) {
+            zoomFilter = zoomFilter.level === 2 ? { level: 1, kern: zoomFilter.kern } : null;
+            updateBreadcrumbs();
+            renderWheel();
+          }
+        });
+      }
 
       svg.appendChild(centerGroup);
-      applyHighlights();
+
+      // Feststehender Zeiger auf 3 Uhr
+      if (showPointer) {
+        const pointerGroup = createSvgElement('g', {
+          id: 'wheelPointer3OClock',
+          transform: 'translate(418, 0)'
+        });
+        const pointerShadow = createSvgElement('polygon', {
+          points: '-15,2 18,-13 18,17',
+          fill: 'rgba(15, 23, 42, 0.22)'
+        });
+        const pointerShape = createSvgElement('polygon', {
+          points: '-15,0 18,-14 18,14',
+          fill: isDark ? '#f87171' : '#ef4444',
+          stroke: isDark ? '#0f172a' : '#ffffff',
+          'stroke-width': '2.2',
+          'stroke-linejoin': 'round'
+        });
+        const pointerPin = createSvgElement('circle', {
+          cx: 12, cy: 0, r: 3.5, fill: '#ffffff'
+        });
+
+        pointerGroup.appendChild(pointerShadow);
+        pointerGroup.appendChild(pointerShape);
+        pointerGroup.appendChild(pointerPin);
+        svg.appendChild(pointerGroup);
+      }
+
+      if (interactive) {
+        applyWheelTransform();
+      }
     }
 
-    function drawSegment(svg, rIn, rOut, startDeg, endDeg, fill, label, fontSize, info) {
+    function drawSegmentIntoSvg(svg, cfg) {
+      const { rIn, rOut, startDeg, endDeg, fill, label, fontSize, info, interactive, collectNodes } = cfg;
+
       const path = createSvgElement('path', {
         d: describeArc(rIn, rOut, startDeg, endDeg),
         fill: fill,
@@ -568,10 +2189,12 @@
       const rText = (rIn + rOut) / 2;
       const tx = rText * Math.cos(midRad);
       const ty = rText * Math.sin(midRad);
+      const isFullCircle = endDeg - startDeg >= 359.99;
 
-      let norm = ((midDeg % 360) + 360) % 360;
-      let rot = norm > 90 && norm < 270 ? norm + 180 : norm;
-      if (endDeg - startDeg >= 359.99) rot = 0;
+      let norm = normalizeDeg(midDeg + wheelRotation);
+      let rot = midDeg;
+      if (norm > 90 && norm < 270) rot = midDeg + 180;
+      if (isFullCircle) rot = -wheelRotation;
 
       const textEl = createSvgElement('text', {
         x: tx.toFixed(2), y: ty.toFixed(2),
@@ -595,43 +2218,457 @@
         textEl.appendChild(tspan);
       });
 
-      info.pathEl = path;
-      info.textEl = textEl;
-      allNodes.push(info);
+      info.midDeg = midDeg;
+      info.tx = tx;
+      info.ty = ty;
+      info.isFullCircle = isFullCircle;
 
-      path.addEventListener('mouseenter', () => {
-        hoveredNode = info;
-        updateInfoPanel(info);
-        applyHighlights();
-      });
-      path.addEventListener('mouseleave', () => {
-        hoveredNode = null;
-        if (lockedNode) updateInfoPanel(lockedNode);
-        applyHighlights();
-      });
-      path.addEventListener('touchstart', () => {
-        hoveredNode = info;
-        updateInfoPanel(info);
-      }, { passive: true });
+      if (collectNodes) {
+        info.pathEl = path;
+        info.textEl = textEl;
+        allNodes.push(info);
+      }
 
-      path.addEventListener('click', () => {
-        lockedNode = info;
-        updateInfoPanel(info);
-        if (info.level === 1) {
-          zoomFilter = (zoomFilter && zoomFilter.level === 1 && zoomFilter.kern === info.kern) ? null : { level: 1, kern: info.kern };
-          updateBreadcrumbs();
-          renderWheel();
-        } else if (info.level === 2) {
-          zoomFilter = (zoomFilter && zoomFilter.level === 2 && zoomFilter.unter === info.unter) ? { level: 1, kern: info.kern } : { level: 2, kern: info.kern, unter: info.unter };
-          updateBreadcrumbs();
-          renderWheel();
-        } else {
+      if (interactive) {
+        path.addEventListener('mouseenter', () => {
+          if (isSpinning || isDraggingWheel) return;
+          hoveredNode = info;
+          updateInfoPanel(info);
           applyHighlights();
-        }
-      });
+        });
+        path.addEventListener('mouseleave', () => {
+          if (isSpinning || isDraggingWheel) return;
+          hoveredNode = null;
+          if (lockedNode) updateInfoPanel(lockedNode);
+          else resetInfoPanelToDefault();
+          applyHighlights();
+        });
+
+        path.addEventListener('click', () => {
+          if (dragMoved || isSpinning) return;
+          pointerHitSignalKey = null;
+          lockedNode = info;
+          updateInfoPanel(info);
+          if (info.level === 1) {
+            zoomFilter = (zoomFilter && zoomFilter.level === 1 && zoomFilter.kern === info.kern) ? null : { level: 1, kern: info.kern };
+            updateBreadcrumbs();
+            renderWheel();
+          } else if (info.level === 2) {
+            zoomFilter = (zoomFilter && zoomFilter.level === 2 && zoomFilter.unter === info.unter) ? { level: 1, kern: info.kern } : { level: 2, kern: info.kern, unter: info.unter };
+            updateBreadcrumbs();
+            renderWheel();
+          } else {
+            applyHighlights();
+          }
+        });
+      }
 
       svg.appendChild(path);
       svg.appendChild(textEl);
+    }
+
+    function renderWheel() {
+      const svg = document.getElementById('wheel');
+      if (!svg) return;
+      buildWheelIntoSvg(svg, {
+        interactive: true,
+        activeZoom: zoomFilter,
+        collectNodes: true,
+        showPointer: true
+      });
+      applyHighlights();
+    }
+
+    // Glücksrad-Physik & Dragging
+    function getSvgPointerAngleDeg(clientX, clientY) {
+      const svg = document.getElementById('wheel');
+      const rect = svg.getBoundingClientRect();
+      // Mittelpunkt (0,0) liegt in viewBox [-435..455] (Breite 890) und [-425..425] (Höhe 850)
+      const cx = rect.left + (435 / 890) * rect.width;
+      const cy = rect.top + 0.5 * rect.height;
+      return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+    }
+
+    function shortestAngleDelta(fromDeg, toDeg) {
+      let diff = toDeg - fromDeg;
+      while (diff > 180) diff -= 360;
+      while (diff < -180) diff += 360;
+      return diff;
+    }
+
+    function stopSpin(selectAtPointer = true) {
+      if (spinRafId) {
+        cancelAnimationFrame(spinRafId);
+        spinRafId = null;
+      }
+      isSpinning = false;
+      angularVelocity = 0;
+      pointerTickBounce = 0;
+      applyWheelTransform();
+
+      if (selectAtPointer) {
+        const hit = getNodeAtThreeOClock();
+        if (hit) {
+          lockedNode = hit;
+          hoveredNode = null;
+          pointerHitSignalKey = `${hit.kern}::${hit.unter}::${hit.fein}`;
+          updateInfoPanel(hit);
+          applyHighlights();
+          highlightSelectedSignalCard();
+        }
+      }
+    }
+
+    function startSpinAnimation(initialVelocity) {
+      if (spinRafId) {
+        cancelAnimationFrame(spinRafId);
+        spinRafId = null;
+      }
+
+      if (currentView !== 'wheel') {
+        setView('wheel');
+      }
+
+      if (zoomFilter) {
+        zoomFilter = null;
+        updateBreadcrumbs();
+        renderWheel();
+      }
+
+      isSpinning = true;
+      hoveredNode = null;
+      pointerHitSignalKey = null;
+      angularVelocity = initialVelocity;
+      document.getElementById('ringLevelBadge').textContent = tr('spinningBadge');
+      applyHighlights();
+
+      const friction = 0.985;
+      const minVelocity = 0.045;
+      const totalLeaves = WHEEL_DATA.reduce((sum, k) => sum + k.children.reduce((s, u) => s + u.children.length, 0), 0);
+      const sectorSpan = 360 / totalLeaves;
+
+      function step() {
+        if (!isSpinning) return;
+
+        wheelRotation = normalizeDeg(wheelRotation + angularVelocity);
+        angularVelocity *= friction;
+
+        const currentSectorIdx = Math.floor(normalizeDeg(-wheelRotation + 90) / sectorSpan);
+        if (currentSectorIdx !== lastSectorIndexAtPointer) {
+          lastSectorIndexAtPointer = currentSectorIdx;
+          const dir = angularVelocity >= 0 ? -1 : 1;
+          pointerTickBounce = dir * Math.min(18, Math.max(6, Math.abs(angularVelocity) * 1.4));
+        } else {
+          pointerTickBounce *= 0.72;
+        }
+
+        const currentAtPointer = getNodeAtThreeOClock();
+        if (currentAtPointer) {
+          updateInfoPanel(currentAtPointer);
+        }
+
+        applyWheelTransform();
+
+        if (Math.abs(angularVelocity) < minVelocity) {
+          stopSpin(true);
+          return;
+        }
+
+        spinRafId = requestAnimationFrame(step);
+      }
+
+      spinRafId = requestAnimationFrame(step);
+    }
+
+    function spinRandomly() {
+      const direction = Math.random() < 0.25 ? -1 : 1;
+      const speed = direction * (16 + Math.random() * 14);
+      startSpinAnimation(speed);
+    }
+
+    function setupWheelDragControls() {
+      const svg = document.getElementById('wheel');
+      if (!svg) return;
+
+      svg.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        if (e.target.closest('.center-btn')) return;
+
+        if (isSpinning) stopSpin(false);
+
+        isDraggingWheel = true;
+        dragMoved = false;
+        svg.classList.add('grabbing');
+
+        const angle = getSvgPointerAngleDeg(e.clientX, e.clientY);
+        dragStartAngle = angle;
+        dragStartRotation = wheelRotation;
+        lastDragAngle = angle;
+        lastDragTime = performance.now();
+        angularVelocity = 0;
+
+        try { svg.setPointerCapture(e.pointerId); } catch {}
+      });
+
+      svg.addEventListener('pointermove', (e) => {
+        if (!isDraggingWheel) return;
+        const now = performance.now();
+        const angle = getSvgPointerAngleDeg(e.clientX, e.clientY);
+        const deltaFromStart = shortestAngleDelta(dragStartAngle, angle);
+
+        if (Math.abs(deltaFromStart) > 3) dragMoved = true;
+
+        const stepDelta = shortestAngleDelta(lastDragAngle, angle);
+        const dt = Math.max(1, now - lastDragTime);
+        const instantVel = (stepDelta / dt) * 16.67;
+        angularVelocity = angularVelocity * 0.45 + instantVel * 0.55;
+
+        wheelRotation = normalizeDeg(dragStartRotation + deltaFromStart);
+        lastDragAngle = angle;
+        lastDragTime = now;
+
+        const currentAtPointer = getNodeAtThreeOClock();
+        if (currentAtPointer && dragMoved) {
+          updateInfoPanel(currentAtPointer);
+        }
+
+        applyWheelTransform();
+      });
+
+      function endDrag(e) {
+        if (!isDraggingWheel) return;
+        isDraggingWheel = false;
+        svg.classList.remove('grabbing');
+        try { svg.releasePointerCapture(e.pointerId); } catch {}
+
+        const timeSinceMove = performance.now() - lastDragTime;
+        if (dragMoved && timeSinceMove < 90 && Math.abs(angularVelocity) > 0.65) {
+          const cappedVel = Math.max(-36, Math.min(36, angularVelocity * 1.15));
+          startSpinAnimation(cappedVel);
+        } else if (dragMoved) {
+          const hit = getNodeAtThreeOClock();
+          if (hit) {
+            lockedNode = hit;
+            pointerHitSignalKey = `${hit.kern}::${hit.unter}::${hit.fein}`;
+            updateInfoPanel(hit);
+            applyHighlights();
+            highlightSelectedSignalCard();
+          }
+        }
+
+        setTimeout(() => { dragMoved = false; }, 0);
+      }
+
+      svg.addEventListener('pointerup', endDrag);
+      svg.addEventListener('pointercancel', endDrag);
+    }
+
+    // Listenansicht: Links Körperregion, rechts Zonen & Körpersignale
+    function renderListView() {
+      const lang = getCurrentLang();
+      const container = document.getElementById('bodyListContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const palette = PALETTES[currentPalette];
+      const q = searchQuery.trim().toLowerCase();
+      const active = hoveredNode || lockedNode;
+
+      WHEEL_DATA.forEach(reg => {
+        const baseHex = palette[reg.name] || '#ef4444';
+        const c2 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.25 : 0.30);
+        const c3 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.50 : 0.55);
+        const regTextColor = getContrastColor(baseHex);
+
+        const regFocusSet = new Set();
+        let regSignalsCount = 0;
+        reg.children.forEach(u => {
+          regSignalsCount += u.children.length;
+          u.children.forEach(f => f.focus.forEach(fc => regFocusSet.add(fc)));
+        });
+
+        const row = document.createElement('div');
+        row.className = 'region-row';
+
+        const regCol = document.createElement('div');
+        regCol.className = 'region-core-col';
+        regCol.style.background = baseHex;
+        regCol.style.color = regTextColor;
+
+        const regBtn = document.createElement('button');
+        regBtn.className = 'core-header-btn';
+        regBtn.style.color = regTextColor;
+        regBtn.textContent = regionLabel(reg.name, lang);
+
+        const regInfoObj = {
+          level: 1, name: reg.name, kern: reg.name, unter: null, fein: null,
+          color: baseHex, count: regSignalsCount, focus: Array.from(regFocusSet)
+        };
+
+        regBtn.onclick = () => {
+          lockedNode = regInfoObj;
+          updateInfoPanel(regInfoObj);
+          highlightSelectedSignalCard();
+        };
+
+        const zoneNamesSummary = reg.children.map(u => zoneLabel(reg.name, u.name, lang)).join(' · ');
+        const regDesc = document.createElement('p');
+        regDesc.className = 'core-desc';
+        regDesc.textContent = zoneNamesSummary;
+
+        const regBadge = document.createElement('span');
+        regBadge.className = 'core-meta-pill';
+        regBadge.textContent = tr('regionSignalsBadge', { count: regSignalsCount });
+
+        regCol.appendChild(regBtn);
+        regCol.appendChild(regDesc);
+        regCol.appendChild(regBadge);
+
+        const zonesCol = document.createElement('div');
+        zonesCol.className = 'zones-container';
+
+        reg.children.forEach(zone => {
+          const zFocusSet = new Set();
+          zone.children.forEach(f => f.focus.forEach(fc => zFocusSet.add(fc)));
+
+          const zoneGroup = document.createElement('div');
+          zoneGroup.className = 'zone-group';
+
+          const zoneBtn = document.createElement('button');
+          zoneBtn.type = 'button';
+          zoneBtn.className = 'zone-title-btn';
+          zoneBtn.textContent = zoneLabel(reg.name, zone.name, lang);
+          zoneBtn.onclick = () => {
+            const zInfo = {
+              level: 2, name: zone.name, kern: reg.name, unter: zone.name, fein: null,
+              color: c2, count: zone.children.length, focus: Array.from(zFocusSet)
+            };
+            lockedNode = zInfo;
+            updateInfoPanel(zInfo);
+            highlightSelectedSignalCard();
+          };
+
+          const sigGrid = document.createElement('div');
+          sigGrid.className = 'signals-grid';
+
+          zone.children.forEach(sig => {
+            const sigInfoObj = {
+              level: 3, name: sig.name, kern: reg.name, unter: zone.name, fein: sig.name,
+              color: c3, count: 1, focus: sig.focus
+            };
+
+            const dispSig = signalLabel(reg.name, zone.name, sig.name, lang);
+            const dispDesc = lang === 'en' ? sig.descEn : sig.desc;
+
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'signal-card';
+            card.dataset.kern = reg.name;
+            card.dataset.unter = zone.name;
+            card.dataset.fein = sig.name;
+
+            const matchesFocus = activeFocus === 'ALL' || sig.focus.includes(activeFocus);
+            const matchesSearch = !q || (
+              sig.name.toLowerCase().includes(q) ||
+              sig.en.toLowerCase().includes(q) ||
+              sig.desc.toLowerCase().includes(q) ||
+              sig.descEn.toLowerCase().includes(q) ||
+              sig.impulse.toLowerCase().includes(q) ||
+              sig.impulseEn.toLowerCase().includes(q) ||
+              zone.name.toLowerCase().includes(q) ||
+              zone.en.toLowerCase().includes(q) ||
+              reg.name.toLowerCase().includes(q) ||
+              reg.en.toLowerCase().includes(q)
+            );
+
+            if (!matchesFocus || (q && !matchesSearch)) {
+              card.classList.add('dimmed-signal');
+            }
+
+            if (active && active.level === 3 && active.kern === reg.name && active.unter === zone.name && active.fein === sig.name) {
+              card.classList.add('selected-signal');
+            }
+
+            const topLine = document.createElement('div');
+            topLine.style.display = 'flex';
+            topLine.style.alignItems = 'center';
+            topLine.style.gap = '0.4rem';
+
+            const dot = document.createElement('span');
+            dot.className = 'color-dot';
+            dot.style.background = baseHex;
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'signal-name';
+            nameSpan.textContent = dispSig;
+
+            topLine.appendChild(dot);
+            topLine.appendChild(nameSpan);
+
+            const descSpan = document.createElement('span');
+            descSpan.className = 'signal-short';
+            descSpan.textContent = dispDesc;
+
+            const miniTags = document.createElement('div');
+            miniTags.className = 'signal-mini-tags';
+            sig.focus.forEach(fc => {
+              const tag = document.createElement('span');
+              tag.className = 'signal-mini-tag';
+              tag.textContent = focusLabel(fc, lang);
+              miniTags.appendChild(tag);
+            });
+
+            card.appendChild(topLine);
+            card.appendChild(descSpan);
+            card.appendChild(miniTags);
+
+            card.onclick = () => {
+              lockedNode = sigInfoObj;
+              updateInfoPanel(sigInfoObj);
+              highlightSelectedSignalCard();
+            };
+
+            sigGrid.appendChild(card);
+          });
+
+          zoneGroup.appendChild(zoneBtn);
+          zoneGroup.appendChild(sigGrid);
+          zonesCol.appendChild(zoneGroup);
+        });
+
+        row.appendChild(regCol);
+        row.appendChild(zonesCol);
+        container.appendChild(row);
+      });
+    }
+
+    function highlightSelectedSignalCard() {
+      const active = hoveredNode || lockedNode;
+      document.querySelectorAll('.signal-card').forEach(el => {
+        const isSel = !!(
+          active &&
+          active.level === 3 &&
+          el.dataset.kern === active.kern &&
+          el.dataset.unter === active.unter &&
+          el.dataset.fein === active.fein
+        );
+        el.classList.toggle('selected-signal', isSel);
+      });
+    }
+
+    function setView(viewName) {
+      currentView = viewName;
+      const isWheel = viewName === 'wheel';
+      document.getElementById('wheelStage').style.display = isWheel ? 'flex' : 'none';
+      document.getElementById('listStage').classList.toggle('active', !isWheel);
+      document.getElementById('viewWheelBtn').classList.toggle('active-view', isWheel);
+      document.getElementById('viewListBtn').classList.toggle('active-view', !isWheel);
+      if (!isWheel) {
+        if (isSpinning) stopSpin(false);
+        renderListView();
+      } else {
+        renderWheel();
+      }
     }
 
     function isRelated(target, active) {
@@ -646,17 +2683,46 @@
       return true;
     }
 
+    function nodeMatchesQuery(node, q) {
+      if (!q) return false;
+      if (node.level === 1) {
+        const r = regionLookup[node.kern];
+        return r && (r.name.toLowerCase().includes(q) || r.en.toLowerCase().includes(q));
+      }
+      if (node.level === 2) {
+        const z = zoneLookup[`${node.kern}::${node.unter}`]?.zone;
+        return z && (z.name.toLowerCase().includes(q) || z.en.toLowerCase().includes(q));
+      }
+      if (node.level === 3) {
+        const s = signalLookup[`${node.kern}::${node.unter}::${node.fein}`]?.sig;
+        return s && (
+          s.name.toLowerCase().includes(q) ||
+          s.en.toLowerCase().includes(q) ||
+          s.desc.toLowerCase().includes(q) ||
+          s.descEn.toLowerCase().includes(q) ||
+          s.impulse.toLowerCase().includes(q) ||
+          s.impulseEn.toLowerCase().includes(q)
+        );
+      }
+      return false;
+    }
+
     function applyHighlights() {
       const active = hoveredNode || lockedNode;
       const q = searchQuery.trim().toLowerCase();
 
       allNodes.forEach(node => {
         const matchesFocus = activeFocus === 'ALL' || (node.focus && node.focus.includes(activeFocus));
-        const matchesSearch = q.length > 0 && (node.name.toLowerCase().includes(q) || (node.desc && node.desc.toLowerCase().includes(q)));
+        const matchesSearch = q.length > 0 && nodeMatchesQuery(node, q);
+        const isPointerHit = !isSpinning && node.level === 3 && pointerHitSignalKey === `${node.kern}::${node.unter}::${node.fein}`;
 
         node.pathEl.classList.toggle('search-match', matchesSearch || (activeFocus !== 'ALL' && node.level === 3 && matchesFocus));
+        node.pathEl.classList.toggle('pointer-hit', isPointerHit);
 
-        if (q.length > 0) {
+        if (isSpinning) {
+          node.pathEl.classList.remove('dimmed');
+          node.textEl.classList.remove('dimmed');
+        } else if (q.length > 0) {
           node.pathEl.classList.toggle('dimmed', !matchesSearch);
           node.textEl.classList.toggle('dimmed', !matchesSearch);
         } else if (active) {
@@ -671,24 +2737,69 @@
           node.textEl.classList.remove('dimmed');
         }
       });
+
+      if (currentView === 'list') {
+        renderListView();
+      }
+    }
+
+    function resetInfoPanelToDefault() {
+      document.getElementById('selColorDot').style.background = '#ef4444';
+      document.getElementById('ringLevelBadge').textContent = tr('overviewBadge');
+      document.getElementById('selPath').textContent = tr('defaultPath');
+      document.getElementById('selTitle').textContent = tr('defaultTitle');
+      document.getElementById('focusTags').innerHTML = '';
+      const descEl = document.getElementById('selDesc');
+      descEl.textContent = tr('defaultDesc');
+      descEl.classList.add('is-muted');
+      document.getElementById('selImpulseBox').style.display = 'none';
     }
 
     function updateInfoPanel(info) {
+      const lang = getCurrentLang();
       document.getElementById('selColorDot').style.background = info.color;
-      document.getElementById('selTitle').textContent = info.name;
-      document.getElementById('selDesc').textContent = info.desc;
 
       const badgeEl = document.getElementById('ringLevelBadge');
       const pathEl = document.getElementById('selPath');
+      const titleEl = document.getElementById('selTitle');
+      const descEl = document.getElementById('selDesc');
+      const impulseBox = document.getElementById('selImpulseBox');
+      const impulseLabel = document.getElementById('selImpulseLabel');
+      const impulseText = document.getElementById('selImpulseText');
+
+      descEl.classList.remove('is-muted');
+
       if (info.level === 1) {
-        badgeEl.textContent = 'Körperregion';
-        pathEl.textContent = info.kern;
+        const regName = regionLabel(info.kern, lang);
+        badgeEl.textContent = isSpinning ? tr('spinningBadge') : tr('levelRegion');
+        pathEl.textContent = regName;
+        titleEl.textContent = regName;
+        descEl.textContent = tr('descRegion', { name: regName, count: info.count });
+        impulseBox.style.display = 'none';
       } else if (info.level === 2) {
-        badgeEl.textContent = 'Körperzone';
-        pathEl.textContent = `${info.kern} → ${info.unter}`;
+        const regName = regionLabel(info.kern, lang);
+        const zoneName = zoneLabel(info.kern, info.unter, lang);
+        badgeEl.textContent = isSpinning ? tr('spinningBadge') : tr('levelZone');
+        pathEl.textContent = formatPath(info.kern, info.unter, null, lang);
+        titleEl.textContent = zoneName;
+        descEl.textContent = tr('descZone', { name: zoneName, region: regName, count: info.count });
+        impulseBox.style.display = 'none';
       } else {
-        badgeEl.textContent = 'Körpersignal';
-        pathEl.textContent = `${info.kern} → ${info.unter} → ${info.fein}`;
+        const sigObj = signalLookup[`${info.kern}::${info.unter}::${info.fein}`]?.sig;
+        const sigName = signalLabel(info.kern, info.unter, info.fein, lang);
+        badgeEl.textContent = isSpinning ? tr('spinningBadge') : tr('levelSignal');
+        pathEl.textContent = formatPath(info.kern, info.unter, info.fein, lang);
+        titleEl.textContent = sigName;
+
+        if (sigObj) {
+          descEl.textContent = lang === 'en' ? sigObj.descEn : sigObj.desc;
+          impulseLabel.textContent = tr('impulseLabel');
+          impulseText.textContent = lang === 'en' ? sigObj.impulseEn : sigObj.impulse;
+          impulseBox.style.borderLeftColor = PALETTES[currentPalette][info.kern] || 'var(--accent)';
+          impulseBox.style.display = 'block';
+        } else {
+          impulseBox.style.display = 'none';
+        }
       }
 
       const tagsEl = document.getElementById('focusTags');
@@ -696,35 +2807,126 @@
       (info.focus || []).forEach(f => {
         const span = document.createElement('span');
         span.className = 'focus-tag';
-        span.textContent = f;
+        span.textContent = focusLabel(f, lang);
         tagsEl.appendChild(span);
       });
     }
 
     function updateBreadcrumbs() {
+      const lang = getCurrentLang();
       const container = document.getElementById('breadcrumbs');
+      if (!container) return;
       container.innerHTML = '';
 
       const rootCrumb = document.createElement('span');
       rootCrumb.className = 'crumb';
-      rootCrumb.textContent = 'Ganzer Körper';
+      rootCrumb.textContent = tr('wholeBody');
       rootCrumb.onclick = () => { zoomFilter = null; updateBreadcrumbs(); renderWheel(); };
       container.appendChild(rootCrumb);
 
       if (zoomFilter && zoomFilter.kern) {
         const sep = document.createElement('span'); sep.className = 'crumb-sep'; sep.textContent = '›';
         container.appendChild(sep);
-        const kCrumb = document.createElement('span'); kCrumb.className = 'crumb'; kCrumb.textContent = zoomFilter.kern;
+        const kCrumb = document.createElement('span'); kCrumb.className = 'crumb';
+        kCrumb.textContent = regionLabel(zoomFilter.kern, lang);
         kCrumb.onclick = () => { zoomFilter = { level: 1, kern: zoomFilter.kern }; updateBreadcrumbs(); renderWheel(); };
         container.appendChild(kCrumb);
       }
       if (zoomFilter && zoomFilter.unter) {
         const sep2 = document.createElement('span'); sep2.className = 'crumb-sep'; sep2.textContent = '›';
         container.appendChild(sep2);
-        const uCrumb = document.createElement('span'); uCrumb.className = 'crumb'; uCrumb.textContent = zoomFilter.unter;
+        const uCrumb = document.createElement('span'); uCrumb.className = 'crumb';
+        uCrumb.textContent = zoneLabel(zoomFilter.kern, zoomFilter.unter, lang);
         container.appendChild(uCrumb);
       }
     }
+
+    // Druckansicht aufbauen: Blatt 1 = Rad, ab Blatt 2 = Regionen, Zonen, Signale & Entlastungsimpulse
+    function preparePrintView() {
+      const lang = getCurrentLang();
+      document.getElementById('printWheelTitle').textContent = tr('printWheelTitle');
+      document.getElementById('printWheelSubtitle').textContent = tr('printWheelSubtitle');
+
+      const printSvg = document.getElementById('printWheelSvg');
+      buildWheelIntoSvg(printSvg, {
+        interactive: false,
+        activeZoom: null,
+        forceLight: true,
+        collectNodes: false,
+        showPointer: false
+      });
+
+      const detailsContainer = document.getElementById('printDetailsContent');
+      detailsContainer.innerHTML = '';
+      const palette = PALETTES[currentPalette];
+
+      WHEEL_DATA.forEach(reg => {
+        const baseHex = palette[reg.name] || '#ef4444';
+        const section = document.createElement('div');
+        section.className = 'print-section';
+
+        const head = document.createElement('div');
+        head.className = 'print-section-head';
+
+        const swatch = document.createElement('span');
+        swatch.className = 'print-swatch';
+        swatch.style.background = baseHex;
+
+        const title = document.createElement('span');
+        title.className = 'print-core-title';
+        title.textContent = regionLabel(reg.name, lang);
+
+        head.appendChild(swatch);
+        head.appendChild(title);
+        section.appendChild(head);
+
+        reg.children.forEach(zone => {
+          const zBlock = document.createElement('div');
+          zBlock.className = 'print-zone-block';
+
+          const zTitle = document.createElement('div');
+          zTitle.className = 'print-zone-title';
+          zTitle.textContent = zoneLabel(reg.name, zone.name, lang);
+
+          const grid = document.createElement('div');
+          grid.className = 'print-terms-grid';
+
+          zone.children.forEach(sig => {
+            const item = document.createElement('div');
+            item.className = 'print-term-item';
+            item.style.borderLeftColor = baseHex;
+
+            const tName = document.createElement('span');
+            tName.className = 'print-term-name';
+            tName.textContent = `${signalLabel(reg.name, zone.name, sig.name, lang)}: `;
+
+            const tDesc = document.createElement('span');
+            tDesc.textContent = lang === 'en' ? sig.descEn : sig.desc;
+
+            const tPrompt = document.createElement('span');
+            tPrompt.className = 'print-term-prompt';
+            tPrompt.textContent = `${tr('impulseLabel')}: ${lang === 'en' ? sig.impulseEn : sig.impulse}`;
+
+            item.appendChild(tName);
+            item.appendChild(tDesc);
+            item.appendChild(tPrompt);
+            grid.appendChild(item);
+          });
+
+          zBlock.appendChild(zTitle);
+          zBlock.appendChild(grid);
+          section.appendChild(zBlock);
+        });
+
+        detailsContainer.appendChild(section);
+      });
+    }
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      preparePrintView();
+      window.print();
+    });
+    window.addEventListener('beforeprint', preparePrintView);
 
     document.querySelectorAll('.focus-pill').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -753,52 +2955,81 @@
     });
 
     function renderSearchChips() {
+      const lang = getCurrentLang();
       searchResults.innerHTML = '';
       const q = searchQuery.trim().toLowerCase();
       if (!q) return;
-      const matches = allNodes.filter(n => n.level === 3 && (n.name.toLowerCase().includes(q) || n.desc.toLowerCase().includes(q)));
+
+      const matches = [];
+      WHEEL_DATA.forEach(reg => {
+        const c3 = mixWithWhite(PALETTES[currentPalette][reg.name] || '#ef4444', currentPalette === 'mono' ? 0.50 : 0.55);
+        reg.children.forEach(zone => {
+          zone.children.forEach(sig => {
+            const match =
+              sig.name.toLowerCase().includes(q) ||
+              sig.en.toLowerCase().includes(q) ||
+              sig.desc.toLowerCase().includes(q) ||
+              sig.descEn.toLowerCase().includes(q) ||
+              sig.impulse.toLowerCase().includes(q) ||
+              sig.impulseEn.toLowerCase().includes(q);
+            if (match) {
+              matches.push({
+                level: 3, name: sig.name, kern: reg.name, unter: zone.name, fein: sig.name,
+                color: c3, count: 1, focus: sig.focus
+              });
+            }
+          });
+        });
+      });
+
       matches.slice(0, 10).forEach(m => {
         const chip = document.createElement('span');
         chip.className = 'search-chip';
-        chip.textContent = `${m.name} (${m.kern})`;
+        chip.textContent = `${signalLabel(m.kern, m.unter, m.fein, lang)} (${regionLabel(m.kern, lang)})`;
         chip.onclick = () => {
+          pointerHitSignalKey = null;
           lockedNode = m; updateInfoPanel(m);
           searchQuery = ''; searchInput.value = '';
           searchClear.classList.remove('visible'); searchResults.innerHTML = '';
           applyHighlights();
+          highlightSelectedSignalCard();
         };
         searchResults.appendChild(chip);
       });
     }
 
-    document.getElementById('randomBtn').addEventListener('click', () => {
-      const leaves = allNodes.filter(n => n.level === 3 && (activeFocus === 'ALL' || n.focus.includes(activeFocus)));
-      if (!leaves.length) return;
-      const pick = leaves[Math.floor(Math.random() * leaves.length)];
-      lockedNode = pick;
-      updateInfoPanel(pick);
-      applyHighlights();
+    document.getElementById('viewWheelBtn').addEventListener('click', () => setView('wheel'));
+    document.getElementById('viewListBtn').addEventListener('click', () => setView('list'));
+
+    document.getElementById('spinBtn').addEventListener('click', () => {
+      spinRandomly();
     });
 
     document.getElementById('resetZoomBtn').addEventListener('click', () => {
+      if (isSpinning) stopSpin(false);
       zoomFilter = null; lockedNode = null; hoveredNode = null;
+      pointerHitSignalKey = null;
+      wheelRotation = 0;
       searchQuery = ''; searchInput.value = ''; searchClear.classList.remove('visible'); searchResults.innerHTML = '';
       activeFocus = 'ALL';
       document.querySelectorAll('.focus-pill').forEach(b => b.classList.toggle('active', b.dataset.focus === 'ALL'));
+      resetInfoPanelToDefault();
       updateBreadcrumbs();
-      renderWheel();
+      if (currentView === 'wheel') renderWheel();
+      else renderListView();
     });
 
     document.getElementById('paletteSelect').addEventListener('change', (e) => {
       currentPalette = e.target.value;
-      renderWheel();
+      if (currentView === 'wheel') renderWheel();
+      else renderListView();
     });
 
     const themeToggle = document.getElementById('themeToggle');
     themeToggle.addEventListener('click', () => {
       document.body.classList.toggle('dark-mode');
       themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
-      renderWheel();
+      if (currentView === 'wheel') renderWheel();
     });
 
     const slider1Range = document.getElementById('slider1Range');
@@ -811,13 +3042,28 @@
     });
 
     document.getElementById('copyTextBtn').addEventListener('click', () => {
+      const lang = getCurrentLang();
       const current = lockedNode || hoveredNode;
-      if (!current) { alert('Bitte wähle zuerst ein Feld im Rad aus.'); return; }
-      const txt = `${current.name} (${current.kern} → ${current.unter || ''}): ${current.desc}`;
+      if (!current) { alert(tr('alertSelectForCopy')); return; }
+
+      let txt = '';
+      if (current.level === 3) {
+        const sigObj = signalLookup[`${current.kern}::${current.unter}::${current.fein}`]?.sig;
+        const sigName = signalLabel(current.kern, current.unter, current.fein, lang);
+        const pathStr = formatPath(current.kern, current.unter, null, lang);
+        const d = sigObj ? (lang === 'en' ? sigObj.descEn : sigObj.desc) : '';
+        const imp = sigObj ? (lang === 'en' ? sigObj.impulseEn : sigObj.impulse) : '';
+        txt = `${sigName} (${pathStr}): ${d} — ${tr('impulseLabel')}: ${imp}`;
+      } else if (current.level === 2) {
+        txt = formatPath(current.kern, current.unter, null, lang);
+      } else {
+        txt = regionLabel(current.kern, lang);
+      }
+
       navigator.clipboard?.writeText(txt);
       const btn = document.getElementById('copyTextBtn');
       const old = btn.textContent;
-      btn.textContent = '✓ Kopiert';
+      btn.textContent = tr('copiedBtn');
       setTimeout(() => (btn.textContent = old), 1400);
     });
 
@@ -832,12 +3078,13 @@
     }
 
     function renderEntries() {
+      const lang = getCurrentLang();
       const list = document.getElementById('journalList');
       const entries = loadEntries();
       document.getElementById('entryCount').textContent = entries.length;
 
       if (!entries.length) {
-        list.innerHTML = '<div class="empty-state">Noch keine Einträge gespeichert.</div>';
+        list.innerHTML = `<div class="empty-state">${tr('emptyHistory')}</div>`;
         return;
       }
 
@@ -845,18 +3092,34 @@
       entries.forEach((entry, idx) => {
         const item = document.createElement('div');
         item.className = 'journal-item';
+
+        let dispItem = entry.item;
+        let dispPath = entry.path;
+        if (entry.kernKey) {
+          if (entry.feinKey) {
+            dispItem = signalLabel(entry.kernKey, entry.unterKey, entry.feinKey, lang);
+            dispPath = formatPath(entry.kernKey, entry.unterKey, null, lang);
+          } else if (entry.unterKey) {
+            dispItem = zoneLabel(entry.kernKey, entry.unterKey, lang);
+            dispPath = regionLabel(entry.kernKey, lang);
+          } else {
+            dispItem = regionLabel(entry.kernKey, lang);
+            dispPath = dispItem;
+          }
+        }
+
         item.innerHTML = `
           <div class="journal-item-header">
             <span class="journal-emotion">
               <span class="color-dot" style="background:${entry.color}"></span>
-              ${entry.item}
+              ${dispItem}
             </span>
             <div style="display:flex;align-items:center;gap:0.35rem;">
               <span class="journal-meta">${entry.date}</span>
-              <button class="delete-entry" title="Löschen" data-idx="${idx}">✕</button>
+              <button class="delete-entry" title="${tr('deleteEntryTitle')}" data-idx="${idx}">✕</button>
             </div>
           </div>
-          <div class="journal-meta">Spannung / Symptom: ${entry.v1}/10 · Nach Impuls: ${entry.v2}/10</div>
+          <div class="journal-meta">${dispPath} · ${tr('logSliderSummary', { v1: entry.v1, v2: entry.v2 })}</div>
           ${entry.note ? `<div class="journal-note"></div>` : ''}
         `;
         if (entry.note) item.querySelector('.journal-note').textContent = entry.note;
@@ -871,43 +3134,129 @@
 
     document.getElementById('saveEntryBtn').addEventListener('click', () => {
       const target = lockedNode || hoveredNode;
-      if (!target) { alert('Bitte klicke zuerst ein Segment im Rad an.'); return; }
+      if (!target) { alert(tr('alertSelectForSave')); return; }
+      const lang = getCurrentLang();
       const note = document.getElementById('noteInput').value.trim();
-      const dateStr = new Date().toLocaleDateString('de-DE', {
+      const locale = lang === 'en' ? 'en-GB' : 'de-DE';
+      const dateStr = new Date().toLocaleDateString(locale, {
         day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
       });
-      const pathStr = target.level === 3 ? `${target.kern} → ${target.unter}` : target.kern;
+
+      const dispItem = target.level === 3
+        ? signalLabel(target.kern, target.unter, target.fein, lang)
+        : target.level === 2
+          ? zoneLabel(target.kern, target.unter, lang)
+          : regionLabel(target.kern, lang);
+      const pathStr = target.level === 3
+        ? formatPath(target.kern, target.unter, null, lang)
+        : regionLabel(target.kern, lang);
+
       const entries = loadEntries();
       entries.unshift({
-        item: target.name, path: pathStr, color: target.color,
-        v1: slider1Range.value, v2: slider2Range.value,
-        note, date: dateStr
+        kernKey: target.kern,
+        unterKey: target.unter || null,
+        feinKey: target.fein || null,
+        item: dispItem,
+        path: pathStr,
+        color: target.color,
+        v1: slider1Range.value,
+        v2: slider2Range.value,
+        note,
+        date: dateStr
       });
       saveEntries(entries);
       document.getElementById('noteInput').value = '';
     });
 
     document.getElementById('clearEntriesBtn').addEventListener('click', () => {
-      if (confirm('Alle gespeicherten Einträge wirklich löschen?')) saveEntries([]);
+      if (confirm(tr('confirmClearAll'))) saveEntries([]);
     });
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const lang = getCurrentLang();
       const entries = loadEntries();
-      if (!entries.length) { alert('Keine Einträge zum Exportieren vorhanden.'); return; }
-      const rows = [['Datum', 'Eintrag', 'Bereich', 'Spannung / Symptom', 'Nach Impuls', 'Notiz']];
+      if (!entries.length) { alert(tr('alertNoExport')); return; }
+      const rows = [tr('csvHeaders')];
       entries.forEach(e => {
-        rows.push([e.date, e.item, e.path, e.v1, e.v2, (e.note || '').replace(/"/g, '""')]);
+        let dispItem = e.item;
+        let dispPath = e.path;
+        if (e.kernKey) {
+          if (e.feinKey) {
+            dispItem = signalLabel(e.kernKey, e.unterKey, e.feinKey, lang);
+            dispPath = formatPath(e.kernKey, e.unterKey, null, lang);
+          } else if (e.unterKey) {
+            dispItem = zoneLabel(e.kernKey, e.unterKey, lang);
+            dispPath = regionLabel(e.kernKey, lang);
+          } else {
+            dispItem = regionLabel(e.kernKey, lang);
+            dispPath = dispItem;
+          }
+        }
+        rows.push([e.date, dispItem, dispPath, e.v1, e.v2, (e.note || '').replace(/"/g, '""')]);
       });
       const csv = rows.map(r => r.map(v => `"${v}"`).join(';')).join('\n');
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = 'koerper-spannungs-log.csv'; a.click();
+      a.href = url; a.download = tr('csvFilename'); a.click();
       URL.revokeObjectURL(url);
     });
 
-    renderWheel();
-    renderEntries();
+    function applyLanguageUI() {
+      const lang = getCurrentLang();
+      document.documentElement.lang = lang;
+      document.title = tr('pageTitle');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = tr(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = tr(el.dataset.i18nPlaceholder);
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = tr(el.dataset.i18nTitle);
+      });
+
+      document.getElementById('backLink').title = tr('backTitle');
+      document.getElementById('statsBadge').textContent = tr('statsBadge');
+      document.getElementById('wheelHint').textContent = tr('wheelHint');
+      document.getElementById('listHeaderLabel').textContent = tr('listHeaderLabel');
+      document.getElementById('listHint').textContent = tr('listHint');
+      document.getElementById('exportCsvBtn').title = tr('exportCsvTitle');
+      document.getElementById('clearEntriesBtn').title = tr('clearEntriesTitle');
+      document.getElementById('langToggle').textContent = lang === 'de' ? 'EN' : 'DE';
+
+      updateBreadcrumbs();
+      if (currentView === 'wheel') renderWheel();
+      else renderListView();
+      renderEntries();
+      if (searchQuery.trim()) {
+        renderSearchChips();
+      }
+      const active = hoveredNode || lockedNode;
+      if (active) {
+        updateInfoPanel(active);
+      } else {
+        resetInfoPanelToDefault();
+      }
+    }
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      const nextLang = getCurrentLang() === 'de' ? 'en' : 'de';
+      setCurrentLang(nextLang);
+      applyLanguageUI();
+    });
+
+    function initApp() {
+      setupWheelDragControls();
+      applyLanguageUI();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>

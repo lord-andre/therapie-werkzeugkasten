@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bedürfnisse- & Werte-Rad</title>
+  <title>Bedürfnisse- &amp; Werte-Rad</title>
   <style>
     :root {
       --bg-app: #f8fafc;
@@ -65,7 +65,33 @@
       border: 1px solid var(--border);
     }
 
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+    .view-switcher {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-switcher button {
+      border: none;
+      background: transparent;
+      padding: 0.34rem 0.68rem;
+      border-radius: 0.38rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .view-switcher button:hover {
+      color: var(--text-main);
+      border: none;
+    }
+    .view-switcher button.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
 
     .focus-bar {
       background: var(--bg-panel);
@@ -94,9 +120,9 @@
     .search-box input {
       background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
       padding: 0.42rem 1.9rem 0.42rem 0.8rem; border-radius: 0.5rem; font-size: 0.86rem;
-      width: 215px; outline: none; transition: border-color 0.2s, width 0.2s;
+      width: 210px; outline: none; transition: border-color 0.2s, width 0.2s;
     }
-    .search-box input:focus { border-color: var(--accent); width: 255px; }
+    .search-box input:focus { border-color: var(--accent); width: 245px; }
     .search-clear {
       position: absolute; right: 0.5rem; background: none; border: none;
       color: var(--text-muted); cursor: pointer; font-size: 1rem; display: none;
@@ -113,12 +139,18 @@
 
     select, button {
       background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
-      padding: 0.42rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 500;
+      padding: 0.42rem 0.72rem; border-radius: 0.5rem; font-size: 0.84rem; font-weight: 500;
       cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 0.35rem;
     }
     select:hover, button:hover { border-color: var(--accent); }
     button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
     button.primary:hover { background: var(--accent-hover); }
+
+    #langToggle {
+      font-weight: 700;
+      min-width: 2.5rem;
+      justify-content: center;
+    }
 
     main {
       flex: 1; display: grid; grid-template-columns: 1fr 395px; gap: 1.5rem;
@@ -128,9 +160,158 @@
 
     .wheel-stage {
       background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
-      box-shadow: var(--shadow); padding: 1rem; display: flex; flex-direction: column;
+      box-shadow: var(--shadow); padding: 1rem; display: none; flex-direction: column;
       align-items: center; justify-content: center; position: relative; min-height: 730px;
       min-width: 0; width: 100%;
+    }
+    .wheel-stage.active { display: flex; }
+
+    .list-stage {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
+      box-shadow: var(--shadow); padding: 1.15rem; display: none; flex-direction: column;
+      gap: 1rem; min-width: 0; width: 100%;
+    }
+    .list-stage.active { display: flex; }
+
+    .list-header-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 0.5rem; padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-header-bar h2 {
+      font-size: 1rem; font-weight: 700;
+    }
+    .list-header-hint {
+      font-size: 0.8rem; color: var(--text-muted);
+    }
+
+    .category-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .category-row {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      overflow: hidden;
+      background: var(--bg-panel);
+    }
+    @media (max-width: 760px) {
+      .category-row { grid-template-columns: 1fr; }
+    }
+
+    .category-side {
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .category-side:hover { filter: brightness(1.04); }
+    .category-side h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 0.35rem;
+    }
+    .category-side p {
+      font-size: 0.82rem;
+      line-height: 1.42;
+      opacity: 0.92;
+    }
+    .category-pill-badge {
+      align-self: flex-start;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(2px);
+    }
+
+    .category-content {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      background: var(--bg-panel);
+    }
+
+    .subtopic-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .subtopic-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+    }
+    .subtopic-title:hover { color: var(--accent); }
+
+    .terms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .term-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      padding: 0.65rem 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+    }
+    .term-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .term-card.selected-term {
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
+    }
+    .term-card.dimmed-term {
+      opacity: 0.28;
+    }
+    .term-card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .term-card-desc {
+      font-size: 0.79rem;
+      line-height: 1.38;
+      color: var(--text-muted);
+    }
+    .term-card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      margin-top: 0.1rem;
+    }
+    .mini-tag {
+      font-size: 0.67rem;
+      font-weight: 600;
+      padding: 0.1rem 0.42rem;
+      border-radius: 0.3rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
     }
 
     .breadcrumb-bar {
@@ -147,10 +328,15 @@
     .crumb-sep { color: var(--text-muted); }
 
     .svg-wrapper {
-      width: 100%; max-width: 760px; min-width: 280px; aspect-ratio: 1 / 1;
+      width: 100%; max-width: 790px; min-width: 280px; aspect-ratio: 885 / 840;
       display: block; margin: 0 auto; position: relative;
+      touch-action: none;
     }
-    svg#wheel { width: 100%; height: 100%; overflow: visible; user-select: none; }
+    svg#wheel {
+      width: 100%; height: 100%; overflow: visible;
+      user-select: none; cursor: grab;
+    }
+    svg#wheel.grabbing { cursor: grabbing; }
 
     .wedge-path { stroke: var(--wedge-stroke); transition: opacity 0.2s ease, filter 0.2s ease; cursor: pointer; }
     .wedge-label { pointer-events: none; font-weight: 600; transition: opacity 0.2s ease; }
@@ -160,6 +346,16 @@
       filter: drop-shadow(0 0 5px rgba(139, 92, 246, 0.7));
     }
     body.dark-mode .search-match { stroke: #ffffff !important; }
+
+    .pointer-hit {
+      stroke: #0f172a !important;
+      stroke-width: 3.4px !important;
+      filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.85));
+    }
+    body.dark-mode .pointer-hit {
+      stroke: #ffffff !important;
+    }
+
     .center-btn { cursor: pointer; }
     .center-btn:hover circle { stroke: var(--accent); stroke-width: 2.5px; }
 
@@ -234,60 +430,198 @@
       background: var(--bg-subtle); border: 1px solid var(--border); cursor: pointer;
     }
     .search-chip:hover { border-color: var(--accent); }
+
+    /* Print Container & A4 Print Styles */
+    .print-only { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        display: block !important;
+      }
+      header, .focus-bar, main, .sidebar {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+        width: 100%;
+      }
+      .print-page-wheel {
+        page-break-after: always;
+        break-after: page;
+        min-height: 265mm;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .print-wheel-header {
+        margin-bottom: 6mm;
+      }
+      .print-wheel-header h1 {
+        font-size: 20pt;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 2mm;
+      }
+      .print-wheel-header p {
+        font-size: 10.5pt;
+        color: #475569;
+      }
+      .print-wheel-box {
+        width: 175mm;
+        height: 175mm;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .print-wheel-box svg {
+        width: 100%;
+        height: 100%;
+      }
+      .print-wheel-footer {
+        margin-top: 6mm;
+        font-size: 9pt;
+        color: #64748b;
+      }
+      .print-page-details {
+        page-break-before: always;
+        break-before: page;
+      }
+      .print-details-header {
+        border-bottom: 1.5px solid #cbd5e1;
+        padding-bottom: 3mm;
+        margin-bottom: 5mm;
+      }
+      .print-details-header h2 {
+        font-size: 15pt;
+        font-weight: 800;
+        color: #0f172a;
+      }
+      .print-details-header p {
+        font-size: 9.5pt;
+        color: #475569;
+      }
+      .print-kern-section {
+        margin-bottom: 6mm;
+        break-inside: avoid;
+      }
+      .print-kern-title {
+        font-size: 12pt;
+        font-weight: 800;
+        padding: 2mm 3.5mm;
+        border-radius: 2mm;
+        margin-bottom: 3mm;
+      }
+      .print-unter-block {
+        margin-bottom: 3.5mm;
+        break-inside: avoid;
+      }
+      .print-unter-title {
+        font-size: 9.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: #334155;
+        margin-bottom: 1.8mm;
+      }
+      .print-cards-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2.5mm;
+      }
+      .print-item-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 2mm;
+        padding: 2.2mm 3mm;
+        background: #f8fafc;
+        break-inside: avoid;
+      }
+      .print-item-card h4 {
+        font-size: 9.5pt;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 0.8mm;
+      }
+      .print-item-card p {
+        font-size: 8.3pt;
+        line-height: 1.35;
+        color: #334155;
+      }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <a class="back-link" href="./index.html" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
-      <h1>Bedürfnisse- & Werte-Rad</h1>
-      <span class="badge">7 Kernfelder · 28 Themen · 84 Bedürfnisse & Werte</span>
+      <a class="back-link" href="./index.html" data-i18n="backLink" data-i18n-title="backLinkTitle" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
+      <h1 data-i18n="appTitle">Bedürfnisse- &amp; Werte-Rad</h1>
+      <span class="badge" data-i18n="appBadge">7 Kernfelder · 28 Themen · 84 Bedürfnisse &amp; Werte</span>
     </div>
 
     <div class="controls">
       <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Bedürfnis oder Wert suchen..." autocomplete="off" />
-        <button class="search-clear" id="searchClear" title="Suche löschen">✕</button>
+        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Bedürfnis oder Wert suchen..." autocomplete="off" />
+        <button class="search-clear" id="searchClear" data-i18n-title="searchClearTitle" title="Suche löschen">✕</button>
       </div>
 
-      <select id="paletteSelect" title="Farbschema wählen">
-        <option value="vibrant">Farben: Lebendig</option>
-        <option value="calm">Farben: Sanft & Harmonisch</option>
-        <option value="mono">Farben: Druckfreundlich (Grau)</option>
+      <div class="view-switcher" role="group" aria-label="Ansicht wechseln">
+        <button id="viewWheelBtn" class="active" data-i18n="viewWheel" data-i18n-title="viewWheelTitle" title="Radansicht">◎ Rad</button>
+        <button id="viewListBtn" data-i18n="viewList" data-i18n-title="viewListTitle" title="Listenansicht">☰ Liste</button>
+      </div>
+
+      <select id="paletteSelect" data-i18n-title="paletteTitle" title="Farbschema wählen">
+        <option value="vibrant" data-i18n="paletteVibrant">Farben: Lebendig</option>
+        <option value="calm" data-i18n="paletteCalm">Farben: Sanft &amp; Harmonisch</option>
+        <option value="mono" data-i18n="paletteMono">Farben: Druckfreundlich (Grau)</option>
       </select>
 
-      <button id="randomBtn" title="Zufälligen Impuls auswählen">🎲 Reflexions-Impuls</button>
-      <button id="resetZoomBtn" title="Gesamtansicht wiederherstellen">⟲ Gesamtansicht</button>
-      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+      <button id="spinBtn" data-i18n="spinBtn" data-i18n-title="spinBtnTitle" title="Rad mit Schwung drehen">🎡 Anstupsen</button>
+      <button id="resetZoomBtn" data-i18n="resetZoomBtn" data-i18n-title="resetZoomTitle" title="Gesamtansicht wiederherstellen">⟲ Gesamtansicht</button>
+      <button id="printBtn" data-i18n="printBtn" data-i18n-title="printBtnTitle" title="A4-Druckansicht öffnen">🖨️ Drucken</button>
+      <button id="langToggle" title="Switch language / Sprache wechseln">EN</button>
+      <button id="themeToggle" data-i18n-title="themeTitle" title="Hell / Dunkel umschalten">🌙</button>
     </div>
   </header>
 
   <div class="focus-bar">
-    <span class="focus-label">Klärungsfokus:</span>
-    <button class="focus-pill active" data-focus="ALL">Alle Bereiche (84)</button>
-    <button class="focus-pill" data-focus="Beziehung">🤝 Beziehung & Konflikt</button>
-    <button class="focus-pill" data-focus="Selbstfürsorge">🌱 Selbstfürsorge & Grenzen</button>
-    <button class="focus-pill" data-focus="Wertekompass">🧭 Wertekompass & Sinn</button>
+    <span class="focus-label" data-i18n="focusLabel">Klärungsfokus:</span>
+    <button class="focus-pill active" data-focus="ALL" data-i18n="focusAll">Alle Bereiche (84)</button>
+    <button class="focus-pill" data-focus="Beziehung" data-i18n="focusRel">🤝 Beziehung &amp; Konflikt</button>
+    <button class="focus-pill" data-focus="Selbstfürsorge" data-i18n="focusSelf">🌱 Selbstfürsorge &amp; Grenzen</button>
+    <button class="focus-pill" data-focus="Wertekompass" data-i18n="focusValues">🧭 Wertekompass &amp; Sinn</button>
   </div>
 
   <main>
-    <section class="wheel-stage">
+    <section class="wheel-stage active" id="wheelStage">
       <div class="breadcrumb-bar">
         <div class="breadcrumbs" id="breadcrumbs">
-          <span class="crumb">Alle Bedürfnisse & Werte</span>
+          <span class="crumb">Alle Bedürfnisse &amp; Werte</span>
         </div>
-        <span style="font-size: 0.79rem; color: var(--text-muted);">Klick auf Segment zum Zoomen · Klick ins Zentrum zum Zurücksetzen</span>
+        <span style="font-size: 0.79rem; color: var(--text-muted);" data-i18n="wheelHint">Klick auf Segment zum Zoomen · Ziehen zum Drehen (Zeiger 3 Uhr)</span>
       </div>
 
       <div class="svg-wrapper">
-        <svg id="wheel" viewBox="-425 -425 850 850" width="850" height="850" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="wheel" viewBox="-435 -420 885 840" width="885" height="840" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
+    </section>
+
+    <section class="list-stage" id="listStage">
+      <div class="list-header-bar">
+        <h2 data-i18n="listHeaderTitle">Alle Bedürfnisse &amp; Werte im Überblick</h2>
+        <span class="list-header-hint" data-i18n="listHeaderHint">Klicke auf eine Karte für Details &amp; Klärungs-Check-in</span>
+      </div>
+      <div class="category-rows" id="categoryRows"></div>
     </section>
 
     <aside class="sidebar">
       <div class="card">
         <h2>
-          <span>Bedürfnis & Wert</span>
+          <span data-i18n="cardNeedTitle">Bedürfnis &amp; Wert</span>
           <span id="ringLevelBadge" class="badge">Übersicht</span>
         </h2>
         <div class="selection-display">
@@ -306,21 +640,21 @@
 
       <div class="card">
         <h2>
-          <span>Klärungs-Check-in</span>
-          <span style="font-size: 0.72rem; font-weight: 400; text-transform: none;">Wichtigkeit vs. Erfüllung</span>
+          <span data-i18n="checkinTitle">Klärungs-Check-in</span>
+          <span style="font-size: 0.72rem; font-weight: 400; text-transform: none;" data-i18n="checkinSub">Wichtigkeit vs. Erfüllung</span>
         </h2>
 
         <div class="tension-grid">
           <div class="form-group" style="margin-bottom:0;">
             <label for="importanceRange">
-              <span>Wichtigkeit</span>
+              <span data-i18n="importanceLabel">Wichtigkeit</span>
               <span id="importanceVal">8 / 10</span>
             </label>
             <input type="range" id="importanceRange" min="0" max="10" value="8" />
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="fulfillmentRange">
-              <span>Aktuell erfüllt</span>
+              <span data-i18n="fulfillmentLabel">Aktuell erfüllt</span>
               <span id="fulfillmentVal">3 / 10</span>
             </label>
             <input type="range" id="fulfillmentRange" min="0" max="10" value="3" />
@@ -328,22 +662,22 @@
         </div>
 
         <div class="form-group">
-          <label for="noteInput">Konkreter Wunsch / Nächster kleiner Schritt</label>
-          <textarea id="noteInput" placeholder="z. B. Heute Abend 30 Min. Handy aus, um Ruhe und Rückzug zu schützen..."></textarea>
+          <label for="noteInput" data-i18n="noteLabel">Konkreter Wunsch / Nächster kleiner Schritt</label>
+          <textarea id="noteInput" data-i18n-placeholder="notePlaceholder" placeholder="z. B. Heute Abend 30 Min. Handy aus, um Ruhe und Rückzug zu schützen..."></textarea>
         </div>
 
         <div class="btn-row">
-          <button class="primary" id="saveEntryBtn" style="flex: 1; justify-content: center;">✓ Klärung festhalten</button>
-          <button id="copyTextBtn" title="Bedürfnis & Reflexionsfrage kopieren">📋 Kopieren</button>
+          <button class="primary" id="saveEntryBtn" style="flex: 1; justify-content: center;" data-i18n="saveBtn">✓ Klärung festhalten</button>
+          <button id="copyTextBtn" data-i18n="copyBtn" data-i18n-title="copyBtnTitle" title="Bedürfnis & Reflexionsfrage kopieren">📋 Kopieren</button>
         </div>
       </div>
 
       <div class="card">
         <h2>
-          <span>Werte- & Bedürfnis-Log (<span id="entryCount">0</span>)</span>
+          <span><span data-i18n="logTitle">Werte- &amp; Bedürfnis-Log</span> (<span id="entryCount">0</span>)</span>
           <div style="display: flex; gap: 0.35rem;">
-            <button id="exportCsvBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Als CSV exportieren">CSV</button>
-            <button id="clearEntriesBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Verlauf löschen">Leeren</button>
+            <button id="exportCsvBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" data-i18n="csvBtn" data-i18n-title="csvBtnTitle" title="Als CSV exportieren">CSV</button>
+            <button id="clearEntriesBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" data-i18n="clearBtn" data-i18n-title="clearBtnTitle" title="Verlauf löschen">Leeren</button>
           </div>
         </h2>
         <div class="journal-list" id="journalList">
@@ -353,263 +687,988 @@
     </aside>
   </main>
 
+  <!-- Unsichtbarer A4-Druckbereich -->
+  <div class="print-only" id="printContainer">
+    <div class="print-page-wheel">
+      <div class="print-wheel-header">
+        <h1 id="printWheelTitle">Bedürfnisse- &amp; Werte-Rad</h1>
+        <p id="printWheelSubtitle">7 Kernfelder · 28 Themen · 84 menschliche Bedürfnisse &amp; Werte</p>
+      </div>
+      <div class="print-wheel-box">
+        <svg id="printWheelSvg" viewBox="-420 -420 840 840"></svg>
+      </div>
+      <div class="print-wheel-footer" id="printWheelFooter">
+        Hinter jedem Gefühl steht ein lebendiges Bedürfnis. Nutze das Rad zur Selbstklärung und im Gespräch.
+      </div>
+    </div>
+
+    <div class="print-page-details" id="printDetailsContent"></div>
+  </div>
+
   <script>
     const NEEDS_DATA = [
       {
-        name: "Sicherheit & Halt",
+        id: "Sicherheit & Halt",
+        en: "Safety & Grounding",
         children: [
           {
-            name: "Schutz & Geborgenheit",
+            id: "Schutz & Geborgenheit",
+            en: "Protection & Shelter",
             children: [
-              { name: "Emotionale Sicherheit", focus: ["Beziehung", "Selbstfürsorge"], desc: "Sich zeigen dürfen, ohne abgewertet oder beschämt zu werden. Frage: Wo fühle ich mich gerade sicher genug, ehrlich zu sein?" },
-              { name: "Körperliche Unversehrtheit", focus: ["Selbstfürsorge"], desc: "Ein geschützter Raum, in dem der Körper zur Ruhe kommen darf. Frage: Was braucht mein Körper heute, um sich geschützt zu fühlen?" },
-              { name: "Geborgenheit", focus: ["Beziehung", "Selbstfürsorge"], desc: "Wärme, Wohlwollen und das Gefühl, gehalten zu sein. Frage: Welche Orte oder Menschen schenken mir Geborgenheit?" }
+              {
+                id: "Emotionale Sicherheit",
+                en: "Emotional Safety",
+                focus: ["Beziehung", "Selbstfürsorge"],
+                desc: {
+                  de: "Sich zeigen dürfen, ohne abgewertet oder beschämt zu werden. Frage: Wo fühle ich mich gerade sicher genug, ehrlich zu sein?",
+                  en: "Being allowed to show oneself without being devalued or shamed. Question: Where do I currently feel safe enough to be honest?"
+                }
+              },
+              {
+                id: "Körperliche Unversehrtheit",
+                en: "Physical Safety",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Ein geschützter Raum, in dem der Körper zur Ruhe kommen darf. Frage: Was braucht mein Körper heute, um sich geschützt zu fühlen?",
+                  en: "A protected space where the body is allowed to come to rest. Question: What does my body need today to feel safe?"
+                }
+              },
+              {
+                id: "Geborgenheit",
+                en: "Sense of Shelter",
+                focus: ["Beziehung", "Selbstfürsorge"],
+                desc: {
+                  de: "Wärme, Wohlwollen und das Gefühl, gehalten zu sein. Frage: Welche Orte oder Menschen schenken mir Geborgenheit?",
+                  en: "Warmth, goodwill, and the feeling of being held. Question: Which places or people give me a sense of shelter?"
+                }
+              }
             ]
           },
           {
-            name: "Stabilität & Struktur",
+            id: "Stabilität & Struktur",
+            en: "Stability & Structure",
             children: [
-              { name: "Verlässlichkeit", focus: ["Beziehung", "Wertekompass"], desc: "Darauf vertrauen können, dass Absprachen gelten. Frage: Worauf kann ich mich bei mir selbst und anderen verlassen?" },
-              { name: "Orientierung & Klarheit", focus: ["Selbstfürsorge", "Wertekompass"], desc: "Wissen, woran man ist und was als Nächstes kommt. Frage: Welche Information oder Struktur würde mir jetzt Druck nehmen?" },
-              { name: "Berechenbarkeit", focus: ["Selbstfürsorge"], desc: "Überschaubare Abläufe statt ständiger Überraschungen. Frage: Wo hilft mir ein fester Rhythmus im Alltag?" }
+              {
+                id: "Verlässlichkeit",
+                en: "Reliability",
+                focus: ["Beziehung", "Wertekompass"],
+                desc: {
+                  de: "Darauf vertrauen können, dass Absprachen gelten. Frage: Worauf kann ich mich bei mir selbst und anderen verlassen?",
+                  en: "Being able to trust that agreements hold. Question: What can I rely on in myself and in others?"
+                }
+              },
+              {
+                id: "Orientierung & Klarheit",
+                en: "Orientation & Clarity",
+                focus: ["Selbstfürsorge", "Wertekompass"],
+                desc: {
+                  de: "Wissen, woran man ist und was als Nächstes kommt. Frage: Welche Information oder Struktur würde mir jetzt Druck nehmen?",
+                  en: "Knowing where things stand and what comes next. Question: What information or structure would relieve pressure right now?"
+                }
+              },
+              {
+                id: "Berechenbarkeit",
+                en: "Predictability",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Überschaubare Abläufe statt ständiger Überraschungen. Frage: Wo hilft mir ein fester Rhythmus im Alltag?",
+                  en: "Manageable routines instead of constant surprises. Question: Where does a steady rhythm help me in daily life?"
+                }
+              }
             ]
           },
           {
-            name: "Vertrauen & Kontinuität",
+            id: "Vertrauen & Kontinuität",
+            en: "Trust & Continuity",
             children: [
-              { name: "Selbstvertrauen", focus: ["Selbstfürsorge", "Wertekompass"], desc: "Zutrauen in die eigene Fähigkeit, schwierige Situationen zu bewältigen. Frage: Welche Krise habe ich früher schon gemeistert?" },
-              { name: "Vertrauen in andere", focus: ["Beziehung"], desc: "Schrittweise Offenheit wagen, wo sie sich bewährt hat. Frage: Woran erkenne ich, wem ich mein Vertrauen schenken kann?" },
-              { name: "Beständigkeit", focus: ["Wertekompass"], desc: "Tragfähige Gewohnheiten und langfristige Bindungen. Frage: Was soll in meinem Leben dauerhaft Bestand haben?" }
+              {
+                id: "Selbstvertrauen",
+                en: "Self-Confidence",
+                focus: ["Selbstfürsorge", "Wertekompass"],
+                desc: {
+                  de: "Zutrauen in die eigene Fähigkeit, schwierige Situationen zu bewältigen. Frage: Welche Krise habe ich früher schon gemeistert?",
+                  en: "Confidence in one's ability to handle difficult situations. Question: Which crisis have I already mastered in the past?"
+                }
+              },
+              {
+                id: "Vertrauen in andere",
+                en: "Trust in Others",
+                focus: ["Beziehung"],
+                desc: {
+                  de: "Schrittweise Offenheit wagen, wo sie sich bewährt hat. Frage: Woran erkenne ich, wem ich mein Vertrauen schenken kann?",
+                  en: "Daring gradual openness where it has proven trustworthy. Question: How do I recognize who I can entrust with my confidence?"
+                }
+              },
+              {
+                id: "Beständigkeit",
+                en: "Constancy",
+                focus: ["Wertekompass"],
+                desc: {
+                  de: "Tragfähige Gewohnheiten und langfristige Bindungen. Frage: Was soll in meinem Leben dauerhaft Bestand haben?",
+                  en: "Sustainable habits and long-term bonds. Question: What do I want to endure lastingly in my life?"
+                }
+              }
             ]
           },
           {
-            name: "Existenz & Basis",
+            id: "Existenz & Basis",
+            en: "Livelihood & Foundation",
             children: [
-              { name: "Finanzielle Sicherheit", focus: ["Selbstfürsorge"], desc: "Ausreichende Mittel für Alltag und Zukunft. Frage: Welcher kleine Schritt schafft hier mehr Übersicht?" },
-              { name: "Rückzugsort", focus: ["Selbstfürsorge"], desc: "Ein eigener Ort zum Durchatmen und Abschalten. Frage: Wo ist meine persönliche Krafttankstelle?" },
-              { name: "Gesundheit & Fürsorge", focus: ["Selbstfürsorge"], desc: "Aufmerksamkeit für Schlaf, Ernährung und medizinische Unterstützung. Frage: Welches Körpersignal verdient heute Beachtung?" }
+              {
+                id: "Finanzielle Sicherheit",
+                en: "Financial Security",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Ausreichende Mittel für Alltag und Zukunft. Frage: Welcher kleine Schritt schafft hier mehr Übersicht?",
+                  en: "Sufficient resources for everyday life and the future. Question: What small step creates more clarity here?"
+                }
+              },
+              {
+                id: "Rückzugsort",
+                en: "Sanctuary",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Ein eigener Ort zum Durchatmen und Abschalten. Frage: Wo ist meine persönliche Krafttankstelle?",
+                  en: "A personal place to breathe deeply and unwind. Question: Where is my personal place to recharge?"
+                }
+              },
+              {
+                id: "Gesundheit & Fürsorge",
+                en: "Health & Care",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Aufmerksamkeit für Schlaf, Ernährung und medizinische Unterstützung. Frage: Welches Körpersignal verdient heute Beachtung?",
+                  en: "Attention to sleep, nutrition, and medical support. Question: Which bodily signal deserves attention today?"
+                }
+              }
             ]
           }
         ]
       },
       {
-        name: "Verbundenheit & Nähe",
+        id: "Verbundenheit & Nähe",
+        en: "Connection & Closeness",
         children: [
           {
-            name: "Zugehörigkeit",
+            id: "Zugehörigkeit",
+            en: "Belonging",
             children: [
-              { name: "Dazugehören", focus: ["Beziehung"], desc: "Teil einer Gemeinschaft, Gruppe oder Familie sein. Frage: Wo fühle ich mich als willkommener Teil des Ganzen?" },
-              { name: "Angenommen sein", focus: ["Beziehung", "Selbstfürsorge"], desc: "So akzeptiert werden, wie man ist – auch mit Ecken und Kanten. Frage: Welche Seite an mir möchte ich selbst mehr annehmen?" },
-              { name: "Gemeinschaft", focus: ["Beziehung", "Wertekompass"], desc: "Gemeinsame Erfahrungen teilen und nicht allein kämpfen müssen. Frage: Mit wem möchte ich wieder häufiger Kontakt pflegen?" }
+              {
+                id: "Dazugehören",
+                en: "Inclusion",
+                focus: ["Beziehung"],
+                desc: {
+                  de: "Teil einer Gemeinschaft, Gruppe oder Familie sein. Frage: Wo fühle ich mich als willkommener Teil des Ganzen?",
+                  en: "Being part of a community, group, or family. Question: Where do I feel like a welcome part of the whole?"
+                }
+              },
+              {
+                id: "Angenommen sein",
+                en: "Acceptance",
+                focus: ["Beziehung", "Selbstfürsorge"],
+                desc: {
+                  de: "So akzeptiert werden, wie man ist – auch mit Ecken und Kanten. Frage: Welche Seite an mir möchte ich selbst mehr annehmen?",
+                  en: "Being accepted just as you are—including rough edges. Question: Which side of myself do I want to accept more?"
+                }
+              },
+              {
+                id: "Gemeinschaft",
+                en: "Community",
+                focus: ["Beziehung", "Wertekompass"],
+                desc: {
+                  de: "Gemeinsame Erfahrungen teilen und nicht allein kämpfen müssen. Frage: Mit wem möchte ich wieder häufiger Kontakt pflegen?",
+                  en: "Sharing experiences and not having to struggle alone. Question: With whom would I like to stay in touch more often?"
+                }
+              }
             ]
           },
           {
-            name: "Empathie & Verständnis",
+            id: "Empathie & Verständnis",
+            en: "Empathy & Understanding",
             children: [
-              { name: "Gehört werden", focus: ["Beziehung"], desc: "Aufmerksames Zuhören ohne sofortige Ratschläge oder Bewertung. Frage: Wer hört mir wirklich zu – und wem höre ich zu?" },
-              { name: "Verstanden werden", focus: ["Beziehung"], desc: "Dass die eigene innere Logik und Gefühlswelt nachvollzogen wird. Frage: Was möchte ich meinem Gegenüber ruhig erklären?" },
-              { name: "Mitgefühl", focus: ["Beziehung", "Selbstfürsorge"], desc: "Freundliche Anteilnahme am eigenen Schmerz und dem anderer. Frage: Wie würde ich jetzt mit einem guten Freund sprechen?" }
+              {
+                id: "Gehört werden",
+                en: "Being Heard",
+                focus: ["Beziehung"],
+                desc: {
+                  de: "Aufmerksames Zuhören ohne sofortige Ratschläge oder Bewertung. Frage: Wer hört mir wirklich zu – und wem höre ich zu?",
+                  en: "Attentive listening without immediate advice or judgment. Question: Who truly listens to me—and whom do I listen to?"
+                }
+              },
+              {
+                id: "Verstanden werden",
+                en: "Being Understood",
+                focus: ["Beziehung"],
+                desc: {
+                  de: "Dass die eigene innere Logik und Gefühlswelt nachvollzogen wird. Frage: Was möchte ich meinem Gegenüber ruhig erklären?",
+                  en: "Having one's inner logic and emotional world comprehended. Question: What would I like to calmly explain to the other person?"
+                }
+              },
+              {
+                id: "Mitgefühl",
+                en: "Compassion",
+                focus: ["Beziehung", "Selbstfürsorge"],
+                desc: {
+                  de: "Freundliche Anteilnahme am eigenen Schmerz und dem anderer. Frage: Wie würde ich jetzt mit einem guten Freund sprechen?",
+                  en: "Kind concern for one's own pain and that of others. Question: How would I speak to a close friend right now?"
+                }
+              }
             ]
           },
           {
-            name: "Nähe & Zuneigung",
+            id: "Nähe & Zuneigung",
+            en: "Intimacy & Affection",
             children: [
-              { name: "Herzlichkeit & Wärme", focus: ["Beziehung"], desc: "Freundliche Gesten, Humor und gelebte Zuneigung. Frage: Wie kann ich heute Wärme in eine Begegnung bringen?" },
-              { name: "Vertrautheit", focus: ["Beziehung"], desc: "Sich ohne Maske begegnen können. Frage: Was fördert echte Vertrautheit in meinen Beziehungen?" },
-              { name: "Trost & Beistand", focus: ["Beziehung", "Selbstfürsorge"], desc: "In schweren Momenten nicht alleine bleiben müssen. Frage: Wen darf ich um Unterstützung bitten, wenn es eng wird?" }
+              {
+                id: "Herzlichkeit & Wärme",
+                en: "Warmth & Affection",
+                focus: ["Beziehung"],
+                desc: {
+                  de: "Freundliche Gesten, Humor und gelebte Zuneigung. Frage: Wie kann ich heute Wärme in eine Begegnung bringen?",
+                  en: "Kind gestures, humor, and lived affection. Question: How can I bring warmth into an encounter today?"
+                }
+              },
+              {
+                id: "Vertrautheit",
+                en: "Familiarity",
+                focus: ["Beziehung"],
+                desc: {
+                  de: "Sich ohne Maske begegnen können. Frage: Was fördert echte Vertrautheit in meinen Beziehungen?",
+                  en: "Being able to meet without wearing a mask. Question: What fosters genuine closeness in my relationships?"
+                }
+              },
+              {
+                id: "Trost & Beistand",
+                en: "Comfort & Support",
+                focus: ["Beziehung", "Selbstfürsorge"],
+                desc: {
+                  de: "In schweren Momenten nicht alleine bleiben müssen. Frage: Wen darf ich um Unterstützung bitten, wenn es eng wird?",
+                  en: "Not having to remain alone in difficult moments. Question: Whom may I ask for support when things get tough?"
+                }
+              }
             ]
           },
           {
-            name: "Miteinander & Team",
+            id: "Miteinander & Team",
+            en: "Togetherness & Teamwork",
             children: [
-              { name: "Kooperation", focus: ["Beziehung", "Wertekompass"], desc: "Gemeinsam an einer Lösung arbeiten statt gegeneinander. Frage: Was ist unser gemeinsames Ziel hinter dem Konflikt?" },
-              { name: "Unterstützung", focus: ["Beziehung", "Selbstfürsorge"], desc: "Praktische oder emotionale Entlastung annehmen dürfen. Frage: Welche Aufgabe darf ich heute abgeben oder teilen?" },
-              { name: "Loyalität", focus: ["Beziehung", "Wertekompass"], desc: "Füreinander einstehen, auch wenn es unbequem wird. Frage: Was bedeutet Treue und Loyalität für mich konkret?" }
+              {
+                id: "Kooperation",
+                en: "Cooperation",
+                focus: ["Beziehung", "Wertekompass"],
+                desc: {
+                  de: "Gemeinsam an einer Lösung arbeiten statt gegeneinander. Frage: Was ist unser gemeinsames Ziel hinter dem Konflikt?",
+                  en: "Working together toward a solution instead of against each other. Question: What is our shared goal behind this conflict?"
+                }
+              },
+              {
+                id: "Unterstützung",
+                en: "Mutual Aid",
+                focus: ["Beziehung", "Selbstfürsorge"],
+                desc: {
+                  de: "Praktische oder emotionale Entlastung annehmen dürfen. Frage: Welche Aufgabe darf ich heute abgeben oder teilen?",
+                  en: "Allowing oneself to accept practical or emotional relief. Question: Which task can I delegate or share today?"
+                }
+              },
+              {
+                id: "Loyalität",
+                en: "Loyalty",
+                focus: ["Beziehung", "Wertekompass"],
+                desc: {
+                  de: "Füreinander einstehen, auch wenn es unbequem wird. Frage: Was bedeutet Treue und Loyalität für mich konkret?",
+                  en: "Standing up for one another even when it gets uncomfortable. Question: What do faithfulness and loyalty mean to me in practice?"
+                }
+              }
             ]
           }
         ]
       },
       {
-        name: "Autonomie & Freiheit",
+        id: "Autonomie & Freiheit",
+        en: "Autonomy & Freedom",
         children: [
           {
-            name: "Selbstbestimmung",
+            id: "Selbstbestimmung",
+            en: "Self-Determination",
             children: [
-              { name: "Wahlfreiheit", focus: ["Selbstfürsorge", "Wertekompass"], desc: "Zwischen echten Optionen entscheiden können statt sich ausgeliefert zu fühlen. Frage: Welche Wahlmöglichkeiten habe ich hier trotz allem?" },
-              { name: "Unabhängigkeit", focus: ["Selbstfürsorge", "Wertekompass"], desc: "Eigene Wege gehen und innere Eigenständigkeit bewahren. Frage: Wo mache ich mich unnötig vom Urteil anderer abhängig?" },
-              { name: "Eigenverantwortung", focus: ["Wertekompass"], desc: "Das Steuer für die eigenen Entscheidungen in die Hand nehmen. Frage: Was liegt in meinem eigenen Einflussbereich?" }
+              {
+                id: "Wahlfreiheit",
+                en: "Freedom of Choice",
+                focus: ["Selbstfürsorge", "Wertekompass"],
+                desc: {
+                  de: "Zwischen echten Optionen entscheiden können statt sich ausgeliefert zu fühlen. Frage: Welche Wahlmöglichkeiten habe ich hier trotz allem?",
+                  en: "Being able to choose between real options rather than feeling helpless. Question: What choices do I still have here?"
+                }
+              },
+              {
+                id: "Unabhängigkeit",
+                en: "Independence",
+                focus: ["Selbstfürsorge", "Wertekompass"],
+                desc: {
+                  de: "Eigene Wege gehen und innere Eigenständigkeit bewahren. Frage: Wo mache ich mich unnötig vom Urteil anderer abhängig?",
+                  en: "Walking one's own path and preserving inner independence. Question: Where am I unnecessarily dependent on others' judgment?"
+                }
+              },
+              {
+                id: "Eigenverantwortung",
+                en: "Self-Responsibility",
+                focus: ["Wertekompass"],
+                desc: {
+                  de: "Das Steuer für die eigenen Entscheidungen in die Hand nehmen. Frage: Was liegt in meinem eigenen Einflussbereich?",
+                  en: "Taking the wheel for one's own decisions. Question: What lies within my own sphere of influence?"
+                }
+              }
             ]
           },
           {
-            name: "Grenzen & Raum",
+            id: "Grenzen & Raum",
+            en: "Boundaries & Space",
             children: [
-              { name: "Nein sagen dürfen", focus: ["Selbstfürsorge", "Beziehung"], desc: "Eigene Belastungsgrenzen achten, ohne sich rechtfertigen zu müssen. Frage: Wo habe ich zuletzt ‚Ja‘ gesagt, obwohl ich ‚Nein‘ meinte?" },
-              { name: "Privatsphäre", focus: ["Selbstfürsorge", "Beziehung"], desc: "Eigene Gedanken, Zeit und Räume für sich behalten dürfen. Frage: Wieviel Zeit ganz für mich brauche ich pro Woche?" },
-              { name: "Abgrenzung", focus: ["Selbstfürsorge", "Beziehung"], desc: "Gefühle und Verantwortung anderer nicht als die eigenen übernehmen. Frage: Wo endet meine Verantwortung und wo beginnt die des anderen?" }
+              {
+                id: "Nein sagen dürfen",
+                en: "Permission to Say No",
+                focus: ["Selbstfürsorge", "Beziehung"],
+                desc: {
+                  de: "Eigene Belastungsgrenzen achten, ohne sich rechtfertigen zu müssen. Frage: Wo habe ich zuletzt ‚Ja‘ gesagt, obwohl ich ‚Nein‘ meinte?",
+                  en: "Respecting one's own limits without having to justify oneself. Question: Where did I recently say 'yes' when I meant 'no'?"
+                }
+              },
+              {
+                id: "Privatsphäre",
+                en: "Privacy",
+                focus: ["Selbstfürsorge", "Beziehung"],
+                desc: {
+                  de: "Eigene Gedanken, Zeit und Räume für sich behalten dürfen. Frage: Wieviel Zeit ganz für mich brauche ich pro Woche?",
+                  en: "Being allowed to keep thoughts, time, and spaces to oneself. Question: How much time purely for myself do I need per week?"
+                }
+              },
+              {
+                id: "Abgrenzung",
+                en: "Healthy Detachment",
+                focus: ["Selbstfürsorge", "Beziehung"],
+                desc: {
+                  de: "Gefühle und Verantwortung anderer nicht als die eigenen übernehmen. Frage: Wo endet meine Verantwortung und wo beginnt die des anderen?",
+                  en: "Not taking on others' feelings and responsibilities as one's own. Question: Where does my responsibility end and the other's begin?"
+                }
+              }
             ]
           },
           {
-            name: "Authentizität",
+            id: "Authentizität",
+            en: "Authenticity",
             children: [
-              { name: "Echtheit", focus: ["Wertekompass", "Beziehung"], desc: "Im Einklang mit den eigenen Gefühlen und Überzeugungen handeln. Frage: Wo passe ich mich gerade zu stark an?" },
-              { name: "Selbstausdruck", focus: ["Wertekompass", "Selbstfürsorge"], desc: "Die eigene Stimme, Meinung und Persönlichkeit sichtbar machen. Frage: Was möchte ich endlich einmal klar aussprechen?" },
-              { name: "Ehrlichkeit", focus: ["Beziehung", "Wertekompass"], desc: "Aufrichtigkeit gegenüber sich selbst und anderen. Frage: Welcher Wahrheit weiche ich gerade noch aus?" }
+              {
+                id: "Echtheit",
+                en: "Genuineness",
+                focus: ["Wertekompass", "Beziehung"],
+                desc: {
+                  de: "Im Einklang mit den eigenen Gefühlen und Überzeugungen handeln. Frage: Wo passe ich mich gerade zu stark an?",
+                  en: "Acting in alignment with one's own feelings and convictions. Question: Where am I adapting too much right now?"
+                }
+              },
+              {
+                id: "Selbstausdruck",
+                en: "Self-Expression",
+                focus: ["Wertekompass", "Selbstfürsorge"],
+                desc: {
+                  de: "Die eigene Stimme, Meinung und Persönlichkeit sichtbar machen. Frage: Was möchte ich endlich einmal klar aussprechen?",
+                  en: "Making one's voice, opinion, and personality visible. Question: What do I finally want to state clearly?"
+                }
+              },
+              {
+                id: "Ehrlichkeit",
+                en: "Honesty",
+                focus: ["Beziehung", "Wertekompass"],
+                desc: {
+                  de: "Aufrichtigkeit gegenüber sich selbst und anderen. Frage: Welcher Wahrheit weiche ich gerade noch aus?",
+                  en: "Sincerity toward oneself and others. Question: Which truth am I still avoiding right now?"
+                }
+              }
             ]
           },
           {
-            name: "Freiraum & Flexibilität",
+            id: "Freiraum & Flexibilität",
+            en: "Leeway & Flexibility",
             children: [
-              { name: "Spontaneität", focus: ["Selbstfürsorge"], desc: "Raum für ungeplante Impulse und Lebendigkeit. Frage: Wann habe ich zuletzt etwas einfach aus Lust und Freude getan?" },
-              { name: "Tempo selbst wählen", focus: ["Selbstfürsorge"], desc: "Im eigenen Schrittmaß gehen dürfen statt gehetzt zu werden. Frage: Wo darf ich heute bewusst langsamer machen?" },
-              { name: "Offenheit", focus: ["Wertekompass"], desc: "Neugierig bleiben für neue Perspektiven und Veränderungen. Frage: Welche neue Sichtweise könnte mir jetzt helfen?" }
+              {
+                id: "Spontaneität",
+                en: "Spontaneity",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Raum für ungeplante Impulse und Lebendigkeit. Frage: Wann habe ich zuletzt etwas einfach aus Lust und Freude getan?",
+                  en: "Room for unplanned impulses and liveliness. Question: When did I last do something purely out of joy and desire?"
+                }
+              },
+              {
+                id: "Tempo selbst wählen",
+                en: "Choosing Own Pace",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Im eigenen Schrittmaß gehen dürfen statt gehetzt zu werden. Frage: Wo darf ich heute bewusst langsamer machen?",
+                  en: "Being allowed to move at one's own pace instead of being rushed. Question: Where may I consciously slow down today?"
+                }
+              },
+              {
+                id: "Offenheit",
+                en: "Open-Mindedness",
+                focus: ["Wertekompass"],
+                desc: {
+                  de: "Neugierig bleiben für neue Perspektiven und Veränderungen. Frage: Welche neue Sichtweise könnte mir jetzt helfen?",
+                  en: "Staying curious about new perspectives and change. Question: What new perspective could help me right now?"
+                }
+              }
             ]
           }
         ]
       },
       {
-        name: "Anerkennung & Würde",
+        id: "Anerkennung & Würde",
+        en: "Recognition & Dignity",
         children: [
           {
-            name: "Respekt & Achtung",
+            id: "Respekt & Achtung",
+            en: "Respect & Regard",
             children: [
-              { name: "Auf Augenhöhe", focus: ["Beziehung", "Wertekompass"], desc: "Gleichwertige Begegnung ohne Bevormundung oder Abwertung. Frage: Wo wünsche ich mir mehr Begegnung auf Augenhöhe?" },
-              { name: "Würde", focus: ["Wertekompass", "Selbstfürsorge"], desc: "Unantastbarer menschlicher Wert – unabhängig von Leistung. Frage: Wie behandle ich mich selbst, wenn mir ein Fehler passiert?" },
-              { name: "Toleranz", focus: ["Beziehung", "Wertekompass"], desc: "Unterschiedliche Lebensweisen und Meinungen stehen lassen können. Frage: Welche Unterschiedlichkeit fällt mir gerade schwer?" }
+              {
+                id: "Auf Augenhöhe",
+                en: "Eye-to-Eye Equality",
+                focus: ["Beziehung", "Wertekompass"],
+                desc: {
+                  de: "Gleichwertige Begegnung ohne Bevormundung oder Abwertung. Frage: Wo wünsche ich mir mehr Begegnung auf Augenhöhe?",
+                  en: "Equal encounter without patronizing or belittling. Question: Where do I wish for more interaction on equal footing?"
+                }
+              },
+              {
+                id: "Würde",
+                en: "Dignity",
+                focus: ["Wertekompass", "Selbstfürsorge"],
+                desc: {
+                  de: "Unantastbarer menschlicher Wert – unabhängig von Leistung. Frage: Wie behandle ich mich selbst, wenn mir ein Fehler passiert?",
+                  en: "Inviolable human worth—independent of performance. Question: How do I treat myself when I make a mistake?"
+                }
+              },
+              {
+                id: "Toleranz",
+                en: "Tolerance",
+                focus: ["Beziehung", "Wertekompass"],
+                desc: {
+                  de: "Unterschiedliche Lebensweisen und Meinungen stehen lassen können. Frage: Welche Unterschiedlichkeit fällt mir gerade schwer?",
+                  en: "Allowing different ways of life and opinions to stand. Question: Which difference is difficult for me right now?"
+                }
+              }
             ]
           },
           {
-            name: "Wertschätzung",
+            id: "Wertschätzung",
+            en: "Appreciation",
             children: [
-              { name: "Gesehen werden", focus: ["Beziehung"], desc: "Anerkennung für Mühe, Einsatz und das eigene Dasein. Frage: Wofür wünsche ich mir mehr Anerkennung?" },
-              { name: "Dankbarkeit", focus: ["Beziehung", "Wertekompass"], desc: "Das Gute wahrnehmen und würdigen, statt es als selbstverständlich zu nehmen. Frage: Wofür bin ich heute trotz allem dankbar?" },
-              { name: "Lob & Bestätigung", focus: ["Beziehung", "Selbstfürsorge"], desc: "Positives Feedback annehmen und sich selbst anerkennen. Frage: Was ist mir in den letzten Tagen gut gelungen?" }
+              {
+                id: "Gesehen werden",
+                en: "Being Seen",
+                focus: ["Beziehung"],
+                desc: {
+                  de: "Anerkennung für Mühe, Einsatz und das eigene Dasein. Frage: Wofür wünsche ich mir mehr Anerkennung?",
+                  en: "Recognition for effort, commitment, and one's presence. Question: For what do I wish for more recognition?"
+                }
+              },
+              {
+                id: "Dankbarkeit",
+                en: "Gratitude",
+                focus: ["Beziehung", "Wertekompass"],
+                desc: {
+                  de: "Das Gute wahrnehmen und würdigen, statt es als selbstverständlich zu nehmen. Frage: Wofür bin ich heute trotz allem dankbar?",
+                  en: "Noticing and honoring the good rather than taking it for granted. Question: What am I grateful for today despite everything?"
+                }
+              },
+              {
+                id: "Lob & Bestätigung",
+                en: "Praise & Affirmation",
+                focus: ["Beziehung", "Selbstfürsorge"],
+                desc: {
+                  de: "Positives Feedback annehmen und sich selbst anerkennen. Frage: Was ist mir in den letzten Tagen gut gelungen?",
+                  en: "Accepting positive feedback and acknowledging oneself. Question: What have I done well over the past few days?"
+                }
+              }
             ]
           },
           {
-            name: "Fairness & Gerechtigkeit",
+            id: "Fairness & Gerechtigkeit",
+            en: "Fairness & Justice",
             children: [
-              { name: "Gerechtigkeit", focus: ["Wertekompass", "Beziehung"], desc: "Ausgewogene Verteilung von Lasten, Rechten und Chancen. Frage: Wo erlebe ich gerade ein Ungleichgewicht?" },
-              { name: "Transparenz", focus: ["Beziehung", "Wertekompass"], desc: "Offene Kommunikation von Entscheidungen und Beweggründen. Frage: Was sollte offen auf den Tisch gelegt werden?" },
-              { name: "Gegenseitigkeit", focus: ["Beziehung"], desc: "Ein gesundes Geben und Nehmen in Beziehungen. Frage: Sind Geben und Nehmen hier langfristig im Gleichgewicht?" }
+              {
+                id: "Gerechtigkeit",
+                en: "Justice",
+                focus: ["Wertekompass", "Beziehung"],
+                desc: {
+                  de: "Ausgewogene Verteilung von Lasten, Rechten und Chancen. Frage: Wo erlebe ich gerade ein Ungleichgewicht?",
+                  en: "Balanced distribution of burdens, rights, and opportunities. Question: Where am I currently experiencing an imbalance?"
+                }
+              },
+              {
+                id: "Transparenz",
+                en: "Transparency",
+                focus: ["Beziehung", "Wertekompass"],
+                desc: {
+                  de: "Offene Kommunikation von Entscheidungen und Beweggründen. Frage: Was sollte offen auf den Tisch gelegt werden?",
+                  en: "Open communication of decisions and motives. Question: What should be laid openly on the table?"
+                }
+              },
+              {
+                id: "Gegenseitigkeit",
+                en: "Reciprocity",
+                focus: ["Beziehung"],
+                desc: {
+                  de: "Ein gesundes Geben und Nehmen in Beziehungen. Frage: Sind Geben und Nehmen hier langfristig im Gleichgewicht?",
+                  en: "A healthy give-and-take in relationships. Question: Are giving and receiving balanced here in the long run?"
+                }
+              }
             ]
           },
           {
-            name: "Selbstwert",
+            id: "Selbstwert",
+            en: "Self-Worth",
             children: [
-              { name: "Selbstachtung", focus: ["Selbstfürsorge", "Wertekompass"], desc: "Sich selbst mit Respekt und Fürsorge begegnen. Frage: Welche Entscheidung würde meine Selbstachtung stärken?" },
-              { name: "Stolz auf Erreichtes", focus: ["Selbstfürsorge"], desc: "Eigene Fortschritte und Durchhaltevermögen würdigen. Frage: Worauf darf ich heute leise stolz sein?" },
-              { name: "Kompetenz erleben", focus: ["Wertekompass", "Selbstfürsorge"], desc: "Spüren, dass die eigenen Fähigkeiten wirksam sind. Frage: Wo kann ich meine Stärken sinnvoll einsetzen?" }
+              {
+                id: "Selbstachtung",
+                en: "Self-Respect",
+                focus: ["Selbstfürsorge", "Wertekompass"],
+                desc: {
+                  de: "Sich selbst mit Respekt und Fürsorge begegnen. Frage: Welche Entscheidung würde meine Selbstachtung stärken?",
+                  en: "Treating oneself with respect and care. Question: Which decision would strengthen my self-respect?"
+                }
+              },
+              {
+                id: "Stolz auf Erreichtes",
+                en: "Pride in Achievements",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Eigene Fortschritte und Durchhaltevermögen würdigen. Frage: Worauf darf ich heute leise stolz sein?",
+                  en: "Honoring one's own progress and perseverance. Question: What may I quietly feel proud of today?"
+                }
+              },
+              {
+                id: "Kompetenz erleben",
+                en: "Sense of Competence",
+                focus: ["Wertekompass", "Selbstfürsorge"],
+                desc: {
+                  de: "Spüren, dass die eigenen Fähigkeiten wirksam sind. Frage: Wo kann ich meine Stärken sinnvoll einsetzen?",
+                  en: "Feeling that one's abilities are effective. Question: Where can I put my strengths to meaningful use?"
+                }
+              }
             ]
           }
         ]
       },
       {
-        name: "Ruhe & Regeneration",
+        id: "Ruhe & Regeneration",
+        en: "Rest & Regeneration",
         children: [
           {
-            name: "Erholung & Pause",
+            id: "Erholung & Pause",
+            en: "Recovery & Pause",
             children: [
-              { name: "Schlaf & Rast", focus: ["Selbstfürsorge"], desc: "Körperliche und geistige Erholung ohne schlechtes Gewissen. Frage: Was verhindert gerade meine erholsame Pause?" },
-              { name: "Entlastung", focus: ["Selbstfürsorge", "Beziehung"], desc: "Weniger To-dos und weniger innere Daueranspannung. Frage: Was kann ich heute streichen oder verschieben?" },
-              { name: "Stille", focus: ["Selbstfürsorge"], desc: "Reizpause für Ohren, Augen und Nervensystem. Frage: Wann gönne ich mir heute 10 Minuten echte Stille?" }
+              {
+                id: "Schlaf & Rast",
+                en: "Sleep & Rest",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Körperliche und geistige Erholung ohne schlechtes Gewissen. Frage: Was verhindert gerade meine erholsame Pause?",
+                  en: "Physical and mental recovery without guilt. Question: What is currently preventing my restful break?"
+                }
+              },
+              {
+                id: "Entlastung",
+                en: "Relief",
+                focus: ["Selbstfürsorge", "Beziehung"],
+                desc: {
+                  de: "Weniger To-dos und weniger innere Daueranspannung. Frage: Was kann ich heute streichen oder verschieben?",
+                  en: "Fewer to-dos and less constant inner tension. Question: What can I cross off or postpone today?"
+                }
+              },
+              {
+                id: "Stille",
+                en: "Silence",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Reizpause für Ohren, Augen und Nervensystem. Frage: Wann gönne ich mir heute 10 Minuten echte Stille?",
+                  en: "A sensory break for ears, eyes, and nervous system. Question: When will I grant myself 10 minutes of true silence today?"
+                }
+              }
             ]
           },
           {
-            name: "Gelassenheit",
+            id: "Gelassenheit",
+            en: "Serenity",
             children: [
-              { name: "Innerer Frieden", focus: ["Selbstfürsorge", "Wertekompass"], desc: "Aufhören, gegen Unveränderliches anzukämpfen. Frage: Was darf ich heute annehmen, wie es ist?" },
-              { name: "Geduld", focus: ["Selbstfürsorge", "Wertekompass"], desc: "Entwicklungen Zeit geben, ohne sofort Ergebnisse zu erzwingen. Frage: Wo brauche ich gerade mehr Geduld mit mir?" },
-              { name: "Loslassen", focus: ["Selbstfürsorge"], desc: "Grübeln, Kontrolle oder alte Kränkungen schrittweise freigeben. Frage: Was kostet mich mehr Kraft, als es mir bringt?" }
+              {
+                id: "Innerer Frieden",
+                en: "Inner Peace",
+                focus: ["Selbstfürsorge", "Wertekompass"],
+                desc: {
+                  de: "Aufhören, gegen Unveränderliches anzukämpfen. Frage: Was darf ich heute annehmen, wie es ist?",
+                  en: "Stopping the fight against what cannot be changed. Question: What may I accept today just as it is?"
+                }
+              },
+              {
+                id: "Geduld",
+                en: "Patience",
+                focus: ["Selbstfürsorge", "Wertekompass"],
+                desc: {
+                  de: "Entwicklungen Zeit geben, ohne sofort Ergebnisse zu erzwingen. Frage: Wo brauche ich gerade mehr Geduld mit mir?",
+                  en: "Giving developments time without forcing immediate results. Question: Where do I currently need more patience with myself?"
+                }
+              },
+              {
+                id: "Loslassen",
+                en: "Letting Go",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Grübeln, Kontrolle oder alte Kränkungen schrittweise freigeben. Frage: Was kostet mich mehr Kraft, als es mir bringt?",
+                  en: "Gradually releasing rumination, control, or old hurts. Question: What costs me more energy than it brings me?"
+                }
+              }
             ]
           },
           {
-            name: "Balance & Maß",
+            id: "Balance & Maß",
+            en: "Balance & Moderation",
             children: [
-              { name: "Ausgleich", focus: ["Selbstfürsorge"], desc: "Gegengewicht zu Arbeit, Pflege oder emotionaler Belastung. Frage: Was wäre heute ein guter Ausgleich zu meinem Alltag?" },
-              { name: "Einfachheit", focus: ["Selbstfürsorge", "Wertekompass"], desc: "Komplexität reduzieren und sich auf das Wesentliche konzentrieren. Frage: Wie kann ich diese Situation einfacher gestalten?" },
-              { name: "Leichtigkeit", focus: ["Selbstfürsorge", "Beziehung"], desc: "Nicht alles schwer nehmen müssen – Raum für Unbeschwertheit. Frage: Was bringt mir heute ein kleines Stück Leichtigkeit?" }
+              {
+                id: "Ausgleich",
+                en: "Counterbalance",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Gegengewicht zu Arbeit, Pflege oder emotionaler Belastung. Frage: Was wäre heute ein guter Ausgleich zu meinem Alltag?",
+                  en: "Counterweight to work, caregiving, or emotional strain. Question: What would be a good counterbalance to my routine today?"
+                }
+              },
+              {
+                id: "Einfachheit",
+                en: "Simplicity",
+                focus: ["Selbstfürsorge", "Wertekompass"],
+                desc: {
+                  de: "Komplexität reduzieren und sich auf das Wesentliche konzentrieren. Frage: Wie kann ich diese Situation einfacher gestalten?",
+                  en: "Reducing complexity and focusing on what matters most. Question: How can I make this situation simpler?"
+                }
+              },
+              {
+                id: "Leichtigkeit",
+                en: "Lightness",
+                focus: ["Selbstfürsorge", "Beziehung"],
+                desc: {
+                  de: "Nicht alles schwer nehmen müssen – Raum für Unbeschwertheit. Frage: Was bringt mir heute ein kleines Stück Leichtigkeit?",
+                  en: "Not having to take everything heavily—room for lightheartedness. Question: What brings me a small piece of lightness today?"
+                }
+              }
             ]
           },
           {
-            name: "Achtsamkeit & Präsenz",
+            id: "Achtsamkeit & Präsenz",
+            en: "Mindfulness & Presence",
             children: [
-              { name: "Im Moment sein", focus: ["Selbstfürsorge"], desc: "Aus dem Kopf in die Gegenwart zurückkehren. Frage: Was nehme ich hier und jetzt mit meinen Sinnen wahr?" },
-              { name: "Entschleunigung", focus: ["Selbstfürsorge"], desc: "Bewusst aus dem Dauer-Alarmmodus aussteigen. Frage: Wo hetze ich, obwohl gar keine Eile nötig ist?" },
-              { name: "Selbstwahrnehmung", focus: ["Selbstfürsorge"], desc: "Frühzeitig merken, wann Müdigkeit oder Überforderung einsetzen. Frage: Was ist mein erstes Frühwarnzeichen für Erschöpfung?" }
+              {
+                id: "Im Moment sein",
+                en: "Being in the Moment",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Aus dem Kopf in die Gegenwart zurückkehren. Frage: Was nehme ich hier und jetzt mit meinen Sinnen wahr?",
+                  en: "Returning from the head into the present moment. Question: What do I perceive here and now with my senses?"
+                }
+              },
+              {
+                id: "Entschleunigung",
+                en: "Deceleration",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Bewusst aus dem Dauer-Alarmmodus aussteigen. Frage: Wo hetze ich, obwohl gar keine Eile nötig ist?",
+                  en: "Consciously stepping out of constant alarm mode. Question: Where am I rushing even though no hurry is needed?"
+                }
+              },
+              {
+                id: "Selbstwahrnehmung",
+                en: "Self-Awareness",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Frühzeitig merken, wann Müdigkeit oder Überforderung einsetzen. Frage: Was ist mein erstes Frühwarnzeichen für Erschöpfung?",
+                  en: "Noticing early when fatigue or overwhelm sets in. Question: What is my first early warning sign of exhaustion?"
+                }
+              }
             ]
           }
         ]
       },
       {
-        name: "Sinn & Entwicklung",
+        id: "Sinn & Entwicklung",
+        en: "Meaning & Growth",
         children: [
           {
-            name: "Wachstum & Lernen",
+            id: "Wachstum & Lernen",
+            en: "Growth & Learning",
             children: [
-              { name: "Neugier & Entdecken", focus: ["Wertekompass"], desc: "Offenheit für Neues, Fragen und Erkenntnisse. Frage: Was weckt gerade mein echtes Interesse?" },
-              { name: "Weiterentwicklung", focus: ["Wertekompass"], desc: "Aus Erfahrungen lernen und an Herausforderungen wachsen. Frage: Was lehrt mich diese Phase über mich selbst?" },
-              { name: "Mut & Zuversicht", focus: ["Wertekompass", "Selbstfürsorge"], desc: "Trotz Unsicherheit einen ersten Schritt wagen. Frage: Welcher kleine mutige Schritt steht als Nächstes an?" }
+              {
+                id: "Neugier & Entdecken",
+                en: "Curiosity & Discovery",
+                focus: ["Wertekompass"],
+                desc: {
+                  de: "Offenheit für Neues, Fragen und Erkenntnisse. Frage: Was weckt gerade mein echtes Interesse?",
+                  en: "Openness to novelty, questions, and insights. Question: What is sparking my genuine interest right now?"
+                }
+              },
+              {
+                id: "Weiterentwicklung",
+                en: "Personal Development",
+                focus: ["Wertekompass"],
+                desc: {
+                  de: "Aus Erfahrungen lernen und an Herausforderungen wachsen. Frage: Was lehrt mich diese Phase über mich selbst?",
+                  en: "Learning from experience and growing through challenges. Question: What is this phase teaching me about myself?"
+                }
+              },
+              {
+                id: "Mut & Zuversicht",
+                en: "Courage & Confidence",
+                focus: ["Wertekompass", "Selbstfürsorge"],
+                desc: {
+                  de: "Trotz Unsicherheit einen ersten Schritt wagen. Frage: Welcher kleine mutige Schritt steht als Nächstes an?",
+                  en: "Daring a first step despite uncertainty. Question: What small courageous step comes next?"
+                }
+              }
             ]
           },
           {
-            name: "Sinn & Beitrag",
+            id: "Sinn & Beitrag",
+            en: "Purpose & Contribution",
             children: [
-              { name: "Bedeutsamkeit", focus: ["Wertekompass"], desc: "Das Gefühl, dass das eigene Tun einen Wert hat. Frage: Was macht meinen Tag heute sinnvoll?" },
-              { name: "Etwas beitragen", focus: ["Wertekompass", "Beziehung"], desc: "Anderen helfen oder etwas Positives in die Welt bringen. Frage: Wie kann ich heute mit meinen Fähigkeiten hilfreich sein?" },
-              { name: "Integrität", focus: ["Wertekompass"], desc: "So leben und handeln, dass man vor sich selbst bestehen kann. Frage: Welche Werte möchte ich in diesem Konflikt vorleben?" }
+              {
+                id: "Bedeutsamkeit",
+                en: "Significance",
+                focus: ["Wertekompass"],
+                desc: {
+                  de: "Das Gefühl, dass das eigene Tun einen Wert hat. Frage: Was macht meinen Tag heute sinnvoll?",
+                  en: "The sense that one's actions carry value. Question: What makes my day meaningful today?"
+                }
+              },
+              {
+                id: "Etwas beitragen",
+                en: "Contributing",
+                focus: ["Wertekompass", "Beziehung"],
+                desc: {
+                  de: "Anderen helfen oder etwas Positives in die Welt bringen. Frage: Wie kann ich heute mit meinen Fähigkeiten hilfreich sein?",
+                  en: "Helping others or bringing something positive into the world. Question: How can I be helpful with my skills today?"
+                }
+              },
+              {
+                id: "Integrität",
+                en: "Integrity",
+                focus: ["Wertekompass"],
+                desc: {
+                  de: "So leben und handeln, dass man vor sich selbst bestehen kann. Frage: Welche Werte möchte ich in diesem Konflikt vorleben?",
+                  en: "Living and acting so you can stand proud before yourself. Question: Which values do I want to model in this conflict?"
+                }
+              }
             ]
           },
           {
-            name: "Kreativität & Ausdruck",
+            id: "Kreativität & Ausdruck",
+            en: "Creativity & Expression",
             children: [
-              { name: "Schöpferisch sein", focus: ["Wertekompass", "Selbstfürsorge"], desc: "Etwas gestalten, bauen, schreiben oder erfinden. Frage: Wobei verliere ich positiv das Zeitgefühl?" },
-              { name: "Inspiration", focus: ["Wertekompass"], desc: "Neue Ideen und frische Energie aufnehmen. Frage: Welche Bücher, Gespräche oder Orte inspirieren mich?" },
-              { name: "Gestaltungsspielraum", focus: ["Wertekompass"], desc: "Dinge nach eigenen Vorstellungen formen können. Frage: Wo kann ich aktiv mitgestalten?" }
+              {
+                id: "Schöpferisch sein",
+                en: "Creative Making",
+                focus: ["Wertekompass", "Selbstfürsorge"],
+                desc: {
+                  de: "Etwas gestalten, bauen, schreiben oder erfinden. Frage: Wobei verliere ich positiv das Zeitgefühl?",
+                  en: "Designing, building, writing, or inventing something. Question: What activity makes me happily lose track of time?"
+                }
+              },
+              {
+                id: "Inspiration",
+                en: "Inspiration",
+                focus: ["Wertekompass"],
+                desc: {
+                  de: "Neue Ideen und frische Energie aufnehmen. Frage: Welche Bücher, Gespräche oder Orte inspirieren mich?",
+                  en: "Taking in new ideas and fresh energy. Question: Which books, conversations, or places inspire me?"
+                }
+              },
+              {
+                id: "Gestaltungsspielraum",
+                en: "Creative Latitude",
+                focus: ["Wertekompass"],
+                desc: {
+                  de: "Dinge nach eigenen Vorstellungen formen können. Frage: Wo kann ich aktiv mitgestalten?",
+                  en: "Being able to shape things according to one's own ideas. Question: Where can I actively co-create?"
+                }
+              }
             ]
           },
           {
-            name: "Hoffnung & Perspektive",
+            id: "Hoffnung & Perspektive",
+            en: "Hope & Perspective",
             children: [
-              { name: "Zuversicht", focus: ["Wertekompass", "Selbstfürsorge"], desc: "Darauf vertrauen, dass sich auch dunkle Phasen wieder lichten. Frage: Was gibt mir heute einen Funken Hoffnung?" },
-              { name: "Ziele & Vision", focus: ["Wertekompass"], desc: "Eine Richtung haben, auf die man zugehen möchte. Frage: Wofür lohnt es sich für mich, dranzubleiben?" },
-              { name: "Sinnstiftung", focus: ["Wertekompass"], desc: "Auch schwierigen Erlebnissen eine eigene Bedeutung abgewinnen. Frage: Was möchte ich aus dieser Erfahrung für die Zukunft mitnehmen?" }
+              {
+                id: "Zuversicht",
+                en: "Hopefulness",
+                focus: ["Wertekompass", "Selbstfürsorge"],
+                desc: {
+                  de: "Darauf vertrauen, dass sich auch dunkle Phasen wieder lichten. Frage: Was gibt mir heute einen Funken Hoffnung?",
+                  en: "Trusting that even dark phases will brighten again. Question: What gives me a spark of hope today?"
+                }
+              },
+              {
+                id: "Ziele & Vision",
+                en: "Goals & Vision",
+                focus: ["Wertekompass"],
+                desc: {
+                  de: "Eine Richtung haben, auf die man zugehen möchte. Frage: Wofür lohnt es sich für mich, dranzubleiben?",
+                  en: "Having a direction to move toward. Question: What is worth sticking with for me?"
+                }
+              },
+              {
+                id: "Sinnstiftung",
+                en: "Meaning-Making",
+                focus: ["Wertekompass"],
+                desc: {
+                  de: "Auch schwierigen Erlebnissen eine eigene Bedeutung abgewinnen. Frage: Was möchte ich aus dieser Erfahrung für die Zukunft mitnehmen?",
+                  en: "Deriving personal meaning even from difficult experiences. Question: What do I want to take forward from this experience?"
+                }
+              }
             ]
           }
         ]
       },
       {
-        name: "Freude & Lebendigkeit",
+        id: "Freude & Lebendigkeit",
+        en: "Joy & Vitality",
         children: [
           {
-            name: "Spiel & Humor",
+            id: "Spiel & Humor",
+            en: "Play & Humor",
             children: [
-              { name: "Humor & Lachen", focus: ["Beziehung", "Selbstfürsorge"], desc: "Gemeinsam lachen und den Ernst des Alltags kurz auflockern. Frage: Was hat mich in letzter Zeit zum Schmunzeln gebracht?" },
-              { name: "Verspieltheit", focus: ["Selbstfürsorge"], desc: "Ausprobieren ohne Leistungsdruck oder Perfektionismus. Frage: Was würde ich tun, wenn es kein ‚Richtig‘ oder ‚Falsch‘ gäbe?" },
-              { name: "Begeisterung", focus: ["Wertekompass", "Selbstfürsorge"], desc: "Sich für eine Sache mitreißen lassen und Energie spüren. Frage: Wofür brennt mein Herz?" }
+              {
+                id: "Humor & Lachen",
+                en: "Humor & Laughter",
+                focus: ["Beziehung", "Selbstfürsorge"],
+                desc: {
+                  de: "Gemeinsam lachen und den Ernst des Alltags kurz auflockern. Frage: Was hat mich in letzter Zeit zum Schmunzeln gebracht?",
+                  en: "Laughing together and briefly lightening daily seriousness. Question: What has made me smile lately?"
+                }
+              },
+              {
+                id: "Verspieltheit",
+                en: "Playfulness",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Ausprobieren ohne Leistungsdruck oder Perfektionismus. Frage: Was würde ich tun, wenn es kein ‚Richtig‘ oder ‚Falsch‘ gäbe?",
+                  en: "Experimenting without performance pressure or perfectionism. Question: What would I do if there were no 'right' or 'wrong'?"
+                }
+              },
+              {
+                id: "Begeisterung",
+                en: "Enthusiasm",
+                focus: ["Wertekompass", "Selbstfürsorge"],
+                desc: {
+                  de: "Sich für eine Sache mitreißen lassen und Energie spüren. Frage: Wofür brennt mein Herz?",
+                  en: "Letting oneself be swept up by something and feeling energy. Question: What sets my heart on fire?"
+                }
+              }
             ]
           },
           {
-            name: "Genuss & Sinnlichkeit",
+            id: "Genuss & Sinnlichkeit",
+            en: "Pleasure & Sensuality",
             children: [
-              { name: "Genießen", focus: ["Selbstfürsorge"], desc: "Gutes Essen, Musik, Sonne oder Düfte bewusst auskosten. Frage: Welchen kleinen Genussmoment gönne ich mir heute?" },
-              { name: "Schönheit & Natur", focus: ["Selbstfürsorge", "Wertekompass"], desc: "Verbundenheit mit Natur, Kunst oder Ästhetik erleben. Frage: Welcher Anblick tut meiner Seele gerade gut?" },
-              { name: "Wohlbefinden", focus: ["Selbstfürsorge"], desc: "Sich in der eigenen Haut und Umgebung wohlfühlen. Frage: Was macht mein Zuhause oder meinen Tag angenehmer?" }
+              {
+                id: "Genießen",
+                en: "Savoring",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Gutes Essen, Musik, Sonne oder Düfte bewusst auskosten. Frage: Welchen kleinen Genussmoment gönne ich mir heute?",
+                  en: "Consciously savoring good food, music, sunshine, or scents. Question: What small moment of pleasure will I enjoy today?"
+                }
+              },
+              {
+                id: "Schönheit & Natur",
+                en: "Beauty & Nature",
+                focus: ["Selbstfürsorge", "Wertekompass"],
+                desc: {
+                  de: "Verbundenheit mit Natur, Kunst oder Ästhetik erleben. Frage: Welcher Anblick tut meiner Seele gerade gut?",
+                  en: "Experiencing connection with nature, art, or aesthetics. Question: What sight does my soul good right now?"
+                }
+              },
+              {
+                id: "Wohlbefinden",
+                en: "Well-Being",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Sich in der eigenen Haut und Umgebung wohlfühlen. Frage: Was macht mein Zuhause oder meinen Tag angenehmer?",
+                  en: "Feeling comfortable in one's own skin and surroundings. Question: What makes my home or my day more pleasant?"
+                }
+              }
             ]
           },
           {
-            name: "Vitalität & Bewegung",
+            id: "Vitalität & Bewegung",
+            en: "Vitality & Movement",
             children: [
-              { name: "Lebensenergie", focus: ["Selbstfürsorge"], desc: "Kraft, Schwung und körperliche Präsenz spüren. Frage: Was lädt meinen inneren Akku spürbar auf?" },
-              { name: "Bewegungsfreude", focus: ["Selbstfürsorge"], desc: "Den Körper aus Freude an der Bewegung spüren, nicht aus Zwang. Frage: Welche Bewegung macht mir wirklich Spaß?" },
-              { name: "Abenteuer & Abwechslung", focus: ["Wertekompass", "Selbstfürsorge"], desc: "Aus der Routine ausbrechen und Neues erleben. Frage: Welche kleine Abwechslung tut mir diese Woche gut?" }
+              {
+                id: "Lebensenergie",
+                en: "Life Energy",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Kraft, Schwung und körperliche Präsenz spüren. Frage: Was lädt meinen inneren Akku spürbar auf?",
+                  en: "Feeling strength, momentum, and physical presence. Question: What noticeably recharges my inner battery?"
+                }
+              },
+              {
+                id: "Bewegungsfreude",
+                en: "Joy of Movement",
+                focus: ["Selbstfürsorge"],
+                desc: {
+                  de: "Den Körper aus Freude an der Bewegung spüren, nicht aus Zwang. Frage: Welche Bewegung macht mir wirklich Spaß?",
+                  en: "Feeling the body out of joy in movement, not compulsion. Question: What kind of movement do I genuinely enjoy?"
+                }
+              },
+              {
+                id: "Abenteuer & Abwechslung",
+                en: "Adventure & Variety",
+                focus: ["Wertekompass", "Selbstfürsorge"],
+                desc: {
+                  de: "Aus der Routine ausbrechen und Neues erleben. Frage: Welche kleine Abwechslung tut mir diese Woche gut?",
+                  en: "Breaking out of routine and experiencing something new. Question: What small change of pace will do me good this week?"
+                }
+              }
             ]
           },
           {
-            name: "Dankbarkeit & Fülle",
+            id: "Dankbarkeit & Fülle",
+            en: "Gratitude & Abundance",
             children: [
-              { name: "Lebensfreude", focus: ["Selbstfürsorge", "Wertekompass"], desc: "Freude am Dasein selbst, auch in kleinen Momenten. Frage: Wann fühle ich mich besonders lebendig?" },
-              { name: "Feiern & Würdigen", focus: ["Beziehung", "Wertekompass"], desc: "Meilensteine und schöne Momente bewusst begehen. Frage: Was gibt es im Kleinen oder Großen zu feiern?" },
-              { name: "Fülle wahrnehmen", focus: ["Selbstfürsorge", "Wertekompass"], desc: "Den Blick auf das richten, was bereits da ist. Frage: Was ist in meinem Leben bereits reichlich vorhanden?" }
+              {
+                id: "Lebensfreude",
+                en: "Zest for Life",
+                focus: ["Selbstfürsorge", "Wertekompass"],
+                desc: {
+                  de: "Freude am Dasein selbst, auch in kleinen Momenten. Frage: Wann fühle ich mich besonders lebendig?",
+                  en: "Joy in being alive itself, even in small moments. Question: When do I feel particularly alive?"
+                }
+              },
+              {
+                id: "Feiern & Würdigen",
+                en: "Celebrating & Honoring",
+                focus: ["Beziehung", "Wertekompass"],
+                desc: {
+                  de: "Meilensteine und schöne Momente bewusst begehen. Frage: Was gibt es im Kleinen oder Großen zu feiern?",
+                  en: "Consciously marking milestones and lovely moments. Question: What is there to celebrate, big or small?"
+                }
+              },
+              {
+                id: "Fülle wahrnehmen",
+                en: "Noticing Abundance",
+                focus: ["Selbstfürsorge", "Wertekompass"],
+                desc: {
+                  de: "Den Blick auf das richten, was bereits da ist. Frage: Was ist in meinem Leben bereits reichlich vorhanden?",
+                  en: "Directing attention to what is already present. Question: What is already abundantly present in my life?"
+                }
+              }
             ]
           }
         ]
@@ -646,13 +1705,260 @@
       }
     };
 
+    const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+
+    const UI_TEXT = {
+      de: {
+        pageTitle: 'Bedürfnisse- & Werte-Rad',
+        backLink: '← Übersicht',
+        backLinkTitle: 'Zurück zur Werkzeugkasten-Übersicht',
+        appTitle: 'Bedürfnisse- & Werte-Rad',
+        appBadge: '7 Kernfelder · 28 Themen · 84 Bedürfnisse & Werte',
+        searchPlaceholder: 'Bedürfnis oder Wert suchen...',
+        searchClearTitle: 'Suche löschen',
+        viewWheel: '◎ Rad',
+        viewWheelTitle: 'Radansicht',
+        viewList: '☰ Liste',
+        viewListTitle: 'Listenansicht',
+        paletteTitle: 'Farbschema wählen',
+        paletteVibrant: 'Farben: Lebendig',
+        paletteCalm: 'Farben: Sanft & Harmonisch',
+        paletteMono: 'Farben: Druckfreundlich (Grau)',
+        spinBtn: '🎡 Anstupsen',
+        spinBtnTitle: 'Rad mit Schwung drehen',
+        resetZoomBtn: '⟲ Gesamtansicht',
+        resetZoomTitle: 'Gesamtansicht wiederherstellen',
+        printBtn: '🖨️ Drucken',
+        printBtnTitle: 'A4-Druckansicht öffnen',
+        themeTitle: 'Hell / Dunkel umschalten',
+        focusLabel: 'Klärungsfokus:',
+        focusAll: 'Alle Bereiche (84)',
+        focusRel: '🤝 Beziehung & Konflikt',
+        focusSelf: '🌱 Selbstfürsorge & Grenzen',
+        focusValues: '🧭 Wertekompass & Sinn',
+        focusTagLabels: {
+          'Beziehung': 'Beziehung',
+          'Selbstfürsorge': 'Selbstfürsorge',
+          'Wertekompass': 'Wertekompass'
+        },
+        crumbAll: 'Alle Bedürfnisse & Werte',
+        wheelHint: 'Klick auf Segment zum Zoomen · Ziehen zum Drehen (Zeiger 3 Uhr)',
+        centerBack: '⟲ ZURÜCK',
+        centerWheel: 'WERTE-RAD',
+        centerShowAll: 'Alle zeigen',
+        listHeaderTitle: 'Alle Bedürfnisse & Werte im Überblick',
+        listHeaderHint: 'Klicke auf eine Karte für Details & Klärungs-Check-in',
+        listCountBadge: '{n} Bedürfnisse',
+        listKernDesc: '4 Themenfelder · 12 Bedürfnisse & Werte',
+        cardNeedTitle: 'Bedürfnis & Wert',
+        badgeOverview: 'Übersicht',
+        badgeKern: 'Kernfeld',
+        badgeUnter: 'Themenfeld',
+        badgeFein: 'Bedürfnis / Wert',
+        defaultPath: 'Fahre über das Rad oder wähle oben einen Fokus',
+        defaultTitle: 'Was brauche ich gerade wirklich?',
+        defaultDesc: 'Hinter jedem starken Gefühl steht ein unerfülltes oder erfülltes Bedürfnis. Wähle ein Feld aus, um <strong>Bedeutung und Reflexionsfrage</strong> anzuzeigen.',
+        kernDescTpl: 'Kernfeld „{name}“ mit {count} zentralen menschlichen Bedürfnissen und Werten.',
+        unterDescTpl: 'Themenfeld „{name}“ ({kern}) – umfasst {count} spezifische Bedürfnisse & Werte.',
+        checkinTitle: 'Klärungs-Check-in',
+        checkinSub: 'Wichtigkeit vs. Erfüllung',
+        importanceLabel: 'Wichtigkeit',
+        fulfillmentLabel: 'Aktuell erfüllt',
+        noteLabel: 'Konkreter Wunsch / Nächster kleiner Schritt',
+        notePlaceholder: 'z. B. Heute Abend 30 Min. Handy aus, um Ruhe und Rückzug zu schützen...',
+        saveBtn: '✓ Klärung festhalten',
+        copyBtn: '📋 Kopieren',
+        copyBtnTitle: 'Bedürfnis & Reflexionsfrage kopieren',
+        copiedBtn: '✓ Kopiert',
+        alertSelectCopy: 'Bitte wähle zuerst ein Bedürfnis oder einen Wert im Rad oder in der Liste aus.',
+        alertSelectSave: 'Bitte klicke zuerst ein Bedürfnis oder einen Wert an.',
+        logTitle: 'Werte- & Bedürfnis-Log',
+        csvBtn: 'CSV',
+        csvBtnTitle: 'Als CSV exportieren',
+        clearBtn: 'Leeren',
+        clearBtnTitle: 'Verlauf löschen',
+        emptyEntries: 'Noch keine Einträge gespeichert.',
+        deleteTitle: 'Löschen',
+        confirmClear: 'Alle gespeicherten Einträge wirklich löschen?',
+        alertNoCsv: 'Keine Einträge zum Exportieren vorhanden.',
+        gapHigh: ' · hoher Handlungsbedarf',
+        gapGood: ' · gut genährt',
+        entryMeta: 'Wichtigkeit: {imp}/10 · Erfüllt: {ful}/10{gap}',
+        csvHeaders: ['Datum', 'Bedürfnis / Wert', 'Bereich', 'Wichtigkeit', 'Aktuell erfüllt', 'Nächster Schritt'],
+        csvFilename: 'beduerfnisse-werte-log.csv',
+        printWheelTitle: 'Bedürfnisse- & Werte-Rad',
+        printWheelSubtitle: '7 Kernfelder · 28 Themen · 84 menschliche Bedürfnisse & Werte',
+        printWheelFooter: 'Hinter jedem Gefühl steht ein lebendiges Bedürfnis. Nutze das Rad zur Selbstklärung und im Gespräch.',
+        printDetailsTitle: 'Übersicht: Bedürfnisse, Werte & Reflexionsfragen',
+        printDetailsSubtitle: 'Sortiert nach den 7 Kernfeldern und 28 Themenbereichen'
+      },
+      en: {
+        pageTitle: 'Needs & Values Wheel',
+        backLink: '← Overview',
+        backLinkTitle: 'Back to Toolbox Overview',
+        appTitle: 'Needs & Values Wheel',
+        appBadge: '7 Core Domains · 28 Themes · 84 Needs & Values',
+        searchPlaceholder: 'Search need or value...',
+        searchClearTitle: 'Clear search',
+        viewWheel: '◎ Wheel',
+        viewWheelTitle: 'Wheel view',
+        viewList: '☰ List',
+        viewListTitle: 'List view',
+        paletteTitle: 'Select color scheme',
+        paletteVibrant: 'Colors: Vibrant',
+        paletteCalm: 'Colors: Soft & Harmonious',
+        paletteMono: 'Colors: Print-Friendly (Gray)',
+        spinBtn: '🎡 Spin',
+        spinBtnTitle: 'Spin the wheel',
+        resetZoomBtn: '⟲ Full View',
+        resetZoomTitle: 'Reset zoom and filters',
+        printBtn: '🖨️ Print',
+        printBtnTitle: 'Open A4 print view',
+        themeTitle: 'Toggle Light / Dark mode',
+        focusLabel: 'Clarification Focus:',
+        focusAll: 'All Domains (84)',
+        focusRel: '🤝 Relationship & Conflict',
+        focusSelf: '🌱 Self-Care & Boundaries',
+        focusValues: '🧭 Values & Purpose',
+        focusTagLabels: {
+          'Beziehung': 'Relationship',
+          'Selbstfürsorge': 'Self-Care',
+          'Wertekompass': 'Values'
+        },
+        crumbAll: 'All Needs & Values',
+        wheelHint: 'Click segment to zoom · Drag to spin (3 o’clock pointer)',
+        centerBack: '⟲ BACK',
+        centerWheel: 'VALUES WHEEL',
+        centerShowAll: 'Show all',
+        listHeaderTitle: 'All Needs & Values at a Glance',
+        listHeaderHint: 'Click a card for details & clarification check-in',
+        listCountBadge: '{n} needs',
+        listKernDesc: '4 themes · 12 needs & values',
+        cardNeedTitle: 'Need & Value',
+        badgeOverview: 'Overview',
+        badgeKern: 'Core Domain',
+        badgeUnter: 'Theme',
+        badgeFein: 'Need / Value',
+        defaultPath: 'Hover over the wheel or choose a focus above',
+        defaultTitle: 'What do I really need right now?',
+        defaultDesc: 'Behind every strong emotion lies an unmet or fulfilled need. Select a segment to view its <strong>meaning and reflection question</strong>.',
+        kernDescTpl: 'Core domain “{name}” with {count} fundamental human needs and values.',
+        unterDescTpl: 'Theme “{name}” ({kern}) – encompasses {count} specific needs & values.',
+        checkinTitle: 'Clarification Check-in',
+        checkinSub: 'Importance vs. Fulfillment',
+        importanceLabel: 'Importance',
+        fulfillmentLabel: 'Currently fulfilled',
+        noteLabel: 'Concrete wish / Next small step',
+        notePlaceholder: 'e.g., Turn off phone for 30 mins tonight to protect rest and retreat...',
+        saveBtn: '✓ Save Check-in',
+        copyBtn: '📋 Copy',
+        copyBtnTitle: 'Copy need & reflection question',
+        copiedBtn: '✓ Copied',
+        alertSelectCopy: 'Please select a need or value in the wheel or list first.',
+        alertSelectSave: 'Please click a need or value first.',
+        logTitle: 'Values & Needs Log',
+        csvBtn: 'CSV',
+        csvBtnTitle: 'Export as CSV',
+        clearBtn: 'Clear',
+        clearBtnTitle: 'Clear history',
+        emptyEntries: 'No entries saved yet.',
+        deleteTitle: 'Delete',
+        confirmClear: 'Really delete all saved entries?',
+        alertNoCsv: 'No entries available to export.',
+        gapHigh: ' · high need for action',
+        gapGood: ' · well nourished',
+        entryMeta: 'Importance: {imp}/10 · Fulfilled: {ful}/10{gap}',
+        csvHeaders: ['Date', 'Need / Value', 'Domain', 'Importance', 'Currently Fulfilled', 'Next Step'],
+        csvFilename: 'needs-values-log.csv',
+        printWheelTitle: 'Needs & Values Wheel',
+        printWheelSubtitle: '7 Core Domains · 28 Themes · 84 Human Needs & Values',
+        printWheelFooter: 'Behind every feeling stands a living need. Use this wheel for self-clarification and dialogue.',
+        printDetailsTitle: 'Overview: Needs, Values & Reflection Questions',
+        printDetailsSubtitle: 'Organized by the 7 core domains and 28 themes'
+      }
+    };
+
+    function tr(key, params = {}) {
+      let str = (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+      for (const [k, v] of Object.entries(params)) {
+        str = str.replace(`{${k}}`, v);
+      }
+      return str;
+    }
+
+    // Lookup maps for bilingual labels by stable ID
+    const NODE_LOOKUP = new Map();
+    NEEDS_DATA.forEach(k => {
+      NODE_LOOKUP.set(k.id, k);
+      k.children.forEach(u => {
+        NODE_LOOKUP.set(`${k.id}::${u.id}`, u);
+        u.children.forEach(f => {
+          NODE_LOOKUP.set(`${k.id}::${u.id}::${f.id}`, f);
+        });
+      });
+    });
+
+    function getLabel(nodeObj, lang = currentLang) {
+      if (!nodeObj) return '';
+      return lang === 'en' ? (nodeObj.en || nodeObj.id) : nodeObj.id;
+    }
+
+    function coreLabel(kernId, lang = currentLang) {
+      return getLabel(NODE_LOOKUP.get(kernId), lang) || kernId;
+    }
+
+    function unterLabel(kernId, unterId, lang = currentLang) {
+      return getLabel(NODE_LOOKUP.get(`${kernId}::${unterId}`), lang) || unterId;
+    }
+
+    function feinLabel(kernId, unterId, feinId, lang = currentLang) {
+      return getLabel(NODE_LOOKUP.get(`${kernId}::${unterId}::${feinId}`), lang) || feinId;
+    }
+
+    function getDesc(nodeObj, lang = currentLang) {
+      if (!nodeObj || !nodeObj.desc) return '';
+      return typeof nodeObj.desc === 'string' ? nodeObj.desc : (nodeObj.desc[lang] || nodeObj.desc.de);
+    }
+
+    function formatPath(kernId, unterId, feinId, lang = currentLang) {
+      const parts = [];
+      if (kernId) parts.push(coreLabel(kernId, lang));
+      if (unterId) parts.push(unterLabel(kernId, unterId, lang));
+      if (feinId) parts.push(feinLabel(kernId, unterId, feinId, lang));
+      return parts.join(' → ');
+    }
+
     let currentPalette = 'vibrant';
+    let currentView = 'wheel'; // 'wheel' | 'list'
     let activeFocus = 'ALL';
     let zoomFilter = null;
-    let lockedNode = null;
+    let lockedNodeKey = null; // e.g. "kId", "kId::uId", "kId::uId::fId"
     let hoveredNode = null;
     let searchQuery = '';
     const allNodes = [];
+
+    // Spin & Drag state
+    let wheelRotation = 0;
+    let angularVelocity = 0;
+    let isSpinning = false;
+    let spinRafId = null;
+    let isDraggingWheel = false;
+    let dragMoved = false;
+    let pointerTickBounce = 0;
+    let lastSectorIndexAtPointer = -1;
+    let pointerHitKey = null;
+
+    function normalizeDeg(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function shortestAngleDelta(fromDeg, toDeg) {
+      let diff = normalizeDeg(toDeg) - normalizeDeg(fromDeg);
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      return diff;
+    }
 
     function hexToRgb(hex) {
       const clean = hex.replace('#', '');
@@ -711,13 +2017,13 @@
       return el;
     }
 
-    function getFilteredTree() {
-      if (!zoomFilter) return NEEDS_DATA;
-      if (zoomFilter.level === 1) return NEEDS_DATA.filter(k => k.name === zoomFilter.kern);
-      if (zoomFilter.level === 2) {
-        return NEEDS_DATA.filter(k => k.name === zoomFilter.kern).map(k => ({
+    function getFilteredTree(overrideZoom = zoomFilter) {
+      if (!overrideZoom) return NEEDS_DATA;
+      if (overrideZoom.level === 1) return NEEDS_DATA.filter(k => k.id === overrideZoom.kern);
+      if (overrideZoom.level === 2) {
+        return NEEDS_DATA.filter(k => k.id === overrideZoom.kern).map(k => ({
           ...k,
-          children: k.children.filter(u => u.name === zoomFilter.unter)
+          children: k.children.filter(u => u.id === overrideZoom.unter)
         }));
       }
       return NEEDS_DATA;
@@ -745,12 +2051,100 @@
       return lines.slice(0, 2);
     }
 
-    function renderWheel() {
-      const svg = document.getElementById('wheel');
-      svg.innerHTML = '';
-      allNodes.length = 0;
+    function makeNodeKey(level, kern, unter, fein) {
+      if (level === 1) return kern;
+      if (level === 2) return `${kern}::${unter}`;
+      return `${kern}::${unter}::${fein}`;
+    }
 
-      const tree = getFilteredTree();
+    function buildNodeInfo(level, kNode, uNode, fNode, color, count) {
+      if (level === 1) {
+        const kFocusSet = new Set();
+        kNode.children.forEach(u => u.children.forEach(f => f.focus.forEach(fc => kFocusSet.add(fc))));
+        const name = getLabel(kNode);
+        return {
+          key: makeNodeKey(1, kNode.id),
+          level: 1,
+          name,
+          kern: kNode.id,
+          unter: null,
+          fein: null,
+          color,
+          count,
+          focus: Array.from(kFocusSet),
+          desc: tr('kernDescTpl', { name, count })
+        };
+      }
+      if (level === 2) {
+        const uFocusSet = new Set();
+        uNode.children.forEach(f => f.focus.forEach(fc => uFocusSet.add(fc)));
+        const name = getLabel(uNode);
+        return {
+          key: makeNodeKey(2, kNode.id, uNode.id),
+          level: 2,
+          name,
+          kern: kNode.id,
+          unter: uNode.id,
+          fein: null,
+          color,
+          count,
+          focus: Array.from(uFocusSet),
+          desc: tr('unterDescTpl', { name, kern: getLabel(kNode), count })
+        };
+      }
+      return {
+        key: makeNodeKey(3, kNode.id, uNode.id, fNode.id),
+        level: 3,
+        name: getLabel(fNode),
+        kern: kNode.id,
+        unter: uNode.id,
+        fein: fNode.id,
+        color,
+        count: 1,
+        focus: fNode.focus,
+        desc: getDesc(fNode)
+      };
+    }
+
+    function getLockedNode() {
+      if (!lockedNodeKey) return null;
+      const found = allNodes.find(n => n.key === lockedNodeKey);
+      if (found) return found;
+      // Fallback if zoomed out/in
+      const parts = lockedNodeKey.split('::');
+      const palette = PALETTES[currentPalette];
+      const kNode = NODE_LOOKUP.get(parts[0]);
+      if (!kNode) return null;
+      const baseHex = palette[kNode.id] || '#8b5cf6';
+      if (parts.length === 1) {
+        return buildNodeInfo(1, kNode, null, null, baseHex, 12);
+      }
+      const uNode = NODE_LOOKUP.get(`${parts[0]}::${parts[1]}`);
+      if (parts.length === 2 && uNode) {
+        const c2 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.25 : 0.30);
+        return buildNodeInfo(2, kNode, uNode, null, c2, uNode.children.length);
+      }
+      const fNode = NODE_LOOKUP.get(lockedNodeKey);
+      if (parts.length === 3 && uNode && fNode) {
+        const c3 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.50 : 0.55);
+        return buildNodeInfo(3, kNode, uNode, fNode, c3, 1);
+      }
+      return null;
+    }
+
+    function renderWheel(targetSvgId = 'wheel', options = {}) {
+      const { interactive = true, forceLight = false, overrideZoom = zoomFilter } = options;
+      const svg = document.getElementById(targetSvgId);
+      svg.innerHTML = '';
+      if (interactive) allNodes.length = 0;
+
+      const rotGroup = createSvgElement('g', { id: interactive ? 'wheelRotGroup' : `${targetSvgId}_rot` });
+      if (interactive) {
+        rotGroup.setAttribute('transform', `rotate(${wheelRotation.toFixed(3)})`);
+      }
+      svg.appendChild(rotGroup);
+
+      const tree = getFilteredTree(overrideZoom);
       const totalLeaves = tree.reduce((sum, k) => sum + k.children.reduce((s, u) => s + u.children.length, 0), 0);
       const anglePerLeaf = 360 / totalLeaves;
       const r0 = 56, r1 = 158, r2 = 272, r3 = 412;
@@ -763,19 +2157,13 @@
         const kSpan = kLeaves * anglePerLeaf;
         const kStart = currentAngle, kEnd = currentAngle + kSpan;
 
-        const baseHex = palette[kNode.name] || '#8b5cf6';
+        const baseHex = palette[kNode.id] || '#8b5cf6';
         const c1 = baseHex;
         const c2 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.25 : 0.30);
         const c3 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.50 : 0.55);
 
-        const kFocusSet = new Set();
-        kNode.children.forEach(u => u.children.forEach(f => f.focus.forEach(fc => kFocusSet.add(fc))));
-
-        drawSegment(svg, r0, r1, kStart, kEnd, c1, kNode.name, 12.2, {
-          level: 1, name: kNode.name, kern: kNode.name, unter: null, fein: null,
-          color: c1, count: kLeaves, focus: Array.from(kFocusSet),
-          desc: `Kernfeld „${kNode.name}“ mit ${kLeaves} zentralen menschlichen Bedürfnissen und Werten.`
-        });
+        const kInfo = buildNodeInfo(1, kNode, null, null, c1, kLeaves);
+        drawSegment(rotGroup, r0, r1, kStart, kEnd, c1, kInfo.name, 12.2, kInfo, interactive);
 
         let uAngle = kStart;
         kNode.children.forEach(uNode => {
@@ -783,23 +2171,15 @@
           const uSpan = uLeaves * anglePerLeaf;
           const uStart = uAngle, uEnd = uAngle + uSpan;
 
-          const uFocusSet = new Set();
-          uNode.children.forEach(f => f.focus.forEach(fc => uFocusSet.add(fc)));
-
-          drawSegment(svg, r1, r2, uStart, uEnd, c2, uNode.name, zoomFilter ? 13 : 10.2, {
-            level: 2, name: uNode.name, kern: kNode.name, unter: uNode.name, fein: null,
-            color: c2, count: uLeaves, focus: Array.from(uFocusSet),
-            desc: `Themenfeld „${uNode.name}“ (${kNode.name}) – umfasst ${uLeaves} spezifische Bedürfnisse & Werte.`
-          });
+          const uInfo = buildNodeInfo(2, kNode, uNode, null, c2, uLeaves);
+          drawSegment(rotGroup, r1, r2, uStart, uEnd, c2, uInfo.name, overrideZoom ? 13 : 10.2, uInfo, interactive);
 
           let fAngle = uStart;
           uNode.children.forEach(fNode => {
             const fStart = fAngle, fEnd = fAngle + anglePerLeaf;
-            const fontSize = zoomFilter ? 12.5 : (fNode.name.length > 20 ? 8.1 : 9.1);
-            drawSegment(svg, r2, r3, fStart, fEnd, c3, fNode.name, fontSize, {
-              level: 3, name: fNode.name, kern: kNode.name, unter: uNode.name, fein: fNode.name,
-              color: c3, count: 1, focus: fNode.focus, desc: fNode.desc
-            });
+            const fInfo = buildNodeInfo(3, kNode, uNode, fNode, c3, 1);
+            const fontSize = overrideZoom ? 12.5 : (fInfo.name.length > 20 ? 8.1 : 9.1);
+            drawSegment(rotGroup, r2, r3, fStart, fEnd, c3, fInfo.name, fontSize, fInfo, interactive);
             fAngle = fEnd;
           });
 
@@ -809,8 +2189,9 @@
         currentAngle = kEnd;
       });
 
-      const centerGroup = createSvgElement('g', { class: 'center-btn' });
-      const isDark = document.body.classList.contains('dark-mode');
+      // Fixed center button outside rotGroup
+      const centerGroup = createSvgElement('g', { class: interactive ? 'center-btn' : '' });
+      const isDark = !forceLight && document.body.classList.contains('dark-mode');
       const centerCircle = createSvgElement('circle', {
         cx: 0, cy: 0, r: r0 - 3,
         fill: isDark ? '#111827' : '#ffffff',
@@ -818,36 +2199,66 @@
         'stroke-width': 1.5
       });
       const centerText1 = createSvgElement('text', {
-        x: 0, y: zoomFilter ? -4 : 4, 'text-anchor': 'middle',
-        fill: isDark ? '#f1f5f9' : '#0f172a', 'font-size': '10', 'font-weight': '700'
+        x: 0, y: (interactive && overrideZoom) ? -4 : 4, 'text-anchor': 'middle',
+        fill: isDark ? '#f1f5f9' : '#0f172a', 'font-size': '9.5', 'font-weight': '700'
       });
-      centerText1.textContent = zoomFilter ? '⟲ ZURÜCK' : 'WERTE-RAD';
+      centerText1.textContent = (interactive && overrideZoom) ? tr('centerBack') : tr('centerWheel');
 
       centerGroup.appendChild(centerCircle);
       centerGroup.appendChild(centerText1);
 
-      if (zoomFilter) {
+      if (interactive && overrideZoom) {
         const centerText2 = createSvgElement('text', {
           x: 0, y: 11, 'text-anchor': 'middle',
           fill: isDark ? '#94a3b8' : '#64748b', 'font-size': '8.5'
         });
-        centerText2.textContent = 'Alle zeigen';
+        centerText2.textContent = tr('centerShowAll');
         centerGroup.appendChild(centerText2);
       }
 
-      centerGroup.addEventListener('click', () => {
-        if (zoomFilter) {
-          zoomFilter = zoomFilter.level === 2 ? { level: 1, kern: zoomFilter.kern } : null;
-          updateBreadcrumbs();
-          renderWheel();
-        }
-      });
-
+      if (interactive) {
+        centerGroup.addEventListener('click', () => {
+          if (zoomFilter) {
+            zoomFilter = zoomFilter.level === 2 ? { level: 1, kern: zoomFilter.kern } : null;
+            updateBreadcrumbs();
+            renderWheel();
+          }
+        });
+      }
       svg.appendChild(centerGroup);
-      applyHighlights();
+
+      // Fixed 3-o'clock pointer outside rotGroup (interactive wheel only)
+      if (interactive) {
+        const pointerGroup = createSvgElement('g', {
+          id: 'wheelPointer3OClock',
+          transform: `translate(412, 0) rotate(${pointerTickBounce.toFixed(2)})`
+        });
+        const pointerShadow = createSvgElement('polygon', {
+          points: '-16,2 24,-12 24,16',
+          fill: 'rgba(15, 23, 42, 0.22)'
+        });
+        const pointerPoly = createSvgElement('polygon', {
+          points: '-16,0 24,-13 24,13',
+          fill: isDark ? '#a78bfa' : '#7c3aed',
+          stroke: isDark ? '#f1f5f9' : '#ffffff',
+          'stroke-width': '2.2',
+          'stroke-linejoin': 'round'
+        });
+        const pointerPin = createSvgElement('circle', {
+          cx: 15, cy: 0, r: 3.5,
+          fill: isDark ? '#0f172a' : '#ffffff'
+        });
+        pointerGroup.appendChild(pointerShadow);
+        pointerGroup.appendChild(pointerPoly);
+        pointerGroup.appendChild(pointerPin);
+        svg.appendChild(pointerGroup);
+
+        updateLabelOrientations();
+        applyHighlights();
+      }
     }
 
-    function drawSegment(svg, rIn, rOut, startDeg, endDeg, fill, label, fontSize, info) {
+    function drawSegment(container, rIn, rOut, startDeg, endDeg, fill, label, fontSize, info, interactive) {
       const path = createSvgElement('path', {
         d: describeArc(rIn, rOut, startDeg, endDeg),
         fill: fill,
@@ -860,10 +2271,11 @@
       const rText = (rIn + rOut) / 2;
       const tx = rText * Math.cos(midRad);
       const ty = rText * Math.sin(midRad);
+      const isFullCircle = (endDeg - startDeg) >= 359.99;
 
-      let norm = ((midDeg % 360) + 360) % 360;
-      let rot = norm > 90 && norm < 270 ? norm + 180 : norm;
-      if (endDeg - startDeg >= 359.99) rot = 0;
+      const worldMid = normalizeDeg(midDeg + (interactive ? wheelRotation : 0));
+      let rot = worldMid > 90 && worldMid < 270 ? midDeg + 180 : midDeg;
+      if (isFullCircle) rot = interactive ? -wheelRotation : 0;
 
       const textEl = createSvgElement('text', {
         x: tx.toFixed(2), y: ty.toFixed(2),
@@ -887,43 +2299,265 @@
         textEl.appendChild(tspan);
       });
 
-      info.pathEl = path;
-      info.textEl = textEl;
-      allNodes.push(info);
+      if (interactive) {
+        info.startDeg = startDeg;
+        info.endDeg = endDeg;
+        info.midDeg = midDeg;
+        info.tx = tx;
+        info.ty = ty;
+        info.isFullCircle = isFullCircle;
+        info.pathEl = path;
+        info.textEl = textEl;
+        allNodes.push(info);
 
-      path.addEventListener('mouseenter', () => {
-        hoveredNode = info;
-        updateInfoPanel(info);
-        applyHighlights();
-      });
-      path.addEventListener('mouseleave', () => {
-        hoveredNode = null;
-        if (lockedNode) updateInfoPanel(lockedNode);
-        applyHighlights();
-      });
-      path.addEventListener('touchstart', () => {
-        hoveredNode = info;
-        updateInfoPanel(info);
-      }, { passive: true });
-
-      path.addEventListener('click', () => {
-        lockedNode = info;
-        updateInfoPanel(info);
-        if (info.level === 1) {
-          zoomFilter = (zoomFilter && zoomFilter.level === 1 && zoomFilter.kern === info.kern) ? null : { level: 1, kern: info.kern };
-          updateBreadcrumbs();
-          renderWheel();
-        } else if (info.level === 2) {
-          zoomFilter = (zoomFilter && zoomFilter.level === 2 && zoomFilter.unter === info.unter) ? { level: 1, kern: info.kern } : { level: 2, kern: info.kern, unter: info.unter };
-          updateBreadcrumbs();
-          renderWheel();
-        } else {
+        path.addEventListener('mouseenter', () => {
+          if (isDraggingWheel || isSpinning) return;
+          hoveredNode = info;
+          updateInfoPanel(info);
           applyHighlights();
+        });
+        path.addEventListener('mouseleave', () => {
+          if (isDraggingWheel || isSpinning) return;
+          hoveredNode = null;
+          const locked = getLockedNode();
+          if (locked) updateInfoPanel(locked);
+          applyHighlights();
+        });
+
+        path.addEventListener('click', (e) => {
+          if (dragMoved) {
+            e.stopPropagation();
+            return;
+          }
+          pointerHitKey = null;
+          lockedNodeKey = info.key;
+          updateInfoPanel(info);
+          renderListView();
+          if (info.level === 1) {
+            zoomFilter = (zoomFilter && zoomFilter.level === 1 && zoomFilter.kern === info.kern) ? null : { level: 1, kern: info.kern };
+            updateBreadcrumbs();
+            renderWheel();
+          } else if (info.level === 2) {
+            zoomFilter = (zoomFilter && zoomFilter.level === 2 && zoomFilter.unter === info.unter) ? { level: 1, kern: info.kern } : { level: 2, kern: info.kern, unter: info.unter };
+            updateBreadcrumbs();
+            renderWheel();
+          } else {
+            applyHighlights();
+          }
+        });
+      }
+
+      container.appendChild(path);
+      container.appendChild(textEl);
+    }
+
+    function updateLabelOrientations() {
+      allNodes.forEach(node => {
+        if (!node.textEl) return;
+        let rot;
+        if (node.isFullCircle) {
+          rot = -wheelRotation;
+        } else {
+          const worldMid = normalizeDeg(node.midDeg + wheelRotation);
+          rot = (worldMid > 90 && worldMid < 270) ? node.midDeg + 180 : node.midDeg;
+        }
+        node.textEl.setAttribute('transform', `rotate(${rot.toFixed(2)} ${node.tx.toFixed(2)} ${node.ty.toFixed(2)})`);
+      });
+    }
+
+    function getNodeAtThreeOClock() {
+      const leafNodes = allNodes.filter(n => n.level === 3);
+      if (!leafNodes.length) return null;
+      const localAngle = normalizeDeg(-wheelRotation);
+      for (const node of leafNodes) {
+        const s = normalizeDeg(node.startDeg);
+        const e = normalizeDeg(node.endDeg);
+        if (Math.abs(node.endDeg - node.startDeg) >= 359.99) return node;
+        if (s <= e) {
+          if (localAngle >= s && localAngle < e) return node;
+        } else {
+          if (localAngle >= s || localAngle < e) return node;
+        }
+      }
+      return leafNodes[0];
+    }
+
+    function applyWheelTransform() {
+      const rotGroup = document.getElementById('wheelRotGroup');
+      if (rotGroup) {
+        rotGroup.setAttribute('transform', `rotate(${wheelRotation.toFixed(3)})`);
+      }
+      const pointerGroup = document.getElementById('wheelPointer3OClock');
+      if (pointerGroup) {
+        pointerGroup.setAttribute('transform', `translate(412, 0) rotate(${pointerTickBounce.toFixed(2)})`);
+      }
+      updateLabelOrientations();
+    }
+
+    function stopSpin(selectAtPointer = false) {
+      if (spinRafId) {
+        cancelAnimationFrame(spinRafId);
+        spinRafId = null;
+      }
+      isSpinning = false;
+      pointerTickBounce = 0;
+      applyWheelTransform();
+
+      if (selectAtPointer) {
+        const hit = getNodeAtThreeOClock();
+        if (hit) {
+          lockedNodeKey = hit.key;
+          pointerHitKey = hit.key;
+          hoveredNode = null;
+          updateInfoPanel(hit);
+          applyHighlights();
+          renderListView();
+        }
+      }
+    }
+
+    function startSpinAnimation(initialVel) {
+      stopSpin(false);
+      angularVelocity = initialVel;
+      isSpinning = true;
+      pointerHitKey = null;
+      hoveredNode = null;
+
+      const leafCount = allNodes.filter(n => n.level === 3).length || 84;
+      const sectorSpan = 360 / leafCount;
+      lastSectorIndexAtPointer = Math.floor(normalizeDeg(-wheelRotation + 90) / sectorSpan);
+
+      function step() {
+        if (!isSpinning) return;
+        wheelRotation = normalizeDeg(wheelRotation + angularVelocity);
+        angularVelocity *= 0.985;
+
+        const currentSector = Math.floor(normalizeDeg(-wheelRotation + 90) / sectorSpan);
+        if (currentSector !== lastSectorIndexAtPointer) {
+          lastSectorIndexAtPointer = currentSector;
+          pointerTickBounce = angularVelocity > 0 ? -13 : 13;
+        }
+        pointerTickBounce *= 0.72;
+
+        applyWheelTransform();
+
+        const liveNode = getNodeAtThreeOClock();
+        if (liveNode) {
+          updateInfoPanel(liveNode);
+        }
+
+        if (Math.abs(angularVelocity) < 0.045) {
+          stopSpin(true);
+          return;
+        }
+        spinRafId = requestAnimationFrame(step);
+      }
+
+      spinRafId = requestAnimationFrame(step);
+    }
+
+    function spinRandomly() {
+      if (currentView !== 'wheel') {
+        switchView('wheel');
+      }
+      if (zoomFilter) {
+        zoomFilter = null;
+        updateBreadcrumbs();
+        renderWheel();
+      }
+      const dir = Math.random() < 0.25 ? -1 : 1;
+      const vel = dir * (14 + Math.random() * 12);
+      startSpinAnimation(vel);
+    }
+
+    function setupWheelDragControls() {
+      const svg = document.getElementById('wheel');
+      let startPointerAngle = 0;
+      let startWheelRot = 0;
+      let lastAngle = 0;
+      let lastTime = 0;
+      let downX = 0;
+      let downY = 0;
+
+      function getPointerAngleDeg(clientX, clientY) {
+        const rect = svg.getBoundingClientRect();
+        // viewBox="-435 -420 885 840" -> center is at 435/885 horizontally and 0.5 vertically
+        const cx = rect.left + (435 / 885) * rect.width;
+        const cy = rect.top + 0.5 * rect.height;
+        return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+      }
+
+      svg.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        // Ignore clicks on center button
+        if (e.target.closest('.center-btn')) return;
+
+        stopSpin(false);
+        isDraggingWheel = true;
+        dragMoved = false;
+        downX = e.clientX;
+        downY = e.clientY;
+        startPointerAngle = getPointerAngleDeg(e.clientX, e.clientY);
+        startWheelRot = wheelRotation;
+        lastAngle = startPointerAngle;
+        lastTime = performance.now();
+        angularVelocity = 0;
+        svg.classList.add('grabbing');
+        try { svg.setPointerCapture(e.pointerId); } catch {}
+      });
+
+      svg.addEventListener('pointermove', (e) => {
+        if (!isDraggingWheel) return;
+        const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+        if (dist > 5) dragMoved = true;
+
+        const now = performance.now();
+        const curAngle = getPointerAngleDeg(e.clientX, e.clientY);
+        const totalDelta = shortestAngleDelta(startPointerAngle, curAngle);
+        const stepDelta = shortestAngleDelta(lastAngle, curAngle);
+        const dt = Math.max(1, now - lastTime);
+
+        wheelRotation = normalizeDeg(startWheelRot + totalDelta);
+        const instantVel = (stepDelta / dt) * 16.67;
+        angularVelocity = angularVelocity * 0.45 + instantVel * 0.55;
+
+        lastAngle = curAngle;
+        lastTime = now;
+
+        applyWheelTransform();
+        if (dragMoved) {
+          const previewNode = getNodeAtThreeOClock();
+          if (previewNode) updateInfoPanel(previewNode);
         }
       });
 
-      svg.appendChild(path);
-      svg.appendChild(textEl);
+      function endDrag(e) {
+        if (!isDraggingWheel) return;
+        isDraggingWheel = false;
+        svg.classList.remove('grabbing');
+        try { svg.releasePointerCapture(e.pointerId); } catch {}
+
+        if (dragMoved) {
+          const timeSinceMove = performance.now() - lastTime;
+          if (timeSinceMove < 90 && Math.abs(angularVelocity) > 0.65) {
+            const cappedVel = Math.max(-28, Math.min(28, angularVelocity));
+            startSpinAnimation(cappedVel);
+          } else {
+            const hit = getNodeAtThreeOClock();
+            if (hit) {
+              lockedNodeKey = hit.key;
+              pointerHitKey = hit.key;
+              updateInfoPanel(hit);
+              applyHighlights();
+              renderListView();
+            }
+          }
+          setTimeout(() => { dragMoved = false; }, 30);
+        }
+      }
+
+      svg.addEventListener('pointerup', endDrag);
+      svg.addEventListener('pointercancel', endDrag);
     }
 
     function isRelated(target, active) {
@@ -939,14 +2573,17 @@
     }
 
     function applyHighlights() {
-      const active = hoveredNode || lockedNode;
+      const locked = getLockedNode();
+      const active = hoveredNode || locked;
       const q = searchQuery.trim().toLowerCase();
 
       allNodes.forEach(node => {
+        if (!node.pathEl) return;
         const matchesFocus = activeFocus === 'ALL' || (node.focus && node.focus.includes(activeFocus));
         const matchesSearch = q.length > 0 && (node.name.toLowerCase().includes(q) || (node.desc && node.desc.toLowerCase().includes(q)));
 
         node.pathEl.classList.toggle('search-match', matchesSearch || (activeFocus !== 'ALL' && node.level === 3 && matchesFocus));
+        node.pathEl.classList.toggle('pointer-hit', Boolean(pointerHitKey && node.key === pointerHitKey));
 
         if (q.length > 0) {
           node.pathEl.classList.toggle('dimmed', !matchesSearch);
@@ -966,6 +2603,16 @@
     }
 
     function updateInfoPanel(info) {
+      if (!info) {
+        document.getElementById('selColorDot').style.background = '#8b5cf6';
+        document.getElementById('ringLevelBadge').textContent = tr('badgeOverview');
+        document.getElementById('selPath').textContent = tr('defaultPath');
+        document.getElementById('selTitle').textContent = tr('defaultTitle');
+        document.getElementById('selDesc').innerHTML = tr('defaultDesc');
+        document.getElementById('focusTags').innerHTML = '';
+        return;
+      }
+
       document.getElementById('selColorDot').style.background = info.color;
       document.getElementById('selTitle').textContent = info.name;
       document.getElementById('selDesc').textContent = info.desc;
@@ -973,22 +2620,23 @@
       const badgeEl = document.getElementById('ringLevelBadge');
       const pathEl = document.getElementById('selPath');
       if (info.level === 1) {
-        badgeEl.textContent = 'Kernfeld';
-        pathEl.textContent = info.kern;
+        badgeEl.textContent = tr('badgeKern');
+        pathEl.textContent = formatPath(info.kern);
       } else if (info.level === 2) {
-        badgeEl.textContent = 'Themenfeld';
-        pathEl.textContent = `${info.kern} → ${info.unter}`;
+        badgeEl.textContent = tr('badgeUnter');
+        pathEl.textContent = formatPath(info.kern, info.unter);
       } else {
-        badgeEl.textContent = 'Bedürfnis / Wert';
-        pathEl.textContent = `${info.kern} → ${info.unter} → ${info.fein}`;
+        badgeEl.textContent = tr('badgeFein');
+        pathEl.textContent = formatPath(info.kern, info.unter, info.fein);
       }
 
       const tagsEl = document.getElementById('focusTags');
       tagsEl.innerHTML = '';
+      const tagMap = UI_TEXT[currentLang].focusTagLabels;
       (info.focus || []).forEach(f => {
         const span = document.createElement('span');
         span.className = `focus-tag ${f}`;
-        span.textContent = f;
+        span.textContent = tagMap[f] || f;
         tagsEl.appendChild(span);
       });
     }
@@ -999,34 +2647,264 @@
 
       const rootCrumb = document.createElement('span');
       rootCrumb.className = 'crumb';
-      rootCrumb.textContent = 'Alle Bedürfnisse & Werte';
+      rootCrumb.textContent = tr('crumbAll');
       rootCrumb.onclick = () => { zoomFilter = null; updateBreadcrumbs(); renderWheel(); };
       container.appendChild(rootCrumb);
 
       if (zoomFilter && zoomFilter.kern) {
         const sep = document.createElement('span'); sep.className = 'crumb-sep'; sep.textContent = '›';
         container.appendChild(sep);
-        const kCrumb = document.createElement('span'); kCrumb.className = 'crumb'; kCrumb.textContent = zoomFilter.kern;
+        const kCrumb = document.createElement('span'); kCrumb.className = 'crumb'; kCrumb.textContent = coreLabel(zoomFilter.kern);
         kCrumb.onclick = () => { zoomFilter = { level: 1, kern: zoomFilter.kern }; updateBreadcrumbs(); renderWheel(); };
         container.appendChild(kCrumb);
       }
       if (zoomFilter && zoomFilter.unter) {
         const sep2 = document.createElement('span'); sep2.className = 'crumb-sep'; sep2.textContent = '›';
         container.appendChild(sep2);
-        const uCrumb = document.createElement('span'); uCrumb.className = 'crumb'; uCrumb.textContent = zoomFilter.unter;
+        const uCrumb = document.createElement('span'); uCrumb.className = 'crumb'; uCrumb.textContent = unterLabel(zoomFilter.kern, zoomFilter.unter);
         container.appendChild(uCrumb);
       }
     }
 
+    // 2. Listenansicht
+    function renderListView() {
+      const container = document.getElementById('categoryRows');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const palette = PALETTES[currentPalette];
+      const q = searchQuery.trim().toLowerCase();
+      const tagMap = UI_TEXT[currentLang].focusTagLabels;
+
+      NEEDS_DATA.forEach(kNode => {
+        const baseHex = palette[kNode.id] || '#8b5cf6';
+        const contrast = getContrastColor(baseHex);
+        const c2 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.25 : 0.30);
+        const c3 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.50 : 0.55);
+
+        const row = document.createElement('div');
+        row.className = 'category-row';
+
+        const side = document.createElement('div');
+        side.className = 'category-side';
+        side.style.background = baseHex;
+        side.style.color = contrast;
+
+        const kTitle = getLabel(kNode);
+        const subNames = kNode.children.map(u => getLabel(u)).join(' · ');
+        side.innerHTML = `
+          <div>
+            <h3>${kTitle}</h3>
+            <p>${subNames}</p>
+          </div>
+          <span class="category-pill-badge" style="color:${contrast}">${tr('listCountBadge', { n: 12 })}</span>
+        `;
+        side.addEventListener('click', () => {
+          const kInfo = buildNodeInfo(1, kNode, null, null, baseHex, 12);
+          lockedNodeKey = kInfo.key;
+          pointerHitKey = null;
+          updateInfoPanel(kInfo);
+          renderListView();
+        });
+
+        const content = document.createElement('div');
+        content.className = 'category-content';
+
+        kNode.children.forEach(uNode => {
+          const uGroup = document.createElement('div');
+          uGroup.className = 'subtopic-group';
+
+          const uTitle = document.createElement('div');
+          uTitle.className = 'subtopic-title';
+          uTitle.innerHTML = `<span class="color-dot" style="background:${c2}"></span><span>${getLabel(uNode)}</span>`;
+          uTitle.addEventListener('click', () => {
+            const uInfo = buildNodeInfo(2, kNode, uNode, null, c2, uNode.children.length);
+            lockedNodeKey = uInfo.key;
+            pointerHitKey = null;
+            updateInfoPanel(uInfo);
+            renderListView();
+          });
+
+          const grid = document.createElement('div');
+          grid.className = 'terms-grid';
+
+          uNode.children.forEach(fNode => {
+            const fInfo = buildNodeInfo(3, kNode, uNode, fNode, c3, 1);
+            const matchesFocus = activeFocus === 'ALL' || fNode.focus.includes(activeFocus);
+            const matchesSearch = !q || fInfo.name.toLowerCase().includes(q) || fInfo.desc.toLowerCase().includes(q);
+            const isDimmed = !matchesFocus || !matchesSearch;
+
+            const card = document.createElement('div');
+            card.className = 'term-card';
+            if (lockedNodeKey === fInfo.key) card.classList.add('selected-term');
+            if (isDimmed) card.classList.add('dimmed-term');
+
+            const tagsHtml = fNode.focus.map(fc => `<span class="mini-tag">${tagMap[fc] || fc}</span>`).join('');
+            card.innerHTML = `
+              <div class="term-card-title">${fInfo.name}</div>
+              <div class="term-card-desc">${fInfo.desc}</div>
+              <div class="term-card-tags">${tagsHtml}</div>
+            `;
+            card.addEventListener('click', () => {
+              lockedNodeKey = fInfo.key;
+              pointerHitKey = null;
+              updateInfoPanel(fInfo);
+              renderListView();
+            });
+            grid.appendChild(card);
+          });
+
+          uGroup.appendChild(uTitle);
+          uGroup.appendChild(grid);
+          content.appendChild(uGroup);
+        });
+
+        row.appendChild(side);
+        row.appendChild(content);
+        container.appendChild(row);
+      });
+    }
+
+    function switchView(view) {
+      currentView = view;
+      const wheelStage = document.getElementById('wheelStage');
+      const listStage = document.getElementById('listStage');
+      const viewWheelBtn = document.getElementById('viewWheelBtn');
+      const viewListBtn = document.getElementById('viewListBtn');
+
+      if (view === 'list') {
+        stopSpin(false);
+        wheelStage.classList.remove('active');
+        listStage.classList.add('active');
+        viewWheelBtn.classList.remove('active');
+        viewListBtn.classList.add('active');
+        renderListView();
+      } else {
+        listStage.classList.remove('active');
+        wheelStage.classList.add('active');
+        viewListBtn.classList.remove('active');
+        viewWheelBtn.classList.add('active');
+        applyHighlights();
+      }
+    }
+
+    document.getElementById('viewWheelBtn').addEventListener('click', () => switchView('wheel'));
+    document.getElementById('viewListBtn').addEventListener('click', () => switchView('list'));
+
+    // 3. A4 Print Preparation
+    function preparePrintView() {
+      document.getElementById('printWheelTitle').textContent = tr('printWheelTitle');
+      document.getElementById('printWheelSubtitle').textContent = tr('printWheelSubtitle');
+      document.getElementById('printWheelFooter').textContent = tr('printWheelFooter');
+
+      renderWheel('printWheelSvg', { interactive: false, forceLight: true, overrideZoom: null });
+
+      const details = document.getElementById('printDetailsContent');
+      details.innerHTML = `
+        <div class="print-details-header">
+          <h2>${tr('printDetailsTitle')}</h2>
+          <p>${tr('printDetailsSubtitle')}</p>
+        </div>
+      `;
+
+      const palette = PALETTES[currentPalette];
+      NEEDS_DATA.forEach(kNode => {
+        const baseHex = palette[kNode.id] || '#8b5cf6';
+        const contrast = getContrastColor(baseHex);
+
+        const section = document.createElement('div');
+        section.className = 'print-kern-section';
+
+        const kHeader = document.createElement('div');
+        kHeader.className = 'print-kern-title';
+        kHeader.style.background = baseHex;
+        kHeader.style.color = contrast;
+        kHeader.textContent = getLabel(kNode);
+        section.appendChild(kHeader);
+
+        kNode.children.forEach(uNode => {
+          const uBlock = document.createElement('div');
+          uBlock.className = 'print-unter-block';
+
+          const uTitle = document.createElement('div');
+          uTitle.className = 'print-unter-title';
+          uTitle.textContent = getLabel(uNode);
+          uBlock.appendChild(uTitle);
+
+          const grid = document.createElement('div');
+          grid.className = 'print-cards-grid';
+
+          uNode.children.forEach(fNode => {
+            const card = document.createElement('div');
+            card.className = 'print-item-card';
+            card.innerHTML = `
+              <h4>${getLabel(fNode)}</h4>
+              <p>${getDesc(fNode)}</p>
+            `;
+            grid.appendChild(card);
+          });
+
+          uBlock.appendChild(grid);
+          section.appendChild(uBlock);
+        });
+
+        details.appendChild(section);
+      });
+    }
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      preparePrintView();
+      window.print();
+    });
+    window.addEventListener('beforeprint', preparePrintView);
+
+    // 4. DE / EN Localization
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang;
+      document.title = tr('pageTitle');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = tr(key);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        el.setAttribute('placeholder', tr(key));
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        el.setAttribute('title', tr(key));
+      });
+
+      // Lang toggle always shows target language
+      document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+      updateBreadcrumbs();
+      renderWheel();
+      renderListView();
+      updateInfoPanel(getLockedNode());
+      renderSearchChips();
+      renderEntries();
+    }
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      currentLang = currentLang === 'de' ? 'en' : 'de';
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      applyLanguageUI();
+    });
+
+    // Focus filter pills
     document.querySelectorAll('.focus-pill').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.focus-pill').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         activeFocus = btn.dataset.focus;
         applyHighlights();
+        renderListView();
       });
     });
 
+    // Search
     const searchInput = document.getElementById('searchInput');
     const searchClear = document.getElementById('searchClear');
     const searchResults = document.getElementById('searchResults');
@@ -1036,12 +2914,14 @@
       searchClear.classList.toggle('visible', searchQuery.length > 0);
       renderSearchChips();
       applyHighlights();
+      renderListView();
     });
 
     searchClear.addEventListener('click', () => {
       searchQuery = ''; searchInput.value = '';
       searchClear.classList.remove('visible'); searchResults.innerHTML = '';
       applyHighlights();
+      renderListView();
     });
 
     function renderSearchChips() {
@@ -1052,38 +2932,43 @@
       matches.slice(0, 10).forEach(m => {
         const chip = document.createElement('span');
         chip.className = 'search-chip';
-        chip.textContent = `${m.name} (${m.kern})`;
+        chip.textContent = `${m.name} (${coreLabel(m.kern)})`;
         chip.onclick = () => {
-          lockedNode = m; updateInfoPanel(m);
+          lockedNodeKey = m.key;
+          pointerHitKey = null;
+          updateInfoPanel(m);
           searchQuery = ''; searchInput.value = '';
           searchClear.classList.remove('visible'); searchResults.innerHTML = '';
           applyHighlights();
+          renderListView();
         };
         searchResults.appendChild(chip);
       });
     }
 
-    document.getElementById('randomBtn').addEventListener('click', () => {
-      const leaves = allNodes.filter(n => n.level === 3 && (activeFocus === 'ALL' || n.focus.includes(activeFocus)));
-      if (!leaves.length) return;
-      const pick = leaves[Math.floor(Math.random() * leaves.length)];
-      lockedNode = pick;
-      updateInfoPanel(pick);
-      applyHighlights();
-    });
+    document.getElementById('spinBtn').addEventListener('click', spinRandomly);
 
     document.getElementById('resetZoomBtn').addEventListener('click', () => {
-      zoomFilter = null; lockedNode = null; hoveredNode = null;
+      stopSpin(false);
+      zoomFilter = null;
+      lockedNodeKey = null;
+      hoveredNode = null;
+      pointerHitKey = null;
+      wheelRotation = 0;
       searchQuery = ''; searchInput.value = ''; searchClear.classList.remove('visible'); searchResults.innerHTML = '';
       activeFocus = 'ALL';
       document.querySelectorAll('.focus-pill').forEach(b => b.classList.toggle('active', b.dataset.focus === 'ALL'));
       updateBreadcrumbs();
       renderWheel();
+      renderListView();
+      updateInfoPanel(null);
     });
 
     document.getElementById('paletteSelect').addEventListener('change', (e) => {
       currentPalette = e.target.value;
       renderWheel();
+      renderListView();
+      updateInfoPanel(getLockedNode());
     });
 
     const themeToggle = document.getElementById('themeToggle');
@@ -1103,13 +2988,14 @@
     });
 
     document.getElementById('copyTextBtn').addEventListener('click', () => {
-      const current = lockedNode || hoveredNode;
-      if (!current) { alert('Bitte wähle zuerst ein Bedürfnis oder einen Wert im Rad aus.'); return; }
-      const txt = `${current.name} (${current.kern} → ${current.unter || ''}): ${current.desc}`;
+      const current = hoveredNode || getLockedNode();
+      if (!current) { alert(tr('alertSelectCopy')); return; }
+      const pathStr = formatPath(current.kern, current.unter, current.fein);
+      const txt = `${current.name} (${pathStr}): ${current.desc}`;
       navigator.clipboard?.writeText(txt);
       const btn = document.getElementById('copyTextBtn');
       const old = btn.textContent;
-      btn.textContent = '✓ Kopiert';
+      btn.textContent = tr('copiedBtn');
       setTimeout(() => (btn.textContent = old), 1400);
     });
 
@@ -1123,34 +3009,55 @@
       renderEntries();
     }
 
+    function getEntryDisplayTitle(entry) {
+      if (entry.feinKey && entry.unterKey && entry.kernKey) {
+        return feinLabel(entry.kernKey, entry.unterKey, entry.feinKey);
+      }
+      if (entry.unterKey && entry.kernKey) {
+        return unterLabel(entry.kernKey, entry.unterKey);
+      }
+      if (entry.kernKey) {
+        return coreLabel(entry.kernKey);
+      }
+      return entry.need || '';
+    }
+
+    function getEntryDisplayPath(entry) {
+      if (entry.kernKey) {
+        return formatPath(entry.kernKey, entry.unterKey || null, null);
+      }
+      return entry.path || '';
+    }
+
     function renderEntries() {
       const list = document.getElementById('journalList');
       const entries = loadEntries();
       document.getElementById('entryCount').textContent = entries.length;
 
       if (!entries.length) {
-        list.innerHTML = '<div class="empty-state">Noch keine Einträge gespeichert.</div>';
+        list.innerHTML = `<div class="empty-state">${tr('emptyEntries')}</div>`;
         return;
       }
 
       list.innerHTML = '';
       entries.forEach((entry, idx) => {
         const gap = Number(entry.importance) - Number(entry.fulfillment);
-        const gapText = gap >= 5 ? ' · hoher Handlungsbedarf' : gap <= 1 ? ' · gut genährt' : '';
+        const gapText = gap >= 5 ? tr('gapHigh') : gap <= 1 ? tr('gapGood') : '';
         const item = document.createElement('div');
         item.className = 'journal-item';
+        const title = getEntryDisplayTitle(entry);
         item.innerHTML = `
           <div class="journal-item-header">
             <span class="journal-emotion">
               <span class="color-dot" style="background:${entry.color}"></span>
-              ${entry.need}
+              ${title}
             </span>
             <div style="display:flex;align-items:center;gap:0.35rem;">
               <span class="journal-meta">${entry.date}</span>
-              <button class="delete-entry" title="Löschen" data-idx="${idx}">✕</button>
+              <button class="delete-entry" title="${tr('deleteTitle')}" data-idx="${idx}">✕</button>
             </div>
           </div>
-          <div class="journal-meta">Wichtigkeit: ${entry.importance}/10 · Erfüllt: ${entry.fulfillment}/10${gapText}</div>
+          <div class="journal-meta">${tr('entryMeta', { imp: entry.importance, ful: entry.fulfillment, gap: gapText })}</div>
           ${entry.note ? `<div class="journal-note"></div>` : ''}
         `;
         if (entry.note) item.querySelector('.journal-note').textContent = entry.note;
@@ -1164,44 +3071,58 @@
     }
 
     document.getElementById('saveEntryBtn').addEventListener('click', () => {
-      const target = lockedNode || hoveredNode;
-      if (!target) { alert('Bitte klicke zuerst ein Bedürfnis oder einen Wert im Rad an.'); return; }
+      const target = hoveredNode || getLockedNode();
+      if (!target) { alert(tr('alertSelectSave')); return; }
       const note = document.getElementById('noteInput').value.trim();
-      const dateStr = new Date().toLocaleDateString('de-DE', {
+      const dateStr = new Date().toLocaleDateString(currentLang === 'en' ? 'en-US' : 'de-DE', {
         day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
       });
       const pathStr = target.level === 3 ? `${target.kern} → ${target.unter}` : target.kern;
       const entries = loadEntries();
       entries.unshift({
-        need: target.name, path: pathStr, color: target.color,
-        importance: importanceRange.value, fulfillment: fulfillmentRange.value,
-        note, date: dateStr
+        need: target.name,
+        path: pathStr,
+        kernKey: target.kern,
+        unterKey: target.unter || null,
+        feinKey: target.fein || null,
+        color: target.color,
+        importance: importanceRange.value,
+        fulfillment: fulfillmentRange.value,
+        note,
+        date: dateStr
       });
       saveEntries(entries);
       document.getElementById('noteInput').value = '';
     });
 
     document.getElementById('clearEntriesBtn').addEventListener('click', () => {
-      if (confirm('Alle gespeicherten Einträge wirklich löschen?')) saveEntries([]);
+      if (confirm(tr('confirmClear'))) saveEntries([]);
     });
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       const entries = loadEntries();
-      if (!entries.length) { alert('Keine Einträge zum Exportieren vorhanden.'); return; }
-      const rows = [['Datum', 'Bedürfnis / Wert', 'Bereich', 'Wichtigkeit', 'Aktuell erfüllt', 'Nächster Schritt']];
+      if (!entries.length) { alert(tr('alertNoCsv')); return; }
+      const rows = [tr('csvHeaders')];
       entries.forEach(e => {
-        rows.push([e.date, e.need, e.path, e.importance, e.fulfillment, (e.note || '').replace(/"/g, '""')]);
+        rows.push([
+          e.date,
+          getEntryDisplayTitle(e),
+          getEntryDisplayPath(e),
+          e.importance,
+          e.fulfillment,
+          (e.note || '').replace(/"/g, '""')
+        ]);
       });
       const csv = rows.map(r => r.map(v => `"${v}"`).join(';')).join('\n');
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = 'beduerfnisse-werte-log.csv'; a.click();
+      a.href = url; a.download = tr('csvFilename'); a.click();
       URL.revokeObjectURL(url);
     });
 
-    renderWheel();
-    renderEntries();
+    setupWheelDragControls();
+    applyLanguageUI();
   </script>
 </body>
 </html>

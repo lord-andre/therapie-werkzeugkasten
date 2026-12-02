@@ -99,7 +99,7 @@
     .search-box input:focus { border-color: var(--accent); width: 255px; }
     .search-clear {
       position: absolute; right: 0.5rem; background: none; border: none;
-      color: var(--text-muted); cursor: pointer; font-size: 1rem; display: none;
+      color: var(--text-muted); cursor: pointer; font-size: 1rem; display: none; padding: 0;
     }
     .search-clear.visible { display: block; }
 
@@ -113,10 +113,12 @@
 
     select, button {
       background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
-      padding: 0.42rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 500;
+      padding: 0.42rem 0.75rem; border-radius: 0.5rem; font-size: 0.84rem; font-weight: 500;
       cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 0.35rem;
     }
     select:hover, button:hover { border-color: var(--accent); }
+    button.active-view { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    #langToggle { min-width: 44px; justify-content: center; font-weight: 700; }
     button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
     button.primary:hover { background: var(--accent-hover); }
 
@@ -126,43 +128,128 @@
     }
     @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
 
-    .wheel-stage {
+    .stage-panel {
       background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
-      box-shadow: var(--shadow); padding: 1rem; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; position: relative; min-height: 730px;
+      box-shadow: var(--shadow); padding: 1rem 1.15rem; display: flex; flex-direction: column;
       min-width: 0; width: 100%;
+    }
+
+    .wheel-stage {
+      min-height: 730px; align-items: center; justify-content: center; position: relative;
     }
 
     .breadcrumb-bar {
       width: 100%; display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 0.5rem; padding: 0.35rem 0.5rem 0.75rem;
-      border-bottom: 1px solid var(--border); margin-bottom: 0.5rem; font-size: 0.86rem;
+      flex-wrap: wrap; gap: 0.5rem; padding: 0.35rem 0.4rem 0.75rem;
+      border-bottom: 1px solid var(--border); margin-bottom: 0.65rem; font-size: 0.86rem;
     }
     .breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
     .crumb {
       padding: 0.2rem 0.55rem; border-radius: 0.4rem; background: var(--bg-subtle);
-      font-weight: 600; cursor: pointer;
+      font-weight: 600; cursor: pointer; transition: opacity 0.15s;
     }
     .crumb:hover { opacity: 0.8; }
     .crumb-sep { color: var(--text-muted); }
 
     .svg-wrapper {
       width: 100%; max-width: 760px; min-width: 280px; aspect-ratio: 1 / 1;
-      display: block; margin: 0 auto; position: relative;
+      display: block; margin: 0 auto; position: relative; touch-action: none;
     }
-    svg#wheel { width: 100%; height: 100%; overflow: visible; user-select: none; }
+    svg#wheel {
+      width: 100%; height: 100%; overflow: visible; user-select: none; cursor: grab;
+    }
+    svg#wheel.grabbing { cursor: grabbing; }
 
     .wedge-path { stroke: var(--wedge-stroke); transition: opacity 0.2s ease, filter 0.2s ease; cursor: pointer; }
     .wedge-label { pointer-events: none; font-weight: 600; transition: opacity 0.2s ease; }
-    .dimmed { opacity: 0.18 !important; }
+    .dimmed { opacity: 0.2 !important; }
     .search-match {
       stroke: #0f172a !important; stroke-width: 2.8px !important;
-      filter: drop-shadow(0 0 5px rgba(99, 102, 241, 0.7));
+      filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.75));
     }
     body.dark-mode .search-match { stroke: #ffffff !important; }
+    .pointer-hit {
+      stroke: #0f172a !important; stroke-width: 2.8px !important;
+      filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.75));
+    }
+    body.dark-mode .pointer-hit { stroke: #ffffff !important; }
     .center-btn { cursor: pointer; }
     .center-btn:hover circle { stroke: var(--accent); stroke-width: 2.5px; }
 
+    /* Listenansicht */
+    .list-view { display: none; flex-direction: column; gap: 1rem; width: 100%; }
+    .list-view.active { display: flex; }
+
+    .resource-row {
+      display: grid; grid-template-columns: 235px 1fr; gap: 1rem;
+      border: 1px solid var(--border); border-radius: 0.85rem;
+      background: var(--bg-subtle); overflow: hidden;
+    }
+    @media (max-width: 820px) { .resource-row { grid-template-columns: 1fr; } }
+
+    .resource-core-col {
+      padding: 1rem; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 0.65rem; border-right: 1px solid var(--border);
+    }
+    @media (max-width: 820px) {
+      .resource-core-col { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    .core-header-btn {
+      background: none; border: none; padding: 0; text-align: left;
+      font-size: 1.08rem; font-weight: 700; justify-content: flex-start; color: inherit;
+    }
+    .core-desc { font-size: 0.83rem; line-height: 1.45; opacity: 0.94; }
+    .core-meta-pill {
+      display: inline-block; font-size: 0.72rem; font-weight: 600;
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22); align-self: flex-start;
+    }
+
+    .resource-areas-col {
+      padding: 0.85rem 1rem; display: flex; flex-direction: column;
+      gap: 0.85rem; background: var(--bg-panel);
+    }
+
+    .area-block {
+      border: 1px solid var(--border); border-radius: 0.7rem;
+      padding: 0.7rem 0.8rem; background: var(--bg-subtle);
+    }
+
+    .area-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.55rem; gap: 0.5rem;
+    }
+    .area-title-btn {
+      background: none; border: none; padding: 0; font-size: 0.92rem;
+      font-weight: 700; color: var(--text-main);
+    }
+    .area-title-btn:hover { color: var(--accent); }
+
+    .area-terms-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 0.55rem;
+    }
+
+    .term-card {
+      text-align: left; display: flex; flex-direction: column; align-items: flex-start;
+      gap: 0.25rem; padding: 0.65rem 0.75rem; border-radius: 0.6rem;
+      background: var(--bg-panel); border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .term-card:hover, .term-card.selected-term {
+      border-color: var(--accent); transform: translateY(-1px);
+    }
+    .term-card.dimmed-term { opacity: 0.24; }
+    .term-name { font-size: 0.89rem; font-weight: 700; color: var(--text-main); }
+    .term-short { font-size: 0.78rem; color: var(--text-muted); line-height: 1.36; }
+    .term-badges { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.15rem; }
+    .mini-focus-badge {
+      font-size: 0.66rem; font-weight: 700; padding: 0.1rem 0.42rem;
+      border-radius: 999px; background: var(--bg-subtle);
+      border: 1px solid var(--border); color: var(--text-muted);
+    }
+
+    /* Sidebar */
     .sidebar { display: flex; flex-direction: column; gap: 1.1rem; }
     .card {
       background: var(--bg-panel); border: 1px solid var(--border); border-radius: 1rem;
@@ -188,7 +275,18 @@
     .instruction-box {
       margin-top: 0.25rem; padding: 0.75rem 0.85rem; border-radius: 0.6rem;
       background: var(--bg-subtle); border-left: 3px solid var(--accent);
-      font-size: 0.9rem; line-height: 1.48; color: var(--text-main);
+      font-size: 0.89rem; line-height: 1.48; color: var(--text-main);
+    }
+
+    .reflection-hint {
+      padding: 0.6rem 0.8rem; border-radius: 0.55rem;
+      background: var(--bg-subtle); border-left: 3px solid var(--accent);
+      font-size: 0.83rem; line-height: 1.45; color: var(--text-main);
+    }
+    .reflection-hint-label {
+      display: block; font-size: 0.71rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); margin-bottom: 0.2rem;
     }
 
     .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.8rem; }
@@ -232,91 +330,246 @@
     }
     .search-chip:hover { border-color: var(--accent); }
 
+    /* Druckbereich (Blatt 1 Rad, ab Blatt 2 Beschreibungen & Aktivierungsfragen) */
+    .print-only { display: none; }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        display: block;
+      }
+
+      header,
+      .focus-bar,
+      main,
+      .stage-panel,
+      .sidebar {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-page-wheel {
+        page-break-after: always;
+        break-after: page;
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 265mm;
+        text-align: center;
+      }
+
+      .print-title {
+        font-size: 16pt;
+        font-weight: 700;
+        margin-bottom: 3mm;
+        color: #0f172a;
+      }
+
+      .print-subtitle {
+        font-size: 9.5pt;
+        color: #475569;
+        margin-bottom: 6mm;
+      }
+
+      .print-wheel-box {
+        width: 175mm;
+        height: 175mm;
+        max-width: 100%;
+      }
+
+      .print-wheel-box svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .print-page-details {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      .print-section {
+        margin-bottom: 5.5mm;
+        border: 1px solid #cbd5e1;
+        border-radius: 3mm;
+        padding: 3.5mm 4.5mm;
+        break-inside: avoid;
+      }
+
+      .print-section-head {
+        display: flex;
+        align-items: center;
+        gap: 2.5mm;
+        margin-bottom: 2mm;
+      }
+
+      .print-swatch {
+        width: 4mm;
+        height: 4mm;
+        border-radius: 50%;
+        border: 1px solid rgba(15, 23, 42, 0.25);
+        flex-shrink: 0;
+      }
+
+      .print-core-title {
+        font-size: 11.5pt;
+        font-weight: 700;
+      }
+
+      .print-area-group {
+        margin-bottom: 2.5mm;
+      }
+      .print-area-group:last-child {
+        margin-bottom: 0;
+      }
+
+      .print-area-title {
+        font-size: 9pt;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 1.2mm;
+      }
+
+      .print-terms-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.8mm 3.5mm;
+      }
+
+      .print-term-item {
+        font-size: 8pt;
+        line-height: 1.3;
+        padding: 1.4mm 2mm;
+        background: #f8fafc;
+        border-radius: 1.5mm;
+        border-left: 2mm solid #94a3b8;
+        break-inside: avoid;
+      }
+
+      .print-term-name {
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .print-term-prompt {
+        display: block;
+        color: #475569;
+        font-style: italic;
+        margin-top: 0.4mm;
+      }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <a class="back-link" href="./index.html" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
-      <h1>Ressourcen- & Schutzrad</h1>
-      <span class="badge">7 Kraftquellen · 28 Bereiche · 84 Schutzfaktoren</span>
+      <a class="back-link" id="backLink" href="./index.html" data-i18n="backLink" title="Zurück zur Werkzeugkasten-Übersicht">← Übersicht</a>
+      <h1 data-i18n="appTitle">Ressourcen- & Schutzrad</h1>
+      <span class="badge" id="statsBadge">7 Kraftquellen · 28 Bereiche · 84 Schutzfaktoren</span>
     </div>
 
     <div class="controls">
       <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Ressource oder Kraftquelle suchen..." autocomplete="off" />
-        <button class="search-clear" id="searchClear" title="Suche löschen">✕</button>
+        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Ressource oder Kraftquelle suchen..." autocomplete="off" />
+        <button class="search-clear" id="searchClear" data-i18n-title="searchClearTitle" title="Suche löschen">✕</button>
       </div>
 
-      <select id="paletteSelect" title="Farbschema wählen">
-        <option value="vibrant">Farben: Lebendig</option>
-        <option value="calm">Farben: Sanft & Harmonisch</option>
-        <option value="mono">Farben: Druckfreundlich (Grau)</option>
+      <button id="viewWheelBtn" class="active-view" data-i18n="viewWheelBtn">◎ Rad</button>
+      <button id="viewListBtn" data-i18n="viewListBtn">☰ Liste</button>
+
+      <select id="paletteSelect" data-i18n-title="paletteTitle" title="Farbschema wählen">
+        <option value="vibrant" data-i18n="paletteVibrant">Farben: Lebendig</option>
+        <option value="calm" data-i18n="paletteCalm">Farben: Sanft & Harmonisch</option>
+        <option value="mono" data-i18n="paletteMono">Farben: Druckfreundlich (Grau)</option>
       </select>
 
-      <button id="randomBtn" title="Zufälligen Impuls auswählen">🎲 Kraftquellen-Impuls</button>
-      <button id="resetZoomBtn" title="Gesamtansicht wiederherstellen">⟲ Gesamtansicht</button>
-      <button id="themeToggle" title="Hell / Dunkel umschalten">🌙</button>
+      <button id="spinBtn" data-i18n="spinBtn" data-i18n-title="spinTitle" title="Rad anstupsen – Ressource bei 3 Uhr wird ausgewählt">🎡 Anstupsen</button>
+      <button id="resetZoomBtn" data-i18n="resetZoomBtn" data-i18n-title="resetZoomTitle" title="Gesamtansicht wiederherstellen">⟲ Gesamtansicht</button>
+      <button id="printBtn" data-i18n="printBtn" data-i18n-title="printTitle" title="Blatt 1: Ressourcenrad · Ab Blatt 2: Beschreibungen & Fragen">🖨️ Drucken</button>
+      <button id="langToggle" data-i18n-title="langToggleTitle" title="Sprache wechseln (DE / EN)">EN</button>
+      <button id="themeToggle" data-i18n-title="themeToggleTitle" title="Hell / Dunkel umschalten">🌙</button>
     </div>
   </header>
 
   <div class="focus-bar">
-    <span class="focus-label">Einsatzfeld:</span>
-    <button class="focus-pill active" data-focus="ALL">Alle Ressourcen (84)</button>
-    <button class="focus-pill" data-focus="Krise">🛡️ Sofort-Schutz in der Krise</button>
-    <button class="focus-pill" data-focus="Alltag">☀️ Alltags-Anker & Pflege</button>
-    <button class="focus-pill" data-focus="Zukunft">🌱 Aufbau & Zukunftskraft</button>
+    <span class="focus-label" data-i18n="focusLabel">Einsatzfeld:</span>
+    <button class="focus-pill active" data-focus="ALL" data-i18n="focusAll">Alle Ressourcen (84)</button>
+    <button class="focus-pill" data-focus="Krise" data-i18n="focusKrise">🛡️ Sofort-Schutz in der Krise</button>
+    <button class="focus-pill" data-focus="Alltag" data-i18n="focusAlltag">☀️ Alltags-Anker & Pflege</button>
+    <button class="focus-pill" data-focus="Zukunft" data-i18n="focusZukunft">🌱 Aufbau & Zukunftskraft</button>
   </div>
 
   <main>
-    <section class="wheel-stage">
+    <section class="stage-panel wheel-stage" id="wheelStage">
       <div class="breadcrumb-bar">
         <div class="breadcrumbs" id="breadcrumbs">
           <span class="crumb">Alle Ressourcen</span>
         </div>
-        <span style="font-size: 0.79rem; color: var(--text-muted);">Klick auf Segment zum Zoomen · Klick ins Zentrum zum Zurücksetzen</span>
+        <span id="wheelHint" style="font-size: 0.79rem; color: var(--text-muted);">Ziehen zum Drehen · Klick zum Zoomen · Zeiger auf 3 Uhr</span>
       </div>
 
       <div class="svg-wrapper">
-        <svg id="wheel" viewBox="-425 -425 850 850" width="850" height="850" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="wheel" viewBox="-435 -425 890 850" width="890" height="850" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
+    </section>
+
+    <section class="stage-panel list-view" id="listStage">
+      <div class="breadcrumb-bar">
+        <strong id="listHeaderLabel">7 Kraftquellen · 28 Bereiche · 84 Schutzfaktoren</strong>
+        <span id="listHint" style="font-size: 0.79rem; color: var(--text-muted);">Links Kraftquelle, rechts Bereiche &amp; Schutzfaktoren · Klick übernimmt in Check-in</span>
+      </div>
+      <div id="resourceListContainer" style="display: flex; flex-direction: column; gap: 0.95rem;"></div>
     </section>
 
     <aside class="sidebar">
       <div class="card">
         <h2>
-          <span>Ressource & Aktivierungsfrage</span>
+          <span data-i18n="selectedCardTitle">Ressource & Aktivierungsfrage</span>
           <span id="ringLevelBadge" class="badge">Übersicht</span>
         </h2>
         <div class="selection-display">
           <div class="path-pill">
             <span class="color-dot" id="selColorDot" style="background: #10b981;"></span>
-            <span id="selPath">Fahre über das Rad oder wähle oben einen Fokus</span>
+            <span id="selPath">Drehe das Rad oder wähle oben einen Fokus</span>
           </div>
           <div class="selected-title" id="selTitle">Was gibt dir Halt, Kraft und Schutz?</div>
           <div class="focus-tags" id="focusTags"></div>
           <div class="instruction-box" id="selDesc">Ressourcen sind innere und äußere Kraftquellen, die uns stabilisieren. Wähle ein Feld aus, um <strong>Bedeutung und eine Aktivierungsfrage</strong> für deinen Alltag zu entdecken.</div>
+          <div class="reflection-hint" id="selHintBox" style="display: none;">
+            <span class="reflection-hint-label" id="selHintLabel">Aktivierungsfrage</span>
+            <span id="selHintText"></span>
+          </div>
           <div class="search-results" id="searchResults"></div>
         </div>
       </div>
 
       <div class="card">
         <h2>
-          <span>Ressourcen-Check-in</span>
-          <span style="font-size: 0.72rem; font-weight: 400; text-transform: none;">Verfügbarkeit & Wirkung</span>
+          <span data-i18n="checkinCardTitle">Ressourcen-Check-in</span>
+          <span data-i18n="checkinSubLabel" style="font-size: 0.72rem; font-weight: 400; text-transform: none;">Verfügbarkeit & Wirkung</span>
         </h2>
 
         <div class="tension-grid">
           <div class="form-group" style="margin-bottom:0;">
             <label for="slider1Range">
-              <span>Aktuell verfügbar</span>
+              <span data-i18n="slider1Label">Aktuell verfügbar</span>
               <span id="slider1Val">7 / 10</span>
             </label>
             <input type="range" id="slider1Range" min="0" max="10" value="7" />
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="slider2Range">
-              <span>Stärkende Wirkung</span>
+              <span data-i18n="slider2Label">Stärkende Wirkung</span>
               <span id="slider2Val">8 / 10</span>
             </label>
             <input type="range" id="slider2Range" min="0" max="10" value="8" />
@@ -324,22 +577,22 @@
         </div>
 
         <div class="form-group">
-          <label for="noteInput">Wie nutze ich diese Ressource konkret?</label>
-          <textarea id="noteInput" placeholder="z. B. Abendrunde am Fluss ohne Handy einplanen oder Freund anschreiben..."></textarea>
+          <label for="noteInput" data-i18n="noteLabel">Wie nutze ich diese Ressource konkret?</label>
+          <textarea id="noteInput" data-i18n-placeholder="notePlaceholder" placeholder="z. B. Abendrunde am Fluss ohne Handy einplanen oder Freund anschreiben..."></textarea>
         </div>
 
         <div class="btn-row">
-          <button class="primary" id="saveEntryBtn" style="flex: 1; justify-content: center;">✓ Ressource sichern</button>
-          <button id="copyTextBtn" title="Inhalt in Zwischenablage kopieren">📋 Kopieren</button>
+          <button class="primary" id="saveEntryBtn" data-i18n="saveEntryBtn" style="flex: 1; justify-content: center;">✓ Ressource sichern</button>
+          <button id="copyTextBtn" data-i18n="copyBtn" data-i18n-title="copyTitle" title="Inhalt in Zwischenablage kopieren">📋 Kopieren</button>
         </div>
       </div>
 
       <div class="card">
         <h2>
-          <span>Mein Ressourcen-Schatz (<span id="entryCount">0</span>)</span>
+          <span><span data-i18n="historyTitle">Mein Ressourcen-Schatz</span> (<span id="entryCount">0</span>)</span>
           <div style="display: flex; gap: 0.35rem;">
-            <button id="exportCsvBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Als CSV exportieren">CSV</button>
-            <button id="clearEntriesBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Verlauf löschen">Leeren</button>
+            <button id="exportCsvBtn" data-i18n="exportCsvBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Als CSV exportieren">CSV</button>
+            <button id="clearEntriesBtn" data-i18n="clearEntriesBtn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Verlauf löschen">Leeren</button>
           </div>
         </h2>
         <div class="journal-list" id="journalList">
@@ -349,18 +602,1112 @@
     </aside>
   </main>
 
-  <script>
-    const WHEEL_DATA = [{"name": "Innere Stärken", "children": [{"name": "Mut & Durchhaltevermögen", "children": [{"name": "Krisenerfahrung", "focus": ["Alltag", "Krise"], "desc": "Wissen aus früheren Stürmen: ‚Ich habe schon schwierige Zeiten überstanden.‘ Frage: Welche Hürde habe ich in der Vergangenheit bereits gemeistert?"}, {"name": "Beharrlichkeit", "focus": ["Alltag", "Zukunft"], "desc": "In kleinen Schritten dranbleiben, auch wenn Fortschritte langsam wirken. Frage: Was ist heute der kleinste machbare Schritt?"}, {"name": "Mut zur Veränderung", "focus": ["Zukunft"], "desc": "Bereitschaft, alte Muster zu hinterfragen und Neues auszuprobieren. Frage: Welcher mutige Schritt würde mir langfristig gut tun?"}]}, {"name": "Humor & Perspektive", "children": [{"name": "Galgenhumor & Leichtigkeit", "focus": ["Krise", "Alltag"], "desc": "Situationen nicht bis ins Letzte bierernst nehmen müssen. Frage: Worüber konnte ich trotz Stress kürzlich schmunzeln?"}, {"name": "Abstand gewinnen", "focus": ["Krise", "Zukunft"], "desc": "Aus der Vogelperspektive auf das Problem schauen (5-Jahres-Blick). Frage: Wie werde ich in fünf Jahren auf heute zurückblicken?"}, {"name": "Optimismus & Hoffnung", "focus": ["Zukunft", "Krise"], "desc": "Vertrauen darauf, dass sich Lagen wieder wandeln können. Frage: Was lässt mich heute ein kleines Stück Zuversicht spüren?"}]}, {"name": "Fähigkeiten & Kompetenz", "children": [{"name": "Problemlösegeschick", "focus": ["Alltag", "Krise"], "desc": "Analytisch zerlegen, improvisieren und praktische Lösungen finden. Frage: Wie würde ich dieses Problem für einen guten Freund lösen?"}, {"name": "Lernfähigkeit & Neugier", "focus": ["Zukunft", "Alltag"], "desc": "Neue Fertigkeiten, Werkzeuge oder Sichtweisen erschließen. Frage: Was habe ich mir selbst erfolgreich beigebracht?"}, {"name": "Handwerk & Kreativität", "focus": ["Alltag", "Zukunft"], "desc": "Mit den eigenen Händen oder dem Kopf etwas Greifbares erschaffen. Frage: Wobei spüre ich unmittelbar, dass ich etwas bewirken kann?"}]}, {"name": "Selbstmitgefühl", "children": [{"name": "Freundlicher innerer Ton", "focus": ["Krise", "Alltag"], "desc": "Sich selbst bei Fehlern nicht abwerten, sondern ermutigen. Frage: Was würde ein wohlwollender Mentor mir jetzt sagen?"}, {"name": "Eigene Grenzen achten", "focus": ["Alltag", "Krise"], "desc": "Rechtzeitig Stopp sagen, bevor der Akku komplett leer ist. Frage: Wo darf ich mir heute bewusst eine Grenze erlauben?"}, {"name": "Unvollkommenheit erlauben", "focus": ["Alltag"], "desc": "80 % reichen oft völlig aus – Perfektionismus loslassen. Frage: Wo darf es heute ‚gut genug‘ statt perfekt sein?"}]}]}, {"name": "Menschen & Netz", "children": [{"name": "Vertraute Bezugspersonen", "children": [{"name": "Enge Freunde / Familie", "focus": ["Krise", "Alltag"], "desc": "Menschen, bei denen man sich nicht verstellen muss. Frage: Wem kann ich ehrlich sagen, wie es mir gerade geht?"}, {"name": "Zuhörer ohne Urteil", "focus": ["Krise"], "desc": "Jemand, der einfach da ist, ohne sofort alles reparieren zu wollen. Frage: Wer hört mir mit ruhiger Geduld zu?"}, {"name": "Verlässliche Weggefährten", "focus": ["Alltag", "Zukunft"], "desc": "Beziehungen, die auch über Funkstille hinweg stabil bleiben. Frage: Bei wem kann ich genau dort anknüpfen, wo wir aufgehört haben?"}]}, {"name": "Professionelle Stützen", "children": [{"name": "Therapie / Beratung", "focus": ["Krise", "Zukunft"], "desc": "Geschützter Rahmen zum Sortieren, Verstehen und Üben neuer Wege. Frage: Was möchte ich in die nächste Sitzung mitnehmen?"}, {"name": "Ärztliche Begleitung", "focus": ["Krise", "Alltag"], "desc": "Medizinische Sicherheit und kompetente Ansprechpartner. Frage: Welche gesundheitliche Frage sollte ich klären lassen?"}, {"name": "Krisendienste & Anlaufstellen", "focus": ["Krise"], "desc": "Niedrigschwellige Hilfe rund um die Uhr, wenn das eigene Netz nicht reicht. Frage: Habe ich wichtige Nummern griffbereit gespeichert?"}]}, {"name": "Gemeinschaft & Austausch", "children": [{"name": "Gleichgesinnte / Hobby-Kreise", "focus": ["Alltag", "Zukunft"], "desc": "Menschen, die dieselbe Begeisterung oder Erfahrung teilen. Frage: Welche Gruppe oder Community gibt mir Energie?"}, {"name": "Nachbarschaft & Alltagskontakt", "focus": ["Alltag"], "desc": "Kurze freundliche Begegnungen beim Einkaufen oder im Haus. Frage: Welche kleine Alltagsbegegnung tut mir gut?"}, {"name": "Anderen helfen können", "focus": ["Zukunft", "Alltag"], "desc": "Spüren, dass der eigene Rat oder Einsatz für andere wertvoll ist. Frage: Wem konnte ich in letzter Zeit hilfreich zur Seite stehen?"}]}, {"name": "Vorbilder & Anker", "children": [{"name": "Inspirierende Menschen", "focus": ["Zukunft"], "desc": "Vorbilder aus dem echten Leben, Büchern oder Filmen. Frage: Wessen Haltung inspiriert mich in schwierigen Lagen?"}, {"name": "Tiere & Naturverbindung", "focus": ["Alltag", "Krise"], "desc": "Bedingungslose Präsenz von Haustieren oder Wildtieren beobachten. Frage: Wie wirkt die Nähe zu Tieren auf meine Anspannung?"}, {"name": "Gute Erinnerungen an Nähe", "focus": ["Krise"], "desc": "Innere Bilder von Momenten, in denen man sich getragen gefühlt hat. Frage: An welche warme Begegnung erinnere ich mich gern?"}]}]}, {"name": "Orte & Rückzug", "children": [{"name": "Sicherer Innenraum", "children": [{"name": "Mein Lieblingsplatz zu Hause", "focus": ["Alltag", "Krise"], "desc": "Ein Sessel, Sofa oder Winkel, der sofort Ruhe signalisiert. Frage: Was macht meinen Lieblingsplatz so gemütlich?"}, {"name": "Reizarme Ruhezone", "focus": ["Krise", "Alltag"], "desc": "Ein Ort ohne Benachrichtigungen, Lärm und Anforderungen. Frage: Wo kann ich 20 Minuten ungestört abschalten?"}, {"name": "Ordnung & Wohlfühl-Ecke", "focus": ["Alltag"], "desc": "Ein aufgeräumter Bereich, der dem Auge Klarheit schenkt. Frage: Welche kleine Ecke möchte ich mir schön herrichten?"}]}, {"name": "Natur & Weite", "children": [{"name": "Wald & Bäume", "focus": ["Alltag", "Krise"], "desc": "Gedämpftes Licht, frische Luft und ruhige Naturgeräusche. Frage: Welcher Weg im Grünen ist schnell für mich erreichbar?"}, {"name": "Wasser (Fluss, See, Meer)", "focus": ["Alltag", "Zukunft"], "desc": "Fließendes Wasser oder weiter Horizont beruhigt das Nervensystem. Frage: Wo kann ich ans Wasser gehen oder schauen?"}, {"name": "Wetter & Jahreszeiten spüren", "focus": ["Alltag"], "desc": "Sonne auf der Haut, Wind im Gesicht oder Regen prasseln hören. Frage: Welches Naturerlebnis holt mich sofort in die Gegenwart?"}]}, {"name": "Bewegungs- & Kraftorte", "children": [{"name": "Lieblingsroute zum Gehen", "focus": ["Alltag", "Krise"], "desc": "Ein vertrauter Rundweg, bei dem man nicht nachdenken muss. Frage: Welche 15-Minuten-Runde tut mir immer gut?"}, {"name": "Werkstatt / Schreibtisch / Atelier", "focus": ["Alltag", "Zukunft"], "desc": "Ein Ort zum Tüfteln, Bauen, Schreiben oder Spielen. Frage: Wo kann ich mich positiv in eine Aufgabe vertiefen?"}, {"name": "Lieblingscafé / Bibliothek", "focus": ["Alltag"], "desc": "Unter Menschen sein, ohne interagieren zu müssen. Frage: Welcher öffentliche Ort hat für mich eine angenehme Atmosphäre?"}]}, {"name": "Innere Kraftorte", "children": [{"name": "Innerer sicherer Ort", "focus": ["Krise"], "desc": "Ein vorgestellter Ort voller Schutz, Ruhe und Geborgenheit. Frage: Wie sieht mein innerer Wohlfühlort mit allen Sinnen aus?"}, {"name": "Erinnerter Urlaubs- / Glücksort", "focus": ["Alltag", "Zukunft"], "desc": "Ein realer Ort, an dem man sich besonders frei gefühlt hat. Frage: Was habe ich an diesem Ort gesehen, gehört und gerochen?"}, {"name": "Persönliche Schatzkiste", "focus": ["Krise"], "desc": "Fotos, Briefe, Steine oder kleine Erinnerungsstücke als Anker. Frage: Welcher Gegenstand erinnert mich an meine Stärke?"}]}]}, {"name": "Körper & Vitalität", "children": [{"name": "Schlaf & Erholung", "children": [{"name": "Erholsamer Nachtschlaf", "focus": ["Alltag", "Krise"], "desc": "Wichtigste Grundlage für emotionale Belastbarkeit. Frage: Was hilft mir abends beim Runterfahren?"}, {"name": "Kurze Power-Pausen", "focus": ["Alltag"], "desc": "5–10 Minuten Augen schließen oder Dösen ohne Leistungsdruck. Frage: Wann passt heute eine Mini-Pause in meinen Tag?"}, {"name": "Wärme & Entspannung", "focus": ["Krise", "Alltag"], "desc": "Heiße Dusche, Wärmflasche oder warme Decke gegen innere Kälte. Frage: Welche Art von Wärme entspannt meinen Körper am schnellsten?"}]}, {"name": "Bewegung & Kraft", "children": [{"name": "Spazierengehen & Wandern", "focus": ["Alltag", "Krise"], "desc": "Gleichmäßiger Rhythmus baut Stresshormone zuverlässig ab. Frage: Wie kann ich heute 15 Minuten Bewegung einbauen?"}, {"name": "Sport / Training / Auspowern", "focus": ["Alltag", "Zukunft"], "desc": "Körperliche Kraft spüren und den Kopf frei bekommen. Frage: Welche Bewegungsform macht mir nachhaltig Freude?"}, {"name": "Dehnen & Lockern", "focus": ["Alltag"], "desc": "Sanftes Strecken löst festgesetzte Alltagsspannung. Frage: Welche Körperpartie freut sich jetzt über 2 Minuten Dehnung?"}]}, {"name": "Nahrung & Flüssigkeit", "children": [{"name": "Ausreichend Wasser / Tee", "focus": ["Alltag", "Krise"], "desc": "Dehydrierung verstärkt Müdigkeit und Reizbarkeit deutlich. Frage: Steht gerade ein Glas Wasser in Reichweite?"}, {"name": "Regelmäßige Mahlzeiten", "focus": ["Alltag"], "desc": "Stabiler Blutzucker schützt vor Stimmungseinbrüchen. Frage: Was tut meinem Körper heute als nahrhafte Mahlzeit gut?"}, {"name": "Bewusster Genuss", "focus": ["Alltag"], "desc": "Etwas Leckeres ohne Eile und mit allen Sinnen genießen. Frage: Welcher Geschmack schenkt mir heute einen kleinen Lichtblick?"}]}, {"name": "Sinne & Körperanker", "children": [{"name": "Musik & Klänge", "focus": ["Alltag", "Krise"], "desc": "Lieblingsmusik, Naturklänge oder selbst musizieren. Frage: Welches Lied hebt sofort meine Stimmung oder beruhigt mich?"}, {"name": "Wohltuende Düfte", "focus": ["Krise", "Alltag"], "desc": "Kaffee, Zitrus, Kiefernnadeln oder ätherische Öle als Sofortanker. Frage: Welcher Duft löst bei mir ein angenehmes Gefühl aus?"}, {"name": "Körperliche Selbstwirksamkeit", "focus": ["Zukunft", "Alltag"], "desc": "Spüren, was der eigene Körper leisten und regulieren kann. Frage: Wofür bin ich meinem Körper heute dankbar?"}]}]}, {"name": "Struktur & Alltag", "children": [{"name": "Routinen & Rhythmus", "children": [{"name": "Fester Morgen- oder Abendanker", "focus": ["Alltag", "Krise"], "desc": "Kleine verlässliche Abläufe geben Halt, wenn außen Chaos herrscht. Frage: Welches kleine Ritual rahmt meinen Tag gut ein?"}, {"name": "Regelmäßige Essens- & Schlafzeiten", "focus": ["Alltag"], "desc": "Innere Uhr stabilisieren für mehr Grundenergie. Frage: Welche Uhrzeit tut meinem Biorhythmus besonders gut?"}, {"name": "Wochenstruktur mit Luft", "focus": ["Alltag", "Zukunft"], "desc": "Pufferzeiten einplanen statt jeden Termin knirsch zu takten. Frage: Wo brauche ich nächste Woche bewusst einen Puffer?"}]}, {"name": "Prioritäten & Fokus", "children": [{"name": "‚Must-have‘ vs. ‚Nice-to-have‘", "focus": ["Krise", "Alltag"], "desc": "In stressigen Phasen radikal auf das Wesentliche reduzieren. Frage: Was muss heute wirklich sein – und was darf warten?"}, {"name": "Salami-Taktik (Mini-Schritte)", "focus": ["Alltag", "Krise"], "desc": "Große Brocken in 10-Minuten-Häppchen zerlegen. Frage: Was ist der allererste winzige Schritt bei dieser Aufgabe?"}, {"name": "Digital-Hygiene & Fokuszeit", "focus": ["Alltag"], "desc": "Störquellen stummschalten, um in Ruhe bei einer Sache zu bleiben. Frage: Welche Benachrichtigung darf ich heute abschalten?"}]}, {"name": "Finanzen & Rahmen", "children": [{"name": "Übersicht über Fixkosten", "focus": ["Alltag", "Zukunft"], "desc": "Klarheit nimmt diffuse Zukunftssorgen. Frage: Welcher kleine Ordnungs-Schritt schafft finanzielle Ruhe?"}, {"name": "Notgroschen / Reserve", "focus": ["Zukunft"], "desc": "Ein kleines Polster für unerwartete Ausgaben stärkt die Souveränität. Frage: Wie kann ich Schritt für Schritt Rücklagen aufbauen?"}, {"name": "Hilfsmittel & Technik nutzen", "focus": ["Alltag"], "desc": "Checklisten, Kalender, Erinnerungen und Automatisierung entlasten den Kopf. Frage: Welches Werkzeug nimmt mir Routinearbeit ab?"}]}, {"name": "Abgrenzung im Alltag", "children": [{"name": "Feierabend-Ritual", "focus": ["Alltag"], "desc": "Bewusster Übergang zwischen Pflichten und freier Zeit. Frage: Woran merkt mein Kopf, dass jetzt Feierabend ist?"}, {"name": "Rechtzeitiges Nein-Sagen", "focus": ["Alltag", "Krise"], "desc": "Energie für die eigenen Kernprioritäten schützen. Frage: Welche Bitte darf ich heute freundlich ablehnen?"}, {"name": "Erreichbarkeit begrenzen", "focus": ["Alltag"], "desc": "Nicht ständig für alle sofort verfügbar sein müssen. Frage: Wann schalte ich mein Handy bewusst auf ‚Bitte nicht stören‘?"}]}]}, {"name": "Sinn, Werte & Geist", "children": [{"name": "Wertekompass", "children": [{"name": "Ehrlichkeit & Integrität", "focus": ["Zukunft", "Alltag"], "desc": "Nach den eigenen Überzeugungen handeln gibt inneren Frieden. Frage: Welcher Wert ist mir in dieser Situation am wichtigsten?"}, {"name": "Fürsorge & Mitmenschlichkeit", "focus": ["Alltag", "Zukunft"], "desc": "Freundlichkeit und Hilfsbereitschaft verbinden mit der Welt. Frage: Wie kann ich heute Wärme in meinen Alltag bringen?"}, {"name": "Freiheit & Selbstbestimmung", "focus": ["Zukunft", "Alltag"], "desc": "Eigene Entscheidungen treffen und Spielräume nutzen. Frage: Wo habe ich hier mehr Gestaltungsspielraum, als ich dachte?"}]}, {"name": "Sinn & Lebensaufgaben", "children": [{"name": "Sinnvolle Projekte", "focus": ["Zukunft", "Alltag"], "desc": "Aufgaben, hinter denen man mit Überzeugung steht. Frage: Welches Projekt gibt mir das Gefühl, etwas Sinnvolles zu tun?"}, {"name": "Verantwortung für etwas tragen", "focus": ["Alltag", "Zukunft"], "desc": "Für ein Tier, eine Pflanze, ein Projekt oder Menschen sorgen. Frage: Wofür übernehme ich gerne Verantwortung?"}, {"name": "Lebensgeschichte würdigen", "focus": ["Zukunft", "Krise"], "desc": "Anerkennen, welchen Weg man bereits zurückgelegt hat. Frage: Was hat mich zu dem Menschen gemacht, der ich heute bin?"}]}, {"name": "Geistige Nahrung", "children": [{"name": "Bücher, Hörbücher & Wissen", "focus": ["Alltag", "Zukunft"], "desc": "Eintauchen in Geschichten, Sachbücher oder neue Themenfelder. Frage: Welches Thema fesselt meine Neugier gerade?"}, {"name": "Kultur, Kunst & Film", "focus": ["Alltag"], "desc": "Berührende Filme, Musik oder Ausstellungen als Resonanzraum. Frage: Welches Werk hat mich tief bewegt oder inspiriert?"}, {"name": "Reflexion & Tagebuch", "focus": ["Alltag", "Krise"], "desc": "Gedanken durch Schreiben klären und Entwicklung sichtbar machen. Frage: Welche Erkenntnis der letzten Woche möchte ich festhalten?"}]}, {"name": "Glaube & Verbundenheit", "children": [{"name": "Vertrauen ins Leben", "focus": ["Krise", "Zukunft"], "desc": "Das Gefühl, Teil eines größeren Zusammenhangs zu sein. Frage: Was trägt mich, wenn mein Verstand keine Antwort weiß?"}, {"name": "Dankbarkeits-Praxis", "focus": ["Alltag", "Krise"], "desc": "Den Blick bewusst auf drei gute Dinge des Tages lenken. Frage: Welche drei kleinen Dinge liefen heute gut?"}, {"name": "Stille & Kontemplation", "focus": ["Alltag", "Krise"], "desc": "Meditation, Gebet oder stilles Sitzen zur inneren Sammlung. Frage: Wie fühlt sich 5 Minuten absichtslose Stille an?"}]}]}, {"name": "Freude & Zukunft", "children": [{"name": "Spiel & Flow", "children": [{"name": "Flow-Aktivitäten", "focus": ["Alltag", "Zukunft"], "desc": "Tätigkeiten, bei denen man völlig aufgeht und die Zeit vergisst. Frage: Bei welcher Beschäftigung komme ich in den Flow?"}, {"name": "Spielen & Tüfteln", "focus": ["Alltag"], "desc": "Zweckfreies Ausprobieren, Rätseln, Bauen oder Gaming als Ausgleich. Frage: Was macht mir einfach aus Spaß an der Sache Freude?"}, {"name": "Kreatives Gestalten", "focus": ["Alltag", "Zukunft"], "desc": "Zeichnen, Schreiben, Kochen, Reparieren oder Erfinden. Frage: Was möchte ich demnächst einmal ausprobieren?"}]}, {"name": "Vorfreude & Ziele", "children": [{"name": "Kleine Lichtblicke planen", "focus": ["Alltag", "Krise"], "desc": "Etwas Schönes im Kalender eintragen, auf das man sich freuen kann. Frage: Worauf kann ich mich in den nächsten 7 Tagen freuen?"}, {"name": "Mittelfristige Wünsche", "focus": ["Zukunft"], "desc": "Ausflüge, Projekte oder Begegnungen in den kommenden Monaten. Frage: Welchen Wunsch möchte ich dieses Jahr verwirklichen?"}, {"name": "Langfristige Vision", "focus": ["Zukunft"], "desc": "Ein stimmiges Bild davon, wie das eigene Leben aussehen darf. Frage: Was soll in meinem Leben mehr Raum bekommen?"}]}, {"name": "Erfolge & Selbstwirksamkeit", "children": [{"name": "Erfolgs-Logbuch", "focus": ["Alltag", "Krise"], "desc": "Gesammelte Beweise dafür, was man bereits geschafft hat. Frage: Welche 3 Dinge habe ich in den letzten Monaten gut gemeistert?"}, {"name": "Komplimente & Lob annehmen", "focus": ["Alltag"], "desc": "Anerkennung von außen nicht wegwischen, sondern wirken lassen. Frage: Welches positive Feedback habe ich kürzlich bekommen?"}, {"name": "Meilensteine feiern", "focus": ["Zukunft", "Alltag"], "desc": "Auch kleine Etappensiege bewusst würdigen. Frage: Welchen Fortschritt darf ich heute anerkennen?"}]}, {"name": "Neugier & Aufbruch", "children": [{"name": "Neue Wege testen", "focus": ["Zukunft", "Alltag"], "desc": "Einen anderen Spazierweg, ein neues Rezept oder eine neue Gewohnheit. Frage: Welches kleine Experiment bringt frischen Wind?"}, {"name": "Offenheit für Überraschungen", "focus": ["Zukunft"], "desc": "Damit rechnen, dass auch unerwartet Gutes passieren kann. Frage: Wann hat sich eine Lage schon einmal unerwartet positiv entwickelt?"}, {"name": "Lebensfreude im Kleinen", "focus": ["Alltag", "Krise"], "desc": "Ein Sonnenstrahl, guter Kaffee, ein Lachen – Mikromomente sammeln. Frage: Welcher Mikromoment hat meinen Tag heute heller gemacht?"}]}]}];
+  <!-- Druckansicht: Blatt 1 = Rad, ab Blatt 2 = Beschreibungen & Aktivierungsfragen -->
+  <div class="print-only" id="printContainer">
+    <div class="print-page-wheel">
+      <div class="print-title" id="printWheelTitle">Ressourcen- & Schutzrad (7 Kraftquellen · 28 Bereiche · 84 Schutzfaktoren)</div>
+      <div class="print-subtitle" id="printWheelSubtitle">Blatt 1: Ressourcenrad · Ab Blatt 2: Beschreibungen &amp; Aktivierungsfragen</div>
+      <div class="print-wheel-box">
+        <svg id="printWheelSvg" viewBox="-425 -425 850 850" width="850" height="850" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </div>
+    <div class="print-page-details" id="printDetailsContent"></div>
+  </div>
 
-    const PALETTES = {"vibrant": {"Innere Stärken": "#8B5CF6", "Menschen & Netz": "#EC4899", "Orte & Rückzug": "#10B981", "Körper & Vitalität": "#0EA5E9", "Struktur & Alltag": "#6366F1", "Sinn, Werte & Geist": "#F59E0B", "Freude & Zukunft": "#F97316"}, "calm": {"Innere Stärken": "#A78BFA", "Menschen & Netz": "#F472B6", "Orte & Rückzug": "#34D399", "Körper & Vitalität": "#38BDF8", "Struktur & Alltag": "#818CF8", "Sinn, Werte & Geist": "#FBBF24", "Freude & Zukunft": "#FB923C"}, "mono": {"Innere Stärken": "#52525B", "Menschen & Netz": "#3F3F46", "Orte & Rückzug": "#71717A", "Körper & Vitalität": "#52525B", "Struktur & Alltag": "#3F3F46", "Sinn, Werte & Geist": "#71717A", "Freude & Zukunft": "#52525B"}};
+  <script>
+    const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+
+    const UI_TEXT = {
+      de: {
+        pageTitle: 'Ressourcen- & Schutzrad',
+        backLink: '← Übersicht',
+        backTitle: 'Zurück zur Werkzeugkasten-Übersicht',
+        appTitle: 'Ressourcen- & Schutzrad',
+        statsBadge: '7 Kraftquellen · 28 Bereiche · 84 Schutzfaktoren',
+        searchPlaceholder: 'Ressource oder Kraftquelle suchen...',
+        searchClearTitle: 'Suche löschen',
+        viewWheelBtn: '◎ Rad',
+        viewListBtn: '☰ Liste',
+        paletteTitle: 'Farbschema wählen',
+        paletteVibrant: 'Farben: Lebendig',
+        paletteCalm: 'Farben: Sanft & Harmonisch',
+        paletteMono: 'Farben: Druckfreundlich (Grau)',
+        spinBtn: '🎡 Anstupsen',
+        spinTitle: 'Rad anstupsen – Ressource bei 3 Uhr wird ausgewählt',
+        resetZoomBtn: '⟲ Gesamtansicht',
+        resetZoomTitle: 'Gesamtansicht wiederherstellen',
+        printBtn: '🖨️ Drucken',
+        printTitle: 'Blatt 1: Ressourcenrad · Ab Blatt 2: Beschreibungen & Aktivierungsfragen',
+        langToggleTitle: 'Sprache wechseln (DE / EN)',
+        themeToggleTitle: 'Hell / Dunkel umschalten',
+        focusLabel: 'Einsatzfeld:',
+        focusAll: 'Alle Ressourcen (84)',
+        focusKrise: '🛡️ Sofort-Schutz in der Krise',
+        focusAlltag: '☀️ Alltags-Anker & Pflege',
+        focusZukunft: '🌱 Aufbau & Zukunftskraft',
+        allResources: 'Alle Ressourcen',
+        wheelHint: 'Ziehen zum Drehen · Klick zum Zoomen · Zeiger auf 3 Uhr',
+        listHeaderLabel: '7 Kraftquellen · 28 Bereiche · 84 Schutzfaktoren',
+        listHint: 'Links Kraftquelle, rechts Bereiche & Schutzfaktoren · Klick übernimmt in Check-in',
+        centerBack: '⟲ ZURÜCK',
+        centerWheel: 'SCHUTZ-RAD',
+        centerShowAll: 'Alle zeigen',
+        selectedCardTitle: 'Ressource & Aktivierungsfrage',
+        overviewBadge: 'Übersicht',
+        spinningBadge: 'Dreht...',
+        levelCore: 'Kraftquelle',
+        levelArea: 'Bereich',
+        levelResource: 'Ressource',
+        defaultPath: 'Drehe das Rad oder wähle oben einen Fokus',
+        defaultTitle: 'Was gibt dir Halt, Kraft und Schutz?',
+        defaultDescHtml: 'Ressourcen sind innere und äußere Kraftquellen, die uns stabilisieren. Wähle ein Feld aus, um <strong>Bedeutung und eine Aktivierungsfrage</strong> für deinen Alltag zu entdecken.',
+        activationLabel: 'Aktivierungsfrage',
+        descCore: 'Kraftquelle „{name}“ mit {count} zugeordneten Schutzfaktoren (Klick zum Zoomen).',
+        descArea: 'Bereich „{name}“ ({kern}) – enthält {count} spezifische Schutzfaktoren.',
+        coreCountPill: '{count} Schutzfaktoren',
+        checkinCardTitle: 'Ressourcen-Check-in',
+        checkinSubLabel: 'Verfügbarkeit & Wirkung',
+        slider1Label: 'Aktuell verfügbar',
+        slider2Label: 'Stärkende Wirkung',
+        noteLabel: 'Wie nutze ich diese Ressource konkret?',
+        notePlaceholder: 'z. B. Abendrunde am Fluss ohne Handy einplanen oder Freund anschreiben...',
+        saveEntryBtn: '✓ Ressource sichern',
+        copyBtn: '📋 Kopieren',
+        copiedBtn: '✓ Kopiert',
+        copyTitle: 'Inhalt in Zwischenablage kopieren',
+        historyTitle: 'Mein Ressourcen-Schatz',
+        exportCsvBtn: 'CSV',
+        exportCsvTitle: 'Als CSV exportieren',
+        clearEntriesBtn: 'Leeren',
+        clearEntriesTitle: 'Verlauf löschen',
+        emptyHistory: 'Noch keine Einträge gespeichert.',
+        deleteEntryTitle: 'Löschen',
+        alertSelectForCopy: 'Bitte wähle zuerst ein Feld im Rad aus.',
+        alertSelectForSave: 'Bitte klicke zuerst ein Segment im Rad an.',
+        confirmClearAll: 'Alle gespeicherten Einträge wirklich löschen?',
+        alertNoExport: 'Keine Einträge zum Exportieren vorhanden.',
+        csvHeaders: ['Datum', 'Eintrag', 'Bereich', 'Aktuell verfügbar', 'Stärkende Wirkung', 'Notiz'],
+        csvFilename: 'ressourcen-schutz-log.csv',
+        entryMetaLine: 'Aktuell verfügbar: {v1}/10 · Stärkende Wirkung: {v2}/10',
+        printWheelTitle: 'Ressourcen- & Schutzrad (7 Kraftquellen · 28 Bereiche · 84 Schutzfaktoren)',
+        printWheelSubtitle: 'Blatt 1: Ressourcenrad · Ab Blatt 2: Beschreibungen & Aktivierungsfragen',
+        focusNames: {
+          Krise: 'Krise',
+          Alltag: 'Alltag',
+          Zukunft: 'Zukunft'
+        }
+      },
+      en: {
+        pageTitle: 'Resource & Protection Wheel',
+        backLink: '← Overview',
+        backTitle: 'Back to Therapy Toolbox overview',
+        appTitle: 'Resource & Protection Wheel',
+        statsBadge: '7 Core Sources · 28 Areas · 84 Protective Factors',
+        searchPlaceholder: 'Search resource or source of strength...',
+        searchClearTitle: 'Clear search',
+        viewWheelBtn: '◎ Wheel',
+        viewListBtn: '☰ List',
+        paletteTitle: 'Choose color scheme',
+        paletteVibrant: 'Colors: Vibrant',
+        paletteCalm: 'Colors: Soft & Harmonious',
+        paletteMono: 'Colors: Print-Friendly (Gray)',
+        spinBtn: '🎡 Spin Wheel',
+        spinTitle: 'Spin the wheel – selects the resource at 3 o’clock',
+        resetZoomBtn: '⟲ Full View',
+        resetZoomTitle: 'Restore full wheel view',
+        printBtn: '🖨️ Print',
+        printTitle: 'Page 1: Resource Wheel · Page 2+: Descriptions & Questions',
+        langToggleTitle: 'Switch language (DE / EN)',
+        themeToggleTitle: 'Toggle light / dark mode',
+        focusLabel: 'Context:',
+        focusAll: 'All Resources (84)',
+        focusKrise: '🛡️ Immediate Crisis Protection',
+        focusAlltag: '☀️ Everyday Anchor & Care',
+        focusZukunft: '🌱 Growth & Future Strength',
+        allResources: 'All Resources',
+        wheelHint: 'Drag to spin · Click segment to zoom · Pointer at 3 o’clock',
+        listHeaderLabel: '7 Core Sources · 28 Areas · 84 Protective Factors',
+        listHint: 'Core source on the left, areas & factors on the right · Click to load into check-in',
+        centerBack: '⟲ BACK',
+        centerWheel: 'SHIELD WHEEL',
+        centerShowAll: 'Show all',
+        selectedCardTitle: 'Resource & Activation Question',
+        overviewBadge: 'Overview',
+        spinningBadge: 'Spinning...',
+        levelCore: 'Core Source',
+        levelArea: 'Area',
+        levelResource: 'Resource',
+        defaultPath: 'Spin the wheel or choose a context above',
+        defaultTitle: 'What gives you stability, strength & protection?',
+        defaultDescHtml: 'Resources are inner and outer sources of strength that stabilize us. Select a field to explore its <strong>meaning and an activation question</strong> for daily life.',
+        activationLabel: 'Activation Question',
+        descCore: 'Core source “{name}” with {count} protective factors (click to zoom in).',
+        descArea: 'Area “{name}” ({kern}) – contains {count} specific protective factors.',
+        coreCountPill: '{count} protective factors',
+        checkinCardTitle: 'Resource Check-In',
+        checkinSubLabel: 'Availability & Impact',
+        slider1Label: 'Currently available',
+        slider2Label: 'Strengthening impact',
+        noteLabel: 'How will I use this resource specifically?',
+        notePlaceholder: 'e.g., plan an evening walk by the river without my phone or message a friend...',
+        saveEntryBtn: '✓ Save resource',
+        copyBtn: '📋 Copy',
+        copiedBtn: '✓ Copied',
+        copyTitle: 'Copy content to clipboard',
+        historyTitle: 'My Resource Treasury',
+        exportCsvBtn: 'CSV',
+        exportCsvTitle: 'Export as CSV',
+        clearEntriesBtn: 'Clear',
+        clearEntriesTitle: 'Clear history',
+        emptyHistory: 'No entries saved yet.',
+        deleteEntryTitle: 'Delete',
+        alertSelectForCopy: 'Please select a segment on the wheel first.',
+        alertSelectForSave: 'Please click a segment on the wheel first.',
+        confirmClearAll: 'Really delete all saved entries?',
+        alertNoExport: 'No entries available to export.',
+        csvHeaders: ['Date', 'Entry', 'Area', 'Currently available', 'Strengthening impact', 'Note'],
+        csvFilename: 'resource-protection-log.csv',
+        entryMetaLine: 'Currently available: {v1}/10 · Strengthening impact: {v2}/10',
+        printWheelTitle: 'Resource & Protection Wheel (7 Core Sources · 28 Areas · 84 Factors)',
+        printWheelSubtitle: 'Page 1: Resource Wheel · Page 2+: Descriptions & Activation Questions',
+        focusNames: {
+          Krise: 'Crisis',
+          Alltag: 'Everyday',
+          Zukunft: 'Future'
+        }
+      }
+    };
+
+    const WHEEL_DATA = [
+      {
+        "name": "Innere Stärken",
+        "en": "Inner Strengths",
+        "children": [
+          {
+            "name": "Mut & Durchhaltevermögen",
+            "en": "Courage & Perseverance",
+            "children": [
+              {
+                "name": "Krisenerfahrung",
+                "en": "Crisis Experience",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Wissen aus früheren Stürmen: ‚Ich habe schon schwierige Zeiten überstanden.‘ Frage: Welche Hürde habe ich in der Vergangenheit bereits gemeistert?",
+                "desc_en": "Wisdom from past storms: 'I have weathered hard times before.' Question: What hurdle have I already overcome in the past?"
+              },
+              {
+                "name": "Beharrlichkeit",
+                "en": "Persistence",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "In kleinen Schritten dranbleiben, auch wenn Fortschritte langsam wirken. Frage: Was ist heute der kleinste machbare Schritt?",
+                "desc_en": "Keeping at it in small steps, even when progress feels slow. Question: What is the smallest doable step today?"
+              },
+              {
+                "name": "Mut zur Veränderung",
+                "en": "Courage to Change",
+                "focus": ["Zukunft"],
+                "desc": "Bereitschaft, alte Muster zu hinterfragen und Neues auszuprobieren. Frage: Welcher mutige Schritt würde mir langfristig gut tun?",
+                "desc_en": "Willingness to question old patterns and try something new. Question: Which bold step would benefit me in the long run?"
+              }
+            ]
+          },
+          {
+            "name": "Humor & Perspektive",
+            "en": "Humor & Perspective",
+            "children": [
+              {
+                "name": "Galgenhumor & Leichtigkeit",
+                "en": "Dark Humor & Lightness",
+                "focus": ["Krise", "Alltag"],
+                "desc": "Situationen nicht bis ins Letzte bierernst nehmen müssen. Frage: Worüber konnte ich trotz Stress kürzlich schmunzeln?",
+                "desc_en": "Not having to take every situation dead seriously. Question: What made me smile recently despite stress?"
+              },
+              {
+                "name": "Abstand gewinnen",
+                "en": "Gaining Distance",
+                "focus": ["Krise", "Zukunft"],
+                "desc": "Aus der Vogelperspektive auf das Problem schauen (5-Jahres-Blick). Frage: Wie werde ich in fünf Jahren auf heute zurückblicken?",
+                "desc_en": "Viewing the problem from a bird's-eye perspective (5-year view). Question: How will I look back on today in five years?"
+              },
+              {
+                "name": "Optimismus & Hoffnung",
+                "en": "Optimism & Hope",
+                "focus": ["Zukunft", "Krise"],
+                "desc": "Vertrauen darauf, dass sich Lagen wieder wandeln können. Frage: Was lässt mich heute ein kleines Stück Zuversicht spüren?",
+                "desc_en": "Trusting that situations can shift again. Question: What lets me feel a small spark of confidence today?"
+              }
+            ]
+          },
+          {
+            "name": "Fähigkeiten & Kompetenz",
+            "en": "Skills & Competence",
+            "children": [
+              {
+                "name": "Problemlösegeschick",
+                "en": "Problem-Solving Skill",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Analytisch zerlegen, improvisieren und praktische Lösungen finden. Frage: Wie würde ich dieses Problem für einen guten Freund lösen?",
+                "desc_en": "Breaking issues down analytically, improvising, and finding practical solutions. Question: How would I solve this problem for a close friend?"
+              },
+              {
+                "name": "Lernfähigkeit & Neugier",
+                "en": "Adaptability & Curiosity",
+                "focus": ["Zukunft", "Alltag"],
+                "desc": "Neue Fertigkeiten, Werkzeuge oder Sichtweisen erschließen. Frage: Was habe ich mir selbst erfolgreich beigebracht?",
+                "desc_en": "Developing new skills, tools, or ways of seeing things. Question: What have I successfully taught myself?"
+              },
+              {
+                "name": "Handwerk & Kreativität",
+                "en": "Craft & Creativity",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "Mit den eigenen Händen oder dem Kopf etwas Greifbares erschaffen. Frage: Wobei spüre ich unmittelbar, dass ich etwas bewirken kann?",
+                "desc_en": "Creating something tangible with your hands or mind. Question: Where do I immediately feel that I can make things happen?"
+              }
+            ]
+          },
+          {
+            "name": "Selbstmitgefühl",
+            "en": "Self-Compassion",
+            "children": [
+              {
+                "name": "Freundlicher innerer Ton",
+                "en": "Kind Inner Voice",
+                "focus": ["Krise", "Alltag"],
+                "desc": "Sich selbst bei Fehlern nicht abwerten, sondern ermutigen. Frage: Was würde ein wohlwollender Mentor mir jetzt sagen?",
+                "desc_en": "Encouraging yourself rather than putting yourself down over mistakes. Question: What would a kind mentor say to me right now?"
+              },
+              {
+                "name": "Eigene Grenzen achten",
+                "en": "Respecting Own Limits",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Rechtzeitig Stopp sagen, bevor der Akku komplett leer ist. Frage: Wo darf ich mir heute bewusst eine Grenze erlauben?",
+                "desc_en": "Saying stop in time before your battery hits zero. Question: Where can I consciously allow myself a boundary today?"
+              },
+              {
+                "name": "Unvollkommenheit erlauben",
+                "en": "Allowing Imperfection",
+                "focus": ["Alltag"],
+                "desc": "80 % reichen oft völlig aus – Perfektionismus loslassen. Frage: Wo darf es heute ‚gut genug‘ statt perfekt sein?",
+                "desc_en": "80% is often plenty—letting go of perfectionism. Question: Where can 'good enough' replace 'perfect' today?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Menschen & Netz",
+        "en": "People & Network",
+        "children": [
+          {
+            "name": "Vertraute Bezugspersonen",
+            "en": "Trusted Confidants",
+            "children": [
+              {
+                "name": "Enge Freunde / Familie",
+                "en": "Close Friends / Family",
+                "focus": ["Krise", "Alltag"],
+                "desc": "Menschen, bei denen man sich nicht verstellen muss. Frage: Wem kann ich ehrlich sagen, wie es mir gerade geht?",
+                "desc_en": "People around whom you don't have to pretend. Question: Who can I honestly tell how I'm doing right now?"
+              },
+              {
+                "name": "Zuhörer ohne Urteil",
+                "en": "Non-Judgmental Listener",
+                "focus": ["Krise"],
+                "desc": "Jemand, der einfach da ist, ohne sofort alles reparieren zu wollen. Frage: Wer hört mir mit ruhiger Geduld zu?",
+                "desc_en": "Someone who is simply present without rushing to fix everything. Question: Who listens to me with calm patience?"
+              },
+              {
+                "name": "Verlässliche Weggefährten",
+                "en": "Reliable Companions",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "Beziehungen, die auch über Funkstille hinweg stabil bleiben. Frage: Bei wem kann ich genau dort anknüpfen, wo wir aufgehört haben?",
+                "desc_en": "Relationships that remain steady even across periods of silence. Question: With whom can I pick up right where we left off?"
+              }
+            ]
+          },
+          {
+            "name": "Professionelle Stützen",
+            "en": "Professional Support",
+            "children": [
+              {
+                "name": "Therapie / Beratung",
+                "en": "Therapy / Counseling",
+                "focus": ["Krise", "Zukunft"],
+                "desc": "Geschützter Rahmen zum Sortieren, Verstehen und Üben neuer Wege. Frage: Was möchte ich in die nächste Sitzung mitnehmen?",
+                "desc_en": "A safe space to sort thoughts, understand patterns, and practice new paths. Question: What do I want to bring into the next session?"
+              },
+              {
+                "name": "Ärztliche Begleitung",
+                "en": "Medical Care",
+                "focus": ["Krise", "Alltag"],
+                "desc": "Medizinische Sicherheit und kompetente Ansprechpartner. Frage: Welche gesundheitliche Frage sollte ich klären lassen?",
+                "desc_en": "Medical reassurance and competent points of contact. Question: Which health question should I have checked?"
+              },
+              {
+                "name": "Krisendienste & Anlaufstellen",
+                "en": "Crisis Helplines & Services",
+                "focus": ["Krise"],
+                "desc": "Niedrigschwellige Hilfe rund um die Uhr, wenn das eigene Netz nicht reicht. Frage: Habe ich wichtige Nummern griffbereit gespeichert?",
+                "desc_en": "Low-threshold 24/7 support when your personal network isn't enough. Question: Do I have key numbers saved within easy reach?"
+              }
+            ]
+          },
+          {
+            "name": "Gemeinschaft & Austausch",
+            "en": "Community & Exchange",
+            "children": [
+              {
+                "name": "Gleichgesinnte / Hobby-Kreise",
+                "en": "Peers / Hobby Groups",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "Menschen, die dieselbe Begeisterung oder Erfahrung teilen. Frage: Welche Gruppe oder Community gibt mir Energie?",
+                "desc_en": "People who share the same passion or lived experience. Question: Which group or community gives me energy?"
+              },
+              {
+                "name": "Nachbarschaft & Alltagskontakt",
+                "en": "Neighborhood & Casual Contact",
+                "focus": ["Alltag"],
+                "desc": "Kurze freundliche Begegnungen beim Einkaufen oder im Haus. Frage: Welche kleine Alltagsbegegnung tut mir gut?",
+                "desc_en": "Brief friendly encounters while shopping or in your building. Question: Which small everyday interaction feels good?"
+              },
+              {
+                "name": "Anderen helfen können",
+                "en": "Being Able to Help Others",
+                "focus": ["Zukunft", "Alltag"],
+                "desc": "Spüren, dass der eigene Rat oder Einsatz für andere wertvoll ist. Frage: Wem konnte ich in letzter Zeit hilfreich zur Seite stehen?",
+                "desc_en": "Feeling that your advice or support makes a difference to others. Question: Who have I been able to support recently?"
+              }
+            ]
+          },
+          {
+            "name": "Vorbilder & Anker",
+            "en": "Role Models & Anchors",
+            "children": [
+              {
+                "name": "Inspirierende Menschen",
+                "en": "Inspiring People",
+                "focus": ["Zukunft"],
+                "desc": "Vorbilder aus dem echten Leben, Büchern oder Filmen. Frage: Wessen Haltung inspiriert mich in schwierigen Lagen?",
+                "desc_en": "Role models from real life, books, or films. Question: Whose attitude inspires me during tough situations?"
+              },
+              {
+                "name": "Tiere & Naturverbindung",
+                "en": "Animals & Nature Connection",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Bedingungslose Präsenz von Haustieren oder Wildtieren beobachten. Frage: Wie wirkt die Nähe zu Tieren auf meine Anspannung?",
+                "desc_en": "Unconditional presence of pets or observing wildlife. Question: How does being near animals affect my tension?"
+              },
+              {
+                "name": "Gute Erinnerungen an Nähe",
+                "en": "Warm Memories of Closeness",
+                "focus": ["Krise"],
+                "desc": "Innere Bilder von Momenten, in denen man sich getragen gefühlt hat. Frage: An welche warme Begegnung erinnere ich mich gern?",
+                "desc_en": "Inner images of moments when you felt supported and held. Question: Which warm encounter do I fondly remember?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Orte & Rückzug",
+        "en": "Places & Retreat",
+        "children": [
+          {
+            "name": "Sicherer Innenraum",
+            "en": "Safe Indoor Space",
+            "children": [
+              {
+                "name": "Mein Lieblingsplatz zu Hause",
+                "en": "My Favorite Spot at Home",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Ein Sessel, Sofa oder Winkel, der sofort Ruhe signalisiert. Frage: Was macht meinen Lieblingsplatz so gemütlich?",
+                "desc_en": "An armchair, sofa, or corner that immediately signals calm. Question: What makes my favorite spot so cozy?"
+              },
+              {
+                "name": "Reizarme Ruhezone",
+                "en": "Low-Stimulation Quiet Zone",
+                "focus": ["Krise", "Alltag"],
+                "desc": "Ein Ort ohne Benachrichtigungen, Lärm und Anforderungen. Frage: Wo kann ich 20 Minuten ungestört abschalten?",
+                "desc_en": "A space free of notifications, noise, and demands. Question: Where can I switch off undisturbed for 20 minutes?"
+              },
+              {
+                "name": "Ordnung & Wohlfühl-Ecke",
+                "en": "Tidy & Feel-Good Corner",
+                "focus": ["Alltag"],
+                "desc": "Ein aufgeräumter Bereich, der dem Auge Klarheit schenkt. Frage: Welche kleine Ecke möchte ich mir schön herrichten?",
+                "desc_en": "A tidy area that brings visual clarity and calm. Question: Which small corner would I like to make inviting?"
+              }
+            ]
+          },
+          {
+            "name": "Natur & Weite",
+            "en": "Nature & Openness",
+            "children": [
+              {
+                "name": "Wald & Bäume",
+                "en": "Forest & Trees",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Gedämpftes Licht, frische Luft und ruhige Naturgeräusche. Frage: Welcher Weg im Grünen ist schnell für mich erreichbar?",
+                "desc_en": "Filtered light, fresh air, and calming natural sounds. Question: Which green trail is within easy reach for me?"
+              },
+              {
+                "name": "Wasser (Fluss, See, Meer)",
+                "en": "Water (River, Lake, Sea)",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "Fließendes Wasser oder weiter Horizont beruhigt das Nervensystem. Frage: Wo kann ich ans Wasser gehen oder schauen?",
+                "desc_en": "Flowing water or a wide horizon soothes the nervous system. Question: Where can I walk by or look out at water?"
+              },
+              {
+                "name": "Wetter & Jahreszeiten spüren",
+                "en": "Feeling Weather & Seasons",
+                "focus": ["Alltag"],
+                "desc": "Sonne auf der Haut, Wind im Gesicht oder Regen prasseln hören. Frage: Welches Naturerlebnis holt mich sofort in die Gegenwart?",
+                "desc_en": "Sun on your skin, wind on your face, or listening to rain. Question: Which sensory nature moment brings me right into the present?"
+              }
+            ]
+          },
+          {
+            "name": "Bewegungs- & Kraftorte",
+            "en": "Movement & Power Spots",
+            "children": [
+              {
+                "name": "Lieblingsroute zum Gehen",
+                "en": "Favorite Walking Route",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Ein vertrauter Rundweg, bei dem man nicht nachdenken muss. Frage: Welche 15-Minuten-Runde tut mir immer gut?",
+                "desc_en": "A familiar loop where you don't even have to think. Question: Which 15-minute loop always does me good?"
+              },
+              {
+                "name": "Werkstatt / Schreibtisch / Atelier",
+                "en": "Workshop / Desk / Studio",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "Ein Ort zum Tüfteln, Bauen, Schreiben oder Spielen. Frage: Wo kann ich mich positiv in eine Aufgabe vertiefen?",
+                "desc_en": "A spot for tinkering, building, writing, or gaming. Question: Where can I immerse myself positively in a task?"
+              },
+              {
+                "name": "Lieblingscafé / Bibliothek",
+                "en": "Favorite Café / Library",
+                "focus": ["Alltag"],
+                "desc": "Unter Menschen sein, ohne interagieren zu müssen. Frage: Welcher öffentliche Ort hat für mich eine angenehme Atmosphäre?",
+                "desc_en": "Being around people without having to interact. Question: Which public spot has a pleasant atmosphere for me?"
+              }
+            ]
+          },
+          {
+            "name": "Innere Kraftorte",
+            "en": "Inner Safe Places",
+            "children": [
+              {
+                "name": "Innerer sicherer Ort",
+                "en": "Inner Safe Place",
+                "focus": ["Krise"],
+                "desc": "Ein vorgestellter Ort voller Schutz, Ruhe und Geborgenheit. Frage: Wie sieht mein innerer Wohlfühlort mit allen Sinnen aus?",
+                "desc_en": "An imagined sanctuary filled with protection, calm, and warmth. Question: What does my inner safe place look and feel like across all senses?"
+              },
+              {
+                "name": "Erinnerter Urlaubs- / Glücksort",
+                "en": "Remembered Happy / Vacation Spot",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "Ein realer Ort, an dem man sich besonders frei gefühlt hat. Frage: Was habe ich an diesem Ort gesehen, gehört und gerochen?",
+                "desc_en": "A real place where you once felt especially free. Question: What did I see, hear, and smell in that place?"
+              },
+              {
+                "name": "Persönliche Schatzkiste",
+                "en": "Personal Keepsake Box",
+                "focus": ["Krise"],
+                "desc": "Fotos, Briefe, Steine oder kleine Erinnerungsstücke als Anker. Frage: Welcher Gegenstand erinnert mich an meine Stärke?",
+                "desc_en": "Photos, letters, stones, or small mementos acting as anchors. Question: Which object reminds me of my strength?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Körper & Vitalität",
+        "en": "Body & Vitality",
+        "children": [
+          {
+            "name": "Schlaf & Erholung",
+            "en": "Sleep & Recovery",
+            "children": [
+              {
+                "name": "Erholsamer Nachtschlaf",
+                "en": "Restorative Night Sleep",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Wichtigste Grundlage für emotionale Belastbarkeit. Frage: Was hilft mir abends beim Runterfahren?",
+                "desc_en": "The core foundation for emotional resilience. Question: What helps me wind down in the evening?"
+              },
+              {
+                "name": "Kurze Power-Pausen",
+                "en": "Short Power Breaks",
+                "focus": ["Alltag"],
+                "desc": "5–10 Minuten Augen schließen oder Dösen ohne Leistungsdruck. Frage: Wann passt heute eine Mini-Pause in meinen Tag?",
+                "desc_en": "Closing your eyes or resting for 5–10 minutes without pressure. Question: When does a mini-break fit into my day today?"
+              },
+              {
+                "name": "Wärme & Entspannung",
+                "en": "Warmth & Relaxation",
+                "focus": ["Krise", "Alltag"],
+                "desc": "Heiße Dusche, Wärmflasche oder warme Decke gegen innere Kälte. Frage: Welche Art von Wärme entspannt meinen Körper am schnellsten?",
+                "desc_en": "Hot shower, hot water bottle, or cozy blanket against inner chill. Question: What kind of warmth relaxes my body fastest?"
+              }
+            ]
+          },
+          {
+            "name": "Bewegung & Kraft",
+            "en": "Movement & Strength",
+            "children": [
+              {
+                "name": "Spazierengehen & Wandern",
+                "en": "Walking & Hiking",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Gleichmäßiger Rhythmus baut Stresshormone zuverlässig ab. Frage: Wie kann ich heute 15 Minuten Bewegung einbauen?",
+                "desc_en": "A steady walking rhythm reliably lowers stress hormones. Question: How can I fit 15 minutes of movement into today?"
+              },
+              {
+                "name": "Sport / Training / Auspowern",
+                "en": "Sports / Training / Exertion",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "Körperliche Kraft spüren und den Kopf frei bekommen. Frage: Welche Bewegungsform macht mir nachhaltig Freude?",
+                "desc_en": "Feeling physical strength and clearing your head. Question: Which form of exercise brings me lasting joy?"
+              },
+              {
+                "name": "Dehnen & Lockern",
+                "en": "Stretching & Loosening Up",
+                "focus": ["Alltag"],
+                "desc": "Sanftes Strecken löst festgesetzte Alltagsspannung. Frage: Welche Körperpartie freut sich jetzt über 2 Minuten Dehnung?",
+                "desc_en": "Gentle stretching releases stored everyday tension. Question: Which part of my body would enjoy 2 minutes of stretching now?"
+              }
+            ]
+          },
+          {
+            "name": "Nahrung & Flüssigkeit",
+            "en": "Nutrition & Hydration",
+            "children": [
+              {
+                "name": "Ausreichend Wasser / Tee",
+                "en": "Enough Water / Tea",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Dehydrierung verstärkt Müdigkeit und Reizbarkeit deutlich. Frage: Steht gerade ein Glas Wasser in Reichweite?",
+                "desc_en": "Dehydration noticeably amplifies fatigue and irritability. Question: Is a glass of water within reach right now?"
+              },
+              {
+                "name": "Regelmäßige Mahlzeiten",
+                "en": "Regular Meals",
+                "focus": ["Alltag"],
+                "desc": "Stabiler Blutzucker schützt vor Stimmungseinbrüchen. Frage: Was tut meinem Körper heute als nahrhafte Mahlzeit gut?",
+                "desc_en": "Steady blood sugar protects against sudden mood drops. Question: What nourishing meal would feel good for my body today?"
+              },
+              {
+                "name": "Bewusster Genuss",
+                "en": "Mindful Savoring",
+                "focus": ["Alltag"],
+                "desc": "Etwas Leckeres ohne Eile und mit allen Sinnen genießen. Frage: Welcher Geschmack schenkt mir heute einen kleinen Lichtblick?",
+                "desc_en": "Enjoying something delicious slowly with all senses. Question: What flavor can give me a small bright moment today?"
+              }
+            ]
+          },
+          {
+            "name": "Sinne & Körperanker",
+            "en": "Senses & Body Anchors",
+            "children": [
+              {
+                "name": "Musik & Klänge",
+                "en": "Music & Sounds",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Lieblingsmusik, Naturklänge oder selbst musizieren. Frage: Welches Lied hebt sofort meine Stimmung oder beruhigt mich?",
+                "desc_en": "Favorite tracks, nature sounds, or playing music yourself. Question: Which song immediately lifts my mood or calms me?"
+              },
+              {
+                "name": "Wohltuende Düfte",
+                "en": "Soothing Scents",
+                "focus": ["Krise", "Alltag"],
+                "desc": "Kaffee, Zitrus, Kiefernnadeln oder ätherische Öle als Sofortanker. Frage: Welcher Duft löst bei mir ein angenehmes Gefühl aus?",
+                "desc_en": "Coffee, citrus, pine needles, or essential oils as instant anchors. Question: Which scent triggers a pleasant feeling for me?"
+              },
+              {
+                "name": "Körperliche Selbstwirksamkeit",
+                "en": "Physical Self-Efficacy",
+                "focus": ["Zukunft", "Alltag"],
+                "desc": "Spüren, was der eigene Körper leisten und regulieren kann. Frage: Wofür bin ich meinem Körper heute dankbar?",
+                "desc_en": "Sensing what your body can achieve and self-regulate. Question: What am I grateful to my body for today?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Struktur & Alltag",
+        "en": "Structure & Daily Life",
+        "children": [
+          {
+            "name": "Routinen & Rhythmus",
+            "en": "Routines & Rhythm",
+            "children": [
+              {
+                "name": "Fester Morgen- oder Abendanker",
+                "en": "Steady Morning or Evening Anchor",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Kleine verlässliche Abläufe geben Halt, wenn außen Chaos herrscht. Frage: Welches kleine Ritual rahmt meinen Tag gut ein?",
+                "desc_en": "Small reliable habits provide stability when life feels chaotic. Question: Which small ritual frames my day well?"
+              },
+              {
+                "name": "Regelmäßige Essens- & Schlafzeiten",
+                "en": "Consistent Meal & Sleep Times",
+                "focus": ["Alltag"],
+                "desc": "Innere Uhr stabilisieren für mehr Grundenergie. Frage: Welche Uhrzeit tut meinem Biorhythmus besonders gut?",
+                "desc_en": "Stabilizing your internal clock for steadier baseline energy. Question: Which schedule suits my body clock best?"
+              },
+              {
+                "name": "Wochenstruktur mit Luft",
+                "en": "Weekly Structure with Buffer",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "Pufferzeiten einplanen statt jeden Termin knirsch zu takten. Frage: Wo brauche ich nächste Woche bewusst einen Puffer?",
+                "desc_en": "Building buffer time instead of packing appointments back-to-back. Question: Where do I intentionally need buffer time next week?"
+              }
+            ]
+          },
+          {
+            "name": "Prioritäten & Fokus",
+            "en": "Priorities & Focus",
+            "children": [
+              {
+                "name": "‚Must-have‘ vs. ‚Nice-to-have‘",
+                "en": "'Must-Have' vs. 'Nice-to-Have'",
+                "focus": ["Krise", "Alltag"],
+                "desc": "In stressigen Phasen radikal auf das Wesentliche reduzieren. Frage: Was muss heute wirklich sein – und was darf warten?",
+                "desc_en": "Radically trimming down to essentials during high-stress phases. Question: What truly has to happen today—and what can wait?"
+              },
+              {
+                "name": "Salami-Taktik (Mini-Schritte)",
+                "en": "Salami Tactic (Mini-Steps)",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Große Brocken in 10-Minuten-Häppchen zerlegen. Frage: Was ist der allererste winzige Schritt bei dieser Aufgabe?",
+                "desc_en": "Slicing big tasks into 10-minute bite-sized chunks. Question: What is the very first tiny step on this task?"
+              },
+              {
+                "name": "Digital-Hygiene & Fokuszeit",
+                "en": "Digital Hygiene & Focus Time",
+                "focus": ["Alltag"],
+                "desc": "Störquellen stummschalten, um in Ruhe bei einer Sache zu bleiben. Frage: Welche Benachrichtigung darf ich heute abschalten?",
+                "desc_en": "Muting distractions to stay calmly with one thing at a time. Question: Which notification can I turn off today?"
+              }
+            ]
+          },
+          {
+            "name": "Finanzen & Rahmen",
+            "en": "Finances & Framework",
+            "children": [
+              {
+                "name": "Übersicht über Fixkosten",
+                "en": "Fixed Cost Overview",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "Klarheit nimmt diffuse Zukunftssorgen. Frage: Welcher kleine Ordnungs-Schritt schafft finanzielle Ruhe?",
+                "desc_en": "Clarity dissolves vague worries about the future. Question: Which small organizing step creates financial peace of mind?"
+              },
+              {
+                "name": "Notgroschen / Reserve",
+                "en": "Emergency Fund / Reserve",
+                "focus": ["Zukunft"],
+                "desc": "Ein kleines Polster für unerwartete Ausgaben stärkt die Souveränität. Frage: Wie kann ich Schritt für Schritt Rücklagen aufbauen?",
+                "desc_en": "A small cushion for unexpected costs strengthens autonomy. Question: How can I build reserves step by step?"
+              },
+              {
+                "name": "Hilfsmittel & Technik nutzen",
+                "en": "Using Tools & Automation",
+                "focus": ["Alltag"],
+                "desc": "Checklisten, Kalender, Erinnerungen und Automatisierung entlasten den Kopf. Frage: Welches Werkzeug nimmt mir Routinearbeit ab?",
+                "desc_en": "Checklists, calendars, reminders, and automation free up mental load. Question: Which tool takes routine work off my plate?"
+              }
+            ]
+          },
+          {
+            "name": "Abgrenzung im Alltag",
+            "en": "Everyday Boundaries",
+            "children": [
+              {
+                "name": "Feierabend-Ritual",
+                "en": "End-of-Workday Ritual",
+                "focus": ["Alltag"],
+                "desc": "Bewusster Übergang zwischen Pflichten und freier Zeit. Frage: Woran merkt mein Kopf, dass jetzt Feierabend ist?",
+                "desc_en": "A conscious transition between duties and personal downtime. Question: How does my brain know the workday is officially over?"
+              },
+              {
+                "name": "Rechtzeitiges Nein-Sagen",
+                "en": "Saying No in Time",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Energie für die eigenen Kernprioritäten schützen. Frage: Welche Bitte darf ich heute freundlich ablehnen?",
+                "desc_en": "Protecting energy for your own core priorities. Question: Which request can I kindly decline today?"
+              },
+              {
+                "name": "Erreichbarkeit begrenzen",
+                "en": "Limiting Availability",
+                "focus": ["Alltag"],
+                "desc": "Nicht ständig für alle sofort verfügbar sein müssen. Frage: Wann schalte ich mein Handy bewusst auf ‚Bitte nicht stören‘?",
+                "desc_en": "Not having to be instantly reachable for everyone all the time. Question: When will I intentionally switch my phone to Do Not Disturb?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Sinn, Werte & Geist",
+        "en": "Meaning, Values & Mind",
+        "children": [
+          {
+            "name": "Wertekompass",
+            "en": "Values Compass",
+            "children": [
+              {
+                "name": "Ehrlichkeit & Integrität",
+                "en": "Honesty & Integrity",
+                "focus": ["Zukunft", "Alltag"],
+                "desc": "Nach den eigenen Überzeugungen handeln gibt inneren Frieden. Frage: Welcher Wert ist mir in dieser Situation am wichtigsten?",
+                "desc_en": "Acting in line with your convictions brings inner peace. Question: Which value matters most to me in this situation?"
+              },
+              {
+                "name": "Fürsorge & Mitmenschlichkeit",
+                "en": "Care & Humanity",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "Freundlichkeit und Hilfsbereitschaft verbinden mit der Welt. Frage: Wie kann ich heute Wärme in meinen Alltag bringen?",
+                "desc_en": "Kindness and helpfulness connect you with the world. Question: How can I bring warmth into my day today?"
+              },
+              {
+                "name": "Freiheit & Selbstbestimmung",
+                "en": "Freedom & Autonomy",
+                "focus": ["Zukunft", "Alltag"],
+                "desc": "Eigene Entscheidungen treffen und Spielräume nutzen. Frage: Wo habe ich hier mehr Gestaltungsspielraum, als ich dachte?",
+                "desc_en": "Making your own choices and using room to maneuver. Question: Where do I have more room to shape things than I thought?"
+              }
+            ]
+          },
+          {
+            "name": "Sinn & Lebensaufgaben",
+            "en": "Purpose & Life Tasks",
+            "children": [
+              {
+                "name": "Sinnvolle Projekte",
+                "en": "Meaningful Projects",
+                "focus": ["Zukunft", "Alltag"],
+                "desc": "Aufgaben, hinter denen man mit Überzeugung steht. Frage: Welches Projekt gibt mir das Gefühl, etwas Sinnvolles zu tun?",
+                "desc_en": "Tasks you stand behind with genuine conviction. Question: Which project gives me the feeling of doing something meaningful?"
+              },
+              {
+                "name": "Verantwortung für etwas tragen",
+                "en": "Caring Responsibility",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "Für ein Tier, eine Pflanze, ein Projekt oder Menschen sorgen. Frage: Wofür übernehme ich gerne Verantwortung?",
+                "desc_en": "Caring for an animal, plant, project, or other people. Question: What do I gladly take responsibility for?"
+              },
+              {
+                "name": "Lebensgeschichte würdigen",
+                "en": "Honoring Your Life Story",
+                "focus": ["Zukunft", "Krise"],
+                "desc": "Anerkennen, welchen Weg man bereits zurückgelegt hat. Frage: Was hat mich zu dem Menschen gemacht, der ich heute bin?",
+                "desc_en": "Recognizing the path you have already walked. Question: What has shaped me into the person I am today?"
+              }
+            ]
+          },
+          {
+            "name": "Geistige Nahrung",
+            "en": "Mental Nourishment",
+            "children": [
+              {
+                "name": "Bücher, Hörbücher & Wissen",
+                "en": "Books, Audiobooks & Knowledge",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "Eintauchen in Geschichten, Sachbücher oder neue Themenfelder. Frage: Welches Thema fesselt meine Neugier gerade?",
+                "desc_en": "Diving into stories, nonfiction, or fresh subjects. Question: Which topic captures my curiosity right now?"
+              },
+              {
+                "name": "Kultur, Kunst & Film",
+                "en": "Culture, Art & Film",
+                "focus": ["Alltag"],
+                "desc": "Berührende Filme, Musik oder Ausstellungen als Resonanzraum. Frage: Welches Werk hat mich tief bewegt oder inspiriert?",
+                "desc_en": "Moving films, music, or exhibitions as spaces of resonance. Question: Which work has deeply moved or inspired me?"
+              },
+              {
+                "name": "Reflexion & Tagebuch",
+                "en": "Reflection & Journaling",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Gedanken durch Schreiben klären und Entwicklung sichtbar machen. Frage: Welche Erkenntnis der letzten Woche möchte ich festhalten?",
+                "desc_en": "Clarifying thoughts through writing and making growth visible. Question: What insight from the past week do I want to capture?"
+              }
+            ]
+          },
+          {
+            "name": "Glaube & Verbundenheit",
+            "en": "Faith & Connectedness",
+            "children": [
+              {
+                "name": "Vertrauen ins Leben",
+                "en": "Trust in Life",
+                "focus": ["Krise", "Zukunft"],
+                "desc": "Das Gefühl, Teil eines größeren Zusammenhangs zu sein. Frage: Was trägt mich, wenn mein Verstand keine Antwort weiß?",
+                "desc_en": "Feeling part of a larger whole. Question: What carries me when my analytical mind has no answer?"
+              },
+              {
+                "name": "Dankbarkeits-Praxis",
+                "en": "Gratitude Practice",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Den Blick bewusst auf drei gute Dinge des Tages lenken. Frage: Welche drei kleinen Dinge liefen heute gut?",
+                "desc_en": "Consciously turning attention to three good things from today. Question: What three small things went well today?"
+              },
+              {
+                "name": "Stille & Kontemplation",
+                "en": "Stillness & Contemplation",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Meditation, Gebet oder stilles Sitzen zur inneren Sammlung. Frage: Wie fühlt sich 5 Minuten absichtslose Stille an?",
+                "desc_en": "Meditation, prayer, or sitting quietly to gather yourself. Question: How do 5 minutes of purposeless stillness feel?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Freude & Zukunft",
+        "en": "Joy & Future",
+        "children": [
+          {
+            "name": "Spiel & Flow",
+            "en": "Play & Flow",
+            "children": [
+              {
+                "name": "Flow-Aktivitäten",
+                "en": "Flow Activities",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "Tätigkeiten, bei denen man völlig aufgeht und die Zeit vergisst. Frage: Bei welcher Beschäftigung komme ich in den Flow?",
+                "desc_en": "Activities where you become fully absorbed and lose track of time. Question: Which activity puts me into flow?"
+              },
+              {
+                "name": "Spielen & Tüfteln",
+                "en": "Playing & Tinkering",
+                "focus": ["Alltag"],
+                "desc": "Zweckfreies Ausprobieren, Rätseln, Bauen oder Gaming als Ausgleich. Frage: Was macht mir einfach aus Spaß an der Sache Freude?",
+                "desc_en": "Playful experimenting, puzzles, building, or gaming for balance. Question: What brings me joy simply for the fun of it?"
+              },
+              {
+                "name": "Kreatives Gestalten",
+                "en": "Creative Making",
+                "focus": ["Alltag", "Zukunft"],
+                "desc": "Zeichnen, Schreiben, Kochen, Reparieren oder Erfinden. Frage: Was möchte ich demnächst einmal ausprobieren?",
+                "desc_en": "Drawing, writing, cooking, repairing, or inventing. Question: What would I like to try out soon?"
+              }
+            ]
+          },
+          {
+            "name": "Vorfreude & Ziele",
+            "en": "Anticipation & Goals",
+            "children": [
+              {
+                "name": "Kleine Lichtblicke planen",
+                "en": "Planning Small Bright Spots",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Etwas Schönes im Kalender eintragen, auf das man sich freuen kann. Frage: Worauf kann ich mich in den nächsten 7 Tagen freuen?",
+                "desc_en": "Putting something pleasant on your calendar to look forward to. Question: What can I look forward to in the next 7 days?"
+              },
+              {
+                "name": "Mittelfristige Wünsche",
+                "en": "Medium-Term Wishes",
+                "focus": ["Zukunft"],
+                "desc": "Ausflüge, Projekte oder Begegnungen in den kommenden Monaten. Frage: Welchen Wunsch möchte ich dieses Jahr verwirklichen?",
+                "desc_en": "Trips, projects, or meetups over the coming months. Question: Which wish would I like to make happen this year?"
+              },
+              {
+                "name": "Langfristige Vision",
+                "en": "Long-Term Vision",
+                "focus": ["Zukunft"],
+                "desc": "Ein stimmiges Bild davon, wie das eigene Leben aussehen darf. Frage: Was soll in meinem Leben mehr Raum bekommen?",
+                "desc_en": "A coherent picture of how you want your life to look. Question: What should get more space in my life?"
+              }
+            ]
+          },
+          {
+            "name": "Erfolge & Selbstwirksamkeit",
+            "en": "Successes & Self-Efficacy",
+            "children": [
+              {
+                "name": "Erfolgs-Logbuch",
+                "en": "Success Logbook",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Gesammelte Beweise dafür, was man bereits geschafft hat. Frage: Welche 3 Dinge habe ich in den letzten Monaten gut gemeistert?",
+                "desc_en": "Collected proof of what you have already accomplished. Question: What 3 things have I handled well over recent months?"
+              },
+              {
+                "name": "Komplimente & Lob annehmen",
+                "en": "Accepting Compliments & Praise",
+                "focus": ["Alltag"],
+                "desc": "Anerkennung von außen nicht wegwischen, sondern wirken lassen. Frage: Welches positive Feedback habe ich kürzlich bekommen?",
+                "desc_en": "Letting outside appreciation sink in instead of brushing it off. Question: What positive feedback did I receive recently?"
+              },
+              {
+                "name": "Meilensteine feiern",
+                "en": "Celebrating Milestones",
+                "focus": ["Zukunft", "Alltag"],
+                "desc": "Auch kleine Etappensiege bewusst würdigen. Frage: Welchen Fortschritt darf ich heute anerkennen?",
+                "desc_en": "Consciously honoring even small stage victories. Question: Which bit of progress can I acknowledge today?"
+              }
+            ]
+          },
+          {
+            "name": "Neugier & Aufbruch",
+            "en": "Curiosity & New Horizons",
+            "children": [
+              {
+                "name": "Neue Wege testen",
+                "en": "Testing New Paths",
+                "focus": ["Zukunft", "Alltag"],
+                "desc": "Einen anderen Spazierweg, ein neues Rezept oder eine neue Gewohnheit. Frage: Welches kleine Experiment bringt frischen Wind?",
+                "desc_en": "A different walking route, a new recipe, or a fresh habit. Question: Which small experiment brings fresh air?"
+              },
+              {
+                "name": "Offenheit für Überraschungen",
+                "en": "Openness to Surprises",
+                "focus": ["Zukunft"],
+                "desc": "Damit rechnen, dass auch unerwartet Gutes passieren kann. Frage: Wann hat sich eine Lage schon einmal unerwartet positiv entwickelt?",
+                "desc_en": "Leaving room for unexpectedly good things to happen. Question: When did a situation once turn out unexpectedly well?"
+              },
+              {
+                "name": "Lebensfreude im Kleinen",
+                "en": "Everyday Small Joys",
+                "focus": ["Alltag", "Krise"],
+                "desc": "Ein Sonnenstrahl, guter Kaffee, ein Lachen – Mikromomente sammeln. Frage: Welcher Mikromoment hat meinen Tag heute heller gemacht?",
+                "desc_en": "A sunbeam, good coffee, a laugh—collecting micro-moments. Question: Which micro-moment brightened my day today?"
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const PALETTES = {
+      "vibrant": {
+        "Innere Stärken": "#8B5CF6",
+        "Menschen & Netz": "#EC4899",
+        "Orte & Rückzug": "#10B981",
+        "Körper & Vitalität": "#0EA5E9",
+        "Struktur & Alltag": "#6366F1",
+        "Sinn, Werte & Geist": "#F59E0B",
+        "Freude & Zukunft": "#F97316"
+      },
+      "calm": {
+        "Innere Stärken": "#A78BFA",
+        "Menschen & Netz": "#F472B6",
+        "Orte & Rückzug": "#34D399",
+        "Körper & Vitalität": "#38BDF8",
+        "Struktur & Alltag": "#818CF8",
+        "Sinn, Werte & Geist": "#FBBF24",
+        "Freude & Zukunft": "#FB923C"
+      },
+      "mono": {
+        "Innere Stärken": "#52525B",
+        "Menschen & Netz": "#3F3F46",
+        "Orte & Rückzug": "#71717A",
+        "Körper & Vitalität": "#52525B",
+        "Struktur & Alltag": "#3F3F46",
+        "Sinn, Werte & Geist": "#71717A",
+        "Freude & Zukunft": "#52525B"
+      }
+    };
 
     let currentPalette = 'vibrant';
+    let currentView = 'wheel'; // 'wheel' | 'list'
     let activeFocus = 'ALL';
     let zoomFilter = null;
     let lockedNode = null;
     let hoveredNode = null;
     let searchQuery = '';
+
+    // Rotations- & Glücksrad-Status (Zeiger auf 3 Uhr = 0°)
+    let wheelRotation = 0;
+    let angularVelocity = 0;
+    let isSpinning = false;
+    let spinRafId = null;
+    let isDraggingWheel = false;
+    let dragMoved = false;
+    let dragStartAngle = 0;
+    let dragStartRotation = 0;
+    let lastDragAngle = 0;
+    let lastDragTime = 0;
+    let pointerTickBounce = 0;
+    let lastSectorIndexAtPointer = -1;
+    let pointerHitLeafKey = null;
+
     const allNodes = [];
+
+    function getCurrentLang() {
+      return localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+    }
+
+    function setCurrentLang(lang) {
+      localStorage.setItem(LANG_STORAGE_KEY, lang === 'en' ? 'en' : 'de');
+    }
+
+    function tr(key, params = {}) {
+      const lang = getCurrentLang();
+      let str = (UI_TEXT[lang] && UI_TEXT[lang][key]) || UI_TEXT.de[key] || key;
+      Object.entries(params).forEach(([k, v]) => {
+        str = str.replace(`{${k}}`, v);
+      });
+      return str;
+    }
+
+    function getCoreObj(kernId) {
+      return WHEEL_DATA.find(k => k.name === kernId) || null;
+    }
+
+    function getAreaObj(kernId, unterId) {
+      const c = getCoreObj(kernId);
+      return c ? (c.children.find(u => u.name === unterId) || null) : null;
+    }
+
+    function getLeafObj(kernId, unterId, feinId) {
+      const u = getAreaObj(kernId, unterId);
+      return u ? (u.children.find(f => f.name === feinId) || null) : null;
+    }
+
+    function coreLabel(kernId, lang = getCurrentLang()) {
+      const c = getCoreObj(kernId);
+      if (!c) return kernId || '';
+      return lang === 'en' ? (c.en || c.name) : c.name;
+    }
+
+    function areaLabel(kernId, unterId, lang = getCurrentLang()) {
+      const u = getAreaObj(kernId, unterId);
+      if (!u) return unterId || '';
+      return lang === 'en' ? (u.en || u.name) : u.name;
+    }
+
+    function leafLabel(kernId, unterId, feinId, lang = getCurrentLang()) {
+      const f = getLeafObj(kernId, unterId, feinId);
+      if (!f) return feinId || '';
+      return lang === 'en' ? (f.en || f.name) : f.name;
+    }
+
+    function parseLeafDesc(leafObj, lang = getCurrentLang()) {
+      if (!leafObj) return { meaning: '', question: '' };
+      const raw = lang === 'en' ? (leafObj.desc_en || leafObj.desc) : leafObj.desc;
+      const marker = lang === 'en' ? ' Question: ' : ' Frage: ';
+      const idx = raw.indexOf(marker);
+      if (idx >= 0) {
+        return {
+          meaning: raw.slice(0, idx).trim(),
+          question: raw.slice(idx + marker.length).trim()
+        };
+      }
+      return { meaning: raw, question: '' };
+    }
+
+    function focusBadgeLabel(focusCode, lang = getCurrentLang()) {
+      const map = (UI_TEXT[lang] && UI_TEXT[lang].focusNames) || UI_TEXT.de.focusNames;
+      return map[focusCode] || focusCode;
+    }
+
+    function formatPath(kernId, unterId = null, feinId = null, lang = getCurrentLang()) {
+      const parts = [coreLabel(kernId, lang)];
+      if (unterId) parts.push(areaLabel(kernId, unterId, lang));
+      if (feinId) parts.push(leafLabel(kernId, unterId, feinId, lang));
+      return parts.join(' → ');
+    }
 
     function hexToRgb(hex) {
       const clean = hex.replace('#', '');
@@ -419,13 +1766,17 @@
       return el;
     }
 
-    function getFilteredTree() {
-      if (!zoomFilter) return WHEEL_DATA;
-      if (zoomFilter.level === 1) return WHEEL_DATA.filter(k => k.name === zoomFilter.kern);
-      if (zoomFilter.level === 2) {
-        return WHEEL_DATA.filter(k => k.name === zoomFilter.kern).map(k => ({
+    function normalizeDeg(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function getFilteredTree(filterObj = zoomFilter) {
+      if (!filterObj) return WHEEL_DATA;
+      if (filterObj.level === 1) return WHEEL_DATA.filter(k => k.name === filterObj.kern);
+      if (filterObj.level === 2) {
+        return WHEEL_DATA.filter(k => k.name === filterObj.kern).map(k => ({
           ...k,
-          children: k.children.filter(u => u.name === zoomFilter.unter)
+          children: k.children.filter(u => u.name === filterObj.unter)
         }));
       }
       return WHEEL_DATA;
@@ -453,17 +1804,89 @@
       return lines.slice(0, 2);
     }
 
-    function renderWheel() {
-      const svg = document.getElementById('wheel');
-      svg.innerHTML = '';
-      allNodes.length = 0;
+    // Bestimmt das äußere Segment (Level 3), das aktuell exakt auf 3 Uhr (0°) unter dem Zeiger steht
+    function getNodeAtThreeOClock() {
+      const leafNodes = allNodes.filter(n => n.level === 3);
+      if (!leafNodes.length) return null;
 
-      const tree = getFilteredTree();
+      const localAngle = normalizeDeg(-wheelRotation);
+
+      for (const node of leafNodes) {
+        const s = normalizeDeg(node.startDeg);
+        const e = normalizeDeg(node.endDeg);
+        if (Math.abs(node.endDeg - node.startDeg) >= 359.99) {
+          return node;
+        }
+        if (s < e) {
+          if (localAngle >= s && localAngle < e) return node;
+        } else {
+          if (localAngle >= s || localAngle < e) return node;
+        }
+      }
+      return leafNodes[0];
+    }
+
+    // Passt die Textrotation dynamisch an die aktuelle Raddrehung an
+    function updateLabelOrientations() {
+      allNodes.forEach(node => {
+        if (!node.textEl) return;
+        const worldMid = normalizeDeg(node.midDeg + wheelRotation);
+        let rot = node.midDeg;
+        if (worldMid > 90 && worldMid < 270) {
+          rot = node.midDeg + 180;
+        }
+        if (node.isFullCircle) {
+          rot = -wheelRotation;
+        }
+        node.textEl.setAttribute(
+          'transform',
+          `rotate(${rot.toFixed(2)} ${node.tx.toFixed(2)} ${node.ty.toFixed(2)})`
+        );
+      });
+    }
+
+    function applyWheelTransform() {
+      const rotGroup = document.getElementById('wheelRotGroup');
+      if (rotGroup) {
+        rotGroup.setAttribute('transform', `rotate(${wheelRotation.toFixed(3)})`);
+      }
+      updateLabelOrientations();
+
+      const pointerGroup = document.getElementById('wheelPointer3OClock');
+      if (pointerGroup) {
+        pointerGroup.setAttribute(
+          'transform',
+          `translate(420, 0) rotate(${pointerTickBounce.toFixed(2)})`
+        );
+      }
+    }
+
+    function buildWheelIntoSvg(svg, options = {}) {
+      const {
+        interactive = true,
+        filterObj = zoomFilter,
+        forceLight = false,
+        collectNodes = false,
+        showPointer = false
+      } = options;
+
+      const lang = getCurrentLang();
+      svg.innerHTML = '';
+      if (collectNodes) allNodes.length = 0;
+
+      const tree = getFilteredTree(filterObj);
       const totalLeaves = tree.reduce((sum, k) => sum + k.children.reduce((s, u) => s + u.children.length, 0), 0);
       const anglePerLeaf = 360 / totalLeaves;
       const r0 = 56, r1 = 158, r2 = 272, r3 = 412;
 
       const palette = PALETTES[currentPalette];
+      const isDark = !forceLight && document.body.classList.contains('dark-mode');
+
+      const rotGroup = createSvgElement('g', {
+        id: interactive ? 'wheelRotGroup' : ''
+      });
+      svg.appendChild(rotGroup);
+
       let currentAngle = -90;
 
       tree.forEach(kNode => {
@@ -479,10 +1902,17 @@
         const kFocusSet = new Set();
         kNode.children.forEach(u => u.children.forEach(f => f.focus.forEach(fc => kFocusSet.add(fc))));
 
-        drawSegment(svg, r0, r1, kStart, kEnd, c1, kNode.name, 12.2, {
-          level: 1, name: kNode.name, kern: kNode.name, unter: null, fein: null,
-          color: c1, count: kLeaves, focus: Array.from(kFocusSet),
-          desc: `Kernbereich „${kNode.name}“ mit ${kLeaves} zugeordneten Einträgen.`
+        drawSegmentIntoSvg(rotGroup, {
+          rIn: r0, rOut: r1, startDeg: kStart, endDeg: kEnd,
+          fill: c1,
+          label: coreLabel(kNode.name, lang),
+          fontSize: 12.2,
+          info: {
+            level: 1, name: kNode.name, kern: kNode.name, unter: null, fein: null,
+            color: c1, count: kLeaves, focus: Array.from(kFocusSet),
+            startDeg: kStart, endDeg: kEnd
+          },
+          interactive, collectNodes
         });
 
         let uAngle = kStart;
@@ -494,19 +1924,35 @@
           const uFocusSet = new Set();
           uNode.children.forEach(f => f.focus.forEach(fc => uFocusSet.add(fc)));
 
-          drawSegment(svg, r1, r2, uStart, uEnd, c2, uNode.name, zoomFilter ? 13 : 10.2, {
-            level: 2, name: uNode.name, kern: kNode.name, unter: uNode.name, fein: null,
-            color: c2, count: uLeaves, focus: Array.from(uFocusSet),
-            desc: `Unterbereich „${uNode.name}“ (${kNode.name}) – enthält ${uLeaves} spezifische Punkte.`
+          drawSegmentIntoSvg(rotGroup, {
+            rIn: r1, rOut: r2, startDeg: uStart, endDeg: uEnd,
+            fill: c2,
+            label: areaLabel(kNode.name, uNode.name, lang),
+            fontSize: filterObj ? 13 : 10.2,
+            info: {
+              level: 2, name: uNode.name, kern: kNode.name, unter: uNode.name, fein: null,
+              color: c2, count: uLeaves, focus: Array.from(uFocusSet),
+              startDeg: uStart, endDeg: uEnd
+            },
+            interactive, collectNodes
           });
 
           let fAngle = uStart;
           uNode.children.forEach(fNode => {
             const fStart = fAngle, fEnd = fAngle + anglePerLeaf;
-            const fontSize = zoomFilter ? 12.5 : (fNode.name.length > 20 ? 8.1 : 9.1);
-            drawSegment(svg, r2, r3, fStart, fEnd, c3, fNode.name, fontSize, {
-              level: 3, name: fNode.name, kern: kNode.name, unter: uNode.name, fein: fNode.name,
-              color: c3, count: 1, focus: fNode.focus, desc: fNode.desc
+            const dispLeaf = leafLabel(kNode.name, uNode.name, fNode.name, lang);
+            const fontSize = filterObj ? 12.5 : (dispLeaf.length > 20 ? 8.1 : 9.1);
+            drawSegmentIntoSvg(rotGroup, {
+              rIn: r2, rOut: r3, startDeg: fStart, endDeg: fEnd,
+              fill: c3,
+              label: dispLeaf,
+              fontSize,
+              info: {
+                level: 3, name: fNode.name, kern: kNode.name, unter: uNode.name, fein: fNode.name,
+                color: c3, count: 1, focus: fNode.focus,
+                startDeg: fStart, endDeg: fEnd
+              },
+              interactive, collectNodes
             });
             fAngle = fEnd;
           });
@@ -517,8 +1963,8 @@
         currentAngle = kEnd;
       });
 
-      const centerGroup = createSvgElement('g', { class: 'center-btn' });
-      const isDark = document.body.classList.contains('dark-mode');
+      // Feststehendes Zentrum
+      const centerGroup = createSvgElement('g', { class: interactive ? 'center-btn' : '' });
       const centerCircle = createSvgElement('circle', {
         cx: 0, cy: 0, r: r0 - 3,
         fill: isDark ? '#111827' : '#ffffff',
@@ -526,36 +1972,76 @@
         'stroke-width': 1.5
       });
       const centerText1 = createSvgElement('text', {
-        x: 0, y: zoomFilter ? -4 : 4, 'text-anchor': 'middle',
+        x: 0, y: filterObj ? -4 : 4, 'text-anchor': 'middle',
         fill: isDark ? '#f1f5f9' : '#0f172a', 'font-size': '9.5', 'font-weight': '700'
       });
-      centerText1.textContent = zoomFilter ? '⟲ ZURÜCK' : 'SCHUTZ-RAD';
+      centerText1.textContent = filterObj ? tr('centerBack') : tr('centerWheel');
 
       centerGroup.appendChild(centerCircle);
       centerGroup.appendChild(centerText1);
 
-      if (zoomFilter) {
+      if (filterObj) {
         const centerText2 = createSvgElement('text', {
           x: 0, y: 11, 'text-anchor': 'middle',
           fill: isDark ? '#94a3b8' : '#64748b', 'font-size': '8.5'
         });
-        centerText2.textContent = 'Alle zeigen';
+        centerText2.textContent = tr('centerShowAll');
         centerGroup.appendChild(centerText2);
       }
 
-      centerGroup.addEventListener('click', () => {
-        if (zoomFilter) {
-          zoomFilter = zoomFilter.level === 2 ? { level: 1, kern: zoomFilter.kern } : null;
-          updateBreadcrumbs();
-          renderWheel();
-        }
-      });
+      if (interactive) {
+        centerGroup.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isSpinning) stopSpin(false);
+          if (zoomFilter) {
+            zoomFilter = zoomFilter.level === 2 ? { level: 1, kern: zoomFilter.kern } : null;
+            updateBreadcrumbs();
+            renderWheel();
+          }
+        });
+      }
 
       svg.appendChild(centerGroup);
-      applyHighlights();
+
+      // Feststehender Zeiger auf 3 Uhr (rechts, zeigt nach links ins Rad)
+      if (showPointer) {
+        const pointerGroup = createSvgElement('g', {
+          id: 'wheelPointer3OClock',
+          transform: 'translate(420, 0)'
+        });
+
+        const pointerShadow = createSvgElement('polygon', {
+          points: '-16,2 18,-13 18,17',
+          fill: 'rgba(15, 23, 42, 0.22)'
+        });
+
+        const pointerShape = createSvgElement('polygon', {
+          points: '-16,0 18,-14 18,14',
+          fill: isDark ? '#34d399' : '#059669',
+          stroke: isDark ? '#0f172a' : '#ffffff',
+          'stroke-width': '2.2',
+          'stroke-linejoin': 'round'
+        });
+
+        const pointerPin = createSvgElement('circle', {
+          cx: 12, cy: 0, r: 3.5,
+          fill: '#ffffff'
+        });
+
+        pointerGroup.appendChild(pointerShadow);
+        pointerGroup.appendChild(pointerShape);
+        pointerGroup.appendChild(pointerPin);
+        svg.appendChild(pointerGroup);
+      }
+
+      if (interactive) {
+        applyWheelTransform();
+      }
     }
 
-    function drawSegment(svg, rIn, rOut, startDeg, endDeg, fill, label, fontSize, info) {
+    function drawSegmentIntoSvg(svg, cfg) {
+      const { rIn, rOut, startDeg, endDeg, fill, label, fontSize, info, interactive, collectNodes } = cfg;
+
       const path = createSvgElement('path', {
         d: describeArc(rIn, rOut, startDeg, endDeg),
         fill: fill,
@@ -568,10 +2054,12 @@
       const rText = (rIn + rOut) / 2;
       const tx = rText * Math.cos(midRad);
       const ty = rText * Math.sin(midRad);
+      const isFullCircle = endDeg - startDeg >= 359.99;
 
-      let norm = ((midDeg % 360) + 360) % 360;
-      let rot = norm > 90 && norm < 270 ? norm + 180 : norm;
-      if (endDeg - startDeg >= 359.99) rot = 0;
+      let norm = normalizeDeg(midDeg + wheelRotation);
+      let rot = midDeg;
+      if (norm > 90 && norm < 270) rot = midDeg + 180;
+      if (isFullCircle) rot = -wheelRotation;
 
       const textEl = createSvgElement('text', {
         x: tx.toFixed(2), y: ty.toFixed(2),
@@ -595,43 +2083,461 @@
         textEl.appendChild(tspan);
       });
 
-      info.pathEl = path;
-      info.textEl = textEl;
-      allNodes.push(info);
+      info.midDeg = midDeg;
+      info.tx = tx;
+      info.ty = ty;
+      info.isFullCircle = isFullCircle;
 
-      path.addEventListener('mouseenter', () => {
-        hoveredNode = info;
-        updateInfoPanel(info);
-        applyHighlights();
-      });
-      path.addEventListener('mouseleave', () => {
-        hoveredNode = null;
-        if (lockedNode) updateInfoPanel(lockedNode);
-        applyHighlights();
-      });
-      path.addEventListener('touchstart', () => {
-        hoveredNode = info;
-        updateInfoPanel(info);
-      }, { passive: true });
+      if (collectNodes) {
+        info.pathEl = path;
+        info.textEl = textEl;
+        allNodes.push(info);
+      }
 
-      path.addEventListener('click', () => {
-        lockedNode = info;
-        updateInfoPanel(info);
-        if (info.level === 1) {
-          zoomFilter = (zoomFilter && zoomFilter.level === 1 && zoomFilter.kern === info.kern) ? null : { level: 1, kern: info.kern };
-          updateBreadcrumbs();
-          renderWheel();
-        } else if (info.level === 2) {
-          zoomFilter = (zoomFilter && zoomFilter.level === 2 && zoomFilter.unter === info.unter) ? { level: 1, kern: info.kern } : { level: 2, kern: info.kern, unter: info.unter };
-          updateBreadcrumbs();
-          renderWheel();
-        } else {
+      if (interactive) {
+        path.addEventListener('mouseenter', () => {
+          if (isSpinning || isDraggingWheel) return;
+          hoveredNode = info;
+          updateInfoPanel(info);
           applyHighlights();
-        }
-      });
+        });
+        path.addEventListener('mouseleave', () => {
+          if (isSpinning || isDraggingWheel) return;
+          hoveredNode = null;
+          if (lockedNode) updateInfoPanel(lockedNode);
+          applyHighlights();
+        });
+        path.addEventListener('click', () => {
+          if (dragMoved || isSpinning) return;
+          pointerHitLeafKey = null;
+          lockedNode = info;
+          updateInfoPanel(info);
+          if (info.level === 1) {
+            zoomFilter = (zoomFilter && zoomFilter.level === 1 && zoomFilter.kern === info.kern) ? null : { level: 1, kern: info.kern };
+            updateBreadcrumbs();
+            renderWheel();
+          } else if (info.level === 2) {
+            zoomFilter = (zoomFilter && zoomFilter.level === 2 && zoomFilter.unter === info.unter) ? { level: 1, kern: info.kern } : { level: 2, kern: info.kern, unter: info.unter };
+            updateBreadcrumbs();
+            renderWheel();
+          } else {
+            applyHighlights();
+          }
+        });
+      }
 
       svg.appendChild(path);
       svg.appendChild(textEl);
+    }
+
+    function renderWheel() {
+      const svg = document.getElementById('wheel');
+      if (!svg) return;
+      buildWheelIntoSvg(svg, {
+        interactive: true,
+        filterObj: zoomFilter,
+        collectNodes: true,
+        showPointer: true
+      });
+      applyHighlights();
+    }
+
+    // Glücksrad-Physik & Dragging
+    function getSvgPointerAngleDeg(clientX, clientY) {
+      const svg = document.getElementById('wheel');
+      const rect = svg.getBoundingClientRect();
+      // Mittelpunkt des Rads in viewBox [-435..455] (Breite 890) und [-425..425] (Höhe 850)
+      const cx = rect.left + (435 / 890) * rect.width;
+      const cy = rect.top + 0.5 * rect.height;
+      return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+    }
+
+    function shortestAngleDelta(fromDeg, toDeg) {
+      let diff = toDeg - fromDeg;
+      while (diff > 180) diff -= 360;
+      while (diff < -180) diff += 360;
+      return diff;
+    }
+
+    function stopSpin(selectAtPointer = true) {
+      if (spinRafId) {
+        cancelAnimationFrame(spinRafId);
+        spinRafId = null;
+      }
+      isSpinning = false;
+      angularVelocity = 0;
+      pointerTickBounce = 0;
+      applyWheelTransform();
+
+      if (selectAtPointer) {
+        const hit = getNodeAtThreeOClock();
+        if (hit) {
+          lockedNode = hit;
+          hoveredNode = null;
+          pointerHitLeafKey = `${hit.kern}::${hit.unter}::${hit.fein}`;
+          updateInfoPanel(hit);
+          applyHighlights();
+          highlightSelectedTermCard();
+        }
+      }
+    }
+
+    function startSpinAnimation(initialVelocity) {
+      if (spinRafId) {
+        cancelAnimationFrame(spinRafId);
+        spinRafId = null;
+      }
+
+      if (currentView !== 'wheel') {
+        setView('wheel');
+      }
+
+      if (zoomFilter) {
+        zoomFilter = null;
+        updateBreadcrumbs();
+        renderWheel();
+      }
+
+      isSpinning = true;
+      hoveredNode = null;
+      pointerHitLeafKey = null;
+      angularVelocity = initialVelocity;
+      document.getElementById('ringLevelBadge').textContent = tr('spinningBadge');
+      applyHighlights();
+
+      const friction = 0.985;
+      const minVelocity = 0.045;
+      const totalLeaves = WHEEL_DATA.reduce((sum, k) => sum + k.children.reduce((s, u) => s + u.children.length, 0), 0);
+      const sectorSpan = 360 / totalLeaves;
+
+      function step() {
+        if (!isSpinning) return;
+
+        wheelRotation = normalizeDeg(wheelRotation + angularVelocity);
+        angularVelocity *= friction;
+
+        const currentSectorIdx = Math.floor(normalizeDeg(-wheelRotation + 90) / sectorSpan);
+        if (currentSectorIdx !== lastSectorIndexAtPointer) {
+          lastSectorIndexAtPointer = currentSectorIdx;
+          const dir = angularVelocity >= 0 ? -1 : 1;
+          pointerTickBounce = dir * Math.min(18, Math.max(6, Math.abs(angularVelocity) * 1.4));
+        } else {
+          pointerTickBounce *= 0.72;
+        }
+
+        const currentAtPointer = getNodeAtThreeOClock();
+        if (currentAtPointer) {
+          updateInfoPanel(currentAtPointer);
+        }
+
+        applyWheelTransform();
+
+        if (Math.abs(angularVelocity) < minVelocity) {
+          stopSpin(true);
+          return;
+        }
+
+        spinRafId = requestAnimationFrame(step);
+      }
+
+      spinRafId = requestAnimationFrame(step);
+    }
+
+    function spinRandomly() {
+      const direction = Math.random() < 0.25 ? -1 : 1;
+      const speed = direction * (16 + Math.random() * 14);
+      startSpinAnimation(speed);
+    }
+
+    function setupWheelDragControls() {
+      const svg = document.getElementById('wheel');
+      if (!svg) return;
+
+      svg.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        if (e.target.closest('.center-btn')) return;
+
+        if (isSpinning) {
+          stopSpin(false);
+        }
+
+        isDraggingWheel = true;
+        dragMoved = false;
+        svg.classList.add('grabbing');
+
+        const angle = getSvgPointerAngleDeg(e.clientX, e.clientY);
+        dragStartAngle = angle;
+        dragStartRotation = wheelRotation;
+        lastDragAngle = angle;
+        lastDragTime = performance.now();
+        angularVelocity = 0;
+
+        try { svg.setPointerCapture(e.pointerId); } catch {}
+      });
+
+      svg.addEventListener('pointermove', (e) => {
+        if (!isDraggingWheel) return;
+        const now = performance.now();
+        const angle = getSvgPointerAngleDeg(e.clientX, e.clientY);
+        const deltaFromStart = shortestAngleDelta(dragStartAngle, angle);
+
+        if (Math.abs(deltaFromStart) > 3) {
+          dragMoved = true;
+        }
+
+        const stepDelta = shortestAngleDelta(lastDragAngle, angle);
+        const dt = Math.max(1, now - lastDragTime);
+        const instantVel = (stepDelta / dt) * 16.67;
+        angularVelocity = angularVelocity * 0.45 + instantVel * 0.55;
+
+        wheelRotation = normalizeDeg(dragStartRotation + deltaFromStart);
+        lastDragAngle = angle;
+        lastDragTime = now;
+
+        const currentAtPointer = getNodeAtThreeOClock();
+        if (currentAtPointer && dragMoved) {
+          updateInfoPanel(currentAtPointer);
+        }
+
+        applyWheelTransform();
+      });
+
+      function endDrag(e) {
+        if (!isDraggingWheel) return;
+        isDraggingWheel = false;
+        svg.classList.remove('grabbing');
+        try { svg.releasePointerCapture(e.pointerId); } catch {}
+
+        const timeSinceMove = performance.now() - lastDragTime;
+        if (dragMoved && timeSinceMove < 90 && Math.abs(angularVelocity) > 0.65) {
+          const cappedVel = Math.max(-36, Math.min(36, angularVelocity * 1.15));
+          startSpinAnimation(cappedVel);
+        } else if (dragMoved) {
+          const hit = getNodeAtThreeOClock();
+          if (hit) {
+            lockedNode = hit;
+            pointerHitLeafKey = `${hit.kern}::${hit.unter}::${hit.fein}`;
+            updateInfoPanel(hit);
+            applyHighlights();
+            highlightSelectedTermCard();
+          }
+        }
+
+        setTimeout(() => { dragMoved = false; }, 0);
+      }
+
+      svg.addEventListener('pointerup', endDrag);
+      svg.addEventListener('pointercancel', endDrag);
+    }
+
+    // Listenansicht
+    function renderListView() {
+      const lang = getCurrentLang();
+      const container = document.getElementById('resourceListContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const palette = PALETTES[currentPalette];
+      const q = searchQuery.trim().toLowerCase();
+      const active = hoveredNode || lockedNode;
+
+      WHEEL_DATA.forEach(kNode => {
+        const baseHex = palette[kNode.name] || '#10b981';
+        const c2 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.25 : 0.30);
+        const c3 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.50 : 0.55);
+        const coreTextColor = getContrastColor(baseHex);
+        const kLeaves = kNode.children.reduce((s, u) => s + u.children.length, 0);
+
+        const kFocusSet = new Set();
+        kNode.children.forEach(u => u.children.forEach(f => f.focus.forEach(fc => kFocusSet.add(fc))));
+
+        const row = document.createElement('div');
+        row.className = 'resource-row';
+
+        const coreCol = document.createElement('div');
+        coreCol.className = 'resource-core-col';
+        coreCol.style.background = baseHex;
+        coreCol.style.color = coreTextColor;
+
+        const coreBtn = document.createElement('button');
+        coreBtn.className = 'core-header-btn';
+        coreBtn.style.color = coreTextColor;
+        coreBtn.textContent = coreLabel(kNode.name, lang);
+
+        const coreInfoObj = {
+          level: 1, name: kNode.name, kern: kNode.name, unter: null, fein: null,
+          color: baseHex, count: kLeaves, focus: Array.from(kFocusSet)
+        };
+
+        coreBtn.onclick = () => {
+          lockedNode = coreInfoObj;
+          updateInfoPanel(coreInfoObj);
+          highlightSelectedTermCard();
+        };
+
+        const areaNamesSummary = kNode.children.map(u => areaLabel(kNode.name, u.name, lang)).join(' · ');
+        const coreDesc = document.createElement('p');
+        coreDesc.className = 'core-desc';
+        coreDesc.textContent = areaNamesSummary;
+
+        const coreBadge = document.createElement('span');
+        coreBadge.className = 'core-meta-pill';
+        coreBadge.textContent = tr('coreCountPill', { count: kLeaves });
+
+        coreCol.appendChild(coreBtn);
+        coreCol.appendChild(coreDesc);
+        coreCol.appendChild(coreBadge);
+
+        const areasCol = document.createElement('div');
+        areasCol.className = 'resource-areas-col';
+
+        kNode.children.forEach(uNode => {
+          const uFocusSet = new Set();
+          uNode.children.forEach(f => f.focus.forEach(fc => uFocusSet.add(fc)));
+
+          const areaBlock = document.createElement('div');
+          areaBlock.className = 'area-block';
+
+          const areaHeader = document.createElement('div');
+          areaHeader.className = 'area-header';
+
+          const areaBtn = document.createElement('button');
+          areaBtn.type = 'button';
+          areaBtn.className = 'area-title-btn';
+          areaBtn.textContent = areaLabel(kNode.name, uNode.name, lang);
+
+          const areaInfoObj = {
+            level: 2, name: uNode.name, kern: kNode.name, unter: uNode.name, fein: null,
+            color: c2, count: uNode.children.length, focus: Array.from(uFocusSet)
+          };
+
+          areaBtn.onclick = () => {
+            lockedNode = areaInfoObj;
+            updateInfoPanel(areaInfoObj);
+            highlightSelectedTermCard();
+          };
+
+          areaHeader.appendChild(areaBtn);
+          areaBlock.appendChild(areaHeader);
+
+          const grid = document.createElement('div');
+          grid.className = 'area-terms-grid';
+
+          uNode.children.forEach(fNode => {
+            const leafInfoObj = {
+              level: 3, name: fNode.name, kern: kNode.name, unter: uNode.name, fein: fNode.name,
+              color: c3, count: 1, focus: fNode.focus
+            };
+
+            const dispName = leafLabel(kNode.name, uNode.name, fNode.name, lang);
+            const parsed = parseLeafDesc(fNode, lang);
+
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'term-card';
+            card.dataset.kernId = kNode.name;
+            card.dataset.unterId = uNode.name;
+            card.dataset.feinId = fNode.name;
+
+            const matchesFocus = activeFocus === 'ALL' || fNode.focus.includes(activeFocus);
+            const matchesSearch = !q || (
+              fNode.name.toLowerCase().includes(q) ||
+              (fNode.en && fNode.en.toLowerCase().includes(q)) ||
+              uNode.name.toLowerCase().includes(q) ||
+              (uNode.en && uNode.en.toLowerCase().includes(q)) ||
+              kNode.name.toLowerCase().includes(q) ||
+              (kNode.en && kNode.en.toLowerCase().includes(q)) ||
+              parsed.meaning.toLowerCase().includes(q) ||
+              parsed.question.toLowerCase().includes(q)
+            );
+
+            if (!matchesFocus || (q.length > 0 && !matchesSearch)) {
+              card.classList.add('dimmed-term');
+            }
+
+            if (active && active.level === 3 && active.kern === kNode.name && active.unter === uNode.name && active.fein === fNode.name) {
+              card.classList.add('selected-term');
+            }
+
+            const topLine = document.createElement('div');
+            topLine.style.display = 'flex';
+            topLine.style.alignItems = 'center';
+            topLine.style.gap = '0.4rem';
+
+            const dot = document.createElement('span');
+            dot.className = 'color-dot';
+            dot.style.background = baseHex;
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'term-name';
+            nameSpan.textContent = dispName;
+
+            topLine.appendChild(dot);
+            topLine.appendChild(nameSpan);
+
+            const descSpan = document.createElement('span');
+            descSpan.className = 'term-short';
+            descSpan.textContent = parsed.meaning;
+
+            const badgesWrap = document.createElement('div');
+            badgesWrap.className = 'term-badges';
+            fNode.focus.forEach(fc => {
+              const b = document.createElement('span');
+              b.className = 'mini-focus-badge';
+              b.textContent = focusBadgeLabel(fc, lang);
+              badgesWrap.appendChild(b);
+            });
+
+            card.appendChild(topLine);
+            card.appendChild(descSpan);
+            card.appendChild(badgesWrap);
+
+            card.onclick = () => {
+              lockedNode = leafInfoObj;
+              updateInfoPanel(leafInfoObj);
+              highlightSelectedTermCard();
+            };
+
+            grid.appendChild(card);
+          });
+
+          areaBlock.appendChild(grid);
+          areasCol.appendChild(areaBlock);
+        });
+
+        row.appendChild(coreCol);
+        row.appendChild(areasCol);
+        container.appendChild(row);
+      });
+    }
+
+    function highlightSelectedTermCard() {
+      const active = hoveredNode || lockedNode;
+      document.querySelectorAll('.term-card').forEach(el => {
+        const isSel = !!(
+          active &&
+          active.level === 3 &&
+          el.dataset.kernId === active.kern &&
+          el.dataset.unterId === active.unter &&
+          el.dataset.feinId === active.fein
+        );
+        el.classList.toggle('selected-term', isSel);
+      });
+    }
+
+    function setView(viewName) {
+      currentView = viewName;
+      const isWheel = viewName === 'wheel';
+      document.getElementById('wheelStage').style.display = isWheel ? 'flex' : 'none';
+      document.getElementById('listStage').classList.toggle('active', !isWheel);
+      document.getElementById('viewWheelBtn').classList.toggle('active-view', isWheel);
+      document.getElementById('viewListBtn').classList.toggle('active-view', !isWheel);
+      if (!isWheel) {
+        if (isSpinning) stopSpin(false);
+        renderListView();
+      } else {
+        renderWheel();
+      }
     }
 
     function isRelated(target, active) {
@@ -646,17 +2552,39 @@
       return true;
     }
 
+    function nodeMatchesQuery(node, q) {
+      if (!q) return false;
+      const deMatch = node.name.toLowerCase().includes(q) || node.kern.toLowerCase().includes(q) || (node.unter && node.unter.toLowerCase().includes(q));
+      const enMatch =
+        coreLabel(node.kern, 'en').toLowerCase().includes(q) ||
+        (node.unter ? areaLabel(node.kern, node.unter, 'en').toLowerCase().includes(q) : false) ||
+        (node.fein ? leafLabel(node.kern, node.unter, node.fein, 'en').toLowerCase().includes(q) : false);
+      let descMatch = false;
+      if (node.level === 3) {
+        const fObj = getLeafObj(node.kern, node.unter, node.fein);
+        if (fObj) {
+          descMatch = fObj.desc.toLowerCase().includes(q) || (fObj.desc_en && fObj.desc_en.toLowerCase().includes(q));
+        }
+      }
+      return deMatch || enMatch || descMatch;
+    }
+
     function applyHighlights() {
       const active = hoveredNode || lockedNode;
       const q = searchQuery.trim().toLowerCase();
 
       allNodes.forEach(node => {
         const matchesFocus = activeFocus === 'ALL' || (node.focus && node.focus.includes(activeFocus));
-        const matchesSearch = q.length > 0 && (node.name.toLowerCase().includes(q) || (node.desc && node.desc.toLowerCase().includes(q)));
+        const matchesSearch = q.length > 0 && nodeMatchesQuery(node, q);
+        const isPointerHit = !isSpinning && node.level === 3 && pointerHitLeafKey === `${node.kern}::${node.unter}::${node.fein}`;
 
         node.pathEl.classList.toggle('search-match', matchesSearch || (activeFocus !== 'ALL' && node.level === 3 && matchesFocus));
+        node.pathEl.classList.toggle('pointer-hit', isPointerHit);
 
-        if (q.length > 0) {
+        if (isSpinning) {
+          node.pathEl.classList.remove('dimmed');
+          node.textEl.classList.remove('dimmed');
+        } else if (q.length > 0) {
           node.pathEl.classList.toggle('dimmed', !matchesSearch);
           node.textEl.classList.toggle('dimmed', !matchesSearch);
         } else if (active) {
@@ -671,24 +2599,82 @@
           node.textEl.classList.remove('dimmed');
         }
       });
+
+      if (currentView === 'list') {
+        document.querySelectorAll('.term-card').forEach(card => {
+          const kId = card.dataset.kernId;
+          const uId = card.dataset.unterId;
+          const fId = card.dataset.feinId;
+          const fObj = getLeafObj(kId, uId, fId);
+          const focusOk = activeFocus === 'ALL' || (fObj && fObj.focus.includes(activeFocus));
+          const queryOk = !q || (
+            fId.toLowerCase().includes(q) ||
+            (fObj && fObj.en && fObj.en.toLowerCase().includes(q)) ||
+            uId.toLowerCase().includes(q) ||
+            areaLabel(kId, uId, 'en').toLowerCase().includes(q) ||
+            kId.toLowerCase().includes(q) ||
+            coreLabel(kId, 'en').toLowerCase().includes(q) ||
+            (fObj && (fObj.desc.toLowerCase().includes(q) || (fObj.desc_en && fObj.desc_en.toLowerCase().includes(q))))
+          );
+          card.classList.toggle('dimmed-term', !(focusOk && queryOk));
+        });
+      }
+    }
+
+    function resetInfoPanelToDefault() {
+      document.getElementById('selColorDot').style.background = '#10b981';
+      document.getElementById('ringLevelBadge').textContent = tr('overviewBadge');
+      document.getElementById('selPath').textContent = tr('defaultPath');
+      document.getElementById('selTitle').textContent = tr('defaultTitle');
+      document.getElementById('focusTags').innerHTML = '';
+      document.getElementById('selDesc').innerHTML = tr('defaultDescHtml');
+      document.getElementById('selHintBox').style.display = 'none';
     }
 
     function updateInfoPanel(info) {
+      const lang = getCurrentLang();
       document.getElementById('selColorDot').style.background = info.color;
-      document.getElementById('selTitle').textContent = info.name;
-      document.getElementById('selDesc').textContent = info.desc;
 
       const badgeEl = document.getElementById('ringLevelBadge');
       const pathEl = document.getElementById('selPath');
+      const titleEl = document.getElementById('selTitle');
+      const descEl = document.getElementById('selDesc');
+      const hintBoxEl = document.getElementById('selHintBox');
+      const hintLabelEl = document.getElementById('selHintLabel');
+      const hintTextEl = document.getElementById('selHintText');
+
       if (info.level === 1) {
-        badgeEl.textContent = 'Kraftquelle';
-        pathEl.textContent = info.kern;
+        badgeEl.textContent = isSpinning ? tr('spinningBadge') : tr('levelCore');
+        const dispCore = coreLabel(info.kern, lang);
+        pathEl.textContent = dispCore;
+        titleEl.textContent = dispCore;
+        descEl.textContent = tr('descCore', { name: dispCore, count: info.count });
+        hintBoxEl.style.display = 'none';
       } else if (info.level === 2) {
-        badgeEl.textContent = 'Bereich';
-        pathEl.textContent = `${info.kern} → ${info.unter}`;
+        badgeEl.textContent = isSpinning ? tr('spinningBadge') : tr('levelArea');
+        const dispArea = areaLabel(info.kern, info.unter, lang);
+        pathEl.textContent = formatPath(info.kern, info.unter, null, lang);
+        titleEl.textContent = dispArea;
+        descEl.textContent = tr('descArea', { name: dispArea, kern: coreLabel(info.kern, lang), count: info.count });
+        hintBoxEl.style.display = 'none';
       } else {
-        badgeEl.textContent = 'Ressource';
-        pathEl.textContent = `${info.kern} → ${info.unter} → ${info.fein}`;
+        badgeEl.textContent = isSpinning ? tr('spinningBadge') : tr('levelResource');
+        const dispLeaf = leafLabel(info.kern, info.unter, info.fein, lang);
+        pathEl.textContent = formatPath(info.kern, info.unter, info.fein, lang);
+        titleEl.textContent = dispLeaf;
+
+        const leafObj = getLeafObj(info.kern, info.unter, info.fein);
+        const parsed = parseLeafDesc(leafObj, lang);
+        descEl.textContent = parsed.meaning;
+
+        if (parsed.question) {
+          hintLabelEl.textContent = tr('activationLabel');
+          hintTextEl.textContent = parsed.question;
+          hintBoxEl.style.borderLeftColor = PALETTES[currentPalette][info.kern] || 'var(--accent)';
+          hintBoxEl.style.display = 'block';
+        } else {
+          hintBoxEl.style.display = 'none';
+        }
       }
 
       const tagsEl = document.getElementById('focusTags');
@@ -696,35 +2682,128 @@
       (info.focus || []).forEach(f => {
         const span = document.createElement('span');
         span.className = 'focus-tag';
-        span.textContent = f;
+        span.textContent = focusBadgeLabel(f, lang);
         tagsEl.appendChild(span);
       });
     }
 
     function updateBreadcrumbs() {
+      const lang = getCurrentLang();
       const container = document.getElementById('breadcrumbs');
+      if (!container) return;
       container.innerHTML = '';
 
       const rootCrumb = document.createElement('span');
       rootCrumb.className = 'crumb';
-      rootCrumb.textContent = 'Alle Ressourcen';
+      rootCrumb.textContent = tr('allResources');
       rootCrumb.onclick = () => { zoomFilter = null; updateBreadcrumbs(); renderWheel(); };
       container.appendChild(rootCrumb);
 
       if (zoomFilter && zoomFilter.kern) {
         const sep = document.createElement('span'); sep.className = 'crumb-sep'; sep.textContent = '›';
         container.appendChild(sep);
-        const kCrumb = document.createElement('span'); kCrumb.className = 'crumb'; kCrumb.textContent = zoomFilter.kern;
+        const kCrumb = document.createElement('span'); kCrumb.className = 'crumb'; kCrumb.textContent = coreLabel(zoomFilter.kern, lang);
         kCrumb.onclick = () => { zoomFilter = { level: 1, kern: zoomFilter.kern }; updateBreadcrumbs(); renderWheel(); };
         container.appendChild(kCrumb);
       }
       if (zoomFilter && zoomFilter.unter) {
         const sep2 = document.createElement('span'); sep2.className = 'crumb-sep'; sep2.textContent = '›';
         container.appendChild(sep2);
-        const uCrumb = document.createElement('span'); uCrumb.className = 'crumb'; uCrumb.textContent = zoomFilter.unter;
+        const uCrumb = document.createElement('span'); uCrumb.className = 'crumb'; uCrumb.textContent = areaLabel(zoomFilter.kern, zoomFilter.unter, lang);
         container.appendChild(uCrumb);
       }
     }
+
+    // Druckansicht: Blatt 1 = Rad, ab Blatt 2 = Beschreibungen & Aktivierungsfragen
+    function preparePrintView() {
+      const lang = getCurrentLang();
+      document.getElementById('printWheelTitle').textContent = tr('printWheelTitle');
+      document.getElementById('printWheelSubtitle').textContent = tr('printWheelSubtitle');
+
+      const printSvg = document.getElementById('printWheelSvg');
+      buildWheelIntoSvg(printSvg, {
+        interactive: false,
+        filterObj: null,
+        forceLight: true,
+        collectNodes: false,
+        showPointer: false
+      });
+
+      const detailsContainer = document.getElementById('printDetailsContent');
+      detailsContainer.innerHTML = '';
+      const palette = PALETTES[currentPalette];
+
+      WHEEL_DATA.forEach(kNode => {
+        const baseHex = palette[kNode.name] || '#10b981';
+        const section = document.createElement('div');
+        section.className = 'print-section';
+
+        const head = document.createElement('div');
+        head.className = 'print-section-head';
+
+        const swatch = document.createElement('span');
+        swatch.className = 'print-swatch';
+        swatch.style.background = baseHex;
+
+        const title = document.createElement('span');
+        title.className = 'print-core-title';
+        title.textContent = coreLabel(kNode.name, lang);
+
+        head.appendChild(swatch);
+        head.appendChild(title);
+        section.appendChild(head);
+
+        kNode.children.forEach(uNode => {
+          const areaGroup = document.createElement('div');
+          areaGroup.className = 'print-area-group';
+
+          const areaTitle = document.createElement('div');
+          areaTitle.className = 'print-area-title';
+          areaTitle.textContent = areaLabel(kNode.name, uNode.name, lang);
+          areaGroup.appendChild(areaTitle);
+
+          const grid = document.createElement('div');
+          grid.className = 'print-terms-grid';
+
+          uNode.children.forEach(fNode => {
+            const parsed = parseLeafDesc(fNode, lang);
+            const item = document.createElement('div');
+            item.className = 'print-term-item';
+            item.style.borderLeftColor = baseHex;
+
+            const tName = document.createElement('span');
+            tName.className = 'print-term-name';
+            tName.textContent = `${leafLabel(kNode.name, uNode.name, fNode.name, lang)}: `;
+
+            const tDesc = document.createElement('span');
+            tDesc.textContent = parsed.meaning;
+
+            item.appendChild(tName);
+            item.appendChild(tDesc);
+
+            if (parsed.question) {
+              const tPrompt = document.createElement('span');
+              tPrompt.className = 'print-term-prompt';
+              tPrompt.textContent = `${tr('activationLabel')}: ${parsed.question}`;
+              item.appendChild(tPrompt);
+            }
+
+            grid.appendChild(item);
+          });
+
+          areaGroup.appendChild(grid);
+          section.appendChild(areaGroup);
+        });
+
+        detailsContainer.appendChild(section);
+      });
+    }
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      preparePrintView();
+      window.print();
+    });
+    window.addEventListener('beforeprint', preparePrintView);
 
     document.querySelectorAll('.focus-pill').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -753,52 +2832,80 @@
     });
 
     function renderSearchChips() {
+      const lang = getCurrentLang();
       searchResults.innerHTML = '';
       const q = searchQuery.trim().toLowerCase();
       if (!q) return;
-      const matches = allNodes.filter(n => n.level === 3 && (n.name.toLowerCase().includes(q) || n.desc.toLowerCase().includes(q)));
+
+      const matches = [];
+      WHEEL_DATA.forEach(kNode => {
+        const baseHex = PALETTES[currentPalette][kNode.name] || '#10b981';
+        const c3 = mixWithWhite(baseHex, currentPalette === 'mono' ? 0.50 : 0.55);
+        kNode.children.forEach(uNode => {
+          uNode.children.forEach(fNode => {
+            const hit =
+              fNode.name.toLowerCase().includes(q) ||
+              (fNode.en && fNode.en.toLowerCase().includes(q)) ||
+              fNode.desc.toLowerCase().includes(q) ||
+              (fNode.desc_en && fNode.desc_en.toLowerCase().includes(q));
+            if (hit) {
+              matches.push({
+                level: 3, name: fNode.name, kern: kNode.name, unter: uNode.name, fein: fNode.name,
+                color: c3, count: 1, focus: fNode.focus
+              });
+            }
+          });
+        });
+      });
+
       matches.slice(0, 10).forEach(m => {
         const chip = document.createElement('span');
         chip.className = 'search-chip';
-        chip.textContent = `${m.name} (${m.kern})`;
+        chip.textContent = `${leafLabel(m.kern, m.unter, m.fein, lang)} (${coreLabel(m.kern, lang)})`;
         chip.onclick = () => {
-          lockedNode = m; updateInfoPanel(m);
+          pointerHitLeafKey = null;
+          lockedNode = m;
+          updateInfoPanel(m);
           searchQuery = ''; searchInput.value = '';
           searchClear.classList.remove('visible'); searchResults.innerHTML = '';
           applyHighlights();
+          highlightSelectedTermCard();
         };
         searchResults.appendChild(chip);
       });
     }
 
-    document.getElementById('randomBtn').addEventListener('click', () => {
-      const leaves = allNodes.filter(n => n.level === 3 && (activeFocus === 'ALL' || n.focus.includes(activeFocus)));
-      if (!leaves.length) return;
-      const pick = leaves[Math.floor(Math.random() * leaves.length)];
-      lockedNode = pick;
-      updateInfoPanel(pick);
-      applyHighlights();
+    document.getElementById('viewWheelBtn').addEventListener('click', () => setView('wheel'));
+    document.getElementById('viewListBtn').addEventListener('click', () => setView('list'));
+
+    document.getElementById('spinBtn').addEventListener('click', () => {
+      spinRandomly();
     });
 
     document.getElementById('resetZoomBtn').addEventListener('click', () => {
-      zoomFilter = null; lockedNode = null; hoveredNode = null;
+      if (isSpinning) stopSpin(false);
+      zoomFilter = null; lockedNode = null; hoveredNode = null; pointerHitLeafKey = null;
+      wheelRotation = 0;
       searchQuery = ''; searchInput.value = ''; searchClear.classList.remove('visible'); searchResults.innerHTML = '';
       activeFocus = 'ALL';
       document.querySelectorAll('.focus-pill').forEach(b => b.classList.toggle('active', b.dataset.focus === 'ALL'));
+      resetInfoPanelToDefault();
       updateBreadcrumbs();
-      renderWheel();
+      if (currentView === 'wheel') renderWheel();
+      else renderListView();
     });
 
     document.getElementById('paletteSelect').addEventListener('change', (e) => {
       currentPalette = e.target.value;
-      renderWheel();
+      if (currentView === 'wheel') renderWheel();
+      else renderListView();
     });
 
     const themeToggle = document.getElementById('themeToggle');
     themeToggle.addEventListener('click', () => {
       document.body.classList.toggle('dark-mode');
       themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
-      renderWheel();
+      if (currentView === 'wheel') renderWheel();
     });
 
     const slider1Range = document.getElementById('slider1Range');
@@ -812,12 +2919,23 @@
 
     document.getElementById('copyTextBtn').addEventListener('click', () => {
       const current = lockedNode || hoveredNode;
-      if (!current) { alert('Bitte wähle zuerst ein Feld im Rad aus.'); return; }
-      const txt = `${current.name} (${current.kern} → ${current.unter || ''}): ${current.desc}`;
+      if (!current) { alert(tr('alertSelectForCopy')); return; }
+      const lang = getCurrentLang();
+      let txt = '';
+      if (current.level === 3) {
+        const fObj = getLeafObj(current.kern, current.unter, current.fein);
+        const parsed = parseLeafDesc(fObj, lang);
+        const descFull = parsed.question ? `${parsed.meaning} (${tr('activationLabel')}: ${parsed.question})` : parsed.meaning;
+        txt = `${leafLabel(current.kern, current.unter, current.fein, lang)} (${formatPath(current.kern, current.unter, null, lang)}): ${descFull}`;
+      } else if (current.level === 2) {
+        txt = `${areaLabel(current.kern, current.unter, lang)} (${coreLabel(current.kern, lang)})`;
+      } else {
+        txt = coreLabel(current.kern, lang);
+      }
       navigator.clipboard?.writeText(txt);
       const btn = document.getElementById('copyTextBtn');
       const old = btn.textContent;
-      btn.textContent = '✓ Kopiert';
+      btn.textContent = tr('copiedBtn');
       setTimeout(() => (btn.textContent = old), 1400);
     });
 
@@ -832,12 +2950,13 @@
     }
 
     function renderEntries() {
+      const lang = getCurrentLang();
       const list = document.getElementById('journalList');
       const entries = loadEntries();
       document.getElementById('entryCount').textContent = entries.length;
 
       if (!entries.length) {
-        list.innerHTML = '<div class="empty-state">Noch keine Einträge gespeichert.</div>';
+        list.innerHTML = `<div class="empty-state">${tr('emptyHistory')}</div>`;
         return;
       }
 
@@ -845,18 +2964,27 @@
       entries.forEach((entry, idx) => {
         const item = document.createElement('div');
         item.className = 'journal-item';
+
+        const displayItem = entry.kernKey
+          ? (entry.feinKey
+              ? leafLabel(entry.kernKey, entry.unterKey, entry.feinKey, lang)
+              : entry.unterKey
+                ? areaLabel(entry.kernKey, entry.unterKey, lang)
+                : coreLabel(entry.kernKey, lang))
+          : entry.item;
+
         item.innerHTML = `
           <div class="journal-item-header">
             <span class="journal-emotion">
               <span class="color-dot" style="background:${entry.color}"></span>
-              ${entry.item}
+              ${displayItem}
             </span>
             <div style="display:flex;align-items:center;gap:0.35rem;">
               <span class="journal-meta">${entry.date}</span>
-              <button class="delete-entry" title="Löschen" data-idx="${idx}">✕</button>
+              <button class="delete-entry" title="${tr('deleteEntryTitle')}" data-idx="${idx}">✕</button>
             </div>
           </div>
-          <div class="journal-meta">Aktuell verfügbar: ${entry.v1}/10 · Stärkende Wirkung: ${entry.v2}/10</div>
+          <div class="journal-meta">${tr('entryMetaLine', { v1: entry.v1, v2: entry.v2 })}</div>
           ${entry.note ? `<div class="journal-note"></div>` : ''}
         `;
         if (entry.note) item.querySelector('.journal-note').textContent = entry.note;
@@ -871,43 +2999,124 @@
 
     document.getElementById('saveEntryBtn').addEventListener('click', () => {
       const target = lockedNode || hoveredNode;
-      if (!target) { alert('Bitte klicke zuerst ein Segment im Rad an.'); return; }
+      if (!target) { alert(tr('alertSelectForSave')); return; }
+      const lang = getCurrentLang();
       const note = document.getElementById('noteInput').value.trim();
-      const dateStr = new Date().toLocaleDateString('de-DE', {
+      const locale = lang === 'en' ? 'en-GB' : 'de-DE';
+      const dateStr = new Date().toLocaleDateString(locale, {
         day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
       });
-      const pathStr = target.level === 3 ? `${target.kern} → ${target.unter}` : target.kern;
+      const displayName = target.level === 3
+        ? leafLabel(target.kern, target.unter, target.fein, lang)
+        : target.level === 2
+          ? areaLabel(target.kern, target.unter, lang)
+          : coreLabel(target.kern, lang);
+      const pathStr = target.level === 3
+        ? formatPath(target.kern, target.unter, null, lang)
+        : coreLabel(target.kern, lang);
+
       const entries = loadEntries();
       entries.unshift({
-        item: target.name, path: pathStr, color: target.color,
-        v1: slider1Range.value, v2: slider2Range.value,
-        note, date: dateStr
+        kernKey: target.kern,
+        unterKey: target.unter,
+        feinKey: target.fein,
+        item: displayName,
+        path: pathStr,
+        color: target.color,
+        v1: slider1Range.value,
+        v2: slider2Range.value,
+        note,
+        date: dateStr
       });
       saveEntries(entries);
       document.getElementById('noteInput').value = '';
     });
 
     document.getElementById('clearEntriesBtn').addEventListener('click', () => {
-      if (confirm('Alle gespeicherten Einträge wirklich löschen?')) saveEntries([]);
+      if (confirm(tr('confirmClearAll'))) saveEntries([]);
     });
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const lang = getCurrentLang();
       const entries = loadEntries();
-      if (!entries.length) { alert('Keine Einträge zum Exportieren vorhanden.'); return; }
-      const rows = [['Datum', 'Eintrag', 'Bereich', 'Aktuell verfügbar', 'Stärkende Wirkung', 'Notiz']];
+      if (!entries.length) { alert(tr('alertNoExport')); return; }
+      const rows = [tr('csvHeaders')];
       entries.forEach(e => {
-        rows.push([e.date, e.item, e.path, e.v1, e.v2, (e.note || '').replace(/"/g, '""')]);
+        const displayItem = e.kernKey
+          ? (e.feinKey
+              ? leafLabel(e.kernKey, e.unterKey, e.feinKey, lang)
+              : e.unterKey
+                ? areaLabel(e.kernKey, e.unterKey, lang)
+                : coreLabel(e.kernKey, lang))
+          : e.item;
+        const displayPath = e.kernKey
+          ? (e.unterKey ? formatPath(e.kernKey, e.unterKey, null, lang) : coreLabel(e.kernKey, lang))
+          : e.path;
+        rows.push([e.date, displayItem, displayPath, e.v1, e.v2, (e.note || '').replace(/"/g, '""')]);
       });
       const csv = rows.map(r => r.map(v => `"${v}"`).join(';')).join('\n');
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = 'ressourcen-schutz-log.csv'; a.click();
+      a.href = url; a.download = tr('csvFilename'); a.click();
       URL.revokeObjectURL(url);
     });
 
-    renderWheel();
-    renderEntries();
+    function applyLanguageUI() {
+      const lang = getCurrentLang();
+      document.documentElement.lang = lang;
+      document.title = tr('pageTitle');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = tr(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = tr(el.dataset.i18nPlaceholder);
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = tr(el.dataset.i18nTitle);
+      });
+
+      document.getElementById('backLink').title = tr('backTitle');
+      document.getElementById('statsBadge').textContent = tr('statsBadge');
+      document.getElementById('wheelHint').textContent = tr('wheelHint');
+      document.getElementById('listHeaderLabel').textContent = tr('listHeaderLabel');
+      document.getElementById('listHint').textContent = tr('listHint');
+      document.getElementById('exportCsvBtn').title = tr('exportCsvTitle');
+      document.getElementById('clearEntriesBtn').title = tr('clearEntriesTitle');
+      document.getElementById('langToggle').textContent = lang === 'de' ? 'EN' : 'DE';
+
+      updateBreadcrumbs();
+      if (currentView === 'wheel') renderWheel();
+      else renderListView();
+      renderEntries();
+      if (searchQuery.trim()) {
+        renderSearchChips();
+      }
+      const active = hoveredNode || lockedNode;
+      if (active) {
+        updateInfoPanel(active);
+      } else {
+        resetInfoPanelToDefault();
+      }
+    }
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      const nextLang = getCurrentLang() === 'de' ? 'en' : 'de';
+      setCurrentLang(nextLang);
+      applyLanguageUI();
+    });
+
+    function initApp() {
+      setupWheelDragControls();
+      applyLanguageUI();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
