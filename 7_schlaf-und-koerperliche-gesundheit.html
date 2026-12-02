@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7. Schlaf und körperliche Gesundheit – Therapie-Werkzeugkasten</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --shadow: 0 6px 24px -2px rgba(0, 0, 0, 0.45);
+    }
+
+    body[data-palette="calm"] {
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: rgba(13, 148, 136, 0.12);
+    }
+    body.dark-mode[data-palette="calm"] {
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-soft: rgba(45, 212, 191, 0.15);
+    }
+
+    body[data-palette="mono"] {
+      --accent: #475569;
+      --accent-hover: #334155;
+      --accent-soft: rgba(71, 85, 105, 0.12);
+    }
+    body.dark-mode[data-palette="mono"] {
+      --accent: #94a3b8;
+      --accent-hover: #cbd5e1;
+      --accent-soft: rgba(148, 163, 184, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    /* ================= HEADER ================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 1.8rem 0.4rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      width: 195px;
+      outline: none;
+      transition: border-color 0.15s, width 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      width: 225px;
+    }
+
+    #searchClear {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: none;
+      padding: 2px 4px;
+    }
+
+    .btn-control, select.btn-control {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-control:hover, select.btn-control:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ================= FOCUS / FILTER BAR ================= */
+    .focus-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .focus-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-right: 0.25rem;
+    }
+
+    .focus-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .focus-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .focus-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* ================= SINGLE MAIN STAGE (NO RIGHT SIDEBAR) ================= */
+    main.single-stage {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .hero-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.65rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    .hero-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 850px;
+    }
+
+    .hero-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .hero-bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .progress-strip, .quick-pulse-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .pulse-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .pulse-row input[type="range"] {
+      flex: 1;
+    }
+
+    .pulse-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* ================= MODULE SECTIONS ================= */
+    .modules-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .module-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .module-card.highlighted {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .module-card.hidden-by-filter {
+      display: none;
+    }
+
+    .module-header {
+      padding: 1.15rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      user-select: none;
+      background: linear-gradient(to right, var(--bg-subtle), transparent);
+    }
+
+    .module-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .module-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .module-title-wrap h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .module-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .module-header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .status-chip {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-chip.done {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .chevron-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .module-card.collapsed .chevron-btn {
+      transform: rotate(-90deg);
+    }
+
+    .module-card.collapsed .module-body {
+      display: none;
+    }
+
+    .module-body {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .psycho-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--accent);
+      padding: 0.95rem 1.1rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.93rem;
+    }
+
+    .interactive-zone {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .zone-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--accent);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    textarea, input[type="text"], input[type="time"], select.form-select {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus, input[type="time"]:focus, select.form-select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* 1. Depression & Sleep Bidirectional Loop */
+    .loop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .loop-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .loop-card:hover {
+      border-color: var(--accent);
+    }
+
+    .loop-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .loop-tag {
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .loop-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .loop-desc {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    .lever-banner {
+      background: var(--bg-panel);
+      border-left: 4px solid var(--success);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.85rem 1rem;
+      font-size: 0.87rem;
+      display: none;
+    }
+
+    .lever-banner.visible {
+      display: block;
+    }
+
+    /* 2. Sleep Hygiene Checklist */
+    .hygiene-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .hygiene-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      transition: all 0.15s ease;
+    }
+
+    .hygiene-item:hover {
+      border-color: var(--accent);
+    }
+
+    .hygiene-item.active {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .hygiene-check {
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+
+    .hygiene-text strong {
+      display: block;
+      font-size: 0.86rem;
+    }
+
+    .hygiene-text span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* 3. Circadian Rhythm & Anchor Calculator */
+    .rhythm-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    @media (max-width: 780px) {
+      .rhythm-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rhythm-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .rhythm-result-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .rhythm-timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.45rem;
+      margin-top: 0.25rem;
+    }
+
+    @media (max-width: 560px) {
+      .rhythm-timeline {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .anchor-slot {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.6rem;
+      text-align: center;
+    }
+
+    .anchor-time {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .anchor-lbl {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* 4. Movement & Mental Health */
+    .dose-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+
+    @media (max-width: 680px) {
+      .dose-pills {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dose-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dose-card:hover {
+      border-color: var(--accent);
+    }
+
+    .dose-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .dose-level {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .dose-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin: 0.15rem 0;
+    }
+
+    .dose-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .select-chip {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .select-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .select-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* 5. Nutrition & Psyche */
+    .nutri-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .nutri-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .nutri-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .nutri-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .nutri-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* 6. Body-Mind Symptom Bridge */
+    .body-bridge-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 740px) {
+      .body-bridge-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bridge-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    /* Footer Actions */
+    .stage-footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text-main);
+      color: var(--bg-panel);
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= A4 PRINT MODE ================= */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      header, .focus-bar, main, .toast {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10pt;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-header {
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 4mm;
+        margin-bottom: 5mm;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+
+      .print-header h1 {
+        font-size: 15pt;
+        font-weight: 800;
+      }
+
+      .print-header .print-meta {
+        font-size: 8.5pt;
+        color: #475569;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3.5mm;
+      }
+
+      .print-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        padding: 3mm 3.5mm;
+        break-inside: avoid;
+        background: #ffffff !important;
+      }
+
+      .print-card h3 {
+        font-size: 10pt;
+        font-weight: 700;
+        margin-bottom: 1.5mm;
+        color: #0f172a;
+      }
+
+      .print-card p {
+        font-size: 8.8pt;
+        line-height: 1.4;
+        color: #1e293b;
+      }
+
+      .print-user-entry {
+        margin-top: 1.8mm;
+        padding: 1.8mm 2.2mm;
+        background: #f8fafc !important;
+        border-left: 2.5px solid #475569;
+        font-size: 8.5pt;
+      }
+
+      .print-footer {
+        margin-top: 5mm;
+        font-size: 8pt;
+        color: #64748b;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+      <h1 data-i18n="pageTitle">7. Schlaf und körperliche Gesundheit</h1>
+      <span class="badge" data-i18n="structBadge">6 Bausteine · Interaktive Reflexion</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Themen durchsuchen..." />
+        <button id="searchClear" type="button" title="Suche löschen">✕</button>
+      </div>
+
+      <select id="paletteSelect" class="btn-control" aria-label="Farbschema" data-i18n-title="paletteTitle" title="Farbschema wählen">
+        <option value="vibrant" data-i18n="palVibrant">🎨 Lebendig</option>
+        <option value="calm" data-i18n="palCalm">🌿 Sanft</option>
+        <option value="mono" data-i18n="palMono">🖨️ Grau</option>
+      </select>
+
+      <button id="resetZoomBtn" class="btn-control" type="button" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+      <button id="printBtn" class="btn-control" type="button" data-i18n="printBtn">🖨️ Drucken</button>
+      <button id="langToggle" class="btn-control" type="button" title="Sprache wechseln">EN</button>
+      <button id="themeToggle" class="btn-control" type="button" title="Hell-/Dunkelmodus">🌙</button>
+    </div>
+  </header>
+
+  <!-- ================= FOCUS / FILTER BAR ================= -->
+  <nav class="focus-bar" aria-label="Themenfilter">
+    <span class="focus-label" data-i18n="focusLabel">Baustein-Fokus:</span>
+    <button class="focus-pill active" data-focus="ALL" data-i18n="focusAll">Alle 6 Themen</button>
+    <button class="focus-pill" data-focus="m1"><span class="pill-dot" style="background:#0284c7"></span><span data-i18n="m1Short">1. Depression & Schlaf</span></button>
+    <button class="focus-pill" data-focus="m2"><span class="pill-dot" style="background:#6366f1"></span><span data-i18n="m2Short">2. Schlafhygiene</span></button>
+    <button class="focus-pill" data-focus="m3"><span class="pill-dot" style="background:#f59e0b"></span><span data-i18n="m3Short">3. Tagesrhythmus & innere Uhr</span></button>
+    <button class="focus-pill" data-focus="m4"><span class="pill-dot" style="background:#10b981"></span><span data-i18n="m4Short">4. Bewegung & Psyche</span></button>
+    <button class="focus-pill" data-focus="m5"><span class="pill-dot" style="background:#0d9488"></span><span data-i18n="m5Short">5. Ernährung & Psyche</span></button>
+    <button class="focus-pill" data-focus="m6"><span class="pill-dot" style="background:#ec4899"></span><span data-i18n="m6Short">6. Körper & Psyche</span></button>
+  </nav>
+
+  <!-- ================= MAIN SINGLE-COLUMN STAGE ================= -->
+  <main class="single-stage">
+
+    <!-- Hero Overview -->
+    <section class="hero-card">
+      <div>
+        <div class="hero-eyebrow" data-i18n="heroEyebrow">Therapie-Werkzeugkasten · Modul 7</div>
+        <h2 class="hero-title" data-i18n="heroTitle">Körperliche Basis stärken: Erholsamer Schlaf, innere Taktgeber und achtsame Selbstfürsorge</h2>
+        <p class="hero-desc" data-i18n="heroDesc">
+          Körper und Psyche stehen in ständiger Wechselwirkung. Schlafmangel, verschobene Tagesrhythmen oder anhaltende körperliche Anspannung beeinflussen Stimmung und Belastbarkeit direkt – und umgekehrt lassen sich über kleine, verlässliche Körper-Routinen spürbare Stabilisierungs-Anker setzen.
+        </p>
+      </div>
+
+      <div class="hero-bottom-grid">
+        <div class="progress-strip">
+          <div class="progress-meta">
+            <span data-i18n="progressLabel">Bearbeitungsstand der Reflexionen</span>
+            <span id="progressText">0 / 6 Bausteine aktiv</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="quick-pulse-box">
+          <div class="progress-meta">
+            <span data-i18n="barometerLabel">🔋 Aktuelle Schlaf- & Körperenergie</span>
+            <span class="pulse-badge" id="energyBadge">5 / 10</span>
+          </div>
+          <div class="pulse-row">
+            <input type="range" id="energyBarometer" min="0" max="10" value="5" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Interactive Modules -->
+    <div class="modules-stack" id="modulesStack">
+
+      <!-- MODUL 1: Zusammenhang zwischen Depression und Schlaf -->
+      <article class="module-card" id="mod-m1" data-module="m1">
+        <div class="module-header" onclick="toggleModule('m1')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#0284c7">1</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m1Title">Zusammenhang zwischen Depression und Schlaf</h2>
+              <div class="module-subtitle" data-i18n="m1Sub">Warum Schlafstörungen sowohl Symptom als auch Verstärker depressiver Erschöpfung sind</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m1" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m1Psycho">
+            <strong>Wechselseitiger Kreislauf:</strong> Rund 80–90 % der Menschen in depressiven Phasen erleben Schlafveränderungen – von Einschlafgrübeln und frühmorgendlichem Erwachen bis hin zu übermäßigem Schlafbedürfnis ohne Erholungseffekt. Gestörter Tief- und REM-Schlaf erschwert die Emotionsregulation am Folgetag; gleichzeitig wirkt eine Stabilisierung des Schlafs direkt stimmungsaufhellend.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m1ZoneTitle">🔄 Schlaf-Stimmungs-Muster erkennen (Klicke auf dein Hauptmuster für den passenden Hebel)</div>
+            <div class="loop-grid" id="sleepLoopGrid"></div>
+            <div class="lever-banner" id="sleepLeverBanner"></div>
+
+            <div class="field-group">
+              <label for="note-m1" data-i18n="m1NoteLabel">Meine Beobachtung: Wie hängen Schlaf und Stimmung bei mir aktuell zusammen?</label>
+              <input type="text" id="note-m1" data-i18n-placeholder="m1NotePh" placeholder="z. B. ‚Wenn ich nachts wachliege, grüble ich und fühle mich morgens schon vor dem Aufstehen erschöpft.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 2: Schlafhygiene -->
+      <article class="module-card" id="mod-m2" data-module="m2">
+        <div class="module-header" onclick="toggleModule('m2')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#6366f1">2</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m2Title">Schlafhygiene</h2>
+              <div class="module-subtitle" data-i18n="m2Sub">Rahmenbedingungen für gesunden Schlaf gestalten – ohne zwanghaften Leistungsdruck</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m2" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m2Psycho">
+            <strong>Schlaf lässt sich nicht erzwingen – aber einladen:</strong> Schlafhygiene bedeutet, dem Gehirn verlässliche Signale für Ruhe zu geben (Reizkontrolle, kühle Umgebung, Pufferzone vor dem Zubettgehen). Wichtig: Schlafhygiene ist kein starrer Pflichtenkatalog, sondern ein Baukasten für 1–2 gezielte Stellschrauben.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m2ZoneTitle">🛏️ Mein Schlafhygiene-Baukasten (Wähle 1–3 Stellschrauben, die du diese Woche testen möchtest):</div>
+            <div class="hygiene-grid" id="hygieneGrid"></div>
+
+            <div class="field-group">
+              <label for="note-m2" data-i18n="m2NoteLabel">Mein persönliches Abend-Runterfahr-Ritual (ca. 20–30 Min. vor dem Schlafen):</label>
+              <input type="text" id="note-m2" data-i18n-placeholder="m2NotePh" placeholder="z. B. ‚Handy ab 22:00 Uhr ins Wohnzimmer legen, warmen Kräutertee trinken, 10 Seiten lesen.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 3: Tagesrhythmus und innere Uhr -->
+      <article class="module-card" id="mod-m3" data-module="m3">
+        <div class="module-header" onclick="toggleModule('m3')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#f59e0b">3</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m3Title">Tagesrhythmus und innere Uhr</h2>
+              <div class="module-subtitle" data-i18n="m3Sub">Zirkadiane Taktgeber (Tageslicht, Aufstehzeit, Mahlzeiten) als Stabilitätsanker nutzen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m3" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m3Psycho">
+            <strong>Der wichtigste Anker ist die Aufstehzeit:</strong> Unsere innere Uhr (zirkadianer Rhythmus) steuert Cortisol am Morgen und Melatonin am Abend. Der stärkste Taktgeber ist <strong>helles Tageslicht innerhalb der ersten 30–60 Minuten nach dem Aufwachen</strong> sowie eine möglichst konstante Aufstehzeit (auch am Wochenende max. 60–90 Min. Abweichung).
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m3ZoneTitle">⏰ Interaktiver Taktgeber-Rechner: Plane deine Ankerzeiten</div>
+
+            <div class="rhythm-layout">
+              <div class="rhythm-inputs">
+                <div class="field-group">
+                  <label for="wakeTimeInput" data-i18n="wakeTimeLbl">Ziel-Aufstehzeit:</label>
+                  <input type="time" id="wakeTimeInput" value="07:00" />
+                </div>
+                <div class="field-group">
+                  <label for="sleepDurationSelect" data-i18n="sleepDurLbl">Schlafbedarf:</label>
+                  <select id="sleepDurationSelect" class="form-select">
+                    <option value="7">7,0 h</option>
+                    <option value="7.5" selected>7,5 h</option>
+                    <option value="8">8,0 h</option>
+                    <option value="8.5">8,5 h</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="rhythm-result-box">
+                <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted);" data-i18n="rhythmPreviewTitle">Empfohlene Zeitfenster für deine innere Uhr:</div>
+                <div class="rhythm-timeline" id="rhythmTimeline"></div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="note-m3" data-i18n="m3NoteLabel">Wie hole ich mir morgens Tageslicht & Start-Struktur (auch an antriebsarmen Tagen)?</label>
+              <input type="text" id="note-m3" data-i18n-placeholder="m3NotePh" placeholder="z. B. ‚Direkt nach dem Aufstehen Vorhänge auf, 10 Min. ans offene Fenster oder kurze Runde um den Block.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 4: Bewegung und psychische Gesundheit -->
+      <article class="module-card" id="mod-m4" data-module="m4">
+        <div class="module-header" onclick="toggleModule('m4')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#10b981">4</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m4Title">Bewegung und psychische Gesundheit</h2>
+              <div class="module-subtitle" data-i18n="m4Sub">Warum schon 10–15 Minuten moderate Aktivität Stresshormone abbauen und Schlafdruck aufbauen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m4" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m4Psycho">
+            <strong>Körperliche Aktivität als natürliches Antidepressivum:</strong> Regelmäßige Bewegung fördert Neuroplastizität (BDNF), baut angestautes Adrenalin/Cortisol ab, vertieft den Tiefschlaf und vermittelt Selbstwirksamkeit. Entscheidend ist nicht sportliche Höchstleistung, sondern <strong>machbare Regelmäßigkeit</strong> passend zum aktuellen Energielevel.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m4ZoneTitle">🚶 Energie-angepasster Bewegungs-Kompass (Wähle deine heutige Stufe):</div>
+            <div class="dose-pills" id="doseGrid"></div>
+
+            <div class="field-group">
+              <label data-i18n="m4ChipsLabel">Bewegungsformen, die sich für mich stimmig anfühlen:</label>
+              <div class="chip-wrap" id="moveChipsWrap"></div>
+            </div>
+
+            <div class="field-group">
+              <label for="note-m4" data-i18n="m4NoteLabel">Mein konkreter Bewegungs-Anker für diese Woche (Wann, was, wie lange?):</label>
+              <input type="text" id="note-m4" data-i18n-placeholder="m4NotePh" placeholder="z. B. ‚Dienstag, Donnerstag und Samstag jeweils 20 Min. zügig spazieren gehen.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 5: Ernährung und Psyche -->
+      <article class="module-card" id="mod-m5" data-module="m5">
+        <div class="module-header" onclick="toggleModule('m5')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#0d9488">5</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m5Title">Ernährung und Psyche</h2>
+              <div class="module-subtitle" data-i18n="m5Sub">Blutzuckerstabilität, Darm-Hirn-Achse und pragmatische Versorgung an schweren Tagen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m5" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m5Psycho">
+            <strong>Gehirn-Energie braucht Verlässlichkeit:</strong> Starke Blutzuckerschwankungen (z. B. durch ausgelassene Mahlzeiten oder viel Zucker/Koffein) können innere Unruhe, Reizbarkeit und Konzentrationslöcher verstärken. Über die <em>Darm-Hirn-Achse</em> beeinflussen regelmäßige, nährstoffreiche Mahlzeiten auch die Bildung von Botenstoffen wie Serotonin.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m5ZoneTitle">🥗 Praxis-Bausteine für stabile Energie (Klicke auf Schwerpunkte, auf die du achten möchtest):</div>
+            <div class="nutri-grid" id="nutriGrid"></div>
+
+            <div class="field-group">
+              <label for="note-m5" data-i18n="m5NoteLabel">Mein „Null-Energie-Notfallplan“ (einfache, gesunde Mahlzeiten ohne Kochaufwand):</label>
+              <input type="text" id="note-m5" data-i18n-placeholder="m5NotePh" placeholder="z. B. ‚Vollkornbrot mit Hummus/Käse & Tomaten, Haferflocken mit Banane & Nüssen, Tiefkühlgemüse-Pfanne.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 6: Zusammenhang zwischen körperlichen und psychischen Symptomen -->
+      <article class="module-card" id="mod-m6" data-module="m6">
+        <div class="module-header" onclick="toggleModule('m6')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#ec4899">6</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m6Title">Zusammenhang zwischen körperlichen und psychischen Symptomen</h2>
+              <div class="module-subtitle" data-i18n="m6Sub">Psychosomatische Wechselwirkungen verstehen: Wenn der Körper seelische Belastung mitspricht</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m6" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m6Psycho">
+            <strong>Körper und Seele sind kein Entweder-oder:</strong> Anhaltender Stress und gedrückte Stimmung aktivieren das autonome Nervensystem (Muskeltonus, Verdauung, Herz-Kreislauf, Schmerzempfinden). Körperliche Beschwerden wie Nackenverspannung, Magendruck, Erschöpfung oder Engegefühl sind <em>real spürbar</em> – und gleichzeitig oft ein Frühwarnsignal für Überlastung. (Bei neuen oder unklaren Beschwerden bleibt ärztliche Abklärung selbstverständlich sinnvoll.)
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m6ZoneTitle">🧭 Körper-Signal-Check: Wo meldet sich Stress bei mir körperlich?</div>
+            <div class="chip-wrap" id="somaticChipsWrap"></div>
+
+            <div class="body-bridge-layout">
+              <div class="bridge-box">
+                <div class="field-group">
+                  <label for="note-m6-signal" data-i18n="m6SigLabel">Was will mir dieses Körpersignal meist mitteilen?</label>
+                  <input type="text" id="note-m6-signal" data-i18n-placeholder="m6SigPh" placeholder="z. B. ‚Ich habe zu lange Pausen übergangen oder inneren Ärger runtergeschluckt.‘" />
+                </div>
+              </div>
+              <div class="bridge-box">
+                <div class="field-group">
+                  <label for="note-m6-care" data-i18n="m6CareLabel">Was tut meinem Körper in diesem Moment konkret gut?</label>
+                  <input type="text" id="note-m6-care" data-i18n-placeholder="m6CarePh" placeholder="z. B. ‚Wärmflasche, Schultern kreisen, 5 tiefe Atemzüge, kurz hinlegen.‘" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Bottom Utility Bar -->
+    <div class="stage-footer-actions">
+      <div style="font-size:0.85rem; color:var(--text-muted);" data-i18n="localSaveHint">
+        🔒 Alle Notizen und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert.
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button type="button" class="btn-control" onclick="copySummaryText()" data-i18n="copyAllBtn">📋 Reflexion kopieren</button>
+        <button type="button" class="btn-control" onclick="clearUserEntries()" data-i18n="clearAllBtn">🗑️ Eingaben zurücksetzen</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= A4 PRINT CONTAINER ================= -->
+  <div class="print-only" id="printContainer"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ================= I18N & DATA DEFINITIONS ================= */
+    const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+    const DATA_STORAGE_KEY = 'werkzeugkasten_schlaf_gesundheit_v1';
+    const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+    const PALETTE_STORAGE_KEY = 'werkzeugkasten_palette';
+
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+
+    const SLEEP_LOOPS = [
+      {
+        id: 'sl_onset',
+        deTag: 'Muster A · Einschlafen',
+        enTag: 'Pattern A · Sleep Onset',
+        deTitle: 'Abendliches Grübeln & innere Unruhe',
+        enTitle: 'Evening rumination & inner restlessness',
+        deDesc: 'Im Bett startet das Gedankenkarussell über Sorgen oder den nächsten Tag.',
+        enDesc: 'In bed, worry loops about problems or tomorrow start spinning.',
+        deLever: '💡 Gezielter Hebel: „Gedanken-Parkplatz“ 1 Stunde vor dem Schlafen auf Papier schreiben + 20-Minuten-Regel (bei Wachliegen kurz aufstehen, bis Müdigkeit zurückkehrt).',
+        enLever: '💡 Targeted Lever: Write a “thought parking lot” on paper 1 hour before bed + 20-minute rule (if awake, get up briefly until sleepiness returns).'
+      },
+      {
+        id: 'sl_early',
+        deTag: 'Muster B · Durchschlafen',
+        enTag: 'Pattern B · Maintenance',
+        deTitle: 'Nächtliches / frühmorgendliches Erwachen',
+        enTitle: 'Nighttime / early morning awakening',
+        deDesc: 'Aufwachen um 3–5 Uhr mit sofortigem Schweregefühl oder Herzklopfen.',
+        enDesc: 'Waking around 3–5 AM with immediate heaviness or racing thoughts.',
+        deLever: '💡 Gezielter Hebel: Nicht auf die Uhr schauen (verhindert Stress-Cortisol!), ruhige Bauchatmung (4 Sek. ein, 6 Sek. aus) und morgens konsequent zur Zielzeit aufstehen.',
+        enLever: '💡 Targeted Lever: Avoid checking the clock (prevents cortisol spikes!), slow belly breathing (4s in, 6s out), and get up at your anchor wake time.'
+      },
+      {
+        id: 'sl_hyper',
+        deTag: 'Muster C · Erschöpfungsschlaf',
+        enTag: 'Pattern C · Oversleeping',
+        deTitle: 'Langes Liegenbleiben ohne Erholung',
+        enTitle: 'Staying in bed long without feeling rested',
+        deDesc: '9–11 Stunden im Bett, trotzdem bleierne Müdigkeit tagsüber.',
+        enDesc: '9–11 hours in bed, yet heavy daytime fatigue persists.',
+        deLever: '💡 Gezielter Hebel: Bettzeit sanft auf das echte Schlafbedürfnis (z. B. 7,5–8 h) begrenzen und morgens direkt Tageslicht tanken, um den Schlafdruck für abends aufzubauen.',
+        enLever: '💡 Targeted Lever: Gently trim time in bed to true sleep need (e.g., 7.5–8 h) and get morning daylight right away to build evening sleep pressure.'
+      },
+      {
+        id: 'sl_shift',
+        deTag: 'Muster D · Rhythmus-Verschiebung',
+        enTag: 'Pattern D · Phase Shift',
+        deTitle: 'Spätes Einschlafen & spätes Aufwachen',
+        enTitle: 'Late bedtime & late wake-up',
+        deDesc: 'Nachts wach, morgens kaum aus dem Bett zu kommen.',
+        enDesc: 'Alert at night, barely able to get out of bed in the morning.',
+        deLever: '💡 Gezielter Hebel: Aufstehzeit schrittweise (alle 2–3 Tage um 20–30 Min.) nach vorne verlegen und abends 90 Min. vor dem Schlafen blaues Bildschirmlicht dimmen.',
+        enLever: '💡 Targeted Lever: Shift wake time earlier in small steps (20–30 min every 2–3 days) and dim blue screen light 90 min before bed.'
+      }
+    ];
+
+    const HYGIENE_ITEMS = [
+      { id: 'hyg_bed', deTitle: 'Bett = Schlaf & Ruhe', enTitle: 'Bed = Sleep & Rest', deDesc: 'Nicht im Bett arbeiten, grübeln oder endlos scrollen.', enDesc: 'Avoid working, ruminating, or endless scrolling in bed.' },
+      { id: 'hyg_caff', deTitle: 'Koffein-Grenze (6–8 h vorher)', enTitle: 'Caffeine Cutoff (6–8 h prior)', deDesc: 'Kaffee, Cola, Energy-Drinks und grünen/schwarzen Tee ab dem Nachmittag meiden.', enDesc: 'Avoid coffee, cola, energy drinks, and green/black tea from afternoon onward.' },
+      { id: 'hyg_temp', deTitle: 'Kühles, dunkles Schlafzimmer', enTitle: 'Cool, Dark Bedroom', deDesc: 'Ideal sind ca. 16–19 °C, frische Luft und abgedunkelte Fenster.', enDesc: 'Ideal is ~16–19 °C (60–66 °F), fresh air, and darkened windows.' },
+      { id: 'hyg_buffer', deTitle: '30–45 Min. Pufferzone', enTitle: '30–45 Min Buffer Zone', deDesc: 'Übergang zwischen Alltag/Bildschirmen und Zubettgehen bewusst entschleunigen.', enDesc: 'Intentionally wind down between daily tasks/screens and bedtime.' },
+      { id: 'hyg_alc', deTitle: 'Kein Alkohol als Einschlafhilfe', enTitle: 'No Alcohol as Sleep Aid', deDesc: 'Alkohol zerhackt den Tief- und REM-Schlaf in der zweiten Nachthälfte.', enDesc: 'Alcohol fragments deep and REM sleep in the second half of the night.' },
+      { id: 'hyg_clock', deTitle: 'Wecker umdrehen', enTitle: 'Turn Clock Away', deDesc: 'Nächtliches Rechnen („Nur noch 3 Stunden…“) erhöht den Wachheitsdruck.', enDesc: 'Calculating remaining hours at night fuels wakefulness pressure.' }
+    ];
+
+    const DOSE_LEVELS = [
+      { id: 'dose_mini', deTag: 'Niedrige Energie (Akku < 30 %)', enTag: 'Low Energy (Battery < 30%)', deTitle: '5–10 Min. Mikro-Bewegung', enTitle: '5–10 Min Micro-Movement', deDesc: 'Kurz frische Luft schnappen, dehnen oder einmal um das Haus gehen.' , enDesc: 'Step outside for fresh air, stretch gently, or walk around the block.' },
+      { id: 'dose_mod', deTag: 'Mittlere Energie (Akku 30–70 %)', enTag: 'Moderate Energy (Battery 30–70%)', deTitle: '20–30 Min. moderates Tempo', enTitle: '20–30 Min Moderate Pace', deDesc: 'Zügiger Spaziergang, lockeres Radfahren oder Yoga.', enDesc: 'Brisk walk, easy cycling, or gentle yoga.' },
+      { id: 'dose_high', deTag: 'Gute Energie (Akku > 70 %)', enTag: 'Good Energy (Battery > 70%)', deTitle: '30–45 Min. Ausdauer / Kraft', enTitle: '30–45 Min Cardio / Strength', deDesc: 'Laufen, Schwimmen, Krafttraining oder Ballsport.', enDesc: 'Running, swimming, strength workout, or team sports.' }
+    ];
+
+    const MOVE_CHIPS = [
+      { id: 'mv_walk', de: 'Spazierengehen', en: 'Walking' },
+      { id: 'mv_bike', de: 'Radfahren', en: 'Cycling' },
+      { id: 'mv_stretch', de: 'Dehnen / Yoga', en: 'Stretching / Yoga' },
+      { id: 'mv_swim', de: 'Schwimmen', en: 'Swimming' },
+      { id: 'mv_strength', de: 'Leichtes Krafttraining', en: 'Light strength training' },
+      { id: 'mv_music', de: 'Bewegung mit Musik / Podcast', en: 'Moving with music / podcast' }
+    ];
+
+    const NUTRI_CARDS = [
+      { id: 'nu_regular', deTitle: '🕒 Regelmäßige Mahlzeiten', enTitle: '🕒 Regular Meals', deDesc: 'Alle 3–4 Stunden eine Kleinigkeit essen beugt Blutzucker-Abstürzen und Gereiztheit vor.', enDesc: 'Eating every 3–4 hours prevents blood sugar crashes and irritability.' },
+      { id: 'nu_water', deTitle: '💧 Ausreichend trinken', enTitle: '💧 Stay Hydrated', deDesc: 'Schon leichter Flüssigkeitsmangel verstärkt Müdigkeit und Kopfschmerzen.', enDesc: 'Even mild dehydration amplifies fatigue and headaches.' },
+      { id: 'nu_complex', deTitle: '🌾 Komplexe Kohlenhydrate & Eiweiß', enTitle: '🌾 Complex Carbs & Protein', deDesc: 'Vollkorn, Hafer, Hülsenfrüchte, Nüsse und Eier liefern gleichmäßige Energie.', enDesc: 'Whole grains, oats, legumes, nuts, and eggs provide steady energy.' },
+      { id: 'nu_omega', deTitle: '🐟 Omega-3 & Bunte Pflanzenkost', enTitle: '🐟 Omega-3 & Colorful Plants', deDesc: 'Leinsamen, Walnüsse, Fisch, Gemüse und Beeren unterstützen Nerven- und Darmgesundheit.', enDesc: 'Flaxseeds, walnuts, fish, vegetables, and berries support brain and gut health.' }
+    ];
+
+    const SOMATIC_SYMPTOMS = [
+      { id: 'som_neck', de: 'Nacken- / Schulterverspannung', en: 'Neck / shoulder tension' },
+      { id: 'som_stomach', de: 'Magen-Darm-Unruhe / Appetitwechsel', en: 'Stomach / gut unrest or appetite shift' },
+      { id: 'som_head', de: 'Spannungskopfschmerz / Druck', en: 'Tension headache / pressure' },
+      { id: 'som_chest', de: 'Engegefühl / flache Atmung', en: 'Chest tightness / shallow breathing' },
+      { id: 'som_fatigue', de: 'Bleierne Müdigkeit / Schwere', en: 'Heavy fatigue / sluggishness' },
+      { id: 'som_restless', de: 'Innere Unruhe / Herzklopfen', en: 'Inner restlessness / palpitations' }
+    ];
+
+    const UI_TEXT = {
+      de: {
+        backLink: '← Übersicht',
+        pageTitle: '7. Schlaf und körperliche Gesundheit',
+        structBadge: '6 Bausteine · Interaktive Reflexion',
+        searchPlaceholder: 'Themen durchsuchen...',
+        paletteTitle: 'Farbschema wählen',
+        palVibrant: '🎨 Lebendig',
+        palCalm: '🌿 Sanft',
+        palMono: '🖨️ Grau',
+        resetBtn: '⟲ Gesamtansicht',
+        printBtn: '🖨️ Drucken',
+        focusLabel: 'Baustein-Fokus:',
+        focusAll: 'Alle 6 Themen',
+        m1Short: '1. Depression & Schlaf',
+        m2Short: '2. Schlafhygiene',
+        m3Short: '3. Tagesrhythmus & innere Uhr',
+        m4Short: '4. Bewegung & Psyche',
+        m5Short: '5. Ernährung & Psyche',
+        m6Short: '6. Körper & Psyche',
+        heroEyebrow: 'Therapie-Werkzeugkasten · Modul 7',
+        heroTitle: 'Körperliche Basis stärken: Erholsamer Schlaf, innere Taktgeber und achtsame Selbstfürsorge',
+        heroDesc: 'Körper und Psyche stehen in ständiger Wechselwirkung. Schlafmangel, verschobene Tagesrhythmen oder anhaltende körperliche Anspannung beeinflussen Stimmung und Belastbarkeit direkt – und umgekehrt lassen sich über kleine, verlässliche Körper-Routinen spürbare Stabilisierungs-Anker setzen.',
+        progressLabel: 'Bearbeitungsstand der Reflexionen',
+        progressText: '{done} / 6 Bausteine aktiv',
+        barometerLabel: '🔋 Aktuelle Schlaf- & Körperenergie',
+        m1Title: 'Zusammenhang zwischen Depression und Schlaf',
+        m1Sub: 'Warum Schlafstörungen sowohl Symptom als auch Verstärker depressiver Erschöpfung sind',
+        m1Psycho: '<strong>Wechselseitiger Kreislauf:</strong> Rund 80–90 % der Menschen in depressiven Phasen erleben Schlafveränderungen – von Einschlafgrübeln und frühmorgendlichem Erwachen bis hin zu übermäßigem Schlafbedürfnis ohne Erholungseffekt. Gestörter Tief- und REM-Schlaf erschwert die Emotionsregulation am Folgetag; gleichzeitig wirkt eine Stabilisierung des Schlafs direkt stimmungsaufhellend.',
+        m1ZoneTitle: '🔄 Schlaf-Stimmungs-Muster erkennen (Klicke auf dein Hauptmuster für den passenden Hebel)',
+        m1NoteLabel: 'Meine Beobachtung: Wie hängen Schlaf und Stimmung bei mir aktuell zusammen?',
+        m1NotePh: 'z. B. ‚Wenn ich nachts wachliege, grüble ich und fühle mich morgens schon vor dem Aufstehen erschöpft.‘',
+        m2Title: 'Schlafhygiene',
+        m2Sub: 'Rahmenbedingungen für gesunden Schlaf gestalten – ohne zwanghaften Leistungsdruck',
+        m2Psycho: '<strong>Schlaf lässt sich nicht erzwingen – aber einladen:</strong> Schlafhygiene bedeutet, dem Gehirn verlässliche Signale für Ruhe zu geben (Reizkontrolle, kühle Umgebung, Pufferzone vor dem Zubettgehen). Wichtig: Schlafhygiene ist kein starrer Pflichtenkatalog, sondern ein Baukasten für 1–2 gezielte Stellschrauben.',
+        m2ZoneTitle: '🛏️ Mein Schlafhygiene-Baukasten (Wähle 1–3 Stellschrauben, die du diese Woche testen möchtest):',
+        m2NoteLabel: 'Mein persönliches Abend-Runterfahr-Ritual (ca. 20–30 Min. vor dem Schlafen):',
+        m2NotePh: 'z. B. ‚Handy ab 22:00 Uhr ins Wohnzimmer legen, warmen Kräutertee trinken, 10 Seiten lesen.‘',
+        m3Title: 'Tagesrhythmus und innere Uhr',
+        m3Sub: 'Zirkadiane Taktgeber (Tageslicht, Aufstehzeit, Mahlzeiten) als Stabilitätsanker nutzen',
+        m3Psycho: '<strong>Der wichtigste Anker ist die Aufstehzeit:</strong> Unsere innere Uhr (zirkadianer Rhythmus) steuert Cortisol am Morgen und Melatonin am Abend. Der stärkste Taktgeber ist <strong>helles Tageslicht innerhalb der ersten 30–60 Minuten nach dem Aufwachen</strong> sowie eine möglichst konstante Aufstehzeit (auch am Wochenende max. 60–90 Min. Abweichung).',
+        m3ZoneTitle: '⏰ Interaktiver Taktgeber-Rechner: Plane deine Ankerzeiten',
+        wakeTimeLbl: 'Ziel-Aufstehzeit:',
+        sleepDurLbl: 'Schlafbedarf:',
+        rhythmPreviewTitle: 'Empfohlene Zeitfenster für deine innere Uhr:',
+        m3NoteLabel: 'Wie hole ich mir morgens Tageslicht & Start-Struktur (auch an antriebsarmen Tagen)?',
+        m3NotePh: 'z. B. ‚Direkt nach dem Aufstehen Vorhänge auf, 10 Min. ans offene Fenster oder kurze Runde um den Block.‘',
+        m4Title: 'Bewegung und psychische Gesundheit',
+        m4Sub: 'Warum schon 10–15 Minuten moderate Aktivität Stresshormone abbauen und Schlafdruck aufbauen',
+        m4Psycho: '<strong>Körperliche Aktivität als natürliches Antidepressivum:</strong> Regelmäßige Bewegung fördert Neuroplastizität (BDNF), baut angestautes Adrenalin/Cortisol ab, vertieft den Tiefschlaf und vermittelt Selbstwirksamkeit. Entscheidend ist nicht sportliche Höchstleistung, sondern <strong>machbare Regelmäßigkeit</strong> passend zum aktuellen Energielevel.',
+        m4ZoneTitle: '🚶 Energie-angepasster Bewegungs-Kompass (Wähle deine heutige Stufe):',
+        m4ChipsLabel: 'Bewegungsformen, die sich für mich stimmig anfühlen:',
+        m4NoteLabel: 'Mein konkreter Bewegungs-Anker für diese Woche (Wann, was, wie lange?):',
+        m4NotePh: 'z. B. ‚Dienstag, Donnerstag und Samstag jeweils 20 Min. zügig spazieren gehen.‘',
+        m5Title: 'Ernährung und Psyche',
+        m5Sub: 'Blutzuckerstabilität, Darm-Hirn-Achse und pragmatische Versorgung an schweren Tagen',
+        m5Psycho: '<strong>Gehirn-Energie braucht Verlässlichkeit:</strong> Starke Blutzuckerschwankungen (z. B. durch ausgelassene Mahlzeiten oder viel Zucker/Koffein) können innere Unruhe, Reizbarkeit und Konzentrationslöcher verstärken. Über die <em>Darm-Hirn-Achse</em> beeinflussen regelmäßige, nährstoffreiche Mahlzeiten auch die Bildung von Botenstoffen wie Serotonin.',
+        m5ZoneTitle: '🥗 Praxis-Bausteine für stabile Energie (Klicke auf Schwerpunkte, auf die du achten möchtest):',
+        m5NoteLabel: 'Mein „Null-Energie-Notfallplan“ (einfache, gesunde Mahlzeiten ohne Kochaufwand):',
+        m5NotePh: 'z. B. ‚Vollkornbrot mit Hummus/Käse & Tomaten, Haferflocken mit Banane & Nüssen, Tiefkühlgemüse-Pfanne.‘',
+        m6Title: 'Zusammenhang zwischen körperlichen und psychischen Symptomen',
+        m6Sub: 'Psychosomatische Wechselwirkungen verstehen: Wenn der Körper seelische Belastung mitspricht',
+        m6Psycho: '<strong>Körper und Seele sind kein Entweder-oder:</strong> Anhaltender Stress und gedrückte Stimmung aktivieren das autonome Nervensystem (Muskeltonus, Verdauung, Herz-Kreislauf, Schmerzempfinden). Körperliche Beschwerden wie Nackenverspannung, Magendruck, Erschöpfung oder Engegefühl sind <em>real spürbar</em> – und gleichzeitig oft ein Frühwarnsignal für Überlastung. (Bei neuen oder unklaren Beschwerden bleibt ärztliche Abklärung selbstverständlich sinnvoll.)',
+        m6ZoneTitle: '🧭 Körper-Signal-Check: Wo meldet sich Stress bei mir körperlich?',
+        m6SigLabel: 'Was will mir dieses Körpersignal meist mitteilen?',
+        m6SigPh: 'z. B. ‚Ich habe zu lange Pausen übergangen oder inneren Ärger runtergeschluckt.‘',
+        m6CareLabel: 'Was tut meinem Körper in diesem Moment konkret gut?',
+        m6CarePh: 'z. B. ‚Wärmflasche, Schultern kreisen, 5 tiefe Atemzüge, kurz hinlegen.‘',
+        statusOpen: 'Offen',
+        statusDone: '✓ Bearbeitet',
+        localSaveHint: '🔒 Alle Notizen und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert.',
+        copyAllBtn: '📋 Reflexion kopieren',
+        clearAllBtn: '🗑️ Eingaben zurücksetzen',
+        toastReset: 'Gesamtansicht wiederhergestellt',
+        toastCopied: 'In die Zwischenablage kopiert',
+        toastCleared: 'Alle persönlichen Eingaben zurückgesetzt'
+      },
+      en: {
+        backLink: '← Overview',
+        pageTitle: '7. Sleep and Physical Health',
+        structBadge: '6 Building Blocks · Interactive Reflection',
+        searchPlaceholder: 'Search topics...',
+        paletteTitle: 'Choose color palette',
+        palVibrant: '🎨 Vibrant',
+        palCalm: '🌿 Calm',
+        palMono: '🖨️ Mono',
+        resetBtn: '⟲ Reset View',
+        printBtn: '🖨️ Print',
+        focusLabel: 'Topic Focus:',
+        focusAll: 'All 6 Topics',
+        m1Short: '1. Depression & Sleep',
+        m2Short: '2. Sleep Hygiene',
+        m3Short: '3. Circadian Rhythm',
+        m4Short: '4. Movement & Mental Health',
+        m5Short: '5. Nutrition & Psyche',
+        m6Short: '6. Body & Mind',
+        heroEyebrow: 'Therapy Toolbox · Module 7',
+        heroTitle: 'Strengthening the Physical Foundation: Restorative Sleep, Internal Clocks, and Mindful Self-Care',
+        heroDesc: 'Body and mind are in constant dialogue. Sleep deprivation, shifted daily rhythms, or persistent physical tension directly affect mood and resilience – and conversely, small, reliable physical routines create tangible anchors of stability.',
+        progressLabel: 'Reflection Progress',
+        progressText: '{done} / 6 building blocks active',
+        barometerLabel: '🔋 Current Sleep & Physical Energy',
+        m1Title: 'Connection Between Depression and Sleep',
+        m1Sub: 'Why sleep disturbances are both a symptom and an amplifier of depressive exhaustion',
+        m1Psycho: '<strong>Bidirectional Cycle:</strong> Around 80–90% of people in depressive episodes experience sleep changes – from bedtime rumination and early-morning waking to oversleeping without feeling rested. Disrupted deep and REM sleep impairs next-day emotion regulation; simultaneously, stabilizing sleep directly lifts mood.',
+        m1ZoneTitle: '🔄 Spot Your Sleep-Mood Pattern (Click your main pattern for a targeted lever)',
+        m1NoteLabel: 'My observation: How are sleep and mood currently connected for me?',
+        m1NotePh: 'e.g., “When I lie awake at night, I ruminate and feel exhausted even before getting out of bed.”',
+        m2Title: 'Sleep Hygiene',
+        m2Sub: 'Shaping supportive conditions for healthy sleep – without rigid performance pressure',
+        m2Psycho: '<strong>Sleep Cannot Be Forced – Only Invited:</strong> Sleep hygiene means giving the brain reliable signals for rest (stimulus control, cool environment, buffer zone before bed). Remember: it is not a rigid checklist of chores, but a toolbox for 1–2 targeted adjustments.',
+        m2ZoneTitle: '🛏️ My Sleep Hygiene Toolbox (Pick 1–3 levers to test this week):',
+        m2NoteLabel: 'My personal evening wind-down ritual (approx. 20–30 min before sleep):',
+        m2NotePh: 'e.g., “Leave phone in living room at 10 PM, drink herbal tea, read 10 pages.”',
+        m3Title: 'Daily Rhythm and Internal Clock',
+        m3Sub: 'Using circadian zeitgebers (daylight, wake time, meals) as stability anchors',
+        m3Psycho: '<strong>The Most Important Anchor Is Wake Time:</strong> Our internal clock (circadian rhythm) governs morning cortisol and evening melatonin. Its strongest signal is <strong>bright daylight within the first 30–60 minutes after waking</strong> paired with a consistent wake time (within 60–90 min even on weekends).',
+        m3ZoneTitle: '⏰ Interactive Zeitgeber Calculator: Plan Your Anchor Times',
+        wakeTimeLbl: 'Target wake time:',
+        sleepDurLbl: 'Sleep need:',
+        rhythmPreviewTitle: 'Recommended windows for your internal clock:',
+        m3NoteLabel: 'How will I get morning daylight & startup structure (even on low-drive days)?',
+        m3NotePh: 'e.g., “Open curtains right away, stand by open window for 10 min or walk around the block.”',
+        m4Title: 'Movement and Mental Health',
+        m4Sub: 'Why even 10–15 minutes of moderate activity lowers stress hormones and builds sleep drive',
+        m4Psycho: '<strong>Physical Activity as a Natural Antidepressant:</strong> Regular movement boosts neuroplasticity (BDNF), clears accumulated adrenaline/cortisol, deepens slow-wave sleep, and fosters self-efficacy. What counts is not athletic peak performance, but <strong>doable consistency</strong> matched to your current energy.',
+        m4ZoneTitle: '🚶 Energy-Matched Movement Compass (Select today’s level):',
+        m4ChipsLabel: 'Forms of movement that feel approachable to me:',
+        m4NoteLabel: 'My concrete movement anchor for this week (When, what, how long?):',
+        m4NotePh: 'e.g., “Tuesday, Thursday, and Saturday: 20-minute brisk walk.”',
+        m5Title: 'Nutrition and the Mind',
+        m5Sub: 'Blood sugar stability, the gut-brain axis, and pragmatic nourishment on tough days',
+        m5Psycho: '<strong>Brain Energy Needs Reliability:</strong> Sharp blood sugar swings (e.g., from skipped meals or heavy sugar/caffeine) can amplify inner restlessness, irritability, and brain fog. Via the <em>gut-brain axis</em>, regular, nutrient-dense meals also support neurotransmitter production such as serotonin.',
+        m5ZoneTitle: '🥗 Practical Building Blocks for Steady Energy (Click priorities you want to focus on):',
+        m5NoteLabel: 'My “Zero-Energy Emergency Plan” (simple, nourishing meals with minimal prep):',
+        m5NotePh: 'e.g., “Whole-grain toast with hummus/cheese & tomatoes, oats with banana & nuts, frozen veggie stir-fry.”',
+        m6Title: 'Connection Between Physical and Psychological Symptoms',
+        m6Sub: 'Understanding mind-body interactions: When the body voices emotional strain',
+        m6Psycho: '<strong>Body and Mind Are Not Either/Or:</strong> Chronic stress and low mood activate the autonomic nervous system (muscle tone, digestion, cardiovascular response, pain sensitivity). Physical symptoms like neck tension, stomach tightness, or exhaustion are <em>genuinely felt</em> – and often serve as early warning signals of overload. (Medical checkups remain important for new or unclear symptoms.)',
+        m6ZoneTitle: '🧭 Body Signal Check: Where Does Stress Show Up Physically for Me?',
+        m6SigLabel: 'What is this bodily signal usually trying to tell me?',
+        m6SigPh: 'e.g., “I’ve skipped breaks for too long or swallowed frustration.”',
+        m6CareLabel: 'What helps my body right in that moment?',
+        m6CarePh: 'e.g., “Heating pad, shoulder rolls, 5 slow breaths, lying down briefly.”',
+        statusOpen: 'Open',
+        statusDone: '✓ Completed',
+        localSaveHint: '🔒 All notes and settings are stored exclusively locally in your browser.',
+        copyAllBtn: '📋 Copy Reflection',
+        clearAllBtn: '🗑️ Reset Entries',
+        toastReset: 'Full overview restored',
+        toastCopied: 'Copied to clipboard',
+        toastCleared: 'All personal entries reset'
+      }
+    };
+
+    /* ================= STATE MANAGEMENT ================= */
+    const defaultState = {
+      energy: 5,
+      energyTouched: false,
+      activeLoopId: '',
+      noteM1: '',
+      hygieneChecked: [],
+      noteM2: '',
+      wakeTime: '07:00',
+      sleepDuration: '7.5',
+      rhythmTouched: false,
+      noteM3: '',
+      activeDoseId: '',
+      moveChips: [],
+      noteM4: '',
+      nutriChecked: [],
+      noteM5: '',
+      somaticChips: [],
+      noteM6Sig: '',
+      noteM6Care: ''
+    };
+
+    let state = loadState();
+    let activeFocus = 'ALL';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DATA_STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(state));
+      updateProgressAndStatuses();
+    }
+
+    function tr(key, params = {}) {
+      let str = (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+      Object.keys(params).forEach(k => {
+        str = str.replace(`{${k}}`, params[k]);
+      });
+      return str;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ================= INTERACTIVE WIDGET RENDERERS ================= */
+    function updateEnergyUI() {
+      const val = Number(state.energy);
+      const badge = document.getElementById('energyBadge');
+      let label = '';
+      if (val <= 3) label = currentLang === 'de' ? 'Erschöpft' : 'Depleted';
+      else if (val <= 6) label = currentLang === 'de' ? 'Solide Basis' : 'Moderate';
+      else label = currentLang === 'de' ? 'Gut erholt' : 'Well rested';
+      badge.textContent = `${val} / 10 · ${label}`;
+      badge.style.color = val <= 3 ? '#ef4444' : (val <= 6 ? '#f59e0b' : '#10b981');
+    }
+
+    // 1. Sleep-Depression Loop
+    function renderSleepLoops() {
+      const grid = document.getElementById('sleepLoopGrid');
+      grid.innerHTML = SLEEP_LOOPS.map(s => {
+        const active = state.activeLoopId === s.id;
+        return `
+          <div class="loop-card ${active ? 'active' : ''}" onclick="selectSleepLoop('${s.id}')">
+            <div class="loop-tag">${currentLang === 'de' ? s.deTag : s.enTag}</div>
+            <div class="loop-title">${currentLang === 'de' ? s.deTitle : s.enTitle}</div>
+            <div class="loop-desc">${currentLang === 'de' ? s.deDesc : s.enDesc}</div>
+          </div>
+        `;
+      }).join('');
+
+      const banner = document.getElementById('sleepLeverBanner');
+      const selected = SLEEP_LOOPS.find(s => s.id === state.activeLoopId);
+      if (selected) {
+        banner.textContent = currentLang === 'de' ? selected.deLever : selected.enLever;
+        banner.classList.add('visible');
+      } else {
+        banner.classList.remove('visible');
+      }
+    }
+
+    function selectSleepLoop(id) {
+      state.activeLoopId = state.activeLoopId === id ? '' : id;
+      renderSleepLoops();
+      saveState();
+    }
+
+    // 2. Sleep Hygiene Checklist
+    function renderHygiene() {
+      const grid = document.getElementById('hygieneGrid');
+      grid.innerHTML = HYGIENE_ITEMS.map(h => {
+        const active = state.hygieneChecked.includes(h.id);
+        return `
+          <div class="hygiene-item ${active ? 'active' : ''}" onclick="toggleHygiene('${h.id}')">
+            <div class="hygiene-check">${active ? '✅' : '⬜'}</div>
+            <div class="hygiene-text">
+              <strong>${currentLang === 'de' ? h.deTitle : h.enTitle}</strong>
+              <span>${currentLang === 'de' ? h.deDesc : h.enDesc}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleHygiene(id) {
+      const idx = state.hygieneChecked.indexOf(id);
+      if (idx >= 0) state.hygieneChecked.splice(idx, 1);
+      else state.hygieneChecked.push(id);
+      renderHygiene();
+      saveState();
+    }
+
+    // 3. Circadian Rhythm Calculator
+    function formatMinutesToHHMM(totalMinutes) {
+      const wrapped = ((Math.round(totalMinutes) % 1440) + 1440) % 1440;
+      const hh = String(Math.floor(wrapped / 60)).padStart(2, '0');
+      const mm = String(wrapped % 60).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function renderRhythmTimeline() {
+      const wakeStr = state.wakeTime || '07:00';
+      const [hStr, mStr] = wakeStr.split(':');
+      const wakeMin = (Number(hStr) || 7) * 60 + (Number(mStr) || 0);
+      const durHours = parseFloat(state.sleepDuration) || 7.5;
+
+      const daylightEnd = formatMinutesToHHMM(wakeMin + 45);
+      const caffStop = formatMinutesToHHMM(wakeMin + 480); // +8h after wake
+      const bedMin = wakeMin - durHours * 60;
+      const bufferStart = formatMinutesToHHMM(bedMin - 40);
+      const targetBed = formatMinutesToHHMM(bedMin);
+
+      const slots = currentLang === 'de'
+        ? [
+            { time: `${wakeStr}–${daylightEnd}`, lbl: '☀️ Tageslicht-Fenster' },
+            { time: `ab ${caffStop}`, lbl: '☕ Koffein-Pause' },
+            { time: `ab ${bufferStart}`, lbl: '🌙 Abend-Puffer' },
+            { time: `~${targetBed}`, lbl: '🛏️ Schlafenszeit' }
+          ]
+        : [
+            { time: `${wakeStr}–${daylightEnd}`, lbl: '☀️ Daylight Window' },
+            { time: `by ${caffStop}`, lbl: '☕ Caffeine Cutoff' },
+            { time: `from ${bufferStart}`, lbl: '🌙 Wind-Down Buffer' },
+            { time: `~${targetBed}`, lbl: '🛏️ Target Bedtime' }
+          ];
+
+      document.getElementById('rhythmTimeline').innerHTML = slots.map(s => `
+        <div class="anchor-slot">
+          <div class="anchor-time">${s.time}</div>
+          <div class="anchor-lbl">${s.lbl}</div>
+        </div>
+      `).join('');
+    }
+
+    // 4. Movement & Mental Health
+    function renderMovement() {
+      const doseGrid = document.getElementById('doseGrid');
+      doseGrid.innerHTML = DOSE_LEVELS.map(d => {
+        const active = state.activeDoseId === d.id;
+        return `
+          <div class="dose-card ${active ? 'active' : ''}" onclick="selectDose('${d.id}')">
+            <div class="dose-level">${currentLang === 'de' ? d.deTag : d.enTag}</div>
+            <div class="dose-title">${active ? '✓ ' : ''}${currentLang === 'de' ? d.deTitle : d.enTitle}</div>
+            <div class="dose-desc">${currentLang === 'de' ? d.deDesc : d.enDesc}</div>
+          </div>
+        `;
+      }).join('');
+
+      const moveWrap = document.getElementById('moveChipsWrap');
+      moveWrap.innerHTML = MOVE_CHIPS.map(m => {
+        const active = state.moveChips.includes(m.id);
+        return `
+          <button type="button" class="select-chip ${active ? 'active' : ''}" onclick="toggleMoveChip('${m.id}')">
+            ${active ? '✓ ' : ''}${currentLang === 'de' ? m.de : m.en}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDose(id) {
+      state.activeDoseId = state.activeDoseId === id ? '' : id;
+      renderMovement();
+      saveState();
+    }
+
+    function toggleMoveChip(id) {
+      const idx = state.moveChips.indexOf(id);
+      if (idx >= 0) state.moveChips.splice(idx, 1);
+      else state.moveChips.push(id);
+      renderMovement();
+      saveState();
+    }
+
+    // 5. Nutrition & Psyche
+    function renderNutrition() {
+      const grid = document.getElementById('nutriGrid');
+      grid.innerHTML = NUTRI_CARDS.map(n => {
+        const active = state.nutriChecked.includes(n.id);
+        return `
+          <div class="nutri-card ${active ? 'active' : ''}" onclick="toggleNutri('${n.id}')">
+            <div class="nutri-title">${active ? '✓ ' : ''}${currentLang === 'de' ? n.deTitle : n.enTitle}</div>
+            <div class="nutri-desc">${currentLang === 'de' ? n.deDesc : n.enDesc}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleNutri(id) {
+      const idx = state.nutriChecked.indexOf(id);
+      if (idx >= 0) state.nutriChecked.splice(idx, 1);
+      else state.nutriChecked.push(id);
+      renderNutrition();
+      saveState();
+    }
+
+    // 6. Somatic & Psychological Symptoms
+    function renderSomatic() {
+      const wrap = document.getElementById('somaticChipsWrap');
+      wrap.innerHTML = SOMATIC_SYMPTOMS.map(s => {
+        const active = state.somaticChips.includes(s.id);
+        return `
+          <button type="button" class="select-chip ${active ? 'active' : ''}" onclick="toggleSomatic('${s.id}')">
+            ${active ? '✓ ' : ''}${currentLang === 'de' ? s.de : s.en}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleSomatic(id) {
+      const idx = state.somaticChips.indexOf(id);
+      if (idx >= 0) state.somaticChips.splice(idx, 1);
+      else state.somaticChips.push(id);
+      renderSomatic();
+      saveState();
+    }
+
+    /* ================= PROGRESS & MODULE STATUS ================= */
+    function getModuleCompletionMap() {
+      return {
+        m1: Boolean(state.activeLoopId) || state.noteM1.trim().length > 0,
+        m2: state.hygieneChecked.length > 0 || state.noteM2.trim().length > 0,
+        m3: state.rhythmTouched || state.noteM3.trim().length > 0,
+        m4: Boolean(state.activeDoseId) || state.moveChips.length > 0 || state.noteM4.trim().length > 0,
+        m5: state.nutriChecked.length > 0 || state.noteM5.trim().length > 0,
+        m6: state.somaticChips.length > 0 || state.noteM6Sig.trim().length > 0 || state.noteM6Care.trim().length > 0
+      };
+    }
+
+    function updateProgressAndStatuses() {
+      const map = getModuleCompletionMap();
+      let doneCount = 0;
+      Object.keys(map).forEach(modId => {
+        const isDone = map[modId];
+        if (isDone) doneCount++;
+        const chip = document.getElementById(`status-${modId}`);
+        if (chip) {
+          chip.textContent = isDone ? tr('statusDone') : tr('statusOpen');
+          chip.classList.toggle('done', isDone);
+        }
+      });
+
+      document.getElementById('progressText').textContent = tr('progressText', { done: doneCount });
+      document.getElementById('progressFill').style.width = `${Math.round((doneCount / 6) * 100)}%`;
+    }
+
+    /* ================= FILTERING, SEARCH & ACCORDION ================= */
+    function toggleModule(modId) {
+      const card = document.getElementById(`mod-${modId}`);
+      if (card) card.classList.toggle('collapsed');
+    }
+
+    function setFocusFilter(focusKey) {
+      activeFocus = focusKey;
+      document.querySelectorAll('.focus-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.focus === focusKey);
+      });
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('searchClear').style.display = query ? 'block' : 'none';
+
+      document.querySelectorAll('.module-card').forEach(card => {
+        const modId = card.dataset.module;
+        const matchesFocus = activeFocus === 'ALL' || activeFocus === modId;
+        const matchesSearch = !query || card.textContent.toLowerCase().includes(query);
+
+        if (matchesFocus && matchesSearch) {
+          card.classList.remove('hidden-by-filter');
+          if (activeFocus !== 'ALL' || query) {
+            card.classList.remove('collapsed');
+          }
+        } else {
+          card.classList.add('hidden-by-filter');
+        }
+      });
+    }
+
+    /* ================= I18N APPLICATION ================= */
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang;
+      document.title = `${tr('pageTitle')} – Therapie-Werkzeugkasten`;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = tr(key);
+        if (val.includes('<')) el.innerHTML = val;
+        else el.textContent = val;
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = tr(el.getAttribute('data-i18n-placeholder'));
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = tr(el.getAttribute('data-i18n-title'));
+      });
+
+      document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+      updateEnergyUI();
+      renderSleepLoops();
+      renderHygiene();
+      renderRhythmTimeline();
+      renderMovement();
+      renderNutrition();
+      renderSomatic();
+      updateProgressAndStatuses();
+    }
+
+    /* ================= A4 PRINT PREPARATION ================= */
+    function preparePrintView() {
+      const container = document.getElementById('printContainer');
+      const dateStr = new Date().toLocaleDateString(currentLang === 'de' ? 'de-DE' : 'en-US');
+
+      const hygLabels = state.hygieneChecked
+        .map(id => HYGIENE_ITEMS.find(h => h.id === id))
+        .filter(Boolean)
+        .map(h => currentLang === 'de' ? h.deTitle : h.enTitle)
+        .join(', ');
+
+      const somLabels = state.somaticChips
+        .map(id => SOMATIC_SYMPTOMS.find(s => s.id === id))
+        .filter(Boolean)
+        .map(s => currentLang === 'de' ? s.de : s.en)
+        .join(', ');
+
+      container.innerHTML = `
+        <div class="print-header">
+          <div>
+            <h1>${tr('pageTitle')}</h1>
+            <div class="print-meta">Therapie-Werkzeugkasten · ${tr('structBadge')} · ${tr('barometerLabel')}: ${state.energy}/10</div>
+          </div>
+          <div class="print-meta">${dateStr}</div>
+        </div>
+
+        <div class="print-grid">
+          <div class="print-card">
+            <h3>1. ${tr('m1Title')}</h3>
+            <p>${escapeHtml(state.noteM1 || '—')}</p>
+          </div>
+
+          <div class="print-card">
+            <h3>2. ${tr('m2Title')}</h3>
+            <p><strong>${currentLang === 'de' ? 'Stellschrauben:' : 'Levers:'}</strong> ${escapeHtml(hygLabels || '—')}</p>
+            ${state.noteM2 ? `<div class="print-user-entry">${escapeHtml(state.noteM2)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>3. ${tr('m3Title')}</h3>
+            <p><strong>${currentLang === 'de' ? 'Ziel-Aufstehzeit:' : 'Target wake time:'}</strong> ${escapeHtml(state.wakeTime)} (${escapeHtml(state.sleepDuration)} h)</p>
+            ${state.noteM3 ? `<div class="print-user-entry">${escapeHtml(state.noteM3)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>4. ${tr('m4Title')}</h3>
+            <p>${escapeHtml(state.noteM4 || '—')}</p>
+          </div>
+
+          <div class="print-card">
+            <h3>5. ${tr('m5Title')}</h3>
+            <p>${escapeHtml(state.noteM5 || '—')}</p>
+          </div>
+
+          <div class="print-card">
+            <h3>6. ${tr('m6Title')}</h3>
+            <p><strong>${currentLang === 'de' ? 'Körpersignale:' : 'Body signals:'}</strong> ${escapeHtml(somLabels || '—')}</p>
+            ${(state.noteM6Sig || state.noteM6Care) ? `<div class="print-user-entry">${escapeHtml([state.noteM6Sig, state.noteM6Care].filter(Boolean).join(' → '))}</div>` : ''}
+          </div>
+        </div>
+
+        <div class="print-footer">Therapie-Werkzeugkasten · Schlaf & körperliche Gesundheit</div>
+      `;
+    }
+
+    /* ================= EXPORT & RESET UTILITIES ================= */
+    function copySummaryText() {
+      const lines = [
+        `=== ${tr('pageTitle')} (Energie: ${state.energy}/10) ===`,
+        state.noteM1 ? `1. Schlaf & Stimmung: ${state.noteM1}` : '',
+        state.noteM2 ? `2. Abend-Ritual: ${state.noteM2}` : '',
+        `3. Ziel-Aufstehzeit: ${state.wakeTime} (Schlafbedarf: ${state.sleepDuration} h)${state.noteM3 ? ' – ' + state.noteM3 : ''}`,
+        state.noteM4 ? `4. Bewegungs-Anker: ${state.noteM4}` : '',
+        state.noteM5 ? `5. Ernährungs-Notfallplan: ${state.noteM5}` : '',
+        (state.noteM6Sig || state.noteM6Care) ? `6. Körpersignale & Fürsorge: ${[state.noteM6Sig, state.noteM6Care].filter(Boolean).join(' -> ')}` : ''
+      ].filter(Boolean).join('\n');
+
+      navigator.clipboard.writeText(lines).then(() => showToast(tr('toastCopied')));
+    }
+
+    function clearUserEntries() {
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      syncInputsFromState();
+      applyLanguageUI();
+      showToast(tr('toastCleared'));
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('energyBarometer').value = state.energy;
+      document.getElementById('note-m1').value = state.noteM1 || '';
+      document.getElementById('note-m2').value = state.noteM2 || '';
+      document.getElementById('wakeTimeInput').value = state.wakeTime || '07:00';
+      document.getElementById('sleepDurationSelect').value = state.sleepDuration || '7.5';
+      document.getElementById('note-m3').value = state.noteM3 || '';
+      document.getElementById('note-m4').value = state.noteM4 || '';
+      document.getElementById('note-m5').value = state.noteM5 || '';
+      document.getElementById('note-m6-signal').value = state.noteM6Sig || '';
+      document.getElementById('note-m6-care').value = state.noteM6Care || '';
+    }
+
+    /* ================= EVENT BINDINGS & INIT ================= */
+    function init() {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('themeToggle').textContent = '☀️';
+      }
+
+      const savedPal = localStorage.getItem(PALETTE_STORAGE_KEY) || 'vibrant';
+      document.body.dataset.palette = savedPal;
+      document.getElementById('paletteSelect').value = savedPal;
+
+      syncInputsFromState();
+
+      document.getElementById('energyBarometer').addEventListener('input', e => {
+        state.energy = Number(e.target.value);
+        state.energyTouched = true;
+        updateEnergyUI();
+        saveState();
+      });
+
+      document.getElementById('wakeTimeInput').addEventListener('input', e => {
+        state.wakeTime = e.target.value || '07:00';
+        state.rhythmTouched = true;
+        renderRhythmTimeline();
+        saveState();
+      });
+
+      document.getElementById('sleepDurationSelect').addEventListener('change', e => {
+        state.sleepDuration = e.target.value;
+        state.rhythmTouched = true;
+        renderRhythmTimeline();
+        saveState();
+      });
+
+      const noteBindings = [
+        ['note-m1', 'noteM1'],
+        ['note-m2', 'noteM2'],
+        ['note-m3', 'noteM3'],
+        ['note-m4', 'noteM4'],
+        ['note-m5', 'noteM5'],
+        ['note-m6-signal', 'noteM6Sig'],
+        ['note-m6-care', 'noteM6Care']
+      ];
+      noteBindings.forEach(([elId, stateKey]) => {
+        document.getElementById(elId).addEventListener('input', e => {
+          state[stateKey] = e.target.value;
+          saveState();
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', applyFilters);
+      document.getElementById('searchClear').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        applyFilters();
+      });
+
+      document.getElementById('paletteSelect').addEventListener('change', e => {
+        document.body.dataset.palette = e.target.value;
+        localStorage.setItem(PALETTE_STORAGE_KEY, e.target.value);
+      });
+
+      document.getElementById('resetZoomBtn').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        setFocusFilter('ALL');
+        document.querySelectorAll('.module-card').forEach(c => {
+          c.classList.remove('collapsed', 'highlighted');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(tr('toastReset'));
+      });
+
+      document.getElementById('printBtn').addEventListener('click', () => {
+        preparePrintView();
+        window.print();
+      });
+      window.addEventListener('beforeprint', preparePrintView);
+
+      document.getElementById('langToggle').addEventListener('click', () => {
+        currentLang = currentLang === 'de' ? 'en' : 'de';
+        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+        applyLanguageUI();
+      });
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+        document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+      });
+
+      document.querySelectorAll('.focus-pill').forEach(btn => {
+        btn.addEventListener('click', () => setFocusFilter(btn.dataset.focus));
+      });
+
+      applyLanguageUI();
+    }
+
+    init();
+  </script>
+</body>
+</html>

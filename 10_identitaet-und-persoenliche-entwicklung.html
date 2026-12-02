@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10. Identität und persönliche Entwicklung – Therapie-Werkzeugkasten</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-soft: rgba(124, 58, 237, 0.12);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #a78bfa;
+      --accent-hover: #c4b5fd;
+      --accent-soft: rgba(167, 139, 250, 0.15);
+      --shadow: 0 6px 24px -2px rgba(0, 0, 0, 0.45);
+    }
+
+    body[data-palette="calm"] {
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: rgba(13, 148, 136, 0.12);
+    }
+    body.dark-mode[data-palette="calm"] {
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-soft: rgba(45, 212, 191, 0.15);
+    }
+
+    body[data-palette="mono"] {
+      --accent: #475569;
+      --accent-hover: #334155;
+      --accent-soft: rgba(71, 85, 105, 0.12);
+    }
+    body.dark-mode[data-palette="mono"] {
+      --accent: #94a3b8;
+      --accent-hover: #cbd5e1;
+      --accent-soft: rgba(148, 163, 184, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    /* ================= HEADER ================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 1.8rem 0.4rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      width: 195px;
+      outline: none;
+      transition: border-color 0.15s, width 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      width: 225px;
+    }
+
+    #searchClear {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: none;
+      padding: 2px 4px;
+    }
+
+    .btn-control, select.btn-control {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-control:hover, select.btn-control:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ================= FOCUS / FILTER BAR ================= */
+    .focus-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .focus-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-right: 0.25rem;
+    }
+
+    .focus-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .focus-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .focus-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* ================= SINGLE MAIN STAGE (NO RIGHT SIDEBAR) ================= */
+    main.single-stage {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .hero-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.65rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    .hero-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 860px;
+    }
+
+    .hero-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .hero-bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .progress-strip, .quick-pulse-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .pulse-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .pulse-row input[type="range"] {
+      flex: 1;
+    }
+
+    .pulse-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* ================= MODULE SECTIONS ================= */
+    .modules-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .module-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .module-card.hidden-by-filter {
+      display: none;
+    }
+
+    .module-header {
+      padding: 1.15rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      user-select: none;
+      background: linear-gradient(to right, var(--bg-subtle), transparent);
+    }
+
+    .module-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .module-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .module-title-wrap h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .module-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .module-header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .status-chip {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-chip.done {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .chevron-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .module-card.collapsed .chevron-btn {
+      transform: rotate(-90deg);
+    }
+
+    .module-card.collapsed .module-body {
+      display: none;
+    }
+
+    .module-body {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .psycho-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--accent);
+      padding: 0.95rem 1.1rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.93rem;
+    }
+
+    .interactive-zone {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .zone-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--accent);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    textarea, input[type="text"], select.form-select {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus, select.form-select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.58rem 0.95rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    /* 1. Identity Mosaic (Who am I beyond illness?) */
+    .facet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .facet-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .facet-card:hover {
+      border-color: var(--accent);
+    }
+
+    .facet-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .facet-title {
+      font-size: 0.89rem;
+      font-weight: 700;
+    }
+
+    .facet-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .identity-mosaic-bar {
+      background: var(--bg-panel);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    /* 2. Values Compass */
+    .values-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .value-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 0.36rem 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .value-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .value-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .top-values-box {
+      background: var(--bg-panel);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.85rem 1rem;
+      font-size: 0.87rem;
+    }
+
+    /* 3. Life Domains & Priorities Sliders */
+    .domains-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .domain-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .domain-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .gap-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    .gap-badge.high {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+    }
+
+    .gap-badge.ok {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--success);
+    }
+
+    .slider-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .slider-mini-top {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* 4. Meaning & Life Goals */
+    .horizon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .horizon-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .horizon-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    /* 5. Rediscovering Interests */
+    .interest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .interest-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .interest-card:hover {
+      border-color: var(--accent);
+    }
+
+    .interest-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    /* 6. Self-Determination & Circle of Influence */
+    .influence-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 740px) {
+      .influence-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .influence-col {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .influence-col.control {
+      border-top: 3px solid var(--success);
+    }
+
+    .influence-col.letgo {
+      border-top: 3px solid var(--warning);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      min-height: 36px;
+    }
+
+    .mini-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.28rem 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    .mini-tag button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* 7. Small Steps Instead of Perfectionism */
+    .reframe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .reframe-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .reframe-card.active {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .micro-step-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .step-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    /* Footer Actions */
+    .stage-footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text-main);
+      color: var(--bg-panel);
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= A4 PRINT MODE ================= */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      header, .focus-bar, main, .toast {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10pt;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-header {
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 4mm;
+        margin-bottom: 5mm;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+
+      .print-header h1 {
+        font-size: 15pt;
+        font-weight: 800;
+      }
+
+      .print-header .print-meta {
+        font-size: 8.5pt;
+        color: #475569;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3.5mm;
+      }
+
+      .print-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        padding: 3mm 3.5mm;
+        break-inside: avoid;
+        background: #ffffff !important;
+      }
+
+      .print-card h3 {
+        font-size: 10pt;
+        font-weight: 700;
+        margin-bottom: 1.5mm;
+        color: #0f172a;
+      }
+
+      .print-card p {
+        font-size: 8.8pt;
+        line-height: 1.4;
+        color: #1e293b;
+      }
+
+      .print-user-entry {
+        margin-top: 1.8mm;
+        padding: 1.8mm 2.2mm;
+        background: #f8fafc !important;
+        border-left: 2.5px solid #475569;
+        font-size: 8.5pt;
+      }
+
+      .print-footer {
+        margin-top: 5mm;
+        font-size: 8pt;
+        color: #64748b;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+      <h1 data-i18n="pageTitle">10. Identität und persönliche Entwicklung</h1>
+      <span class="badge" data-i18n="structBadge">7 Bausteine · Interaktive Reflexion</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Themen durchsuchen..." />
+        <button id="searchClear" type="button" title="Suche löschen">✕</button>
+      </div>
+
+      <select id="paletteSelect" class="btn-control" aria-label="Farbschema" data-i18n-title="paletteTitle" title="Farbschema wählen">
+        <option value="vibrant" data-i18n="palVibrant">🎨 Lebendig</option>
+        <option value="calm" data-i18n="palCalm">🌿 Sanft</option>
+        <option value="mono" data-i18n="palMono">🖨️ Grau</option>
+      </select>
+
+      <button id="resetZoomBtn" class="btn-control" type="button" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+      <button id="printBtn" class="btn-control" type="button" data-i18n="printBtn">🖨️ Drucken</button>
+      <button id="langToggle" class="btn-control" type="button" title="Sprache wechseln">EN</button>
+      <button id="themeToggle" class="btn-control" type="button" title="Hell-/Dunkelmodus">🌙</button>
+    </div>
+  </header>
+
+  <!-- ================= FOCUS / FILTER BAR ================= -->
+  <nav class="focus-bar" aria-label="Themenfilter">
+    <span class="focus-label" data-i18n="focusLabel">Baustein-Fokus:</span>
+    <button class="focus-pill active" data-focus="ALL" data-i18n="focusAll">Alle 7 Themen</button>
+    <button class="focus-pill" data-focus="m1"><span class="pill-dot" style="background:#7c3aed"></span><span data-i18n="m1Short">1. Wer bin ich?</span></button>
+    <button class="focus-pill" data-focus="m2"><span class="pill-dot" style="background:#0d9488"></span><span data-i18n="m2Short">2. Eigene Werte</span></button>
+    <button class="focus-pill" data-focus="m3"><span class="pill-dot" style="background:#0284c7"></span><span data-i18n="m3Short">3. Was ist wichtig?</span></button>
+    <button class="focus-pill" data-focus="m4"><span class="pill-dot" style="background:#6366f1"></span><span data-i18n="m4Short">4. Sinn & Lebensziele</span></button>
+    <button class="focus-pill" data-focus="m5"><span class="pill-dot" style="background:#f59e0b"></span><span data-i18n="m5Short">5. Interessen entdecken</span></button>
+    <button class="focus-pill" data-focus="m6"><span class="pill-dot" style="background:#10b981"></span><span data-i18n="m6Short">6. Selbstbestimmung</span></button>
+    <button class="focus-pill" data-focus="m7"><span class="pill-dot" style="background:#ec4899"></span><span data-i18n="m7Short">7. Kleine Schritte</span></button>
+  </nav>
+
+  <!-- ================= MAIN SINGLE-COLUMN STAGE ================= -->
+  <main class="single-stage">
+
+    <!-- Hero Overview -->
+    <section class="hero-card">
+      <div>
+        <div class="hero-eyebrow" data-i18n="heroEyebrow">Therapie-Werkzeugkasten · Modul 10</div>
+        <h2 class="hero-title" data-i18n="heroTitle">Mehr als eine Diagnose: Wertekompass, Selbstbestimmung & eigene Schritte</h2>
+        <p class="hero-desc" data-i18n="heroDesc">
+          Eine psychische oder körperliche Belastung kann zeitweise viel Raum einnehmen – doch sie definiert nicht, wer du als ganzer Mensch bist. Dieser Arbeitsbereich hilft dir, deine Stärken, Werte und Interessen wieder sichtbar zu machen und in machbaren, selbstbestimmten Schritten voranzugehen.
+        </p>
+      </div>
+
+      <div class="hero-bottom-grid">
+        <div class="progress-strip">
+          <div class="progress-meta">
+            <span data-i18n="progressLabel">Bearbeitungsstand der Bausteine</span>
+            <span id="progressText">0 / 7 Bausteine aktiv</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="quick-pulse-box">
+          <div class="progress-meta">
+            <span data-i18n="barometerLabel">🧭 Verbindung zu mir selbst</span>
+            <span class="pulse-badge" id="selfConnBadge">5 / 10</span>
+          </div>
+          <div class="pulse-row">
+            <input type="range" id="selfConnBarometer" min="0" max="10" value="5" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Interactive Modules -->
+    <div class="modules-stack" id="modulesStack">
+
+      <!-- MODUL 1: Wer bin ich außerhalb meiner Erkrankung? -->
+      <article class="module-card" id="mod-m1" data-module="m1">
+        <div class="module-header" onclick="toggleModule('m1')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#7c3aed">1</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m1Title">Wer bin ich außerhalb meiner Erkrankung?</h2>
+              <div class="module-subtitle" data-i18n="m1Sub">Rollen, Stärken, Humor und Erfahrungen jenseits von Symptomen sichtbar machen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m1" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m1Psycho">
+            <strong>Du hast eine Erkrankung – du bist sie nicht:</strong> In belastenden Phasen schrumpft das Selbstbild oft auf Defizite und Diagnosen zusammen. Dabei bleiben viele Anteile deiner Persönlichkeit bestehen (z. B. Freund*in, Tüftler*in, Tierfreund*in, Zuhörer*in, kreative Person). Diese Facetten bewusst zu benennen gibt Halt.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m1ZoneTitle">🧩 Mein Identitäts-Mosaik (Wähle Facetten aus, die zu dir gehören):</div>
+            <div class="facet-grid" id="facetGrid"></div>
+            <div class="identity-mosaic-bar" id="identityMosaicBar"></div>
+
+            <div class="field-group">
+              <label for="note-m1" data-i18n="m1NoteLabel">Drei Eigenschaften, Fähigkeiten oder Rollen, die mich als Mensch ausmachen (unabhängig von meiner Tagesform):</label>
+              <input type="text" id="note-m1" data-i18n-placeholder="m1NotePh" placeholder="z. B. ‚Ich bin loyal, habe Humor in schwierigen Momenten und kann gut zuhören.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 2: Eigene Werte erkennen -->
+      <article class="module-card" id="mod-m2" data-module="m2">
+        <div class="module-header" onclick="toggleModule('m2')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#0d9488">2</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m2Title">Eigene Werte erkennen</h2>
+              <div class="module-subtitle" data-i18n="m2Sub">Werte sind wie eine Himmelsrichtung (Norden), kein abgehakter Zielpunkt</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m2" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m2Psycho">
+            <strong>Werte vs. Ziele:</strong> Ein Ziel kann man erreichen und abhaken (z. B. „einen Kurs abschließen“). Ein Wert hingegen beschreibt, <em>wie</em> du durchs Leben gehen möchtest (z. B. ehrlich, fürsorgeorientiert, neugierig, selbstbestimmt). Selbst wenn äußere Umstände eng sind, kannst du deine Werte im Kleinen leben.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m2ZoneTitle">🧭 Werte-Kompass (Wähle bis zu 5 Kernwerte aus, die dir besonders am Herzen liegen):</div>
+            <div class="values-pool" id="valuesPool"></div>
+            <div class="top-values-box" id="topValuesBox"></div>
+
+            <div class="field-group">
+              <label for="note-m2" data-i18n="m2NoteLabel">Woran würde man heute in einer ganz kleinen Alltagshandlung erkennen, dass mir einer dieser Werte wichtig ist?</label>
+              <input type="text" id="note-m2" data-i18n-placeholder="m2NotePh" placeholder="z. B. ‚Wert Ehrlichkeit: Ich sage freundlich ab, statt mich zu überfordern.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 3: Was ist mir wichtig im Leben? -->
+      <article class="module-card" id="mod-m3" data-module="m3">
+        <div class="module-header" onclick="toggleModule('m3')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#0284c7">3</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m3Title">Was ist mir wichtig im Leben?</h2>
+              <div class="module-subtitle" data-i18n="m3Sub">Lebensbereiche-Check: Wichtigkeit und aktuell gelebte Zeit/Aufmerksamkeit abgleichen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m3" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m3Psycho">
+            <strong>Innere Reibung entsteht oft durch Schieflagen:</strong> Wenn ein Lebensbereich (z. B. Freundschaften, Gesundheit oder Kreativität) auf deiner inneren Skala bei 9/10 liegt, im Alltag aber nur 2/10 Raum bekommt, entsteht Unzufriedenheit. Der Abgleich zeigt ohne Vorwurf, wo sanfte Kurskorrekturen lohnen.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m3ZoneTitle">⚖️ Lebensbereiche-Barometer (Vergleiche „Wie wichtig?“ mit „Wie gelebt?“):</div>
+            <div class="domains-grid" id="domainsGrid"></div>
+
+            <div class="field-group">
+              <label for="note-m3" data-i18n="m3NoteLabel">Welchem Lebensbereich möchte ich in den nächsten 7 Tagen bewusst 15–30 Minuten mehr Raum schenken?</label>
+              <input type="text" id="note-m3" data-i18n-placeholder="m3NotePh" placeholder="z. B. ‚Freundschaften: Einer Person eine kurze Sprachnachricht schicken.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 4: Sinn und Lebensziele -->
+      <article class="module-card" id="mod-m4" data-module="m4">
+        <div class="module-header" onclick="toggleModule('m4')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#6366f1">4</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m4Title">Sinn und Lebensziele</h2>
+              <div class="module-subtitle" data-i18n="m4Sub">Vom großen „Warum“ zu greifbaren Orientierungspunkten für heute, diesen Monat und dieses Jahr</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m4" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m4Psycho">
+            <strong>Sinn entsteht im Tun, nicht durch Grübeln:</strong> Die Frage „Was ist der Sinn meines Lebens?“ wirkt im Abstrakten oft überwältigend. Konkreter wird sie durch: <em>„Wofür lohnt es sich heute aufzustehen? Wem oder was möchte ich beitragen, und was möchte ich erleben?“</em>
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m4ZoneTitle">🔭 Drei Zeithorizonte für Sinn & Stimmige Ziele:</div>
+            <div class="horizon-grid">
+              <div class="horizon-card">
+                <div class="horizon-tag" data-i18n="h1Tag">🌱 Heute / Diese Woche</div>
+                <label for="goal-week" style="font-size:0.8rem; color:var(--text-muted);" data-i18n="h1Lbl">Ein stimmiger Mini-Anker für die nächsten Tage:</label>
+                <input type="text" id="goal-week" data-i18n-placeholder="h1Ph" placeholder="z. B. ‚Jeden Tag 15 Min. frische Luft & Musik.‘" />
+              </div>
+
+              <div class="horizon-card">
+                <div class="horizon-tag" data-i18n="h2Tag">🌿 Nächste 3 Monate</div>
+                <label for="goal-quarter" style="font-size:0.8rem; color:var(--text-muted);" data-i18n="h2Lbl">Was soll sich spürbar stabilisiert oder entwickelt haben?</label>
+                <input type="text" id="goal-quarter" data-i18n-placeholder="h2Ph" placeholder="z. B. ‚Wieder regelmäßig ein Hobby pflegen.‘" />
+              </div>
+
+              <div class="horizon-card">
+                <div class="horizon-tag" data-i18n="h3Tag">🌳 Vision / 1–2 Jahre</div>
+                <label for="goal-year" style="font-size:0.8rem; color:var(--text-muted);" data-i18n="h3Lbl">Wofür soll mein Alltag langfristig stehen?</label>
+                <input type="text" id="goal-year" data-i18n-placeholder="h3Ph" placeholder="z. B. ‚Ein selbstbestimmter Rhythmus mit guten Kontakten.‘" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 5: Eigene Interessen wiederentdecken -->
+      <article class="module-card" id="mod-m5" data-module="m5">
+        <div class="module-header" onclick="toggleModule('m5')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#f59e0b">5</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m5Title">Eigene Interessen wiederentdecken</h2>
+              <div class="module-subtitle" data-i18n="m5Sub">Neugier-Funken wecken – auch wenn die Motivation vor dem Start noch klein ist</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m5" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m5Psycho">
+            <strong>Handlung kommt oft vor der Motivation:</strong> Nach Phasen von Erschöpfung oder Rückzug fühlt sich vieles zunächst neutral oder anstrengend an. Statt auf „große Begeisterung“ zu warten, hilft ein spielerisches <em>„Mal 10 Minuten ausprobieren, wie es sich anfühlt“</em> ohne Ergebnisdruck.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m5ZoneTitle">✨ Neugier- & Interessen-Baukasten (Klicke an, was dich reizen oder früher begeistert hat):</div>
+            <div class="interest-grid" id="interestGrid"></div>
+
+            <div class="field-group">
+              <label for="note-m5" data-i18n="m5NoteLabel">Mein 10-Minuten-Experiment (Eine Tätigkeit, die ich ohne Leistungsanspruch anteste):</label>
+              <input type="text" id="note-m5" data-i18n-placeholder="m5NotePh" placeholder="z. B. ‚Altes Skizzenbuch rauslegen, 10 Min. Gitarre spielen oder ein Rezept raussuchen.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 6: Selbstbestimmung und Eigenverantwortung -->
+      <article class="module-card" id="mod-m6" data-module="m6">
+        <div class="module-header" onclick="toggleModule('m6')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#10b981">6</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m6Title">Selbstbestimmung und Eigenverantwortung</h2>
+              <div class="module-subtitle" data-i18n="m6Sub">Einflussbereich klären: Energie in das lenken, was ich selbst gestalten kann</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m6" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m6Psycho">
+            <strong>Eigenverantwortung ist Selbstwirksamkeit, keine Schuld:</strong> Niemand sucht sich eine Erkrankung oder schwierige Lebensereignisse aus. Eigenverantwortung bedeutet jedoch die Freiheit zu entscheiden: <em>„Wie gehe ich heute mit meinen Ressourcen um? Wo setze ich Grenzen, und welche Unterstützung hole ich mir?“</em>
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m6ZoneTitle">🎯 Kreis der Einflussnahme (Sortiere konkrete Themen für dich):</div>
+            <div class="influence-grid">
+              <div class="influence-col control">
+                <strong style="font-size:0.88rem; color:var(--success);" data-i18n="infCtrlTitle">✅ In meinem Einflussbereich (Hier kann ich handeln)</strong>
+                <div style="display:flex; gap:0.4rem;">
+                  <input type="text" id="ctrlInput" data-i18n-placeholder="infCtrlPh" placeholder="z. B. ‚Pausen einplanen, Nein sagen...‘" />
+                  <button type="button" class="btn-primary" onclick="addInfluenceTag('control')">+</button>
+                </div>
+                <div class="tag-list" id="ctrlTagList"></div>
+              </div>
+
+              <div class="influence-col letgo">
+                <strong style="font-size:0.88rem; color:var(--warning);" data-i18n="infLetTitle">🍃 Außerhalb meines Einflusses (Darf ich loslassen)</strong>
+                <div style="display:flex; gap:0.4rem;">
+                  <input type="text" id="letInput" data-i18n-placeholder="infLetPh" placeholder="z. B. ‚Vergangenheit, Reaktionen anderer...‘" />
+                  <button type="button" class="btn-primary" onclick="addInfluenceTag('letgo')">+</button>
+                </div>
+                <div class="tag-list" id="letTagList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 7: Kleine Schritte statt Perfektionismus -->
+      <article class="module-card" id="mod-m7" data-module="m7">
+        <div class="module-header" onclick="toggleModule('m7')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#ec4899">7</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m7Title">Kleine Schritte statt Perfektionismus</h2>
+              <div class="module-subtitle" data-i18n="m7Sub">Die „Alles-oder-Nichts“-Falle verlassen und 1-%-Schritte anerkennen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m7" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m7Psycho">
+            <strong>Perfektionismus blockiert Entwicklung:</strong> Wer von sich verlangt, sofort „100 % wie früher“ zu funktionieren, erlebt schnell Überforderung und Aufschieben. Echte Veränderung entsteht durch <em>„gut genug“</em> und machbare Mikro-Schritte, die auch an einem 40-%-Tag gelingen können.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m7ZoneTitle">🪜 Vom Perfektionismus zum Machbaren (Wähle hilfreiche Leitsätze & plane deine 3 Mikro-Schritte):</div>
+            <div class="reframe-grid" id="reframeGrid"></div>
+
+            <div class="micro-step-box">
+              <div style="font-size:0.84rem; font-weight:700; color:var(--text-muted);" data-i18n="microTitle">Meine 3 konkreten Mikro-Schritte (klein genug, dass sie heute machbar sind):</div>
+              <div class="step-row">
+                <input type="checkbox" id="step1Done" />
+                <input type="text" id="step1Text" data-i18n-placeholder="step1Ph" placeholder="Schritt 1 (z. B. ‚5 Minuten Schreibtisch freiräumen‘)" />
+              </div>
+              <div class="step-row">
+                <input type="checkbox" id="step2Done" />
+                <input type="text" id="step2Text" data-i18n-placeholder="step2Ph" placeholder="Schritt 2 (z. B. ‚Ein Glas Wasser trinken & 3x tief atmen‘)" />
+              </div>
+              <div class="step-row">
+                <input type="checkbox" id="step3Done" />
+                <input type="text" id="step3Text" data-i18n-placeholder="step3Ph" placeholder="Schritt 3 (z. B. ‚Abends 1 Sache notieren, die heute geklappt hat‘)" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Bottom Utility Bar -->
+    <div class="stage-footer-actions">
+      <div style="font-size:0.85rem; color:var(--text-muted);" data-i18n="localSaveHint">
+        🔒 Alle Notizen und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert.
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button type="button" class="btn-control" onclick="copySummaryText()" data-i18n="copyAllBtn">📋 Reflexion kopieren</button>
+        <button type="button" class="btn-control" onclick="clearUserEntries()" data-i18n="clearAllBtn">🗑️ Eingaben zurücksetzen</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= A4 PRINT CONTAINER ================= -->
+  <div class="print-only" id="printContainer"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ================= I18N & DATA DEFINITIONS ================= */
+    const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+    const DATA_STORAGE_KEY = 'werkzeugkasten_identitaet_v1';
+    const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+    const PALETTE_STORAGE_KEY = 'werkzeugkasten_palette';
+
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+
+    const IDENTITY_FACETS = [
+      { id: 'fc_friend', deTitle: '🤝 Freund*in & Wegbegleiter*in', enTitle: '🤝 Friend & Companion', deSub: 'Zuhören, da sein, Verbundenheit leben', enSub: 'Listening, being there, living connection' },
+      { id: 'fc_creative', deTitle: '🎨 Kreative*r Gestalter*in', enTitle: '🎨 Creative Maker', deSub: 'Ideen entwickeln, basteln, schreiben, musizieren', enSub: 'Developing ideas, crafting, writing, music' },
+      { id: 'fc_curious', deTitle: '🔍 Lernende*r & Entdecker*in', enTitle: '🔍 Learner & Explorer', deSub: 'Neugier auf Wissen, Technik, Natur oder Bücher', enSub: 'Curiosity for knowledge, tech, nature, or books' },
+      { id: 'fc_humor', deTitle: '😄 Mensch mit Humor & Herz', enTitle: '😄 Person with Humor & Heart', deSub: 'Leichtigkeit finden, Mitgefühl zeigen', enSub: 'Finding lightness, showing compassion' },
+      { id: 'fc_nature', deTitle: '🌿 Natur- & Tierfreund*in', enTitle: '🌿 Nature & Animal Lover', deSub: 'Draußen sein, beobachten, Fürsorge übernehmen', enSub: 'Being outdoors, observing, caring' },
+      { id: 'fc_resilient', deTitle: '🧭 Krisenerfahrene*r Meister*in', enTitle: '🧭 Resilient Navigator', deSub: 'Durchhaltevermögen & Lebenserfahrung', enSub: 'Perseverance & lived wisdom' }
+    ];
+
+    const CORE_VALUES = [
+      { id: 'val_authenticity', de: 'Ehrlichkeit & Authentizität', en: 'Honesty & Authenticity' },
+      { id: 'val_autonomy', de: 'Selbstbestimmung & Freiheit', en: 'Autonomy & Freedom' },
+      { id: 'val_connection', de: 'Verbundenheit & Freundschaft', en: 'Connection & Friendship' },
+      { id: 'val_curiosity', de: 'Neugier & Lernen', en: 'Curiosity & Learning' },
+      { id: 'val_compassion', de: 'Mitgefühl & Fürsorge', en: 'Compassion & Care' },
+      { id: 'val_creativity', de: 'Kreativität & Ausdruck', en: 'Creativity & Expression' },
+      { id: 'val_calm', de: 'Innere Ruhe & Balance', en: 'Inner Calm & Balance' },
+      { id: 'val_courage', de: 'Mut & Offenheit', en: 'Courage & Openness' },
+      { id: 'val_reliability', de: 'Verlässlichkeit & Fairness', en: 'Reliability & Fairness' },
+      { id: 'val_humor', de: 'Humor & Leichtigkeit', en: 'Humor & Lightness' },
+      { id: 'val_health', de: 'Selbstfürsorge & Gesundheit', en: 'Self-Care & Health' },
+      { id: 'val_meaning', de: 'Sinn & Beitrag leisten', en: 'Meaning & Contribution' }
+    ];
+
+    const LIFE_DOMAINS = [
+      { id: 'dom_social', de: 'Freundschaften & Beziehungen', en: 'Friendships & Relationships' },
+      { id: 'dom_health', de: 'Körper, Erholung & Gesundheit', en: 'Body, Rest & Health' },
+      { id: 'dom_hobby', de: 'Freizeit, Hobbys & Kreativität', en: 'Leisure, Hobbies & Creativity' },
+      { id: 'dom_growth', de: 'Lernen, Arbeit & Aufgaben', en: 'Learning, Work & Tasks' }
+    ];
+
+    const INTEREST_SPARKS = [
+      { id: 'in_craft', deTitle: '🛠️ Handwerk, Technik & Tüfteln', enTitle: '🛠️ Crafts, Tech & Tinkering', deSub: 'Etwas mit den eigenen Händen bauen oder reparieren', enSub: 'Building or fixing something with your own hands' },
+      { id: 'in_art', deTitle: '🎵 Musik, Zeichnen & Schreiben', enTitle: '🎵 Music, Drawing & Writing', deSub: 'Gefühlen und Ideen freien Ausdruck geben', enSub: 'Giving free expression to feelings and ideas' },
+      { id: 'in_outdoors', deTitle: '🌲 Natur, Bewegung & Draußen', enTitle: '🌲 Nature, Movement & Outdoors', deSub: 'Spaziergänge, Garten, Fotografieren, Tiere', enSub: 'Walks, gardening, photography, animals' },
+      { id: 'in_stories', deTitle: '📚 Geschichten, Spiele & Kultur', enTitle: '📚 Stories, Games & Culture', deSub: 'Bücher, Filme, Brettspiele, Rätsel entdecken', enSub: 'Exploring books, films, board games, puzzles' }
+    ];
+
+    const REFRAME_CARDS = [
+      { id: 'rf_80', de: '💡 „80 % sind heute absolut genug – ich muss keinen Preis gewinnen.“', en: '💡 “80% is completely enough today – I don’t need to win a trophy.”' },
+      { id: 'rf_start', de: '🚀 „Anfangen zählt mehr als perfekt planen (5-Minuten-Regel).“', en: '🚀 “Starting matters more than planning perfectly (5-minute rule).”' },
+      { id: 'rf_pace', de: '🐢 „Kleine Schritte in meinem Tempo bringen mich weiter als Stillstand.“', en: '🐢 “Small steps at my own pace move me further than standing still.”' },
+      { id: 'rf_kind', de: '🤍 „Rückschritte sind Lernmomente, kein Beweis des Scheiterns.“', en: '🤍 “Setbacks are learning moments, not proof of failure.”' }
+    ];
+
+    const UI_TEXT = {
+      de: {
+        backLink: '← Übersicht',
+        pageTitle: '10. Identität und persönliche Entwicklung',
+        structBadge: '7 Bausteine · Interaktive Reflexion',
+        searchPlaceholder: 'Themen durchsuchen...',
+        paletteTitle: 'Farbschema wählen',
+        palVibrant: '🎨 Lebendig',
+        palCalm: '🌿 Sanft',
+        palMono: '🖨️ Grau',
+        resetBtn: '⟲ Gesamtansicht',
+        printBtn: '🖨️ Drucken',
+        focusLabel: 'Baustein-Fokus:',
+        focusAll: 'Alle 7 Themen',
+        m1Short: '1. Wer bin ich?',
+        m2Short: '2. Eigene Werte',
+        m3Short: '3. Was ist wichtig?',
+        m4Short: '4. Sinn & Lebensziele',
+        m5Short: '5. Interessen entdecken',
+        m6Short: '6. Selbstbestimmung',
+        m7Short: '7. Kleine Schritte',
+        heroEyebrow: 'Therapie-Werkzeugkasten · Modul 10',
+        heroTitle: 'Mehr als eine Diagnose: Wertekompass, Selbstbestimmung & eigene Schritte',
+        heroDesc: 'Eine psychische oder körperliche Belastung kann zeitweise viel Raum einnehmen – doch sie definiert nicht, wer du als ganzer Mensch bist. Dieser Arbeitsbereich hilft dir, deine Stärken, Werte und Interessen wieder sichtbar zu machen und in machbaren, selbstbestimmten Schritten voranzugehen.',
+        progressLabel: 'Bearbeitungsstand der Bausteine',
+        progressText: '{done} / 7 Bausteine aktiv',
+        barometerLabel: '🧭 Verbindung zu mir selbst',
+        m1Title: 'Wer bin ich außerhalb meiner Erkrankung?',
+        m1Sub: 'Rollen, Stärken, Humor und Erfahrungen jenseits von Symptomen sichtbar machen',
+        m1Psycho: '<strong>Du hast eine Erkrankung – du bist sie nicht:</strong> In belastenden Phasen schrumpft das Selbstbild oft auf Defizite und Diagnosen zusammen. Dabei bleiben viele Anteile deiner Persönlichkeit bestehen (z. B. Freund*in, Tüftler*in, Tierfreund*in, Zuhörer*in, kreative Person). Diese Facetten bewusst zu benennen gibt Halt.',
+        m1ZoneTitle: '🧩 Mein Identitäts-Mosaik (Wähle Facetten aus, die zu dir gehören):',
+        m1NoteLabel: 'Drei Eigenschaften, Fähigkeiten oder Rollen, die mich als Mensch ausmachen (unabhängig von meiner Tagesform):',
+        m1NotePh: 'z. B. ‚Ich bin loyal, habe Humor in schwierigen Momenten und kann gut zuhören.‘',
+        mosaicEmpty: 'Wähle oben eine oder mehrere Facetten für dein persönliches Identitäts-Mosaik aus.',
+        mosaicPrefix: 'Meine aktiven Anteile:',
+        m2Title: 'Eigene Werte erkennen',
+        m2Sub: 'Werte sind wie eine Himmelsrichtung (Norden), kein abgehakter Zielpunkt',
+        m2Psycho: '<strong>Werte vs. Ziele:</strong> Ein Ziel kann man erreichen und abhaken (z. B. „einen Kurs abschließen“). Ein Wert hingegen beschreibt, <em>wie</em> du durchs Leben gehen möchtest (z. B. ehrlich, fürsorgeorientiert, neugierig, selbstbestimmt). Selbst wenn äußere Umstände eng sind, kannst du deine Werte im Kleinen leben.',
+        m2ZoneTitle: '🧭 Werte-Kompass (Wähle bis zu 5 Kernwerte aus, die dir besonders am Herzen liegen):',
+        m2NoteLabel: 'Woran würde man heute in einer ganz kleinen Alltagshandlung erkennen, dass mir einer dieser Werte wichtig ist?',
+        m2NotePh: 'z. B. ‚Wert Ehrlichkeit: Ich sage freundlich ab, statt mich zu überfordern.‘',
+        topValuesEmpty: 'Klicke oben bis zu 5 Werte an, um deinen persönlichen Werte-Kompass zusammenzustellen.',
+        topValuesPrefix: 'Dein aktiver Werte-Kompass ({n}/5):',
+        valuesLimitToast: 'Maximal 5 Kernwerte auswählbar (klicke einen aktiven Wert zum Abwählen).',
+        m3Title: 'Was ist mir wichtig im Leben?',
+        m3Sub: 'Lebensbereiche-Check: Wichtigkeit und aktuell gelebte Zeit/Aufmerksamkeit abgleichen',
+        m3Psycho: '<strong>Innere Reibung entsteht oft durch Schieflagen:</strong> Wenn ein Lebensbereich (z. B. Freundschaften, Gesundheit oder Kreativität) auf deiner inneren Skala bei 9/10 liegt, im Alltag aber nur 2/10 Raum bekommt, entsteht Unzufriedenheit. Der Abgleich zeigt ohne Vorwurf, wo sanfte Kurskorrekturen lohnen.',
+        m3ZoneTitle: '⚖️ Lebensbereiche-Barometer (Vergleiche „Wie wichtig?“ mit „Wie gelebt?“):',
+        impLbl: 'Wichtigkeit',
+        livLbl: 'Aktuell gelebt',
+        gapHigh: 'Wunsch nach mehr Raum',
+        gapOk: 'Stimmige Balance',
+        m3NoteLabel: 'Welchem Lebensbereich möchte ich in den nächsten 7 Tagen bewusst 15–30 Minuten mehr Raum schenken?',
+        m3NotePh: 'z. B. ‚Freundschaften: Einer Person eine kurze Sprachnachricht schicken.‘',
+        m4Title: 'Sinn und Lebensziele',
+        m4Sub: 'Vom großen „Warum“ zu greifbaren Orientierungspunkten für heute, diesen Monat und dieses Jahr',
+        m4Psycho: '<strong>Sinn entsteht im Tun, nicht durch Grübeln:</strong> Die Frage „Was ist der Sinn meines Lebens?“ wirkt im Abstrakten oft überwältigend. Konkreter wird sie durch: <em>„Wofür lohnt es sich heute aufzustehen? Wem oder was möchte ich beitragen, und was möchte ich erleben?“</em>',
+        m4ZoneTitle: '🔭 Drei Zeithorizonte für Sinn & Stimmige Ziele:',
+        h1Tag: '🌱 Heute / Diese Woche',
+        h1Lbl: 'Ein stimmiger Mini-Anker für die nächsten Tage:',
+        h1Ph: 'z. B. ‚Jeden Tag 15 Min. frische Luft & Musik.‘',
+        h2Tag: '🌿 Nächste 3 Monate',
+        h2Lbl: 'Was soll sich spürbar stabilisiert oder entwickelt haben?',
+        h2Ph: 'z. B. ‚Wieder regelmäßig ein Hobby pflegen.‘',
+        h3Tag: '🌳 Vision / 1–2 Jahre',
+        h3Lbl: 'Wofür soll mein Alltag langfristig stehen?',
+        h3Ph: 'z. B. ‚Ein selbstbestimmter Rhythmus mit guten Kontakten.‘',
+        m5Title: 'Eigene Interessen wiederentdecken',
+        m5Sub: 'Neugier-Funken wecken – auch wenn die Motivation vor dem Start noch klein ist',
+        m5Psycho: '<strong>Handlung kommt oft vor der Motivation:</strong> Nach Phasen von Erschöpfung oder Rückzug fühlt sich vieles zunächst neutral oder anstrengend an. Statt auf „große Begeisterung“ zu warten, hilft ein spielerisches <em>„Mal 10 Minuten ausprobieren, wie es sich anfühlt“</em> ohne Ergebnisdruck.',
+        m5ZoneTitle: '✨ Neugier- & Interessen-Baukasten (Klicke an, was dich reizen oder früher begeistert hat):',
+        m5NoteLabel: 'Mein 10-Minuten-Experiment (Eine Tätigkeit, die ich ohne Leistungsanspruch anteste):',
+        m5NotePh: 'z. B. ‚Altes Skizzenbuch rauslegen, 10 Min. Gitarre spielen oder ein Rezept raussuchen.‘',
+        m6Title: 'Selbstbestimmung und Eigenverantwortung',
+        m6Sub: 'Einflussbereich klären: Energie in das lenken, was ich selbst gestalten kann',
+        m6Psycho: '<strong>Eigenverantwortung ist Selbstwirksamkeit, keine Schuld:</strong> Niemand sucht sich eine Erkrankung oder schwierige Lebensereignisse aus. Eigenverantwortung bedeutet jedoch die Freiheit zu entscheiden: <em>„Wie gehe ich heute mit meinen Ressourcen um? Wo setze ich Grenzen, und welche Unterstützung hole ich mir?“</em>',
+        m6ZoneTitle: '🎯 Kreis der Einflussnahme (Sortiere konkrete Themen für dich):',
+        infCtrlTitle: '✅ In meinem Einflussbereich (Hier kann ich handeln)',
+        infCtrlPh: 'z. B. ‚Pausen einplanen, Nein sagen...‘',
+        infLetTitle: '🍃 Außerhalb meines Einflusses (Darf ich loslassen)',
+        infLetPh: 'z. B. ‚Vergangenheit, Reaktionen anderer...‘',
+        m7Title: 'Kleine Schritte statt Perfektionismus',
+        m7Sub: 'Die „Alles-oder-Nichts“-Falle verlassen und 1-%-Schritte anerkennen',
+        m7Psycho: '<strong>Perfektionismus blockiert Entwicklung:</strong> Wer von sich verlangt, sofort „100 % wie früher“ zu funktionieren, erlebt schnell Überforderung und Aufschieben. Echte Veränderung entsteht durch <em>„gut genug“</em> und machbare Mikro-Schritte, die auch an einem 40-%-Tag gelingen können.',
+        m7ZoneTitle: '🪜 Vom Perfektionismus zum Machbaren (Wähle hilfreiche Leitsätze & plane deine 3 Mikro-Schritte):',
+        microTitle: 'Meine 3 konkreten Mikro-Schritte (klein genug, dass sie heute machbar sind):',
+        step1Ph: 'Schritt 1 (z. B. ‚5 Minuten Schreibtisch freiräumen‘)',
+        step2Ph: 'Schritt 2 (z. B. ‚Ein Glas Wasser trinken & 3x tief atmen‘)',
+        step3Ph: 'Schritt 3 (z. B. ‚Abends 1 Sache notieren, die heute geklappt hat‘)',
+        statusOpen: 'Offen',
+        statusDone: '✓ Bearbeitet',
+        localSaveHint: '🔒 Alle Notizen und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert.',
+        copyAllBtn: '📋 Reflexion kopieren',
+        clearAllBtn: '🗑️ Eingaben zurücksetzen',
+        toastReset: 'Gesamtansicht wiederhergestellt',
+        toastCopied: 'In die Zwischenablage kopiert',
+        toastCleared: 'Alle persönlichen Eingaben zurückgesetzt'
+      },
+      en: {
+        backLink: '← Overview',
+        pageTitle: '10. Identity and Personal Development',
+        structBadge: '7 Building Blocks · Interactive Reflection',
+        searchPlaceholder: 'Search topics...',
+        paletteTitle: 'Choose color palette',
+        palVibrant: '🎨 Vibrant',
+        palCalm: '🌿 Calm',
+        palMono: '🖨️ Mono',
+        resetBtn: '⟲ Reset View',
+        printBtn: '🖨️ Print',
+        focusLabel: 'Topic Focus:',
+        focusAll: 'All 7 Topics',
+        m1Short: '1. Who Am I?',
+        m2Short: '2. Core Values',
+        m3Short: '3. What Matters?',
+        m4Short: '4. Meaning & Goals',
+        m5Short: '5. Rediscover Interests',
+        m6Short: '6. Self-Determination',
+        m7Short: '7. Small Steps',
+        heroEyebrow: 'Therapy Toolbox · Module 10',
+        heroTitle: 'More Than a Diagnosis: Values Compass, Autonomy & Your Own Steps',
+        heroDesc: 'A mental or physical health challenge can temporarily take up a lot of space – yet it does not define who you are as a whole person. This workspace helps you reconnect with your strengths, values, and interests and move forward in doable, self-directed steps.',
+        progressLabel: 'Building Block Progress',
+        progressText: '{done} / 7 building blocks active',
+        barometerLabel: '🧭 Connection to Myself',
+        m1Title: 'Who Am I Beyond My Illness?',
+        m1Sub: 'Making roles, strengths, humor, and lived experience beyond symptoms visible',
+        m1Psycho: '<strong>You Have an Illness – You Are Not the Illness:</strong> During difficult periods, self-image often shrinks down to deficits and diagnoses. Yet many parts of your personality remain intact (friend, tinkerer, animal lover, listener, creative mind). Naming these facets restores grounding.',
+        m1ZoneTitle: '🧩 My Identity Mosaic (Select facets that belong to you):',
+        m1NoteLabel: 'Three qualities, skills, or roles that define me as a person (regardless of how today feels):',
+        m1NotePh: 'e.g., “I am loyal, keep a sense of humor in tough moments, and listen well.”',
+        mosaicEmpty: 'Select one or more facets above to build your personal identity mosaic.',
+        mosaicPrefix: 'My active facets:',
+        m2Title: 'Recognizing Your Own Values',
+        m2Sub: 'Values are like a compass direction (North), not a destination to check off',
+        m2Psycho: '<strong>Values vs. Goals:</strong> A goal can be achieved and checked off (e.g., “finish a course”). A value describes <em>how</em> you want to move through life (e.g., honest, caring, curious, autonomous). Even when circumstances feel narrow, you can live your values in small ways.',
+        m2ZoneTitle: '🧭 Values Compass (Select up to 5 core values closest to your heart):',
+        m2NoteLabel: 'How could someone notice today, in a tiny everyday action, that one of these values matters to me?',
+        m2NotePh: 'e.g., “Honesty: I decline kindly instead of overloading myself.”',
+        topValuesEmpty: 'Click up to 5 values above to assemble your personal values compass.',
+        topValuesPrefix: 'Your active values compass ({n}/5):',
+        valuesLimitToast: 'Maximum 5 core values selectable (click an active value to deselect).',
+        m3Title: 'What Matters to Me in Life?',
+        m3Sub: 'Life Domains Check: Comparing importance with currently lived time and attention',
+        m3Psycho: '<strong>Inner Friction Often Comes from Imbalance:</strong> When a life area (e.g., friendships, health, or creativity) sits at 9/10 on your inner scale but gets only 2/10 in daily life, dissatisfaction grows. Comparing both shows without blame where gentle course corrections help.',
+        m3ZoneTitle: '⚖️ Life Domains Barometer (Compare “How important?” with “How lived?”):',
+        impLbl: 'Importance',
+        livLbl: 'Currently lived',
+        gapHigh: 'Desire for more space',
+        gapOk: 'Aligned balance',
+        m3NoteLabel: 'Which life domain would I like to give 15–30 minutes more conscious space over the next 7 days?',
+        m3NotePh: 'e.g., “Friendships: Send a brief voice note to someone I care about.”',
+        m4Title: 'Meaning and Life Goals',
+        m4Sub: 'From the big “Why” to tangible orientation points for today, this month, and this year',
+        m4Psycho: '<strong>Meaning Emerges Through Action, Not Rumination:</strong> Asking “What is the meaning of my life?” in the abstract often feels overwhelming. It becomes concrete through: <em>“What is worth getting up for today? What do I want to contribute to or experience?”</em>',
+        m4ZoneTitle: '🔭 Three Time Horizons for Meaning & Aligned Goals:',
+        h1Tag: '🌱 Today / This Week',
+        h1Lbl: 'One meaningful mini-anchor for the next few days:',
+        h1Ph: 'e.g., “15 min of fresh air & music every day.”',
+        h2Tag: '🌿 Next 3 Months',
+        h2Lbl: 'What should have noticeably stabilized or grown?',
+        h2Ph: 'e.g., “Tend to a hobby regularly again.”',
+        h3Tag: '🌳 Vision / 1–2 Years',
+        h3Lbl: 'What should my daily life stand for long-term?',
+        h3Ph: 'e.g., “A self-directed rhythm with supportive connections.”',
+        m5Title: 'Rediscovering Your Own Interests',
+        m5Sub: 'Sparking curiosity – even when motivation before starting is still small',
+        m5Psycho: '<strong>Action Often Precedes Motivation:</strong> After phases of exhaustion or withdrawal, many activities initially feel neutral or tiring. Rather than waiting for big enthusiasm, try a playful <em>“test this for 10 minutes and see how it feels”</em> without outcome pressure.',
+        m5ZoneTitle: '✨ Curiosity & Interest Kit (Click what intrigues you or used to excite you):',
+        m5NoteLabel: 'My 10-minute experiment (an activity I will try without performance pressure):',
+        m5NotePh: 'e.g., “Put out an old sketchbook, play guitar for 10 min, or look up a recipe.”',
+        m6Title: 'Self-Determination and Personal Responsibility',
+        m6Sub: 'Clarifying your circle of influence: Directing energy toward what you can shape',
+        m6Psycho: '<strong>Responsibility Means Agency, Not Blame:</strong> Nobody chooses an illness or hardship. Personal responsibility means the freedom to decide: <em>“How do I care for my energy today? Where do I set boundaries, and what support do I invite in?”</em>',
+        m6ZoneTitle: '🎯 Circle of Influence (Sort concrete topics for yourself):',
+        infCtrlTitle: '✅ Within My Influence (Where I can act)',
+        infCtrlPh: 'e.g., “Schedule breaks, say no...”',
+        infLetTitle: '🍃 Outside My Influence (Allowed to let go)',
+        infLetPh: 'e.g., “The past, others’ reactions...”',
+        m7Title: 'Small Steps Instead of Perfectionism',
+        m7Sub: 'Stepping out of the all-or-nothing trap and honoring 1% progress',
+        m7Psycho: '<strong>Perfectionism Blocks Growth:</strong> Demanding “100% like before” right away triggers overwhelm and procrastination. Real change grows through <em>“good enough”</em> and doable micro-steps that still work on a 40% energy day.',
+        m7ZoneTitle: '🪜 From Perfectionism to Doable (Pick helpful reframes & plan 3 micro-steps):',
+        microTitle: 'My 3 concrete micro-steps (small enough to be doable today):',
+        step1Ph: 'Step 1 (e.g., “Clear desk for 5 minutes”)',
+        step2Ph: 'Step 2 (e.g., “Drink a glass of water & take 3 deep breaths”)',
+        step3Ph: 'Step 3 (e.g., “Note 1 thing that worked tonight”)',
+        statusOpen: 'Open',
+        statusDone: '✓ Completed',
+        localSaveHint: '🔒 All notes and settings are stored exclusively locally in your browser.',
+        copyAllBtn: '📋 Copy Reflection',
+        clearAllBtn: '🗑️ Reset Entries',
+        toastReset: 'Full overview restored',
+        toastCopied: 'Copied to clipboard',
+        toastCleared: 'All personal entries reset'
+      }
+    };
+
+    /* ================= STATE MANAGEMENT ================= */
+    const defaultState = {
+      selfConn: 5,
+      facets: [],
+      noteM1: '',
+      values: [],
+      noteM2: '',
+      domains: {
+        dom_social: { imp: 8, liv: 5 },
+        dom_health: { imp: 8, liv: 5 },
+        dom_hobby: { imp: 7, liv: 4 },
+        dom_growth: { imp: 7, liv: 5 }
+      },
+      domainsTouched: false,
+      noteM3: '',
+      goalWeek: '',
+      goalQuarter: '',
+      goalYear: '',
+      interests: [],
+      noteM5: '',
+      ctrlTags: [],
+      letTags: [],
+      reframes: [],
+      step1Done: false, step1Text: '',
+      step2Done: false, step2Text: '',
+      step3Done: false, step3Text: ''
+    };
+
+    let state = loadState();
+    let activeFocus = 'ALL';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DATA_STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        const merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+        merged.domains = Object.assign(JSON.parse(JSON.stringify(defaultState.domains)), parsed.domains || {});
+        return merged;
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(state));
+      updateProgressAndStatuses();
+    }
+
+    function tr(key, params = {}) {
+      let str = (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+      Object.keys(params).forEach(k => {
+        str = str.replace(`{${k}}`, params[k]);
+      });
+      return str;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ================= INTERACTIVE WIDGET RENDERERS ================= */
+    function updateSelfConnUI() {
+      const val = Number(state.selfConn);
+      const badge = document.getElementById('selfConnBadge');
+      let label = '';
+      if (val <= 3) label = currentLang === 'de' ? 'Eher entfremdet / erschöpft' : 'Feeling distant / drained';
+      else if (val <= 6) label = currentLang === 'de' ? 'Auf dem Weg zu mir' : 'Reconnecting with myself';
+      else label = currentLang === 'de' ? 'Klar & selbstverbunden' : 'Clear & self-connected';
+      badge.textContent = `${val} / 10 · ${label}`;
+      badge.style.color = val <= 3 ? '#ef4444' : (val <= 6 ? '#f59e0b' : '#10b981');
+    }
+
+    // 1. Identity Mosaic
+    function renderFacets() {
+      const grid = document.getElementById('facetGrid');
+      grid.innerHTML = IDENTITY_FACETS.map(f => {
+        const active = state.facets.includes(f.id);
+        return `
+          <div class="facet-card ${active ? 'active' : ''}" onclick="toggleFacet('${f.id}')">
+            <div class="facet-title">${currentLang === 'de' ? f.deTitle : f.enTitle}</div>
+            <div class="facet-sub">${currentLang === 'de' ? f.deSub : f.enSub}</div>
+          </div>
+        `;
+      }).join('');
+
+      const bar = document.getElementById('identityMosaicBar');
+      if (state.facets.length === 0) {
+        bar.innerHTML = `<span style="color:var(--text-muted);">${tr('mosaicEmpty')}</span>`;
+      } else {
+        const labels = state.facets
+          .map(id => IDENTITY_FACETS.find(f => f.id === id))
+          .filter(Boolean)
+          .map(f => `<span class="badge">${currentLang === 'de' ? f.deTitle : f.enTitle}</span>`)
+          .join('');
+        bar.innerHTML = `<strong>${tr('mosaicPrefix')}</strong> ${labels}`;
+      }
+    }
+
+    function toggleFacet(id) {
+      const idx = state.facets.indexOf(id);
+      if (idx >= 0) state.facets.splice(idx, 1);
+      else state.facets.push(id);
+      renderFacets();
+      saveState();
+    }
+
+    // 2. Values Compass
+    function renderValues() {
+      const pool = document.getElementById('valuesPool');
+      pool.innerHTML = CORE_VALUES.map(v => {
+        const active = state.values.includes(v.id);
+        return `
+          <button type="button" class="value-pill ${active ? 'active' : ''}" onclick="toggleValue('${v.id}')">
+            ${active ? '★ ' : ''}${currentLang === 'de' ? v.de : v.en}
+          </button>
+        `;
+      }).join('');
+
+      const box = document.getElementById('topValuesBox');
+      if (state.values.length === 0) {
+        box.textContent = tr('topValuesEmpty');
+      } else {
+        const chosen = state.values
+          .map(id => CORE_VALUES.find(v => v.id === id))
+          .filter(Boolean)
+          .map(v => currentLang === 'de' ? v.de : v.en)
+          .join(' · ');
+        box.innerHTML = `<strong>${tr('topValuesPrefix', { n: state.values.length })}</strong> ${escapeHtml(chosen)}`;
+      }
+    }
+
+    function toggleValue(id) {
+      const idx = state.values.indexOf(id);
+      if (idx >= 0) {
+        state.values.splice(idx, 1);
+      } else {
+        if (state.values.length >= 5) {
+          showToast(tr('valuesLimitToast'));
+          return;
+        }
+        state.values.push(id);
+      }
+      renderValues();
+      saveState();
+    }
+
+    // 3. Life Domains
+    function renderDomains() {
+      const grid = document.getElementById('domainsGrid');
+      grid.innerHTML = LIFE_DOMAINS.map(d => {
+        const item = state.domains[d.id] || { imp: 7, liv: 5 };
+        const diff = item.imp - item.liv;
+        const badgeCls = diff >= 3 ? 'high' : 'ok';
+        const badgeTxt = diff >= 3 ? tr('gapHigh') : tr('gapOk');
+        return `
+          <div class="domain-card">
+            <div class="domain-head">
+              <span>${currentLang === 'de' ? d.de : d.en}</span>
+              <span class="gap-badge ${badgeCls}">${badgeTxt}</span>
+            </div>
+            <div class="slider-mini">
+              <div class="slider-mini-top"><span>${tr('impLbl')}</span><strong>${item.imp}/10</strong></div>
+              <input type="range" min="0" max="10" value="${item.imp}" oninput="updateDomain('${d.id}', 'imp', this.value)" />
+            </div>
+            <div class="slider-mini">
+              <div class="slider-mini-top"><span>${tr('livLbl')}</span><strong>${item.liv}/10</strong></div>
+              <input type="range" min="0" max="10" value="${item.liv}" oninput="updateDomain('${d.id}', 'liv', this.value)" />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateDomain(domId, field, val) {
+      state.domains[domId][field] = Number(val);
+      state.domainsTouched = true;
+      renderDomains();
+      saveState();
+    }
+
+    // 5. Interests
+    function renderInterests() {
+      const grid = document.getElementById('interestGrid');
+      grid.innerHTML = INTEREST_SPARKS.map(item => {
+        const active = state.interests.includes(item.id);
+        return `
+          <div class="interest-card ${active ? 'active' : ''}" onclick="toggleInterest('${item.id}')">
+            <div style="font-size:0.9rem; font-weight:700;">${active ? '✨ ' : ''}${currentLang === 'de' ? item.deTitle : item.enTitle}</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">${currentLang === 'de' ? item.deSub : item.enSub}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleInterest(id) {
+      const idx = state.interests.indexOf(id);
+      if (idx >= 0) state.interests.splice(idx, 1);
+      else state.interests.push(id);
+      renderInterests();
+      saveState();
+    }
+
+    // 6. Circle of Influence
+    function renderInfluenceTags() {
+      const ctrlWrap = document.getElementById('ctrlTagList');
+      ctrlWrap.innerHTML = state.ctrlTags.map((t, idx) => `
+        <span class="mini-tag">✅ ${escapeHtml(t)} <button type="button" onclick="removeInfluenceTag('control', ${idx})">✕</button></span>
+      `).join('');
+
+      const letWrap = document.getElementById('letTagList');
+      letWrap.innerHTML = state.letTags.map((t, idx) => `
+        <span class="mini-tag">🍃 ${escapeHtml(t)} <button type="button" onclick="removeInfluenceTag('letgo', ${idx})">✕</button></span>
+      `).join('');
+    }
+
+    function addInfluenceTag(type) {
+      const inputId = type === 'control' ? 'ctrlInput' : 'letInput';
+      const input = document.getElementById(inputId);
+      const val = input.value.trim();
+      if (!val) return;
+      if (type === 'control') state.ctrlTags.push(val);
+      else state.letTags.push(val);
+      input.value = '';
+      renderInfluenceTags();
+      saveState();
+    }
+
+    function removeInfluenceTag(type, idx) {
+      if (type === 'control') state.ctrlTags.splice(idx, 1);
+      else state.letTags.splice(idx, 1);
+      renderInfluenceTags();
+      saveState();
+    }
+
+    // 7. Reframes
+    function renderReframes() {
+      const grid = document.getElementById('reframeGrid');
+      grid.innerHTML = REFRAME_CARDS.map(r => {
+        const active = state.reframes.includes(r.id);
+        return `
+          <div class="reframe-card ${active ? 'active' : ''}" onclick="toggleReframe('${r.id}')">
+            <div style="font-size:0.86rem; font-weight:600;">${active ? '✅ ' : ''}${currentLang === 'de' ? r.de : r.en}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleReframe(id) {
+      const idx = state.reframes.indexOf(id);
+      if (idx >= 0) state.reframes.splice(idx, 1);
+      else state.reframes.push(id);
+      renderReframes();
+      saveState();
+    }
+
+    /* ================= PROGRESS & MODULE STATUS ================= */
+    function getModuleCompletionMap() {
+      return {
+        m1: state.facets.length > 0 || state.noteM1.trim().length > 0,
+        m2: state.values.length > 0 || state.noteM2.trim().length > 0,
+        m3: state.domainsTouched || state.noteM3.trim().length > 0,
+        m4: Boolean(state.goalWeek.trim() || state.goalQuarter.trim() || state.goalYear.trim()),
+        m5: state.interests.length > 0 || state.noteM5.trim().length > 0,
+        m6: state.ctrlTags.length > 0 || state.letTags.length > 0,
+        m7: state.reframes.length > 0 || Boolean(state.step1Text.trim() || state.step2Text.trim() || state.step3Text.trim())
+      };
+    }
+
+    function updateProgressAndStatuses() {
+      const map = getModuleCompletionMap();
+      let doneCount = 0;
+      Object.keys(map).forEach(modId => {
+        const isDone = map[modId];
+        if (isDone) doneCount++;
+        const chip = document.getElementById(`status-${modId}`);
+        if (chip) {
+          chip.textContent = isDone ? tr('statusDone') : tr('statusOpen');
+          chip.classList.toggle('done', isDone);
+        }
+      });
+
+      document.getElementById('progressText').textContent = tr('progressText', { done: doneCount });
+      document.getElementById('progressFill').style.width = `${Math.round((doneCount / 7) * 100)}%`;
+    }
+
+    /* ================= FILTERING, SEARCH & ACCORDION ================= */
+    function toggleModule(modId) {
+      const card = document.getElementById(`mod-${modId}`);
+      if (card) card.classList.toggle('collapsed');
+    }
+
+    function setFocusFilter(focusKey) {
+      activeFocus = focusKey;
+      document.querySelectorAll('.focus-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.focus === focusKey);
+      });
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('searchClear').style.display = query ? 'block' : 'none';
+
+      document.querySelectorAll('.module-card').forEach(card => {
+        const modId = card.dataset.module;
+        const matchesFocus = activeFocus === 'ALL' || activeFocus === modId;
+        const matchesSearch = !query || card.textContent.toLowerCase().includes(query);
+
+        if (matchesFocus && matchesSearch) {
+          card.classList.remove('hidden-by-filter');
+          if (activeFocus !== 'ALL' || query) {
+            card.classList.remove('collapsed');
+          }
+        } else {
+          card.classList.add('hidden-by-filter');
+        }
+      });
+    }
+
+    /* ================= I18N APPLICATION ================= */
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang;
+      document.title = `${tr('pageTitle')} – Therapie-Werkzeugkasten`;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = tr(key);
+        if (val.includes('<')) el.innerHTML = val;
+        else el.textContent = val;
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = tr(el.getAttribute('data-i18n-placeholder'));
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = tr(el.getAttribute('data-i18n-title'));
+      });
+
+      document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+      updateSelfConnUI();
+      renderFacets();
+      renderValues();
+      renderDomains();
+      renderInterests();
+      renderInfluenceTags();
+      renderReframes();
+      updateProgressAndStatuses();
+    }
+
+    /* ================= A4 PRINT PREPARATION ================= */
+    function preparePrintView() {
+      const container = document.getElementById('printContainer');
+      const dateStr = new Date().toLocaleDateString(currentLang === 'de' ? 'de-DE' : 'en-US');
+
+      const facetLabels = state.facets
+        .map(id => IDENTITY_FACETS.find(f => f.id === id))
+        .filter(Boolean)
+        .map(f => currentLang === 'de' ? f.deTitle : f.enTitle)
+        .join(', ');
+
+      const valLabels = state.values
+        .map(id => CORE_VALUES.find(v => v.id === id))
+        .filter(Boolean)
+        .map(v => currentLang === 'de' ? v.de : v.en)
+        .join(', ');
+
+      const stepsList = [
+        state.step1Text ? `${state.step1Done ? '[✓]' : '[ ]'} ${state.step1Text}` : '',
+        state.step2Text ? `${state.step2Done ? '[✓]' : '[ ]'} ${state.step2Text}` : '',
+        state.step3Text ? `${state.step3Done ? '[✓]' : '[ ]'} ${state.step3Text}` : ''
+      ].filter(Boolean).join(' · ');
+
+      container.innerHTML = `
+        <div class="print-header">
+          <div>
+            <h1>${tr('pageTitle')}</h1>
+            <div class="print-meta">Therapie-Werkzeugkasten · ${tr('structBadge')} · ${tr('barometerLabel')}: ${state.selfConn}/10</div>
+          </div>
+          <div class="print-meta">${dateStr}</div>
+        </div>
+
+        <div class="print-grid">
+          <div class="print-card">
+            <h3>1. ${tr('m1Title')}</h3>
+            <p><strong>${currentLang === 'de' ? 'Facetten:' : 'Facets:'}</strong> ${escapeHtml(facetLabels || '—')}</p>
+            ${state.noteM1 ? `<div class="print-user-entry">${escapeHtml(state.noteM1)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>2. ${tr('m2Title')}</h3>
+            <p><strong>${currentLang === 'de' ? 'Kernwerte:' : 'Core Values:'}</strong> ${escapeHtml(valLabels || '—')}</p>
+            ${state.noteM2 ? `<div class="print-user-entry">${escapeHtml(state.noteM2)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>3. ${tr('m3Title')}</h3>
+            <p>${escapeHtml(state.noteM3 || '—')}</p>
+          </div>
+
+          <div class="print-card">
+            <h3>4. ${tr('m4Title')}</h3>
+            <p>
+              <strong>${tr('h1Tag')}:</strong> ${escapeHtml(state.goalWeek || '—')}<br/>
+              <strong>${tr('h2Tag')}:</strong> ${escapeHtml(state.goalQuarter || '—')}<br/>
+              <strong>${tr('h3Tag')}:</strong> ${escapeHtml(state.goalYear || '—')}
+            </p>
+          </div>
+
+          <div class="print-card">
+            <h3>5. ${tr('m5Title')}</h3>
+            <p>${escapeHtml(state.noteM5 || '—')}</p>
+          </div>
+
+          <div class="print-card">
+            <h3>6. ${tr('m6Title')}</h3>
+            <p>
+              <strong>✅:</strong> ${escapeHtml(state.ctrlTags.join(', ') || '—')}<br/>
+              <strong>🍃:</strong> ${escapeHtml(state.letTags.join(', ') || '—')}
+            </p>
+          </div>
+
+          <div class="print-card" style="grid-column: span 2;">
+            <h3>7. ${tr('m7Title')}</h3>
+            <p>${escapeHtml(stepsList || '—')}</p>
+          </div>
+        </div>
+
+        <div class="print-footer">Therapie-Werkzeugkasten · Identität & persönliche Entwicklung</div>
+      `;
+    }
+
+    /* ================= EXPORT & RESET UTILITIES ================= */
+    function copySummaryText() {
+      const valLabels = state.values
+        .map(id => CORE_VALUES.find(v => v.id === id))
+        .filter(Boolean)
+        .map(v => currentLang === 'de' ? v.de : v.en)
+        .join(', ');
+
+      const lines = [
+        `=== ${tr('pageTitle')} (${state.selfConn}/10) ===`,
+        state.noteM1 ? `1. Wer bin ich: ${state.noteM1}` : '',
+        valLabels ? `2. Kernwerte: ${valLabels}` : '',
+        state.noteM2 ? `   Werte-Handlung: ${state.noteM2}` : '',
+        state.noteM3 ? `3. Fokus-Lebensbereich: ${state.noteM3}` : '',
+        (state.goalWeek || state.goalQuarter || state.goalYear)
+          ? `4. Ziele: Woche="${state.goalWeek}" | 3 Mon.="${state.goalQuarter}" | Vision="${state.goalYear}"`
+          : '',
+        state.noteM5 ? `5. 10-Min.-Experiment: ${state.noteM5}` : '',
+        state.ctrlTags.length ? `6. Einflussbereich: ${state.ctrlTags.join(', ')}` : '',
+        (state.step1Text || state.step2Text || state.step3Text)
+          ? `7. Mikro-Schritte: ${[state.step1Text, state.step2Text, state.step3Text].filter(Boolean).join(' / ')}`
+          : ''
+      ].filter(Boolean).join('\n');
+
+      navigator.clipboard.writeText(lines).then(() => showToast(tr('toastCopied')));
+    }
+
+    function clearUserEntries() {
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      syncInputsFromState();
+      applyLanguageUI();
+      showToast(tr('toastCleared'));
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('selfConnBarometer').value = state.selfConn;
+      document.getElementById('note-m1').value = state.noteM1 || '';
+      document.getElementById('note-m2').value = state.noteM2 || '';
+      document.getElementById('note-m3').value = state.noteM3 || '';
+      document.getElementById('goal-week').value = state.goalWeek || '';
+      document.getElementById('goal-quarter').value = state.goalQuarter || '';
+      document.getElementById('goal-year').value = state.goalYear || '';
+      document.getElementById('note-m5').value = state.noteM5 || '';
+      document.getElementById('step1Done').checked = Boolean(state.step1Done);
+      document.getElementById('step1Text').value = state.step1Text || '';
+      document.getElementById('step2Done').checked = Boolean(state.step2Done);
+      document.getElementById('step2Text').value = state.step2Text || '';
+      document.getElementById('step3Done').checked = Boolean(state.step3Done);
+      document.getElementById('step3Text').value = state.step3Text || '';
+    }
+
+    /* ================= EVENT BINDINGS & INIT ================= */
+    function init() {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('themeToggle').textContent = '☀️';
+      }
+
+      const savedPal = localStorage.getItem(PALETTE_STORAGE_KEY) || 'vibrant';
+      document.body.dataset.palette = savedPal;
+      document.getElementById('paletteSelect').value = savedPal;
+
+      syncInputsFromState();
+
+      document.getElementById('selfConnBarometer').addEventListener('input', e => {
+        state.selfConn = Number(e.target.value);
+        updateSelfConnUI();
+        saveState();
+      });
+
+      document.getElementById('ctrlInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); addInfluenceTag('control'); }
+      });
+      document.getElementById('letInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); addInfluenceTag('letgo'); }
+      });
+
+      const textBindings = [
+        ['note-m1', 'noteM1'],
+        ['note-m2', 'noteM2'],
+        ['note-m3', 'noteM3'],
+        ['goal-week', 'goalWeek'],
+        ['goal-quarter', 'goalQuarter'],
+        ['goal-year', 'goalYear'],
+        ['note-m5', 'noteM5'],
+        ['step1Text', 'step1Text'],
+        ['step2Text', 'step2Text'],
+        ['step3Text', 'step3Text']
+      ];
+      textBindings.forEach(([elId, stateKey]) => {
+        document.getElementById(elId).addEventListener('input', e => {
+          state[stateKey] = e.target.value;
+          saveState();
+        });
+      });
+
+      ['step1Done', 'step2Done', 'step3Done'].forEach(cbId => {
+        document.getElementById(cbId).addEventListener('change', e => {
+          state[cbId] = e.target.checked;
+          saveState();
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', applyFilters);
+      document.getElementById('searchClear').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        applyFilters();
+      });
+
+      document.getElementById('paletteSelect').addEventListener('change', e => {
+        document.body.dataset.palette = e.target.value;
+        localStorage.setItem(PALETTE_STORAGE_KEY, e.target.value);
+      });
+
+      document.getElementById('resetZoomBtn').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        setFocusFilter('ALL');
+        document.querySelectorAll('.module-card').forEach(c => {
+          c.classList.remove('collapsed');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(tr('toastReset'));
+      });
+
+      document.getElementById('printBtn').addEventListener('click', () => {
+        preparePrintView();
+        window.print();
+      });
+      window.addEventListener('beforeprint', preparePrintView);
+
+      document.getElementById('langToggle').addEventListener('click', () => {
+        currentLang = currentLang === 'de' ? 'en' : 'de';
+        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+        applyLanguageUI();
+      });
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+        document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+      });
+
+      document.querySelectorAll('.focus-pill').forEach(btn => {
+        btn.addEventListener('click', () => setFocusFilter(btn.dataset.focus));
+      });
+
+      applyLanguageUI();
+    }
+
+    init();
+  </script>
+</body>
+</html>

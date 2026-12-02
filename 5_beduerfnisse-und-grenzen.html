@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5. Bedürfnisse und Grenzen – Therapie-Werkzeugkasten</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: rgba(13, 148, 136, 0.12);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --wedge-stroke: #ffffff;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-soft: rgba(45, 212, 191, 0.15);
+      --shadow: 0 6px 24px -2px rgba(0, 0, 0, 0.45);
+      --wedge-stroke: #0b1120;
+    }
+
+    body[data-palette="calm"] {
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.12);
+    }
+    body.dark-mode[data-palette="calm"] {
+      --accent: #818cf8;
+      --accent-hover: #a5b4fc;
+      --accent-soft: rgba(129, 140, 248, 0.15);
+    }
+
+    body[data-palette="mono"] {
+      --accent: #475569;
+      --accent-hover: #334155;
+      --accent-soft: rgba(71, 85, 105, 0.12);
+    }
+    body.dark-mode[data-palette="mono"] {
+      --accent: #94a3b8;
+      --accent-hover: #cbd5e1;
+      --accent-soft: rgba(148, 163, 184, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    /* ================= HEADER ================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 1.8rem 0.4rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      width: 195px;
+      outline: none;
+      transition: border-color 0.15s, width 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      width: 225px;
+    }
+
+    #searchClear {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: none;
+      padding: 2px 4px;
+    }
+
+    .btn-control, select.btn-control {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-control:hover, select.btn-control:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff !important;
+      border-color: var(--accent);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* ================= FOCUS / FILTER BAR ================= */
+    .focus-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .focus-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-right: 0.25rem;
+    }
+
+    .focus-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .focus-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .focus-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* ================= SINGLE MAIN STAGE (NO RIGHT SIDEBAR) ================= */
+    main.single-stage {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Hero Compass & Overview */
+    .hero-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .hero-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .progress-strip {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Interactive SVG Compass */
+    .compass-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+    }
+
+    .compass-svg {
+      width: 100%;
+      max-width: 270px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .compass-segment {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .compass-segment:hover {
+      opacity: 0.88;
+    }
+
+    .compass-caption {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+      text-align: center;
+    }
+
+    /* ================= MODULE SECTIONS ================= */
+    .modules-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .module-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .module-card.highlighted {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .module-card.hidden-by-filter {
+      display: none;
+    }
+
+    .module-header {
+      padding: 1.15rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      user-select: none;
+      background: linear-gradient(to right, var(--bg-subtle), transparent);
+    }
+
+    .module-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .module-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .module-title-wrap h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .module-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .module-header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .status-chip {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-chip.done {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .chevron-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .module-card.collapsed .chevron-btn {
+      transform: rotate(-90deg);
+    }
+
+    .module-card.collapsed .module-body {
+      display: none;
+    }
+
+    .module-body {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .psycho-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--accent);
+      padding: 0.95rem 1.1rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.93rem;
+    }
+
+    .interactive-zone {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .zone-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--accent);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    textarea, input[type="text"], select.form-select {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus, select.form-select:focus {
+      border-color: var(--accent);
+    }
+
+    /* 1. Need Categories & Tank Sliders */
+    .needs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .need-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .need-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .need-examples {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* 2. Signal Detector (Body / Thought / Impulse) */
+    .signals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .signal-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .signal-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .signal-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .signal-pill-head {
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .signal-pill-hint {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    /* 3. Emotion -> Need Translator */
+    .translator-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .emotion-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.7rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .emotion-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .emotion-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .decoder-result {
+      background: var(--bg-panel);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    /* 4. Boundary Zones & NVC Builder */
+    .zones-visual {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.7rem;
+    }
+
+    @media (max-width: 720px) {
+      .zones-visual {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .zone-box {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      opacity: 0.78;
+    }
+
+    .zone-box:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    .zone-box.selected {
+      opacity: 1;
+      border-width: 2px;
+      transform: translateY(-2px);
+    }
+
+    .zone-box[data-zone="green"].selected {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.08);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.15);
+    }
+
+    .zone-box[data-zone="yellow"].selected {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.08);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.15);
+    }
+
+    .zone-box[data-zone="red"].selected {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.08);
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.15);
+    }
+
+    .zone-box-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.25rem;
+      gap: 0.35rem;
+    }
+
+    .zone-box h4 {
+      font-size: 0.9rem;
+    }
+
+    .zone-active-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      display: none;
+    }
+
+    .zone-box.selected .zone-active-badge {
+      display: inline-block;
+    }
+
+    .zone-box p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .zone-guidance {
+      background: var(--bg-panel);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.84rem;
+      color: var(--text-main);
+    }
+
+    .builder-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 720px) {
+      .builder-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .generated-sentence-box {
+      background: var(--bg-panel);
+      border: 1px dashed var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* 5. Saying No Trainer */
+    .no-styles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .no-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .no-card:hover {
+      border-color: var(--accent);
+    }
+
+    .no-card.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .no-card-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .no-card-text {
+      font-size: 0.86rem;
+      margin-top: 0.25rem;
+      font-weight: 600;
+    }
+
+    /* 6. Circle of Influence (Responsibility) */
+    .circle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 680px) {
+      .circle-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .circle-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+    }
+
+    .circle-card h4 {
+      font-size: 0.92rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .circle-card ul {
+      padding-left: 1.1rem;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    /* 7. Expectations Sorter */
+    .sorter-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      text-align: center;
+    }
+
+    .sorter-statement {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0.45rem 0 0.95rem;
+      min-height: 2.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sorter-btns {
+      display: flex;
+      justify-content: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .sorter-feedback {
+      margin-top: 0.8rem;
+      font-size: 0.86rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+
+    .sorter-feedback.show {
+      display: block;
+    }
+
+    .sorter-feedback.ok {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .sorter-feedback.hint {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    /* Footer Actions in Main Stage */
+    .stage-footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text-main);
+      color: var(--bg-panel);
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= A4 PRINT MODE ================= */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      header, .focus-bar, main, .toast {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10pt;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-header {
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 4mm;
+        margin-bottom: 5mm;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+
+      .print-header h1 {
+        font-size: 15pt;
+        font-weight: 800;
+      }
+
+      .print-header .print-meta {
+        font-size: 8.5pt;
+        color: #475569;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3.5mm;
+      }
+
+      .print-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        padding: 3mm 3.5mm;
+        break-inside: avoid;
+        background: #ffffff !important;
+      }
+
+      .print-card.full-span {
+        grid-column: 1 / -1;
+      }
+
+      .print-card h3 {
+        font-size: 10pt;
+        font-weight: 700;
+        margin-bottom: 1.5mm;
+        color: #0f172a;
+      }
+
+      .print-card p {
+        font-size: 8.8pt;
+        line-height: 1.4;
+        color: #1e293b;
+      }
+
+      .print-user-entry {
+        margin-top: 1.8mm;
+        padding: 1.8mm 2.2mm;
+        background: #f8fafc !important;
+        border-left: 2.5px solid #475569;
+        font-size: 8.5pt;
+      }
+
+      .print-footer {
+        margin-top: 5mm;
+        font-size: 8pt;
+        color: #64748b;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+      <h1 data-i18n="pageTitle">5. Bedürfnisse und Grenzen</h1>
+      <span class="badge" data-i18n="structBadge">7 Bausteine · Interaktive Reflexion</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Themen durchsuchen..." />
+        <button id="searchClear" type="button" title="Suche löschen">✕</button>
+      </div>
+
+      <select id="paletteSelect" class="btn-control" aria-label="Farbschema" data-i18n-title="paletteTitle" title="Farbschema wählen">
+        <option value="vibrant" data-i18n="palVibrant">🎨 Lebendig</option>
+        <option value="calm" data-i18n="palCalm">🌿 Sanft</option>
+        <option value="mono" data-i18n="palMono">🖨️ Grau</option>
+      </select>
+
+      <button id="impulseBtn" class="btn-control" type="button" data-i18n="impulseBtn">🎲 Impuls</button>
+      <button id="resetZoomBtn" class="btn-control" type="button" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+      <button id="printBtn" class="btn-control" type="button" data-i18n="printBtn">🖨️ Drucken</button>
+      <button id="langToggle" class="btn-control" type="button" title="Sprache wechseln">EN</button>
+      <button id="themeToggle" class="btn-control" type="button" title="Hell-/Dunkelmodus">🌙</button>
+    </div>
+  </header>
+
+  <!-- ================= FOCUS / FILTER BAR ================= -->
+  <nav class="focus-bar" aria-label="Themenfilter">
+    <span class="focus-label" data-i18n="focusLabel">Baustein-Fokus:</span>
+    <button class="focus-pill active" data-focus="ALL" data-i18n="focusAll">Alle 7 Themen</button>
+    <button class="focus-pill" data-focus="m1"><span class="pill-dot" style="background:#0d9488"></span><span data-i18n="m1Short">1. Was sind Bedürfnisse?</span></button>
+    <button class="focus-pill" data-focus="m2"><span class="pill-dot" style="background:#0284c7"></span><span data-i18n="m2Short">2. Bedürfnisse erkennen</span></button>
+    <button class="focus-pill" data-focus="m3"><span class="pill-dot" style="background:#8b5cf6"></span><span data-i18n="m3Short">3. Bedürfnisse & Gefühle</span></button>
+    <button class="focus-pill" data-focus="m4"><span class="pill-dot" style="background:#f59e0b"></span><span data-i18n="m4Short">4. Grenzen kommunizieren</span></button>
+    <button class="focus-pill" data-focus="m5"><span class="pill-dot" style="background:#ec4899"></span><span data-i18n="m5Short">5. Nein sagen lernen</span></button>
+    <button class="focus-pill" data-focus="m6"><span class="pill-dot" style="background:#10b981"></span><span data-i18n="m6Short">6. Selbstverantwortung</span></button>
+    <button class="focus-pill" data-focus="m7"><span class="pill-dot" style="background:#6366f1"></span><span data-i18n="m7Short">7. Eigene vs. fremde Erwartungen</span></button>
+  </nav>
+
+  <!-- ================= MAIN SINGLE-COLUMN STAGE ================= -->
+  <main class="single-stage">
+
+    <!-- Hero & Interactive Compass -->
+    <section class="hero-card">
+      <div>
+        <div class="hero-eyebrow" data-i18n="heroEyebrow">Therapie-Werkzeugkasten · Modul 5</div>
+        <h2 class="hero-title" data-i18n="heroTitle">Sich selbst spüren, klar vertreten und gesund abgrenzen</h2>
+        <p class="hero-desc" data-i18n="heroDesc">
+          Bedürfnisse sind das innere Navigationssystem für unser Wohlbefinden – und Grenzen schützen den Raum, in dem wir uns sicher fühlen. Erkunde die 7 Bausteine interaktiv; deine Notizen bleiben lokal in deinem Browser gespeichert.
+        </p>
+
+        <div class="progress-strip">
+          <div class="progress-meta">
+            <span data-i18n="progressLabel">Bearbeitungsstand der Reflexionen</span>
+            <span id="progressText">0 / 7 Bausteine aktiv</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="compass-wrap">
+        <svg id="compassSvg" class="compass-svg" viewBox="-140 -140 280 280" aria-label="Bedürfnis- und Grenzen-Kompass"></svg>
+        <div class="compass-caption" data-i18n="compassHint">Klicke ein Segment an, um direkt zum Baustein zu springen</div>
+      </div>
+    </section>
+
+    <!-- 7 Interactive Modules -->
+    <div class="modules-stack" id="modulesStack">
+
+      <!-- MODUL 1: Was sind Bedürfnisse? -->
+      <article class="module-card" id="mod-m1" data-module="m1">
+        <div class="module-header" onclick="toggleModule('m1')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#0d9488">1</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m1Title">Was sind Bedürfnisse?</h2>
+              <div class="module-subtitle" data-i18n="m1Sub">Grundlegende Lebensenergie hinter unseren Wünschen und Strategien</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m1" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m1Psycho">
+            <strong>Psychologischer Kern (u. a. nach Marshall Rosenberg):</strong> Bedürfnisse sind universelle menschliche Grundvoraussetzungen für körperliche und seelische Gesundheit (z. B. Sicherheit, Zugehörigkeit, Autonomie, Ruhe, Sinn). Wichtig ist die Trennung zwischen dem <em>Bedürfnis</em> (dem „Was“, z. B. Erholung) und der <em>Strategie</em> (dem „Wie“, z. B. genau heute Abend ungestört lesen).
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m1ZoneTitle">🔋 Interaktiver Bedürfnis-Tank: Wie gut sind deine 5 Grundfelder gerade genährt?</div>
+            <div class="needs-grid">
+              <div class="need-card">
+                <div class="need-top">
+                  <span data-i18n="n1Name">Körper & Ruhe</span>
+                  <span id="val-n1">5 / 10</span>
+                </div>
+                <div class="need-examples" data-i18n="n1Ex">Schlaf, Entspannung, Bewegung, Nahrung, Gesundheit</div>
+                <input type="range" min="0" max="10" value="5" data-need="n1" />
+              </div>
+
+              <div class="need-card">
+                <div class="need-top">
+                  <span data-i18n="n2Name">Sicherheit & Stabilität</span>
+                  <span id="val-n2">5 / 10</span>
+                </div>
+                <div class="need-examples" data-i18n="n2Ex">Verlässlichkeit, Schutz, Orientierung, finanzieller Halt</div>
+                <input type="range" min="0" max="10" value="5" data-need="n2" />
+              </div>
+
+              <div class="need-card">
+                <div class="need-top">
+                  <span data-i18n="n3Name">Verbundenheit & Nähe</span>
+                  <span id="val-n3">5 / 10</span>
+                </div>
+                <div class="need-examples" data-i18n="n3Ex">Gesehen werden, Empathie, Zugehörigkeit, Vertrauen</div>
+                <input type="range" min="0" max="10" value="5" data-need="n3" />
+              </div>
+
+              <div class="need-card">
+                <div class="need-top">
+                  <span data-i18n="n4Name">Autonomie & Freiheit</span>
+                  <span id="val-n4">5 / 10</span>
+                </div>
+                <div class="need-examples" data-i18n="n4Ex">Selbstbestimmung, eigene Wahl, Raum für sich selbst</div>
+                <input type="range" min="0" max="10" value="5" data-need="n4" />
+              </div>
+
+              <div class="need-card">
+                <div class="need-top">
+                  <span data-i18n="n5Name">Sinn & Selbstwirksamkeit</span>
+                  <span id="val-n5">5 / 10</span>
+                </div>
+                <div class="need-examples" data-i18n="n5Ex">Kreativität, Wachstum, etwas Beitragen, Freude</div>
+                <input type="range" min="0" max="10" value="5" data-need="n5" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="note-m1" data-i18n="m1NoteLabel">Welches Bedürfnis meldet sich aktuell am lautesten – und welche konkrete Strategie könnte es heute nähren?</label>
+              <textarea id="note-m1" rows="2" data-i18n-placeholder="m1NotePh" placeholder="z. B. Bedürfnis nach Ruhe → Strategie: 30 Minuten Handy weglegen..."></textarea>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 2: Wie erkenne ich meine eigenen Bedürfnisse? -->
+      <article class="module-card" id="mod-m2" data-module="m2">
+        <div class="module-header" onclick="toggleModule('m2')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#0284c7">2</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m2Title">Wie erkenne ich meine eigenen Bedürfnisse?</h2>
+              <div class="module-subtitle" data-i18n="m2Sub">Körpersignale, innere Unruhe und wiederkehrende Gedanken als Hinweisschilder nutzen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m2" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m2Psycho">
+            <strong>Dem inneren Radar zuhören:</strong> Wer lange gelernt hat, vor allem auf andere zu achten, spürt eigene Bedürfnisse oft erst verzögert. Erste Hinweise zeigen sich meist über <em>Körperempfindungen</em> (Enge, Erschöpfung, Verspannung), <em>Stimmungsumschwünge</em> oder <em>Verhaltensimpulse</em> (Rückzug, Gereiztheit, Prokrastination).
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m2ZoneTitle">📡 Signal-Detektor: Welche Frühwarnzeichen nimmst du bei dir wahr? (anklicken)</div>
+            <div class="signals-grid" id="signalsGrid"></div>
+
+            <div class="field-group">
+              <label for="note-m2" data-i18n="m2NoteLabel">Körper- & Alltags-Check: Wenn ich kurz innehalte – wonach sehnt sich mein Körper oder Geist gerade?</label>
+              <textarea id="note-m2" rows="2" data-i18n-placeholder="m2NotePh" placeholder="Notiere deine Beobachtung ohne Bewertung..."></textarea>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 3: Bedürfnisse und Gefühle miteinander verbinden -->
+      <article class="module-card" id="mod-m3" data-module="m3">
+        <div class="module-header" onclick="toggleModule('m3')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#8b5cf6">3</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m3Title">Bedürfnisse und Gefühle miteinander verbinden</h2>
+              <div class="module-subtitle" data-i18n="m3Sub">Gefühle als Botschafter erfüllter oder unerfüllter Bedürfnisse entschlüsseln</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m3" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m3Psycho">
+            <strong>Die Brücke zwischen Gefühl und Bedürfnis:</strong> Angenehme Gefühle (Freude, Erleichterung, Gelassenheit) zeigen an, dass Bedürfnisse erfüllt sind. Unangenehme Gefühle (Wut, Traurigkeit, Angst, Überforderung) sind keine „Störung“, sondern wertvolle Alarmanlagen für ein ungestilltes Bedürfnis dahinter.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m3ZoneTitle">🧭 Gefühls-Kompass: Wähle ein Gefühl und entdecke das Bedürfnis dahinter</div>
+            <div class="translator-grid" id="emotionBtns"></div>
+
+            <div class="decoder-result" id="decoderResult">
+              <div style="font-size:0.8rem; font-weight:700; color:var(--accent);" id="decoderNeedLabel"></div>
+              <div style="font-size:0.9rem;" id="decoderNeedDesc"></div>
+            </div>
+
+            <div class="field-group">
+              <label for="note-m3" data-i18n="m3NoteLabel">Eigener Übersetzungssatz („Ich fühle mich gerade …, weil mir … wichtig ist.“):</label>
+              <input type="text" id="note-m3" data-i18n-placeholder="m3NotePh" placeholder="z. B. ‚Ich fühle mich gereizt, weil mir Verlässlichkeit und Ruhe wichtig sind.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 4: Eigene Grenzen erkennen und kommunizieren -->
+      <article class="module-card" id="mod-m4" data-module="m4">
+        <div class="module-header" onclick="toggleModule('m4')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#f59e0b">4</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m4Title">Eigene Grenzen erkennen und kommunizieren</h2>
+              <div class="module-subtitle" data-i18n="m4Sub">Wo höre ich auf, wo fängt der andere an – und wie drücke ich das klar aus?</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m4" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m4Psycho">
+            <strong>Grenzen sind keine Mauern, sondern Türen mit Klinke:</strong> Grenzen zeigen anderen, was für uns stimmig ist und wo unsere Belastbarkeit endet (zeitlich, emotional, körperlich, digital). Eine gesunde Grenze beschreibt die <em>eigene Haltung und Konsequenz</em> („Ich gehe um 20 Uhr, weil ich Schlaf brauche“), statt den anderen abzuwerten.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m4ZoneTitle">🛡️ Interaktiver Grenz-Baukasten (Ich-Botschaft formulieren)</div>
+
+            <div class="zones-visual" role="group" aria-label="Grenz-Zonen auswählen">
+              <div class="zone-box" data-zone="green" role="button" tabindex="0" onclick="selectBoundaryZone('green')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectBoundaryZone('green');}">
+                <div class="zone-box-top">
+                  <h4 style="color:#10b981;" data-i18n="zGreenTitle">🟢 Grüne Zone (Stimmig)</h4>
+                  <span class="zone-active-badge" data-i18n="zoneSelectedTag">Aktiv</span>
+                </div>
+                <p data-i18n="zGreenDesc">Hier fühle ich mich sicher, respektiert und im Einklang mit meinen Werten.</p>
+              </div>
+              <div class="zone-box" data-zone="yellow" role="button" tabindex="0" onclick="selectBoundaryZone('yellow')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectBoundaryZone('yellow');}">
+                <div class="zone-box-top">
+                  <h4 style="color:#f59e0b;" data-i18n="zYellowTitle">🟡 Gelbe Zone (Warnsignal)</h4>
+                  <span class="zone-active-badge" data-i18n="zoneSelectedTag">Aktiv</span>
+                </div>
+                <p data-i18n="zYellowDesc">Inneres Zögern, Seufzen, Bauchgrummeln – Zeit, hinzuschauen und nachzujustieren.</p>
+              </div>
+              <div class="zone-box" data-zone="red" role="button" tabindex="0" onclick="selectBoundaryZone('red')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectBoundaryZone('red');}">
+                <div class="zone-box-top">
+                  <h4 style="color:#ef4444;" data-i18n="zRedTitle">🔴 Rote Zone (Überschritten)</h4>
+                  <span class="zone-active-badge" data-i18n="zoneSelectedTag">Aktiv</span>
+                </div>
+                <p data-i18n="zRedDesc">Erschöpfung, Groll oder Überforderung – hier braucht es ein klares Stopp.</p>
+              </div>
+            </div>
+
+            <div class="zone-guidance" id="zoneGuidanceBox"></div>
+
+            <div class="builder-row">
+              <div class="field-group">
+                <label for="boundSituation" data-i18n="bSitLabel">1. Konkrete Situation / Verhalten:</label>
+                <input type="text" id="boundSituation" data-i18n-placeholder="bSitPh" placeholder="z. B. ‚Wenn abends spät noch Arbeitsnachrichten kommen‘" />
+              </div>
+              <div class="field-group">
+                <label for="boundNeed" data-i18n="bNeedLabel">2. Mein Bedürfnis dahinter:</label>
+                <input type="text" id="boundNeed" data-i18n-placeholder="bNeedPh" placeholder="z. B. ‚Erholung und Abschalten am Feierabend‘" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="boundAction" data-i18n="bActLabel">3. Meine konkrete Grenze / Konsequenz:</label>
+              <input type="text" id="boundAction" data-i18n-placeholder="bActPh" placeholder="z. B. ‚beantworte ich Mails erst wieder am nächsten Morgen ab 8 Uhr.‘" />
+            </div>
+
+            <div class="generated-sentence-box" id="boundPreview"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 5: Nein sagen lernen -->
+      <article class="module-card" id="mod-m5" data-module="m5">
+        <div class="module-header" onclick="toggleModule('m5')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#ec4899">5</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m5Title">Nein sagen lernen</h2>
+              <div class="module-subtitle" data-i18n="m5Sub">Ein Nein zu einer Bitte ist immer ein Ja zu deinen eigenen Ressourcen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m5" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m5Psycho">
+            <strong>Warum uns ein Nein oft schwerfällt:</strong> Viele befürchten Ablehnung, Konflikte oder ein schlechtes Gewissen. Doch jedes halbherzige „Ja“ aus Pflichtgefühl erzeugt langfristig Erschöpfung und stillen Groll. Ein freundliches, kurzes Nein ohne Rechtfertigungs-Marathon schafft Verlässlichkeit.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m5ZoneTitle">💬 Nein-Sagen-Repertoire: Wähle eine Formulierung, die zu dir passt</div>
+            <div class="no-styles-grid" id="noStylesGrid"></div>
+
+            <div class="field-group">
+              <label for="note-m5" data-i18n="m5NoteLabel">Mein persönlicher Übungssatz für die nächste Situation, in der ich eigentlich Nein meine:</label>
+              <input type="text" id="note-m5" data-i18n-placeholder="m5NotePh" placeholder="Schreibe deine eigene Nein-Formulierung auf..." />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 6: Verantwortung für sich selbst übernehmen -->
+      <article class="module-card" id="mod-m6" data-module="m6">
+        <div class="module-header" onclick="toggleModule('m6')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#10b981">6</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m6Title">Verantwortung für sich selbst übernehmen</h2>
+              <div class="module-subtitle" data-i18n="m6Sub">Aus der Ohnmacht in die Selbstwirksamkeit – und emotionale Überverantwortung abgeben</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m6" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m6Psycho">
+            <strong>Zwei Seiten der Selbstverantwortung:</strong> Einerseits übernehme ich Verantwortung dafür, meine Bedürfnisse auszusprechen und gut für mich zu sorgen (statt stumm darauf zu warten, dass andere Gedanken lesen). Andererseits gebe ich die <em>Überverantwortung</em> ab: Erwachsene Menschen sind für ihre eigenen Gefühle und Reaktionen auf meine Grenzen selbst zuständig.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m6ZoneTitle">🎯 Verantwortungs-Check: Was liegt in meiner Hand – und was darf ich loslassen?</div>
+            <div class="circle-grid">
+              <div class="circle-card">
+                <h4 style="color:#10b981;" data-i18n="myRespTitle">✅ Mein Verantwortungsbereich</h4>
+                <ul data-i18n="myRespList">
+                  <li>Meine Gefühle und Grenzen wahrnehmen</li>
+                  <li>Wünsche und ein Nein klar & respektvoll aussprechen</li>
+                  <li>Meine Energie einteilen und Pausen einplanen</li>
+                  <li>Entscheidungen treffen, die meinen Werten entsprechen</li>
+                </ul>
+              </div>
+              <div class="circle-card">
+                <h4 style="color:#64748b;" data-i18n="otherRespTitle">🕊️ Nicht meine Verantwortung</h4>
+                <ul data-i18n="otherRespList">
+                  <li>Ob andere von meinem ehrlichen Nein enttäuscht sind</li>
+                  <li>Die Launen, Erwartungen oder Lebensentscheidungen anderer</li>
+                  <li>Gedankenlesen ohne offene Kommunikation</li>
+                  <li>Es allen gleichzeitig recht zu machen</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="builder-row">
+              <div class="field-group">
+                <label for="respTake" data-i18n="respTakeLabel">Hier übernehme ich aktiv Verantwortung für mich:</label>
+                <textarea id="respTake" rows="2" data-i18n-placeholder="respTakePh" placeholder="z. B. ‚Ich spreche offen an, wenn mir etwas zu viel wird.‘"></textarea>
+              </div>
+              <div class="field-group">
+                <label for="respRelease" data-i18n="respReleaseLabel">Diese fremde Last / Überverantwortung gebe ich ab:</label>
+                <textarea id="respRelease" rows="2" data-i18n-placeholder="respReleasePh" placeholder="z. B. ‚Ich bin nicht für die schlechte Laune meines Kollegen verantwortlich.‘"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 7: Unterschied zwischen eigenen und fremden Erwartungen -->
+      <article class="module-card" id="mod-m7" data-module="m7">
+        <div class="module-header" onclick="toggleModule('m7')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#6366f1">7</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m7Title">Unterschied zwischen eigenen und fremden Erwartungen</h2>
+              <div class="module-subtitle" data-i18n="m7Sub">Verinnerlichte „Man müsste“-Regeln von echten eigenen Werten trennen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m7" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m7Psycho">
+            <strong>Innere Stimmen sortieren:</strong> Viele Glaubenssätze wie <em>„Man muss immer erreichbar sein“</em> oder <em>„Gute Freunde sagen nie ab“</em> sind übernommene Erwartungen aus Familie, Kultur oder Umfeld. Sobald wir prüfen, ob ein Anspruch wirklich zu uns passt, entsteht Wahlfreiheit.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m7ZoneTitle">⚖️ Erwartungs-Prüfstand: Starrer Druck oder stimmiger eigener Wert?</div>
+            <div class="sorter-card">
+              <div style="font-size:0.8rem; color:var(--text-muted);" id="expCounter">Aussage 1 / 5</div>
+              <div class="sorter-statement" id="expStatement"></div>
+              <div class="sorter-btns">
+                <button type="button" class="btn-control" onclick="answerExp('external')" data-i18n="btnExternal">🎭 Übernommener Erwartungsdruck</button>
+                <button type="button" class="btn-control" onclick="answerExp('own')" data-i18n="btnOwn">🧭 Stimmiger eigener Wert</button>
+                <button type="button" class="btn-control" onclick="nextExp()" data-i18n="btnNextExp">Nächste Aussage →</button>
+              </div>
+              <div class="sorter-feedback" id="expFeedback"></div>
+            </div>
+
+            <div class="builder-row">
+              <div class="field-group">
+                <label for="expDrop" data-i18n="expDropLabel">Eine fremde Erwartung, von der ich mich verabschieden möchte:</label>
+                <input type="text" id="expDrop" data-i18n-placeholder="expDropPh" placeholder="z. B. ‚Ich muss auf jede Nachricht sofort antworten.‘" />
+              </div>
+              <div class="field-group">
+                <label for="expKeep" data-i18n="expKeepLabel">Mein eigener stimmiger Wert stattdessen:</label>
+                <input type="text" id="expKeep" data-i18n-placeholder="expKeepPh" placeholder="z. B. ‚Ich antworte, wenn ich echte Aufmerksamkeit habe.‘" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Bottom Utility Bar -->
+    <div class="stage-footer-actions">
+      <div style="font-size:0.85rem; color:var(--text-muted);" data-i18n="localSaveHint">
+        🔒 Alle Notizen und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert.
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button type="button" class="btn-control" onclick="copySummaryText()" data-i18n="copyAllBtn">📋 Reflexion kopieren</button>
+        <button type="button" class="btn-control" onclick="clearUserEntries()" data-i18n="clearAllBtn">🗑️ Eingaben zurücksetzen</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= A4 PRINT CONTAINER ================= -->
+  <div class="print-only" id="printContainer"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ================= I18N & DATA DEFINITIONS ================= */
+    const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+    const DATA_STORAGE_KEY = 'werkzeugkasten_beduerfnisse_grenzen_v1';
+    const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+    const PALETTE_STORAGE_KEY = 'werkzeugkasten_palette';
+
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+
+    const MODULES_META = [
+      { id: 'm1', color: '#0d9488', de: '1. Bedürfnisse', en: '1. Needs' },
+      { id: 'm2', color: '#0284c7', de: '2. Erkennen', en: '2. Recognition' },
+      { id: 'm3', color: '#8b5cf6', de: '3. Gefühle', en: '3. Emotions' },
+      { id: 'm4', color: '#f59e0b', de: '4. Grenzen', en: '4. Boundaries' },
+      { id: 'm5', color: '#ec4899', de: '5. Nein sagen', en: '5. Saying No' },
+      { id: 'm6', color: '#10b981', de: '6. Verantwortung', en: '6. Responsibility' },
+      { id: 'm7', color: '#6366f1', de: '7. Erwartungen', en: '7. Expectations' }
+    ];
+
+    const BOUNDARY_ZONES_INFO = {
+      green: {
+        color: '#10b981',
+        deTitle: '🟢 Grüne Zone (Stimmig)',
+        enTitle: '🟢 Green Zone (Aligned)',
+        deTip: '<strong>Fokus Grüne Zone:</strong> Halte fest, was dir hier guttut, damit du diese Bedingungen aktiv pflegen und klar benennen kannst.',
+        enTip: '<strong>Green Zone Focus:</strong> Note what works well for you here so you can actively protect and name these conditions.'
+      },
+      yellow: {
+        color: '#f59e0b',
+        deTitle: '🟡 Gelbe Zone (Warnsignal)',
+        enTitle: '🟡 Yellow Zone (Warning Signal)',
+        deTip: '<strong>Fokus Gelbe Zone:</strong> Frühes Nachjustieren verhindert Überlastung – formuliere unten einen freundlichen, klaren Rahmen.',
+        enTip: '<strong>Yellow Zone Focus:</strong> Adjusting early prevents overload – draft a kind, clear boundary below.'
+      },
+      red: {
+        color: '#ef4444',
+        deTitle: '🔴 Rote Zone (Überschritten)',
+        enTitle: '🔴 Red Zone (Crossed)',
+        deTip: '<strong>Fokus Rote Zone:</strong> Hier ist deine Grenze bereits überschritten – formuliere unten ein deutliches Stopp und deine unmittelbare Konsequenz.',
+        enTip: '<strong>Red Zone Focus:</strong> Your boundary has already been crossed – draft a clear stop and immediate action below.'
+      }
+    };
+
+    const SIGNALS_DATA = [
+      { id: 'sig_body', deHead: 'Körperliche Anspannung', enHead: 'Physical tension', deHint: 'Nacken, Kiefer, flacher Atem, Müdigkeit', enHint: 'Neck, jaw, shallow breath, fatigue' },
+      { id: 'sig_irritable', deHead: 'Gereiztheit & Ungeduld', enHead: 'Irritability & impatience', deHint: 'Kleinigkeiten bringen das Fass zum Überlaufen', enHint: 'Small things feel overwhelming' },
+      { id: 'sig_withdraw', deHead: 'Rückzugsimpuls', enHead: 'Urge to withdraw', deHint: 'Wunsch nach Ruhe, Reizabschirmung, Alleinsein', enHint: 'Desire for quiet, less stimulation, solitude' },
+      { id: 'sig_overadapt', deHead: 'Überanpassung', enHead: 'Over-adapting', deHint: 'Automatisch „Ja“ sagen, obwohl innerlich ein „Nein“ da ist', enHint: 'Saying “yes” automatically despite an inner “no”' },
+      { id: 'sig_rumination', deHead: 'Grübeln & Gedankenkreisen', enHead: 'Rumination & overthinking', deHint: 'Bedürfnis nach Klarheit, Sicherheit oder Abschluss', enHint: 'Need for clarity, safety, or closure' },
+      { id: 'sig_emptiness', deHead: 'Innere Leere / Lustlosigkeit', enHead: 'Inner emptiness / apathy', deHint: 'Hinweis auf fehlenden Sinn, Freude oder Spielraum', enHint: 'Sign of missing meaning, joy, or autonomy' }
+    ];
+
+    const EMOTIONS_DATA = [
+      {
+        id: 'anger',
+        deLabel: '😠 Wut / Ärger',
+        enLabel: '😠 Anger / Frustration',
+        deNeed: 'Mögliche Bedürfnisse: Respekt, Fairness, Schutz eigener Grenzen, Selbstbestimmung',
+        enNeed: 'Possible needs: Respect, fairness, protection of boundaries, self-determination',
+        deDesc: 'Wut zeigt oft an, dass eine persönliche Grenze überschritten wurde oder ein wichtiger Wert verletzt ist.',
+        enDesc: 'Anger often signals that a personal boundary was crossed or an important value was violated.'
+      },
+      {
+        id: 'sadness',
+        deLabel: '😢 Traurigkeit',
+        enLabel: '😢 Sadness',
+        deNeed: 'Mögliche Bedürfnisse: Trost, Verbundenheit, Gesehenwerden, Abschiednehmen',
+        enNeed: 'Possible needs: Comfort, connection, being seen, grieving a loss',
+        deDesc: 'Traurigkeit weist auf einen Verlust oder auf die Sehnsucht nach Nähe, Wärme und Verständnis hin.',
+        enDesc: 'Sadness points to a loss or a longing for closeness, warmth, and understanding.'
+      },
+      {
+        id: 'fear',
+        deLabel: '😰 Angst / Sorge',
+        enLabel: '😰 Fear / Worry',
+        deNeed: 'Mögliche Bedürfnisse: Sicherheit, Orientierung, Planbarkeit, Unterstützung',
+        enNeed: 'Possible needs: Safety, orientation, predictability, support',
+        deDesc: 'Angst möchte uns schützen und bittet um Verlässlichkeit, Information oder einen sicheren Rahmen.',
+        enDesc: 'Fear aims to protect us and asks for reliability, information, or a safe framework.'
+      },
+      {
+        id: 'overwhelm',
+        deLabel: '🤯 Überforderung',
+        enLabel: '🤯 Overwhelm',
+        deNeed: 'Mögliche Bedürfnisse: Ruhe, Entlastung, Priorisierung, Raum zum Atmen',
+        enNeed: 'Possible needs: Rest, relief, prioritization, breathing room',
+        deDesc: 'Überforderung meldet, dass zu viele Reize oder Aufgaben gleichzeitig auf zu wenig Erholung treffen.',
+        enDesc: 'Overwhelm signals too many demands or stimuli colliding with too little recovery.'
+      },
+      {
+        id: 'joy',
+        deLabel: '😊 Freude / Ruhe',
+        enLabel: '😊 Joy / Calm',
+        deNeed: 'Erfüllte Bedürfnisse: Stimmigkeit, Zugehörigkeit, Sinn, Leichtigkeit',
+        enNeed: 'Fulfilled needs: Alignment, belonging, meaning, ease',
+        deDesc: 'Angenehme Gefühle sind wertvolle Wegweiser: Hier stimmt die Richtung deiner aktuellen Strategien.',
+        enDesc: 'Pleasant feelings are valuable signposts: your current strategies are aligned with your needs.'
+      }
+    ];
+
+    const NO_STYLES_DATA = [
+      {
+        id: 'no_warm',
+        deTag: 'Wertschätzend & klar',
+        enTag: 'Warm & clear',
+        deText: '„Danke, dass du an mich gedacht hast – aktuell schaffe ich das leider nicht.“',
+        enText: '“Thank you for thinking of me – unfortunately, I cannot take that on right now.”'
+      },
+      {
+        id: 'no_time',
+        deTag: 'Bedenkzeit nehmen',
+        enTag: 'Buying time',
+        deText: '„Ich möchte das nicht vorschnell zusagen. Ich schaue auf meine Woche und gebe dir morgen Bescheid.“',
+        enText: '“I don’t want to commit prematurely. Let me check my week and get back to you tomorrow.”'
+      },
+      {
+        id: 'no_counter',
+        deTag: 'Begrenzte Alternative',
+        enTag: 'Bounded alternative',
+        deText: '„Den ganzen Samstag kann ich nicht übernehmen, aber am Freitag für eine Stunde helfe ich gern.“',
+        enText: '“I can’t take on all of Saturday, but I’d gladly help for an hour on Friday.”'
+      },
+      {
+        id: 'no_plain',
+        deTag: 'Kurz ohne Rechtfertigung',
+        enTag: 'Brief without excuses',
+        deText: '„Das passt für mich gerade nicht.“',
+        enText: '“That doesn’t work for me right now.”'
+      }
+    ];
+
+    const EXPECTATIONS_ITEMS = [
+      {
+        type: 'external',
+        de: '„Ich muss immer sofort für alle erreichbar sein, sonst bin ich unzuverlässig.“',
+        en: '“I must always be immediately reachable for everyone, otherwise I am unreliable.”',
+        fbDe: 'Genau: Ständige Erreichbarkeit ist ein äußerer Druck, kein menschliches Grundmaß für Verlässlichkeit.',
+        fbEn: 'Spot on: Constant availability is external pressure, not a fair measure of reliability.'
+      },
+      {
+        type: 'own',
+        de: '„Mir ist ehrlicher Austausch wichtig, deshalb sage ich offen, wenn mir etwas zu viel wird.“',
+        en: '“Honest exchange matters to me, so I openly share when something becomes too much.”',
+        fbDe: 'Richtig: Hier handelt jemand bewusst aus einem stimmigen eigenen Beziehungswert heraus.',
+        fbEn: 'Correct: This reflects acting consciously from an authentic personal relationship value.'
+      },
+      {
+        type: 'external',
+        de: '„Man darf eigene Bedürfnisse nicht äußern, sonst wirkt man egoistisch.“',
+        en: '“You shouldn’t voice your own needs, otherwise you seem selfish.”',
+        fbDe: 'Treffer: Ein klassischer verinnerlichter Glaubenssatz, der Selbstfürsorge mit Egoismus verwechselt.',
+        fbEn: 'Bullseye: A classic internalized belief that confuses self-care with selfishness.'
+      },
+      {
+        type: 'own',
+        de: '„Ich plane feste Erholungszeiten ein, weil ich langfristig gesund und präsent bleiben möchte.“',
+        en: '“I schedule dedicated rest times because I want to stay healthy and present long-term.”',
+        fbDe: 'Stimmt: Selbstgewählte Verantwortung für die eigene Energie und Lebensqualität.',
+        fbEn: 'True: Self-chosen responsibility for your own energy and quality of life.'
+      },
+      {
+        type: 'external',
+        de: '„Ich sollte diese Einladung annehmen, obwohl ich völlig erschöpft bin, damit niemand enttäuscht ist.“',
+        en: '“I should accept this invitation even though I’m exhausted so nobody feels disappointed.”',
+        fbDe: 'Richtig erkannt: Hier steht die Vermeidung fremder Enttäuschung über dem eigenen Grundbedürfnis.',
+        fbEn: 'Well spotted: Avoiding others’ disappointment is placed above your own basic need.'
+      }
+    ];
+
+    const UI_TEXT = {
+      de: {
+        backLink: '← Übersicht',
+        pageTitle: '5. Bedürfnisse und Grenzen',
+        structBadge: '7 Bausteine · Interaktive Reflexion',
+        searchPlaceholder: 'Themen durchsuchen...',
+        paletteTitle: 'Farbschema wählen',
+        palVibrant: '🎨 Lebendig',
+        palCalm: '🌿 Sanft',
+        palMono: '🖨️ Grau',
+        impulseBtn: '🎲 Impuls',
+        resetBtn: '⟲ Gesamtansicht',
+        printBtn: '🖨️ Drucken',
+        focusLabel: 'Baustein-Fokus:',
+        focusAll: 'Alle 7 Themen',
+        m1Short: '1. Was sind Bedürfnisse?',
+        m2Short: '2. Bedürfnisse erkennen',
+        m3Short: '3. Bedürfnisse & Gefühle',
+        m4Short: '4. Grenzen kommunizieren',
+        m5Short: '5. Nein sagen lernen',
+        m6Short: '6. Selbstverantwortung',
+        m7Short: '7. Eigene vs. fremde Erwartungen',
+        heroEyebrow: 'Therapie-Werkzeugkasten · Modul 5',
+        heroTitle: 'Sich selbst spüren, klar vertreten und gesund abgrenzen',
+        heroDesc: 'Bedürfnisse sind das innere Navigationssystem für unser Wohlbefinden – und Grenzen schützen den Raum, in dem wir uns sicher fühlen. Erkunde die 7 Bausteine interaktiv; deine Notizen bleiben lokal in deinem Browser gespeichert.',
+        progressLabel: 'Bearbeitungsstand der Reflexionen',
+        progressText: '{done} / 7 Bausteine aktiv',
+        compassHint: 'Klicke ein Segment an, um direkt zum Baustein zu springen',
+        statusOpen: 'Offen',
+        statusDone: '✓ Bearbeitet',
+        m1Title: 'Was sind Bedürfnisse?',
+        m1Sub: 'Grundlegende Lebensenergie hinter unseren Wünschen und Strategien',
+        m1Psycho: '<strong>Psychologischer Kern (u. a. nach Marshall Rosenberg):</strong> Bedürfnisse sind universelle menschliche Grundvoraussetzungen für körperliche und seelische Gesundheit (z. B. Sicherheit, Zugehörigkeit, Autonomie, Ruhe, Sinn). Wichtig ist die Trennung zwischen dem <em>Bedürfnis</em> (dem „Was“, z. B. Erholung) und der <em>Strategie</em> (dem „Wie“, z. B. genau heute Abend ungestört lesen).',
+        m1ZoneTitle: '🔋 Interaktiver Bedürfnis-Tank: Wie gut sind deine 5 Grundfelder gerade genährt?',
+        n1Name: 'Körper & Ruhe',
+        n1Ex: 'Schlaf, Entspannung, Bewegung, Nahrung, Gesundheit',
+        n2Name: 'Sicherheit & Stabilität',
+        n2Ex: 'Verlässlichkeit, Schutz, Orientierung, finanzieller Halt',
+        n3Name: 'Verbundenheit & Nähe',
+        n3Ex: 'Gesehen werden, Empathie, Zugehörigkeit, Vertrauen',
+        n4Name: 'Autonomie & Freiheit',
+        n4Ex: 'Selbstbestimmung, eigene Wahl, Raum für sich selbst',
+        n5Name: 'Sinn & Selbstwirksamkeit',
+        n5Ex: 'Kreativität, Wachstum, etwas Beitragen, Freude',
+        m1NoteLabel: 'Welches Bedürfnis meldet sich aktuell am lautesten – und welche konkrete Strategie könnte es heute nähren?',
+        m1NotePh: 'z. B. Bedürfnis nach Ruhe → Strategie: 30 Minuten Handy weglegen...',
+        m2Title: 'Wie erkenne ich meine eigenen Bedürfnisse?',
+        m2Sub: 'Körpersignale, innere Unruhe und wiederkehrende Gedanken als Hinweisschilder nutzen',
+        m2Psycho: '<strong>Dem inneren Radar zuhören:</strong> Wer lange gelernt hat, vor allem auf andere zu achten, spürt eigene Bedürfnisse oft erst verzögert. Erste Hinweise zeigen sich meist über <em>Körperempfindungen</em> (Enge, Erschöpfung, Verspannung), <em>Stimmungsumschwünge</em> oder <em>Verhaltensimpulse</em> (Rückzug, Gereiztheit, Prokrastination).',
+        m2ZoneTitle: '📡 Signal-Detektor: Welche Frühwarnzeichen nimmst du bei dir wahr? (anklicken)',
+        m2NoteLabel: 'Körper- & Alltags-Check: Wenn ich kurz innehalte – wonach sehnt sich mein Körper oder Geist gerade?',
+        m2NotePh: 'Notiere deine Beobachtung ohne Bewertung...',
+        m3Title: 'Bedürfnisse und Gefühle miteinander verbinden',
+        m3Sub: 'Gefühle als Botschafter erfüllter oder unerfüllter Bedürfnisse entschlüsseln',
+        m3Psycho: '<strong>Die Brücke zwischen Gefühl und Bedürfnis:</strong> Angenehme Gefühle (Freude, Erleichterung, Gelassenheit) zeigen an, dass Bedürfnisse erfüllt sind. Unangenehme Gefühle (Wut, Traurigkeit, Angst, Überforderung) sind keine „Störung“, sondern wertvolle Alarmanlagen für ein ungestilltes Bedürfnis dahinter.',
+        m3ZoneTitle: '🧭 Gefühls-Kompass: Wähle ein Gefühl und entdecke das Bedürfnis dahinter',
+        m3NoteLabel: 'Eigener Übersetzungssatz („Ich fühle mich gerade …, weil mir … wichtig ist.“):',
+        m3NotePh: 'z. B. ‚Ich fühle mich gereizt, weil mir Verlässlichkeit und Ruhe wichtig sind.‘',
+        m4Title: 'Eigene Grenzen erkennen und kommunizieren',
+        m4Sub: 'Wo höre ich auf, wo fängt der andere an – und wie drücke ich das klar aus?',
+        m4Psycho: '<strong>Grenzen sind keine Mauern, sondern Türen mit Klinke:</strong> Grenzen zeigen anderen, was für uns stimmig ist und wo unsere Belastbarkeit endet (zeitlich, emotional, körperlich, digital). Eine gesunde Grenze beschreibt die <em>eigene Haltung und Konsequenz</em> („Ich gehe um 20 Uhr, weil ich Schlaf brauche“), statt den anderen abzuwerten.',
+        m4ZoneTitle: '🛡️ Interaktiver Grenz-Baukasten (Zone wählen & Ich-Botschaft formulieren)',
+        zoneSelectedTag: 'Aktiv',
+        zGreenTitle: '🟢 Grüne Zone (Stimmig)',
+        zGreenDesc: 'Hier fühle ich mich sicher, respektiert und im Einklang mit meinen Werten.',
+        zYellowTitle: '🟡 Gelbe Zone (Warnsignal)',
+        zYellowDesc: 'Inneres Zögern, Seufzen, Bauchgrummeln – Zeit, hinzuschauen und nachzujustieren.',
+        zRedTitle: '🔴 Rote Zone (Überschritten)',
+        zRedDesc: 'Erschöpfung, Groll oder Überforderung – hier braucht es ein klares Stopp.',
+        bSitLabel: '1. Konkrete Situation / Verhalten:',
+        bSitPh: 'z. B. ‚Wenn abends spät noch Arbeitsnachrichten kommen‘',
+        bNeedLabel: '2. Mein Bedürfnis dahinter:',
+        bNeedPh: 'z. B. ‚Erholung und Abschalten am Feierabend‘',
+        bActLabel: '3. Meine konkrete Grenze / Konsequenz:',
+        bActPh: 'z. B. ‚beantworte ich Mails erst wieder am nächsten Morgen ab 8 Uhr.‘',
+        m5Title: 'Nein sagen lernen',
+        m5Sub: 'Ein Nein zu einer Bitte ist immer ein Ja zu deinen eigenen Ressourcen',
+        m5Psycho: '<strong>Warum uns ein Nein oft schwerfällt:</strong> Viele befürchten Ablehnung, Konflikte oder ein schlechtes Gewissen. Doch jedes halbherzige „Ja“ aus Pflichtgefühl erzeugt langfristig Erschöpfung und stillen Groll. Ein freundliches, kurzes Nein ohne Rechtfertigungs-Marathon schafft Verlässlichkeit.',
+        m5ZoneTitle: '💬 Nein-Sagen-Repertoire: Wähle eine Formulierung, die zu dir passt',
+        m5NoteLabel: 'Mein persönlicher Übungssatz für die nächste Situation, in der ich eigentlich Nein meine:',
+        m5NotePh: 'Schreibe deine eigene Nein-Formulierung auf...',
+        m6Title: 'Verantwortung für sich selbst übernehmen',
+        m6Sub: 'Aus der Ohnmacht in die Selbstwirksamkeit – und emotionale Überverantwortung abgeben',
+        m6Psycho: '<strong>Zwei Seiten der Selbstverantwortung:</strong> Einerseits übernehme ich Verantwortung dafür, meine Bedürfnisse auszusprechen und gut für mich zu sorgen (statt stumm darauf zu warten, dass andere Gedanken lesen). Andererseits gebe ich die <em>Überverantwortung</em> ab: Erwachsene Menschen sind für ihre eigenen Gefühle und Reaktionen auf meine Grenzen selbst zuständig.',
+        m6ZoneTitle: '🎯 Verantwortungs-Check: Was liegt in meiner Hand – und was darf ich loslassen?',
+        myRespTitle: '✅ Mein Verantwortungsbereich',
+        myRespList: '<li>Meine Gefühle und Grenzen wahrnehmen</li><li>Wünsche und ein Nein klar & respektvoll aussprechen</li><li>Meine Energie einteilen und Pausen einplanen</li><li>Entscheidungen treffen, die meinen Werten entsprechen</li>',
+        otherRespTitle: '🕊️ Nicht meine Verantwortung',
+        otherRespList: '<li>Ob andere von meinem ehrlichen Nein enttäuscht sind</li><li>Die Launen, Erwartungen oder Lebensentscheidungen anderer</li><li>Gedankenlesen ohne offene Kommunikation</li><li>Es allen gleichzeitig recht zu machen</li>',
+        respTakeLabel: 'Hier übernehme ich aktiv Verantwortung für mich:',
+        respTakePh: 'z. B. ‚Ich spreche offen an, wenn mir etwas zu viel wird.‘',
+        respReleaseLabel: 'Diese fremde Last / Überverantwortung gebe ich ab:',
+        respReleasePh: 'z. B. ‚Ich bin nicht für die schlechte Laune meines Kollegen verantwortlich.‘',
+        m7Title: 'Unterschied zwischen eigenen und fremden Erwartungen',
+        m7Sub: 'Verinnerlichte „Man müsste“-Regeln von echten eigenen Werten trennen',
+        m7Psycho: '<strong>Innere Stimmen sortieren:</strong> Viele Glaubenssätze wie <em>„Man muss immer erreichbar sein“</em> oder <em>„Gute Freunde sagen nie ab“</em> sind übernommene Erwartungen aus Familie, Kultur oder Umfeld. Sobald wir prüfen, ob ein Anspruch wirklich zu uns passt, entsteht Wahlfreiheit.',
+        m7ZoneTitle: '⚖️ Erwartungs-Prüfstand: Starrer Druck oder stimmiger eigener Wert?',
+        btnExternal: '🎭 Übernommener Erwartungsdruck',
+        btnOwn: '🧭 Stimmiger eigener Wert',
+        btnNextExp: 'Nächste Aussage →',
+        expDropLabel: 'Eine fremde Erwartung, von der ich mich verabschieden möchte:',
+        expDropPh: 'z. B. ‚Ich muss auf jede Nachricht sofort antworten.‘',
+        expKeepLabel: 'Mein eigener stimmiger Wert stattdessen:',
+        expKeepPh: 'z. B. ‚Ich antworte, wenn ich echte Aufmerksamkeit habe.‘',
+        localSaveHint: '🔒 Alle Notizen und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert.',
+        copyAllBtn: '📋 Reflexion kopieren',
+        clearAllBtn: '🗑️ Eingaben zurücksetzen',
+        toastImpulse: 'Zufallsimpuls: Baustein {n} geöffnet',
+        toastReset: 'Gesamtansicht wiederhergestellt',
+        toastCopied: 'Reflexion in die Zwischenablage kopiert',
+        toastCleared: 'Alle persönlichen Eingaben zurückgesetzt'
+      },
+      en: {
+        backLink: '← Overview',
+        pageTitle: '5. Needs and Boundaries',
+        structBadge: '7 Building Blocks · Interactive Reflection',
+        searchPlaceholder: 'Search topics...',
+        paletteTitle: 'Choose color palette',
+        palVibrant: '🎨 Vibrant',
+        palCalm: '🌿 Calm',
+        palMono: '🖨️ Mono',
+        impulseBtn: '🎲 Impulse',
+        resetBtn: '⟲ Reset View',
+        printBtn: '🖨️ Print',
+        focusLabel: 'Topic Focus:',
+        focusAll: 'All 7 Topics',
+        m1Short: '1. What are Needs?',
+        m2Short: '2. Recognizing Needs',
+        m3Short: '3. Needs & Emotions',
+        m4Short: '4. Communicating Boundaries',
+        m5Short: '5. Learning to Say No',
+        m6Short: '6. Self-Responsibility',
+        m7Short: '7. Own vs. Others’ Expectations',
+        heroEyebrow: 'Therapy Toolbox · Module 5',
+        heroTitle: 'Sensing Yourself, Speaking Clearly, and Setting Healthy Boundaries',
+        heroDesc: 'Needs are the inner navigation system for our well-being – and boundaries protect the space where we feel safe. Explore the 7 building blocks interactively; your notes remain stored locally in your browser.',
+        progressLabel: 'Reflection Progress',
+        progressText: '{done} / 7 building blocks active',
+        compassHint: 'Click a segment to jump directly to that building block',
+        statusOpen: 'Open',
+        statusDone: '✓ Completed',
+        m1Title: 'What are Needs?',
+        m1Sub: 'Fundamental life energy behind our wishes and strategies',
+        m1Psycho: '<strong>Psychological Core (e.g., Marshall Rosenberg):</strong> Needs are universal human prerequisites for physical and emotional health (e.g., safety, belonging, autonomy, rest, meaning). It is essential to separate the <em>need</em> (the “what”, e.g., rest) from the <em>strategy</em> (the “how”, e.g., reading undisturbed tonight).',
+        m1ZoneTitle: '🔋 Interactive Need Tank: How well nourished are your 5 core domains right now?',
+        n1Name: 'Body & Rest',
+        n1Ex: 'Sleep, relaxation, movement, nourishment, health',
+        n2Name: 'Safety & Stability',
+        n2Ex: 'Reliability, protection, orientation, financial grounding',
+        n3Name: 'Connection & Closeness',
+        n3Ex: 'Being seen, empathy, belonging, trust',
+        n4Name: 'Autonomy & Freedom',
+        n4Ex: 'Self-determination, personal choice, space for yourself',
+        n5Name: 'Meaning & Self-Efficacy',
+        n5Ex: 'Creativity, growth, contributing, joy',
+        m1NoteLabel: 'Which need is speaking the loudest right now – and what concrete strategy could nourish it today?',
+        m1NotePh: 'e.g., Need for rest → Strategy: Put my phone away for 30 minutes...',
+        m2Title: 'How Do I Recognize My Own Needs?',
+        m2Sub: 'Using body signals, inner restlessness, and recurring thoughts as signposts',
+        m2Psycho: '<strong>Listening to Your Inner Radar:</strong> If you have long focused primarily on others, you may notice your own needs with a delay. Early clues usually appear as <em>body sensations</em> (tightness, fatigue, tension), <em>mood shifts</em>, or <em>behavioral impulses</em> (withdrawal, irritability, procrastination).',
+        m2ZoneTitle: '📡 Signal Detector: Which early warning signs do you notice in yourself? (click to select)',
+        m2NoteLabel: 'Body & Daily Check: When I pause briefly – what is my body or mind longing for right now?',
+        m2NotePh: 'Write down your observation without judgment...',
+        m3Title: 'Connecting Needs and Emotions',
+        m3Sub: 'Decoding emotions as messengers of fulfilled or unfulfilled needs',
+        m3Psycho: '<strong>The Bridge Between Feeling and Need:</strong> Pleasant emotions (joy, relief, calm) indicate that needs are fulfilled. Unpleasant emotions (anger, sadness, fear, overwhelm) are not “flaws” – they are valuable alarm systems pointing to an unmet need underneath.',
+        m3ZoneTitle: '🧭 Emotion Compass: Select a feeling to uncover the need behind it',
+        m3NoteLabel: 'Personal translation sentence (“Right now I feel …, because … matters to me.”):',
+        m3NotePh: 'e.g., “I feel irritable because reliability and quiet matter to me.”',
+        m4Title: 'Recognizing and Communicating Your Own Boundaries',
+        m4Sub: 'Where do I end, where does the other person begin – and how do I express that clearly?',
+        m4Psycho: '<strong>Boundaries Are Not Walls, They Are Doors with a Handle:</strong> Boundaries show others what works for us and where our capacity ends (time, emotional, physical, digital). A healthy boundary describes <em>your own stance and action</em> (“I’m leaving at 8 PM because I need sleep”) without devaluing the other person.',
+        m4ZoneTitle: '🛡️ Interactive Boundary Builder (Select Zone & Craft an I-Statement)',
+        zoneSelectedTag: 'Active',
+        zGreenTitle: '🟢 Green Zone (Aligned)',
+        zGreenDesc: 'Here I feel safe, respected, and aligned with my values.',
+        zYellowTitle: '🟡 Yellow Zone (Warning Signal)',
+        zYellowDesc: 'Inner hesitation, sighing, gut tension – time to pay attention and adjust.',
+        zRedTitle: '🔴 Red Zone (Crossed)',
+        zRedDesc: 'Exhaustion, resentment, or overwhelm – a clear stop is needed here.',
+        bSitLabel: '1. Concrete situation / behavior:',
+        bSitPh: 'e.g., “When work messages arrive late in the evening”',
+        bNeedLabel: '2. My underlying need:',
+        bNeedPh: 'e.g., “recovery and switching off after work”',
+        bActLabel: '3. My concrete boundary / action:',
+        bActPh: 'e.g., “I will reply to emails again starting at 8 AM the next morning.”',
+        m5Title: 'Learning to Say No',
+        m5Sub: 'Saying no to a request is always saying yes to your own resources',
+        m5Psycho: '<strong>Why Saying No Often Feels Hard:</strong> Many fear rejection, conflict, or guilt. Yet every half-hearted “yes” out of obligation builds exhaustion and quiet resentment. A kind, brief no without an apology marathon creates clarity and reliability.',
+        m5ZoneTitle: '💬 Saying-No Repertoire: Choose a phrasing that fits you',
+        m5NoteLabel: 'My personal practice phrase for the next time I actually mean no:',
+        m5NotePh: 'Write down your own way of saying no...',
+        m6Title: 'Taking Responsibility for Yourself',
+        m6Sub: 'Moving from helplessness to agency – and letting go of emotional over-responsibility',
+        m6Psycho: '<strong>Two Sides of Self-Responsibility:</strong> On one hand, I take responsibility for voicing my needs and caring for myself (instead of silently waiting for others to read my mind). On the other hand, I let go of <em>over-responsibility</em>: adults are responsible for their own emotions and reactions to my boundaries.',
+        m6ZoneTitle: '🎯 Responsibility Check: What is in my hands – and what may I let go of?',
+        myRespTitle: '✅ My Area of Responsibility',
+        myRespList: '<li>Noticing my feelings and boundaries</li><li>Expressing wishes and a no clearly & respectfully</li><li>Pacing my energy and scheduling breaks</li><li>Making choices aligned with my values</li>',
+        otherRespTitle: '🕊️ Not My Responsibility',
+        otherRespList: '<li>Whether others feel disappointed by my honest no</li><li>Other people’s moods, expectations, or life choices</li><li>Mind-reading without open communication</li><li>Pleasing everyone at the same time</li>',
+        respTakeLabel: 'Here I actively take responsibility for myself:',
+        respTakePh: 'e.g., “I speak up openly when something becomes too much for me.”',
+        respReleaseLabel: 'This external burden / over-responsibility I let go of:',
+        respReleasePh: 'e.g., “I am not responsible for my colleague’s bad mood.”',
+        m7Title: 'Difference Between Your Own and Others’ Expectations',
+        m7Sub: 'Separating internalized “one must” rules from genuine personal values',
+        m7Psycho: '<strong>Sorting Inner Voices:</strong> Many beliefs like <em>“You must always be available”</em> or <em>“Good friends never cancel”</em> are inherited expectations from family, culture, or peers. Checking whether a standard truly fits you restores freedom of choice.',
+        m7ZoneTitle: '⚖️ Expectation Test Bench: Rigid Pressure or Authentic Personal Value?',
+        btnExternal: '🎭 Inherited Expectation Pressure',
+        btnOwn: '🧭 Authentic Personal Value',
+        btnNextExp: 'Next Statement →',
+        expDropLabel: 'An external expectation I want to let go of:',
+        expDropPh: 'e.g., “I have to reply to every message immediately.”',
+        expKeepLabel: 'My own authentic value instead:',
+        expKeepPh: 'e.g., “I reply when I have genuine attention to give.”',
+        localSaveHint: '🔒 All notes and settings are stored exclusively locally in your browser.',
+        copyAllBtn: '📋 Copy Reflection',
+        clearAllBtn: '🗑️ Reset Entries',
+        toastImpulse: 'Random impulse: Opened building block {n}',
+        toastReset: 'Full overview restored',
+        toastCopied: 'Reflection copied to clipboard',
+        toastCleared: 'All personal entries reset'
+      }
+    };
+
+    /* ================= STATE MANAGEMENT ================= */
+    const defaultState = {
+      needs: { n1: 5, n2: 5, n3: 5, n4: 5, n5: 5 },
+      needsTouched: false,
+      noteM1: '',
+      selectedSignals: [],
+      noteM2: '',
+      selectedEmotion: 'anger',
+      noteM3: '',
+      activeZone: 'yellow',
+      zoneTouched: false,
+      boundSituation: '',
+      boundNeed: '',
+      boundAction: '',
+      selectedNoStyle: '',
+      noteM5: '',
+      respTake: '',
+      respRelease: '',
+      expIndex: 0,
+      expSolved: [],
+      expDrop: '',
+      expKeep: ''
+    };
+
+    let state = loadState();
+    let activeFocus = 'ALL';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DATA_STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(state));
+      updateProgressAndStatuses();
+    }
+
+    function tr(key, params = {}) {
+      let str = (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+      Object.keys(params).forEach(k => {
+        str = str.replace(`{${k}}`, params[k]);
+      });
+      return str;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* ================= SVG COMPASS RENDERER ================= */
+    function renderCompass() {
+      const svg = document.getElementById('compassSvg');
+      const count = MODULES_META.length;
+      const step = 360 / count;
+      const rOuter = 118;
+      const rInner = 42;
+      let html = '';
+
+      MODULES_META.forEach((mod, idx) => {
+        const startDeg = idx * step - 90;
+        const endDeg = (idx + 1) * step - 90;
+        const midDeg = (startDeg + endDeg) / 2;
+
+        const rad1 = (startDeg * Math.PI) / 180;
+        const rad2 = (endDeg * Math.PI) / 180;
+        const midRad = (midDeg * Math.PI) / 180;
+
+        const x1o = Math.cos(rad1) * rOuter;
+        const y1o = Math.sin(rad1) * rOuter;
+        const x2o = Math.cos(rad2) * rOuter;
+        const y2o = Math.sin(rad2) * rOuter;
+
+        const x1i = Math.cos(rad1) * rInner;
+        const y1i = Math.sin(rad1) * rInner;
+        const x2i = Math.cos(rad2) * rInner;
+        const y2i = Math.sin(rad2) * rInner;
+
+        const d = [
+          `M ${x1i.toFixed(2)} ${y1i.toFixed(2)}`,
+          `L ${x1o.toFixed(2)} ${y1o.toFixed(2)}`,
+          `A ${rOuter} ${rOuter} 0 0 1 ${x2o.toFixed(2)} ${y2o.toFixed(2)}`,
+          `L ${x2i.toFixed(2)} ${y2i.toFixed(2)}`,
+          `A ${rInner} ${rInner} 0 0 0 ${x1i.toFixed(2)} ${y1i.toFixed(2)}`,
+          'Z'
+        ].join(' ');
+
+        const labelR = (rOuter + rInner) / 2 + 2;
+        const lx = Math.cos(midRad) * labelR;
+        const ly = Math.sin(midRad) * labelR;
+        const label = currentLang === 'de' ? mod.de : mod.en;
+
+        html += `
+          <g class="compass-segment" onclick="jumpToModule('${mod.id}')">
+            <path d="${d}" fill="${mod.color}" stroke="var(--wedge-stroke)" stroke-width="2.5"></path>
+            <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#ffffff" font-size="8.3" font-weight="700"
+                  text-anchor="middle" dominant-baseline="middle" style="pointer-events:none;">
+              ${label}
+            </text>
+          </g>
+        `;
+      });
+
+      html += `
+        <circle cx="0" cy="0" r="${rInner - 2}" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="2"></circle>
+        <text x="0" y="-4" text-anchor="middle" font-size="9" font-weight="800" fill="var(--text-main)">
+          ${currentLang === 'de' ? 'RAUM &' : 'NEEDS &'}
+        </text>
+        <text x="0" y="9" text-anchor="middle" font-size="9" font-weight="800" fill="var(--accent)">
+          ${currentLang === 'de' ? 'GRENZE' : 'LIMITS'}
+        </text>
+      `;
+
+      svg.innerHTML = html;
+    }
+
+    function jumpToModule(modId) {
+      setFocusFilter('ALL');
+      const card = document.getElementById(`mod-${modId}`);
+      if (!card) return;
+      card.classList.remove('collapsed');
+      document.querySelectorAll('.module-card').forEach(c => c.classList.remove('highlighted'));
+      card.classList.add('highlighted');
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* ================= INTERACTIVE WIDGET RENDERERS ================= */
+    function renderSignals() {
+      const grid = document.getElementById('signalsGrid');
+      grid.innerHTML = SIGNALS_DATA.map(s => {
+        const active = state.selectedSignals.includes(s.id);
+        return `
+          <button type="button" class="signal-pill ${active ? 'active' : ''}" onclick="toggleSignal('${s.id}')">
+            <span class="signal-pill-head">${active ? '✓ ' : ''}${currentLang === 'de' ? s.deHead : s.enHead}</span>
+            <span class="signal-pill-hint">${currentLang === 'de' ? s.deHint : s.enHint}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleSignal(id) {
+      const idx = state.selectedSignals.indexOf(id);
+      if (idx >= 0) state.selectedSignals.splice(idx, 1);
+      else state.selectedSignals.push(id);
+      renderSignals();
+      saveState();
+    }
+
+    function renderEmotions() {
+      const container = document.getElementById('emotionBtns');
+      container.innerHTML = EMOTIONS_DATA.map(e => {
+        const active = state.selectedEmotion === e.id;
+        return `
+          <button type="button" class="emotion-btn ${active ? 'active' : ''}" onclick="selectEmotion('${e.id}')">
+            ${currentLang === 'de' ? e.deLabel : e.enLabel}
+          </button>
+        `;
+      }).join('');
+
+      const activeObj = EMOTIONS_DATA.find(e => e.id === state.selectedEmotion) || EMOTIONS_DATA[0];
+      document.getElementById('decoderNeedLabel').textContent =
+        currentLang === 'de' ? activeObj.deNeed : activeObj.enNeed;
+      document.getElementById('decoderNeedDesc').textContent =
+        currentLang === 'de' ? activeObj.deDesc : activeObj.enDesc;
+    }
+
+    function selectEmotion(id) {
+      state.selectedEmotion = id;
+      renderEmotions();
+      saveState();
+    }
+
+    function renderBoundaryZones() {
+      const currentZone = BOUNDARY_ZONES_INFO[state.activeZone] ? state.activeZone : 'yellow';
+      document.querySelectorAll('.zone-box').forEach(box => {
+        const isSel = box.dataset.zone === currentZone;
+        box.classList.toggle('selected', isSel);
+        box.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+      });
+
+      const info = BOUNDARY_ZONES_INFO[currentZone];
+      const guidanceBox = document.getElementById('zoneGuidanceBox');
+      if (guidanceBox && info) {
+        guidanceBox.style.borderLeftColor = info.color;
+        guidanceBox.innerHTML = currentLang === 'de' ? info.deTip : info.enTip;
+      }
+    }
+
+    function selectBoundaryZone(zone) {
+      if (!BOUNDARY_ZONES_INFO[zone]) return;
+      state.activeZone = zone;
+      state.zoneTouched = true;
+      renderBoundaryZones();
+      updateBoundaryPreview();
+      saveState();
+    }
+
+    function updateBoundaryPreview() {
+      const sit = state.boundSituation.trim();
+      const need = state.boundNeed.trim();
+      const act = state.boundAction.trim();
+      const box = document.getElementById('boundPreview');
+      const zoneInfo = BOUNDARY_ZONES_INFO[state.activeZone] || BOUNDARY_ZONES_INFO.yellow;
+      const zoneTag = currentLang === 'de' ? zoneInfo.deTitle : zoneInfo.enTitle;
+
+      if (!sit && !need && !act) {
+        box.textContent = currentLang === 'de'
+          ? `[${zoneTag}] Vorschau deiner Ich-Botschaft: „Wenn [Situation], brauche ich [Bedürfnis], deshalb [meine Grenze].“`
+          : `[${zoneTag}] Preview of your I-statement: “When [situation], I need [need], therefore [my boundary].”`;
+        return;
+      }
+
+      if (currentLang === 'de') {
+        box.textContent = `[${zoneTag}] „${sit || 'Wenn diese Situation eintritt'}, ist mir ${need || 'mein eigenes Bedürfnis'} wichtig – deshalb ${act || 'setze ich hier meine Grenze.'}“`;
+      } else {
+        box.textContent = `[${zoneTag}] “${sit || 'When this situation happens'}, ${need || 'my own need'} matters to me – therefore ${act || 'I am setting my boundary here.'}”`;
+      }
+    }
+
+    function renderNoStyles() {
+      const grid = document.getElementById('noStylesGrid');
+      grid.innerHTML = NO_STYLES_DATA.map(n => {
+        const selected = state.selectedNoStyle === n.id;
+        return `
+          <div class="no-card ${selected ? 'selected' : ''}" onclick="selectNoStyle('${n.id}')">
+            <div class="no-card-tag">${currentLang === 'de' ? n.deTag : n.enTag}</div>
+            <div class="no-card-text">${currentLang === 'de' ? n.deText : n.enText}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectNoStyle(id) {
+      state.selectedNoStyle = id;
+      const item = NO_STYLES_DATA.find(x => x.id === id);
+      if (item) {
+        const input = document.getElementById('note-m5');
+        input.value = (currentLang === 'de' ? item.deText : item.enText).replace(/^„|“$/g, '');
+        state.noteM5 = input.value;
+      }
+      renderNoStyles();
+      saveState();
+    }
+
+    function renderExpectationsSorter() {
+      const idx = state.expIndex % EXPECTATIONS_ITEMS.length;
+      const item = EXPECTATIONS_ITEMS[idx];
+      document.getElementById('expCounter').textContent =
+        currentLang === 'de' ? `Aussage ${idx + 1} / ${EXPECTATIONS_ITEMS.length}` : `Statement ${idx + 1} / ${EXPECTATIONS_ITEMS.length}`;
+      document.getElementById('expStatement').textContent = currentLang === 'de' ? item.de : item.en;
+      const fb = document.getElementById('expFeedback');
+      fb.className = 'sorter-feedback';
+      fb.textContent = '';
+    }
+
+    function answerExp(choice) {
+      const idx = state.expIndex % EXPECTATIONS_ITEMS.length;
+      const item = EXPECTATIONS_ITEMS[idx];
+      const fb = document.getElementById('expFeedback');
+      const isCorrect = choice === item.type;
+      fb.textContent = currentLang === 'de' ? item.fbDe : item.fbEn;
+      fb.className = `sorter-feedback show ${isCorrect ? 'ok' : 'hint'}`;
+      if (!state.expSolved.includes(idx)) {
+        state.expSolved.push(idx);
+        saveState();
+      }
+    }
+
+    function nextExp() {
+      state.expIndex = (state.expIndex + 1) % EXPECTATIONS_ITEMS.length;
+      renderExpectationsSorter();
+      saveState();
+    }
+
+    /* ================= PROGRESS & MODULE STATUS ================= */
+    function getModuleCompletionMap() {
+      return {
+        m1: state.needsTouched || state.noteM1.trim().length > 0,
+        m2: state.selectedSignals.length > 0 || state.noteM2.trim().length > 0,
+        m3: state.noteM3.trim().length > 0,
+        m4: state.zoneTouched || state.boundSituation.trim().length > 0 || state.boundNeed.trim().length > 0 || state.boundAction.trim().length > 0,
+        m5: Boolean(state.selectedNoStyle) || state.noteM5.trim().length > 0,
+        m6: state.respTake.trim().length > 0 || state.respRelease.trim().length > 0,
+        m7: state.expSolved.length > 0 || state.expDrop.trim().length > 0 || state.expKeep.trim().length > 0
+      };
+    }
+
+    function updateProgressAndStatuses() {
+      const map = getModuleCompletionMap();
+      let doneCount = 0;
+      Object.keys(map).forEach(modId => {
+        const isDone = map[modId];
+        if (isDone) doneCount++;
+        const chip = document.getElementById(`status-${modId}`);
+        if (chip) {
+          chip.textContent = isDone ? tr('statusDone') : tr('statusOpen');
+          chip.classList.toggle('done', isDone);
+        }
+      });
+
+      document.getElementById('progressText').textContent = tr('progressText', { done: doneCount });
+      document.getElementById('progressFill').style.width = `${Math.round((doneCount / 7) * 100)}%`;
+    }
+
+    /* ================= FILTERING, SEARCH & ACCORDION ================= */
+    function toggleModule(modId) {
+      const card = document.getElementById(`mod-${modId}`);
+      if (card) card.classList.toggle('collapsed');
+    }
+
+    function setFocusFilter(focusKey) {
+      activeFocus = focusKey;
+      document.querySelectorAll('.focus-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.focus === focusKey);
+      });
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('searchClear').style.display = query ? 'block' : 'none';
+
+      document.querySelectorAll('.module-card').forEach(card => {
+        const modId = card.dataset.module;
+        const matchesFocus = activeFocus === 'ALL' || activeFocus === modId;
+        const matchesSearch = !query || card.textContent.toLowerCase().includes(query);
+
+        if (matchesFocus && matchesSearch) {
+          card.classList.remove('hidden-by-filter');
+          if (activeFocus !== 'ALL' || query) {
+            card.classList.remove('collapsed');
+          }
+        } else {
+          card.classList.add('hidden-by-filter');
+        }
+      });
+    }
+
+    /* ================= I18N APPLICATION ================= */
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang;
+      document.title = `${tr('pageTitle')} – Therapie-Werkzeugkasten`;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = tr(key);
+        if (val.includes('<')) {
+          el.innerHTML = val;
+        } else {
+          el.textContent = val;
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = tr(el.getAttribute('data-i18n-placeholder'));
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = tr(el.getAttribute('data-i18n-title'));
+      });
+
+      document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+      renderCompass();
+      renderSignals();
+      renderEmotions();
+      renderBoundaryZones();
+      updateBoundaryPreview();
+      renderNoStyles();
+      renderExpectationsSorter();
+      updateProgressAndStatuses();
+    }
+
+    /* ================= A4 PRINT PREPARATION ================= */
+    function preparePrintView() {
+      const container = document.getElementById('printContainer');
+      const dateStr = new Date().toLocaleDateString(currentLang === 'de' ? 'de-DE' : 'en-US');
+
+      const activeSignalsText = state.selectedSignals
+        .map(id => SIGNALS_DATA.find(s => s.id === id))
+        .filter(Boolean)
+        .map(s => currentLang === 'de' ? s.deHead : s.enHead)
+        .join(', ');
+
+      const boundarySentence = document.getElementById('boundPreview').textContent;
+
+      container.innerHTML = `
+        <div class="print-header">
+          <div>
+            <h1>${tr('pageTitle')}</h1>
+            <div class="print-meta">Therapie-Werkzeugkasten · ${tr('structBadge')}</div>
+          </div>
+          <div class="print-meta">${dateStr}</div>
+        </div>
+
+        <div class="print-grid">
+          <div class="print-card">
+            <h3>1. ${tr('m1Title')}</h3>
+            <p>${tr('n1Name')}: <strong>${state.needs.n1}/10</strong> · ${tr('n2Name')}: <strong>${state.needs.n2}/10</strong><br>
+               ${tr('n3Name')}: <strong>${state.needs.n3}/10</strong> · ${tr('n4Name')}: <strong>${state.needs.n4}/10</strong> · ${tr('n5Name')}: <strong>${state.needs.n5}/10</strong></p>
+            ${state.noteM1 ? `<div class="print-user-entry">${escapeHtml(state.noteM1)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>2. ${tr('m2Title')}</h3>
+            <p><strong>${currentLang === 'de' ? 'Frühwarnzeichen:' : 'Early signals:'}</strong> ${escapeHtml(activeSignalsText || '—')}</p>
+            ${state.noteM2 ? `<div class="print-user-entry">${escapeHtml(state.noteM2)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>3. ${tr('m3Title')}</h3>
+            <p>${currentLang === 'de'
+              ? 'Gefühle sind Botschafter erfüllter oder unerfüllter Bedürfnisse.'
+              : 'Emotions are messengers of fulfilled or unfulfilled needs.'}</p>
+            ${state.noteM3 ? `<div class="print-user-entry">${escapeHtml(state.noteM3)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>4. ${tr('m4Title')}</h3>
+            <div class="print-user-entry">${escapeHtml(boundarySentence)}</div>
+          </div>
+
+          <div class="print-card">
+            <h3>5. ${tr('m5Title')}</h3>
+            <p>${currentLang === 'de'
+              ? 'Ein klares, freundliches Nein schützt deine eigenen Ressourcen.'
+              : 'A clear, kind no protects your own resources.'}</p>
+            ${state.noteM5 ? `<div class="print-user-entry">${escapeHtml(state.noteM5)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>6. ${tr('m6Title')}</h3>
+            ${state.respTake ? `<div class="print-user-entry"><strong>+</strong> ${escapeHtml(state.respTake)}</div>` : ''}
+            ${state.respRelease ? `<div class="print-user-entry"><strong>−</strong> ${escapeHtml(state.respRelease)}</div>` : ''}
+          </div>
+
+          <div class="print-card full-span">
+            <h3>7. ${tr('m7Title')}</h3>
+            <p><strong>${currentLang === 'de' ? 'Verabschieden:' : 'Let go of:'}</strong> ${escapeHtml(state.expDrop || '—')}<br>
+               <strong>${currentLang === 'de' ? 'Eigener Wert:' : 'Own value:'}</strong> ${escapeHtml(state.expKeep || '—')}</p>
+          </div>
+        </div>
+
+        <div class="print-footer">Therapie-Werkzeugkasten · Bedürfnisse & Grenzen</div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ================= EXPORT & RESET UTILITIES ================= */
+    function copySummaryText() {
+      const lines = [
+        `=== ${tr('pageTitle')} ===`,
+        `1. Bedürfnis-Tank: Körper/Ruhe ${state.needs.n1}/10, Sicherheit ${state.needs.n2}/10, Verbundenheit ${state.needs.n3}/10, Autonomie ${state.needs.n4}/10, Sinn ${state.needs.n5}/10`,
+        state.noteM1 ? `   Strategie: ${state.noteM1}` : '',
+        state.noteM2 ? `2. Körper-/Alltags-Check: ${state.noteM2}` : '',
+        state.noteM3 ? `3. Gefühl & Bedürfnis: ${state.noteM3}` : '',
+        (state.zoneTouched || state.boundSituation || state.boundNeed || state.boundAction) ? `4. Grenze: ${document.getElementById('boundPreview').textContent}` : '',
+        state.noteM5 ? `5. Mein Nein-Satz: ${state.noteM5}` : '',
+        state.respTake ? `6. Meine Verantwortung: ${state.respTake}` : '',
+        state.respRelease ? `   Loslassen: ${state.respRelease}` : '',
+        state.expDrop ? `7. Fremde Erwartung ablegen: ${state.expDrop}` : '',
+        state.expKeep ? `   Eigener Wert: ${state.expKeep}` : ''
+      ].filter(Boolean).join('\n');
+
+      navigator.clipboard.writeText(lines).then(() => showToast(tr('toastCopied')));
+    }
+
+    function clearUserEntries() {
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      syncInputsFromState();
+      renderSignals();
+      renderEmotions();
+      renderBoundaryZones();
+      updateBoundaryPreview();
+      renderNoStyles();
+      renderExpectationsSorter();
+      showToast(tr('toastCleared'));
+    }
+
+    function syncInputsFromState() {
+      ['n1', 'n2', 'n3', 'n4', 'n5'].forEach(n => {
+        const slider = document.querySelector(`input[data-need="${n}"]`);
+        if (slider) slider.value = state.needs[n];
+        const valEl = document.getElementById(`val-${n}`);
+        if (valEl) valEl.textContent = `${state.needs[n]} / 10`;
+      });
+
+      document.getElementById('note-m1').value = state.noteM1 || '';
+      document.getElementById('note-m2').value = state.noteM2 || '';
+      document.getElementById('note-m3').value = state.noteM3 || '';
+      document.getElementById('boundSituation').value = state.boundSituation || '';
+      document.getElementById('boundNeed').value = state.boundNeed || '';
+      document.getElementById('boundAction').value = state.boundAction || '';
+      document.getElementById('note-m5').value = state.noteM5 || '';
+      document.getElementById('respTake').value = state.respTake || '';
+      document.getElementById('respRelease').value = state.respRelease || '';
+      document.getElementById('expDrop').value = state.expDrop || '';
+      document.getElementById('expKeep').value = state.expKeep || '';
+    }
+
+    /* ================= EVENT BINDINGS & INIT ================= */
+    function init() {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('themeToggle').textContent = '☀️';
+      }
+
+      const savedPal = localStorage.getItem(PALETTE_STORAGE_KEY) || 'vibrant';
+      document.body.dataset.palette = savedPal;
+      document.getElementById('paletteSelect').value = savedPal;
+
+      syncInputsFromState();
+
+      document.querySelectorAll('input[data-need]').forEach(slider => {
+        slider.addEventListener('input', e => {
+          const key = e.target.dataset.need;
+          const val = Number(e.target.value);
+          state.needs[key] = val;
+          state.needsTouched = true;
+          document.getElementById(`val-${key}`).textContent = `${val} / 10`;
+          saveState();
+        });
+      });
+
+      const bindings = [
+        ['note-m1', 'noteM1'],
+        ['note-m2', 'noteM2'],
+        ['note-m3', 'noteM3'],
+        ['boundSituation', 'boundSituation'],
+        ['boundNeed', 'boundNeed'],
+        ['boundAction', 'boundAction'],
+        ['note-m5', 'noteM5'],
+        ['respTake', 'respTake'],
+        ['respRelease', 'respRelease'],
+        ['expDrop', 'expDrop'],
+        ['expKeep', 'expKeep']
+      ];
+      bindings.forEach(([elId, stateKey]) => {
+        document.getElementById(elId).addEventListener('input', e => {
+          state[stateKey] = e.target.value;
+          if (stateKey.startsWith('bound')) updateBoundaryPreview();
+          saveState();
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', applyFilters);
+      document.getElementById('searchClear').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        applyFilters();
+      });
+
+      document.getElementById('paletteSelect').addEventListener('change', e => {
+        document.body.dataset.palette = e.target.value;
+        localStorage.setItem(PALETTE_STORAGE_KEY, e.target.value);
+      });
+
+      document.getElementById('impulseBtn').addEventListener('click', () => {
+        const idx = Math.floor(Math.random() * MODULES_META.length);
+        const mod = MODULES_META[idx];
+        jumpToModule(mod.id);
+        showToast(tr('toastImpulse', { n: idx + 1 }));
+      });
+
+      document.getElementById('resetZoomBtn').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        setFocusFilter('ALL');
+        document.querySelectorAll('.module-card').forEach(c => {
+          c.classList.remove('collapsed', 'highlighted');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(tr('toastReset'));
+      });
+
+      document.getElementById('printBtn').addEventListener('click', () => {
+        preparePrintView();
+        window.print();
+      });
+      window.addEventListener('beforeprint', preparePrintView);
+
+      document.getElementById('langToggle').addEventListener('click', () => {
+        currentLang = currentLang === 'de' ? 'en' : 'de';
+        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+        applyLanguageUI();
+      });
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+        document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+      });
+
+      document.querySelectorAll('.focus-pill').forEach(btn => {
+        btn.addEventListener('click', () => setFocusFilter(btn.dataset.focus));
+      });
+
+      applyLanguageUI();
+    }
+
+    init();
+  </script>
+</body>
+</html>

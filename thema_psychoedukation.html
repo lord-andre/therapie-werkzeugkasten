@@ -206,10 +206,31 @@
     .section-heading h2 { font-size: 1.18rem; font-weight: 700; }
     .section-heading span { font-size: 0.84rem; color: var(--text-muted); }
 
+    /* Großer Block für das Hauptmodul */
+    .featured-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .tool-card.featured {
+      border-left: 5px solid var(--accent);
+      padding: 1.65rem;
+    }
+
+    .tool-card.featured .tool-title {
+      font-size: 1.32rem;
+    }
+
+    .tool-card.featured .tool-desc {
+      font-size: 0.96rem;
+    }
+
+    /* Kompaktere Kästen für alle weiteren Module */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 0.95rem;
     }
 
     .tool-card {
@@ -225,39 +246,78 @@
       transition: transform 0.16s ease, border-color 0.16s ease;
     }
 
+    .tool-card.compact {
+      border-radius: 0.85rem;
+      padding: 0.95rem 1.05rem;
+      gap: 0.65rem;
+    }
+
     .tool-card:hover { transform: translateY(-2px); border-color: var(--accent); }
     .tool-top { display: flex; flex-direction: column; gap: 0.65rem; }
+    .tool-card.compact .tool-top { gap: 0.45rem; }
+
     .tool-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
     .tool-icon {
       width: 42px; height: 42px; border-radius: 0.75rem;
       display: flex; align-items: center; justify-content: center;
       font-size: 1.35rem; color: #fff; flex-shrink: 0;
     }
+    .tool-card.compact .tool-icon {
+      width: 34px; height: 34px; border-radius: 0.6rem;
+      font-size: 1.1rem;
+    }
+
     .tool-category {
       font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
       color: var(--text-muted); background: var(--bg-subtle);
       padding: 0.22rem 0.6rem; border-radius: 999px; border: 1px solid var(--border);
     }
+    .tool-card.compact .tool-category {
+      font-size: 0.68rem;
+      padding: 0.16rem 0.5rem;
+    }
+
     .tool-title { font-size: 1.14rem; font-weight: 700; line-height: 1.25; }
+    .tool-card.compact .tool-title { font-size: 0.98rem; }
+
     .tool-desc { font-size: 0.89rem; line-height: 1.5; color: var(--text-muted); }
+    .tool-card.compact .tool-desc { font-size: 0.82rem; line-height: 1.4; }
+
     .tool-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; }
     .tag {
       font-size: 0.74rem; padding: 0.18rem 0.55rem; border-radius: 0.35rem;
       background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border);
     }
+    .tool-card.compact .tag {
+      font-size: 0.68rem;
+      padding: 0.14rem 0.45rem;
+    }
+
     .tool-actions {
       display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
       padding-top: 0.8rem; border-top: 1px solid var(--border);
     }
+    .tool-card.compact .tool-actions {
+      padding-top: 0.55rem;
+    }
+
     .file-hint {
       font-size: 0.76rem; color: var(--text-muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
+    .tool-card.compact .file-hint {
+      font-size: 0.7rem;
+    }
+
     .open-link {
       text-decoration: none; background: var(--accent); color: #ffffff;
       font-weight: 600; font-size: 0.86rem; padding: 0.48rem 0.95rem;
       border-radius: 0.5rem; white-space: nowrap;
+    }
+    .tool-card.compact .open-link {
+      font-size: 0.78rem;
+      padding: 0.36rem 0.75rem;
     }
     .open-link:hover { filter: brightness(0.92); }
 
@@ -308,6 +368,7 @@
       <span id="itemCountLabel"></span>
     </div>
 
+    <section class="featured-container" id="featuredToolContainer"></section>
     <section class="grid" id="topicToolsGrid"></section>
   </main>
 
@@ -468,25 +529,17 @@
 
     // =========================================================================
     // HIER EINFACH NEUE ARBEITSMITTEL / TOOLS EINTRAGEN ODER BEARBEITEN:
-    // {
-    //   title: { de: '...', en: '...' },
-    //   role: { de: '...', en: '...' },
-    //   icon: '🧩',
-    //   color: '#0ea5e9',
-    //   file: 'dateiname.html', // oder externe URL wie 'https://...'
-    //   description: { de: '...', en: '...' },
-    //   tags: [{ de: '...', en: '...' }]
-    // }
     // =========================================================================
     const PSYCHOEDUKATION_TOOLS = [
       {
+        featured: true,
         title: {
-          de: 'Psychoedukation',
-          en: 'Psychoeducation'
+          de: 'Psychoedukation (Basismodul)',
+          en: 'Psychoeducation (Core Module)'
         },
         role: {
-          de: 'Psychoedukation',
-          en: 'Psychoeducation'
+          de: 'Hauptmodul',
+          en: 'Core Module'
         },
         icon: '🎯',
         color: '#3b82f6',
@@ -496,24 +549,25 @@
           en: 'An interactive accompanying psychoeducation page. Best used after class.'
         },
         tags: [
-          { de: 'Psychoedukation', en: 'Psychoeducation' }
+          { de: 'Psychoedukation', en: 'Psychoeducation' },
+          { de: 'Grundlagen', en: 'Foundations' }
         ]
       },
       {
         title: {
-          de: 'Modul 2 - Gefühle verstehen',
-          en: 'Modul 2 - understanding emotions'
+          de: 'Modul 2 – Gefühle verstehen',
+          en: 'Module 2 – Understanding Emotions'
         },
         role: {
-          de: 'Psychoedukation',
-          en: 'Psychoeducation'
+          de: 'Modul 2',
+          en: 'Module 2'
         },
         icon: '❤️',
-        color: '#3b82f6',
-        file: 'gefühle_verstehen.html',
+        color: '#e11d48',
+        file: '2_gefühle_verstehen.html',
         description: {
-          de: 'Eine interaktive Seite zum Thema "Gefühle verstehen".',
-          en: 'An interactive page on the topic of “Understanding Emotions”.'
+          de: 'Emotionen erkennen, benennen und ihre Signalfunktion im Alltag einordnen.',
+          en: 'Recognize, name, and contextualize emotions and their signaling function in daily life.'
         },
         tags: [
           { de: 'Psychoedukation', en: 'Psychoeducation' }
@@ -521,19 +575,179 @@
       },
       {
         title: {
-          de: 'Modul 3 - Emotionsregulation',
-          en: 'Modul 3 - Emotion regulation'
+          de: 'Modul 3 – Emotionsregulation',
+          en: 'Module 3 – Emotion Regulation'
         },
         role: {
-          de: 'Psychoedukation',
-          en: 'Psychoeducation'
+          de: 'Modul 3',
+          en: 'Module 3'
         },
-        icon: '❤️',
-        color: '#3b82f6',
-        file: 'emotionsregulation.html',
+        icon: '🌊',
+        color: '#0284c7',
+        file: '3_emotionsregulation.html',
         description: {
-          de: 'Eine interaktive Seite zum Thema "Emotionsregulation".',
-          en: 'An interactive page on the topic of "Emotion regulation"".'
+          de: 'Strategien zum konstruktiven Umgang mit intensiven Gefühlen und Anspannung.',
+          en: 'Strategies for constructively managing intense emotions and high tension.'
+        },
+        tags: [
+          { de: 'Psychoedukation', en: 'Psychoeducation' }
+        ]
+      },
+      {
+        title: {
+          de: 'Modul 4 – Selbstwert & Akzeptanz',
+          en: 'Module 4 – Self-Worth & Acceptance'
+        },
+        role: {
+          de: 'Modul 4',
+          en: 'Module 4'
+        },
+        icon: '🌱',
+        color: '#16a34a',
+        file: '4_Selbstwert_akzeptanz.html',
+        description: {
+          de: 'Selbstkritische Muster hinterfragen, Selbstmitgefühl stärken und eigene Stärken anerkennen.',
+          en: 'Question self-critical patterns, strengthen self-compassion, and acknowledge personal strengths.'
+        },
+        tags: [
+          { de: 'Psychoedukation', en: 'Psychoeducation' }
+        ]
+      },
+      {
+        title: {
+          de: 'Modul 5 – Bedürfnisse & Grenzen',
+          en: 'Module 5 – Needs & Boundaries'
+        },
+        role: {
+          de: 'Modul 5',
+          en: 'Module 5'
+        },
+        icon: '🛡️',
+        color: '#7c3aed',
+        file: '5_beduerfnisse-und-grenzen.html',
+        description: {
+          de: 'Eigene Bedürfnisse wahrnehmen, klar kommunizieren und gesunde Grenzen setzen.',
+          en: 'Perceive personal needs, communicate them clearly, and set healthy boundaries.'
+        },
+        tags: [
+          { de: 'Psychoedukation', en: 'Psychoeducation' }
+        ]
+      },
+      {
+        title: {
+          de: 'Modul 6 – Stress & Belastbarkeit',
+          en: 'Module 6 – Stress & Resilience'
+        },
+        role: {
+          de: 'Modul 6',
+          en: 'Module 6'
+        },
+        icon: '⚡',
+        color: '#d97706',
+        file: '6_stress-und-belastbarkeit.html',
+        description: {
+          de: 'Stressauslöser erkennen, Belastungsgrenzen einschätzen und Erholungsinseln planen.',
+          en: 'Identify stress triggers, assess load limits, and plan recovery intervals.'
+        },
+        tags: [
+          { de: 'Psychoedukation', en: 'Psychoeducation' }
+        ]
+      },
+      {
+        title: {
+          de: 'Modul 7 – Schlaf & körperliche Gesundheit',
+          en: 'Module 7 – Sleep & Physical Health'
+        },
+        role: {
+          de: 'Modul 7',
+          en: 'Module 7'
+        },
+        icon: '🌙',
+        color: '#4f46e5',
+        file: '7_schlaf-und-koerperliche-gesundheit.html',
+        description: {
+          de: 'Zusammenhänge zwischen Schlafqualität, Bewegung, Ernährung und psychischer Stabilität.',
+          en: 'Connections between sleep quality, physical activity, nutrition, and mental stability.'
+        },
+        tags: [
+          { de: 'Psychoedukation', en: 'Psychoeducation' }
+        ]
+      },
+      {
+        title: {
+          de: 'Modul 8 – Beziehungen & soziale Kompetenz',
+          en: 'Module 8 – Relationships & Social Skills'
+        },
+        role: {
+          de: 'Modul 8',
+          en: 'Module 8'
+        },
+        icon: '🤝',
+        color: '#0d9488',
+        file: '8_beziehungen-und-soziale-kompetenz.html',
+        description: {
+          de: 'Kommunikationsmuster reflektieren, Konflikte klären und tragfähige Kontakte pflegen.',
+          en: 'Reflect on communication patterns, resolve conflicts, and nurture supportive relationships.'
+        },
+        tags: [
+          { de: 'Psychoedukation', en: 'Psychoeducation' }
+        ]
+      },
+      {
+        title: {
+          de: 'Modul 9 – Achtsamkeit & Selbstwahrnehmung',
+          en: 'Module 9 – Mindfulness & Self-Awareness'
+        },
+        role: {
+          de: 'Modul 9',
+          en: 'Module 9'
+        },
+        icon: '🧘',
+        color: '#059669',
+        file: '9_achtsamkeit-und-selbstwahrnehmung.html',
+        description: {
+          de: 'Den gegenwärtigen Moment wertfrei wahrnehmen und innere Signale frühzeitig bemerken.',
+          en: 'Observe the present moment without judgment and notice internal signals early on.'
+        },
+        tags: [
+          { de: 'Psychoedukation', en: 'Psychoeducation' }
+        ]
+      },
+      {
+        title: {
+          de: 'Modul 10 – Identität & persönliche Entwicklung',
+          en: 'Module 10 – Identity & Personal Growth'
+        },
+        role: {
+          de: 'Modul 10',
+          en: 'Module 10'
+        },
+        icon: '🧭',
+        color: '#2563eb',
+        file: '10_identitaet-und-persoenliche-entwicklung.html',
+        description: {
+          de: 'Eigene Werte, Rollen und Lebensziele klären sowie persönliche Entwicklungsschritte gestalten.',
+          en: 'Clarify personal values, roles, and life goals, and shape steps for personal growth.'
+        },
+        tags: [
+          { de: 'Psychoedukation', en: 'Psychoeducation' }
+        ]
+      },
+      {
+        title: {
+          de: 'Modul 11 – Rückfallprophylaxe & Stabilität',
+          en: 'Module 11 – Relapse Prevention & Stability'
+        },
+        role: {
+          de: 'Modul 11',
+          en: 'Module 11'
+        },
+        icon: '⚓',
+        color: '#475569',
+        file: '11_rueckfallprophylaxe-und-stabilitaet.html',
+        description: {
+          de: 'Frühwarnzeichen festhalten, Notfallpläne vorbereiten und Erfolge langfristig sichern.',
+          en: 'Document early warning signs, prepare crisis plans, and sustain progress long-term.'
         },
         tags: [
           { de: 'Psychoedukation', en: 'Psychoeducation' }
@@ -584,43 +798,55 @@
       });
     }
 
+    function createToolCardElement(item, lang, dict, isFeatured) {
+      const card = document.createElement('article');
+      card.className = 'tool-card ' + (isFeatured ? 'featured' : 'compact');
+
+      const isExternal = /^https?:\/\//i.test(item.file || '');
+      const href = isExternal ? item.file : ('./' + encodeURI(item.file || ''));
+      const targetAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+      const tagsHtml = (item.tags || []).map(function (t) {
+        return '<span class="tag">' + pickText(t, lang) + '</span>';
+      }).join('');
+
+      card.innerHTML =
+        '<div class="tool-top">' +
+          '<div class="tool-header">' +
+            '<div class="tool-icon" style="background: ' + (item.color || '#0ea5e9') + ';">' + (item.icon || '🧩') + '</div>' +
+            '<span class="tool-category">' + pickText(item.role, lang) + '</span>' +
+          '</div>' +
+          '<h3 class="tool-title">' + pickText(item.title, lang) + '</h3>' +
+          '<p class="tool-desc">' + pickText(item.description, lang) + '</p>' +
+          '<div class="tool-meta">' + tagsHtml + '</div>' +
+        '</div>' +
+        '<div class="tool-actions">' +
+          '<span class="file-hint" title="' + (item.file || '') + '">' + (item.file || '') + '</span>' +
+          '<a class="open-link" href="' + href + '"' + targetAttr + '>' + dict.openLabel + '</a>' +
+        '</div>';
+
+      return card;
+    }
+
     function renderTopicItems() {
       const lang = getCurrentLang();
       const dict = I18N[lang] || I18N.de;
+      const featuredContainer = document.getElementById('featuredToolContainer');
       const grid = document.getElementById('topicToolsGrid');
       const countLabel = document.getElementById('itemCountLabel');
+      featuredContainer.innerHTML = '';
       grid.innerHTML = '';
 
       const itemsList = Array.isArray(PSYCHOEDUKATION_TOOLS) ? PSYCHOEDUKATION_TOOLS : [];
       countLabel.textContent = itemsList.length + ' ' + dict.countSuffix;
 
-      itemsList.forEach(function (item) {
-        const card = document.createElement('article');
-        card.className = 'tool-card';
-
-        const isExternal = /^https?:\/\//i.test(item.file || '');
-        const href = isExternal ? item.file : ('./' + encodeURI(item.file || ''));
-        const targetAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
-        const tagsHtml = (item.tags || []).map(function (t) {
-          return '<span class="tag">' + pickText(t, lang) + '</span>';
-        }).join('');
-
-        card.innerHTML =
-          '<div class="tool-top">' +
-            '<div class="tool-header">' +
-              '<div class="tool-icon" style="background: ' + (item.color || '#0ea5e9') + ';">' + (item.icon || '🧩') + '</div>' +
-              '<span class="tool-category">' + pickText(item.role, lang) + '</span>' +
-            '</div>' +
-            '<h3 class="tool-title">' + pickText(item.title, lang) + '</h3>' +
-            '<p class="tool-desc">' + pickText(item.description, lang) + '</p>' +
-            '<div class="tool-meta">' + tagsHtml + '</div>' +
-          '</div>' +
-          '<div class="tool-actions">' +
-            '<span class="file-hint" title="' + (item.file || '') + '">' + (item.file || '') + '</span>' +
-            '<a class="open-link" href="' + href + '"' + targetAttr + '>' + dict.openLabel + '</a>' +
-          '</div>';
-
-        grid.appendChild(card);
+      itemsList.forEach(function (item, index) {
+        const isFeatured = Boolean(item.featured) || index === 0;
+        const card = createToolCardElement(item, lang, dict, isFeatured);
+        if (isFeatured) {
+          featuredContainer.appendChild(card);
+        } else {
+          grid.appendChild(card);
+        }
       });
     }
 

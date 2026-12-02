@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8. Beziehungen und soziale Kompetenz – Therapie-Werkzeugkasten</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: rgba(13, 148, 136, 0.12);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-soft: rgba(45, 212, 191, 0.15);
+      --shadow: 0 6px 24px -2px rgba(0, 0, 0, 0.45);
+    }
+
+    body[data-palette="calm"] {
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+    }
+    body.dark-mode[data-palette="calm"] {
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+    }
+
+    body[data-palette="mono"] {
+      --accent: #475569;
+      --accent-hover: #334155;
+      --accent-soft: rgba(71, 85, 105, 0.12);
+    }
+    body.dark-mode[data-palette="mono"] {
+      --accent: #94a3b8;
+      --accent-hover: #cbd5e1;
+      --accent-soft: rgba(148, 163, 184, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    /* ================= HEADER ================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 1.8rem 0.4rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      width: 195px;
+      outline: none;
+      transition: border-color 0.15s, width 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      width: 225px;
+    }
+
+    #searchClear {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: none;
+      padding: 2px 4px;
+    }
+
+    .btn-control, select.btn-control {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-control:hover, select.btn-control:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ================= FOCUS / FILTER BAR ================= */
+    .focus-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .focus-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-right: 0.25rem;
+    }
+
+    .focus-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .focus-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .focus-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* ================= SINGLE MAIN STAGE (NO RIGHT SIDEBAR) ================= */
+    main.single-stage {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .hero-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.65rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    .hero-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 850px;
+    }
+
+    .hero-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .hero-bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .progress-strip, .quick-pulse-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .pulse-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .pulse-row input[type="range"] {
+      flex: 1;
+    }
+
+    .pulse-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* ================= MODULE SECTIONS ================= */
+    .modules-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .module-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .module-card.highlighted {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .module-card.hidden-by-filter {
+      display: none;
+    }
+
+    .module-header {
+      padding: 1.15rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      user-select: none;
+      background: linear-gradient(to right, var(--bg-subtle), transparent);
+    }
+
+    .module-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .module-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .module-title-wrap h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .module-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .module-header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .status-chip {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-chip.done {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .chevron-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .module-card.collapsed .chevron-btn {
+      transform: rotate(-90deg);
+    }
+
+    .module-card.collapsed .module-body {
+      display: none;
+    }
+
+    .module-body {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .psycho-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--accent);
+      padding: 0.95rem 1.1rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.93rem;
+    }
+
+    .interactive-zone {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .zone-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--accent);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    textarea, input[type="text"], select.form-select {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus, select.form-select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* 1. Social Withdrawal Spiral */
+    .spiral-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .spiral-step-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .spiral-step-card:hover {
+      border-color: var(--accent);
+    }
+
+    .spiral-step-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .spiral-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .spiral-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .spiral-desc {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    .exit-banner {
+      background: var(--bg-panel);
+      border-left: 4px solid var(--success);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.8rem 1rem;
+      font-size: 0.87rem;
+      display: none;
+    }
+
+    .exit-banner.visible {
+      display: block;
+    }
+
+    /* 2. Loneliness vs Belonging */
+    .loneliness-layout {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+    }
+
+    @media (max-width: 780px) {
+      .loneliness-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lone-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .lone-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .lone-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .select-chip {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .select-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .select-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* 3. NVC / Ich-Botschaften Builder */
+    .nvc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 720px) {
+      .nvc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .nvc-preview-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .nvc-preview-text {
+      font-size: 0.94rem;
+      font-style: italic;
+      color: var(--text-main);
+    }
+
+    /* 4. Constructive Conflict Resolution */
+    .conflict-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 740px) {
+      .conflict-compare {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .conflict-col {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .conflict-col h4 {
+      font-size: 0.88rem;
+    }
+
+    .conflict-col ul {
+      padding-left: 1.15rem;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .fair-rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .fair-rule-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      transition: all 0.15s ease;
+    }
+
+    .fair-rule-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    /* 5. Accepting Help */
+    .help-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .help-barrier-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .help-barrier-card:hover {
+      border-color: var(--accent);
+    }
+
+    .help-barrier-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .help-thought {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .help-reframe {
+      font-size: 0.8rem;
+      color: var(--success);
+      font-weight: 600;
+      display: none;
+      padding-top: 0.3rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .help-barrier-card.active .help-reframe {
+      display: block;
+    }
+
+    /* 6. Handling Criticism */
+    .crit-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .crit-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .crit-card.active {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .crit-num {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .crit-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 0.15rem 0;
+    }
+
+    .crit-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* 7. Social Network Map (SVG Concentric Circles) */
+    .network-layout {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 1.15rem;
+      align-items: center;
+    }
+
+    @media (max-width: 780px) {
+      .network-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .network-svg-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .network-svg-box svg {
+      width: 245px;
+      height: 245px;
+    }
+
+    .contact-add-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr auto;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 600px) {
+      .contact-add-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .contact-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.4rem;
+    }
+
+    .contact-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .contact-pill button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* Footer Actions */
+    .stage-footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text-main);
+      color: var(--bg-panel);
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= A4 PRINT MODE ================= */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      header, .focus-bar, main, .toast {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10pt;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-header {
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 4mm;
+        margin-bottom: 5mm;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+
+      .print-header h1 {
+        font-size: 15pt;
+        font-weight: 800;
+      }
+
+      .print-header .print-meta {
+        font-size: 8.5pt;
+        color: #475569;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3.5mm;
+      }
+
+      .print-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        padding: 3mm 3.5mm;
+        break-inside: avoid;
+        background: #ffffff !important;
+      }
+
+      .print-card.full-span {
+        grid-column: 1 / -1;
+      }
+
+      .print-card h3 {
+        font-size: 10pt;
+        font-weight: 700;
+        margin-bottom: 1.5mm;
+        color: #0f172a;
+      }
+
+      .print-card p {
+        font-size: 8.8pt;
+        line-height: 1.4;
+        color: #1e293b;
+      }
+
+      .print-user-entry {
+        margin-top: 1.8mm;
+        padding: 1.8mm 2.2mm;
+        background: #f8fafc !important;
+        border-left: 2.5px solid #475569;
+        font-size: 8.5pt;
+      }
+
+      .print-footer {
+        margin-top: 5mm;
+        font-size: 8pt;
+        color: #64748b;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+      <h1 data-i18n="pageTitle">8. Beziehungen und soziale Kompetenz</h1>
+      <span class="badge" data-i18n="structBadge">7 Bausteine · Interaktive Reflexion</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Themen durchsuchen..." />
+        <button id="searchClear" type="button" title="Suche löschen">✕</button>
+      </div>
+
+      <select id="paletteSelect" class="btn-control" aria-label="Farbschema" data-i18n-title="paletteTitle" title="Farbschema wählen">
+        <option value="vibrant" data-i18n="palVibrant">🎨 Lebendig</option>
+        <option value="calm" data-i18n="palCalm">🌿 Sanft</option>
+        <option value="mono" data-i18n="palMono">🖨️ Grau</option>
+      </select>
+
+      <button id="impulseBtn" class="btn-control" type="button" data-i18n="impulseBtn">🎲 Impuls</button>
+      <button id="resetZoomBtn" class="btn-control" type="button" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+      <button id="printBtn" class="btn-control" type="button" data-i18n="printBtn">🖨️ Drucken</button>
+      <button id="langToggle" class="btn-control" type="button" title="Sprache wechseln">EN</button>
+      <button id="themeToggle" class="btn-control" type="button" title="Hell-/Dunkelmodus">🌙</button>
+    </div>
+  </header>
+
+  <!-- ================= FOCUS / FILTER BAR ================= -->
+  <nav class="focus-bar" aria-label="Themenfilter">
+    <span class="focus-label" data-i18n="focusLabel">Baustein-Fokus:</span>
+    <button class="focus-pill active" data-focus="ALL" data-i18n="focusAll">Alle 7 Themen</button>
+    <button class="focus-pill" data-focus="m1"><span class="pill-dot" style="background:#0d9488"></span><span data-i18n="m1Short">1. Sozialer Rückzug</span></button>
+    <button class="focus-pill" data-focus="m2"><span class="pill-dot" style="background:#0284c7"></span><span data-i18n="m2Short">2. Einsamkeit & Zugehörigkeit</span></button>
+    <button class="focus-pill" data-focus="m3"><span class="pill-dot" style="background:#8b5cf6"></span><span data-i18n="m3Short">3. Bedürfnisse kommunizieren</span></button>
+    <button class="focus-pill" data-focus="m4"><span class="pill-dot" style="background:#f59e0b"></span><span data-i18n="m4Short">4. Konflikte lösen</span></button>
+    <button class="focus-pill" data-focus="m5"><span class="pill-dot" style="background:#10b981"></span><span data-i18n="m5Short">5. Hilfe annehmen</span></button>
+    <button class="focus-pill" data-focus="m6"><span class="pill-dot" style="background:#ec4899"></span><span data-i18n="m6Short">6. Umgang mit Kritik</span></button>
+    <button class="focus-pill" data-focus="m7"><span class="pill-dot" style="background:#6366f1"></span><span data-i18n="m7Short">7. Beziehungen aufbauen</span></button>
+  </nav>
+
+  <!-- ================= MAIN SINGLE-COLUMN STAGE ================= -->
+  <main class="single-stage">
+
+    <!-- Hero Overview -->
+    <section class="hero-card">
+      <div>
+        <div class="hero-eyebrow" data-i18n="heroEyebrow">Therapie-Werkzeugkasten · Modul 8</div>
+        <h2 class="hero-title" data-i18n="heroTitle">Verbindung gestalten, Grenzen klar äußern und soziale Netze pflegen</h2>
+        <p class="hero-desc" data-i18n="heroDesc">
+          Soziale Verbundenheit zählt zu den stärksten Schutzfaktoren für unsere psychische Gesundheit. Gleichzeitig fallen Kontakt, Abgrenzung und Hilfe-Annehmen in belastenden Phasen oft schwer. Erkunde die 7 Bausteine interaktiv – alle Eingaben bleiben lokal in deinem Browser gespeichert.
+        </p>
+      </div>
+
+      <div class="hero-bottom-grid">
+        <div class="progress-strip">
+          <div class="progress-meta">
+            <span data-i18n="progressLabel">Bearbeitungsstand der Reflexionen</span>
+            <span id="progressText">0 / 7 Bausteine aktiv</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="quick-pulse-box">
+          <div class="progress-meta">
+            <span data-i18n="barometerLabel">🤝 Aktuelles Gefühl von Verbundenheit</span>
+            <span class="pulse-badge" id="barometerBadge">5 / 10</span>
+          </div>
+          <div class="pulse-row">
+            <input type="range" id="connectionBarometer" min="0" max="10" value="5" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Interactive Modules -->
+    <div class="modules-stack" id="modulesStack">
+
+      <!-- MODUL 1: Sozialer Rückzug und seine Folgen -->
+      <article class="module-card" id="mod-m1" data-module="m1">
+        <div class="module-header" onclick="toggleModule('m1')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#0d9488">1</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m1Title">Sozialer Rückzug und seine Folgen</h2>
+              <div class="module-subtitle" data-i18n="m1Sub">Warum Rückzug kurzfristig entlastet, langfristig aber Erschöpfung und Grübeln verstärkt</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m1" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m1Psycho">
+            <strong>Die Rückzugs-Falle verstehen:</strong> Bei Erschöpfung, Scham oder Überforderung wirkt Absagen zunächst wie eine spürbare Erleichterung (<em>negative Verstärkung</em>). Bleibt der Rückzug jedoch bestehen, fehlen positive Begegnungen, Korrektiverfahrungen und Struktur – die Stimmung sinkt weiter und die Hürde zum Wiederanknüpfen wächst.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m1ZoneTitle">🔄 Rückzugs-Check: Welche Muster erkennst du bei dir? (Klicke für Ausstiegs-Impuls)</div>
+            <div class="spiral-grid" id="spiralGrid"></div>
+            <div class="exit-banner" id="spiralExitBanner"></div>
+
+            <div class="field-group">
+              <label for="note-m1" data-i18n="m1NoteLabel">Mein kleinster, realistischer Schritt raus aus dem Rückzug (z. B. 2-Satz-Nachricht):</label>
+              <input type="text" id="note-m1" data-i18n-placeholder="m1NotePh" placeholder="z. B. ‚Ich schreibe heute einer vertrauten Person kurz: Mir fehlt gerade Energie, aber ich wollte kurz Hallo sagen.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 2: Einsamkeit und Zugehörigkeit -->
+      <article class="module-card" id="mod-m2" data-module="m2">
+        <div class="module-header" onclick="toggleModule('m2')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#0284c7">2</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m2Title">Einsamkeit und Zugehörigkeit</h2>
+              <div class="module-subtitle" data-i18n="m2Sub">Unterschied zwischen Alleinsein und Einsamkeit sowie drei Ebenen von Zugehörigkeit</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m2" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m2Psycho">
+            <strong>Alleinsein ≠ Einsamkeit:</strong> Alleinsein ist ein äußerer Zustand, der wohltuend sein kann. <em>Einsamkeit</em> ist das schmerzhafte Gefühl einer Lücke zwischen gewünschten und erlebten Beziehungen – man kann sich auch mitten in einer Gruppe einsam fühlen, wenn echte Resonanz fehlt. Zugehörigkeit entsteht auf drei Ebenen: <strong>Intime Nähe</strong>, <strong>Freundschafts-/Alltagsresonanz</strong> und <strong>Gemeinschaft/Sinn</strong>.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m2ZoneTitle">🧭 Zugehörigkeits-Kompass: Wie erfüllt fühlen sich deine drei Ebenen aktuell an? (0–10)</div>
+            <div class="loneliness-layout" id="lonelinessGrid"></div>
+
+            <div class="field-group">
+              <label data-i18n="m2ChipsLabel">Wo oder wodurch erlebe ich am ehesten echte Zugehörigkeit?</label>
+              <div class="chip-wrap" id="belongingChipsWrap"></div>
+            </div>
+
+            <div class="field-group">
+              <label for="note-m2" data-i18n="m2NoteLabel">Was möchte ich in den nächsten 2 Wochen für mehr Zugehörigkeit ausprobieren?</label>
+              <input type="text" id="note-m2" data-i18n-placeholder="m2NotePh" placeholder="z. B. ‚Wieder regelmäßig zum Verein / Stammtisch / Hobby-Treff gehen.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 3: Bedürfnisse kommunizieren -->
+      <article class="module-card" id="mod-m3" data-module="m3">
+        <div class="module-header" onclick="toggleModule('m3')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#8b5cf6">3</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m3Title">Bedürfnisse kommunizieren</h2>
+              <div class="module-subtitle" data-i18n="m3Sub">Klar und wertschätzend sprechen mit der 4-Schritt-Ich-Botschaft (GFK-Modell)</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m3" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m3Psycho">
+            <strong>Gedankenlesen funktioniert nicht:</strong> Andere Menschen können unsere Grenzen und Wünsche nur berücksichtigen, wenn wir sie aussprechen. Eine strukturierte <em>Ich-Botschaft</em> (Beobachtung → Gefühl → Bedürfnis → konkrete Bitte) vermeidet Vorwürfe und erhöht die Chance auf Verständnis erheblich.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m3ZoneTitle">💬 Interaktiver Ich-Botschaften-Baukasten</div>
+
+            <div class="nvc-grid">
+              <div class="field-group">
+                <label for="nvcObs" data-i18n="nvcObsLbl">1. Beobachtung (Was konkret passiert ist – ohne Bewertung):</label>
+                <input type="text" id="nvcObs" data-i18n-placeholder="nvcObsPh" placeholder="z. B. ‚Pläne kurzfristig verschoben werden‘" />
+              </div>
+              <div class="field-group">
+                <label for="nvcFeel" data-i18n="nvcFeelLbl">2. Gefühl (Was es in mir auslöst):</label>
+                <input type="text" id="nvcFeel" data-i18n-placeholder="nvcFeelPh" placeholder="z. B. ‚verunsichert und gestresst‘" />
+              </div>
+              <div class="field-group">
+                <label for="nvcNeed" data-i18n="nvcNeedLbl">3. Bedürfnis (Was mir wichtig ist):</label>
+                <input type="text" id="nvcNeed" data-i18n-placeholder="nvcNeedPh" placeholder="z. B. ‚Verlässlichkeit und Planbarkeit‘" />
+              </div>
+              <div class="field-group">
+                <label for="nvcReq" data-i18n="nvcReqLbl">4. Konkrete, machbare Bitte:</label>
+                <input type="text" id="nvcReq" data-i18n-placeholder="nvcReqPh" placeholder="z. B. ‚mir mindestens 2 Stunden vorher kurz Bescheid zu geben?‘" />
+              </div>
+            </div>
+
+            <div class="nvc-preview-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <strong style="font-size:0.83rem; color:var(--accent);" data-i18n="nvcPreviewTitle">✨ Formulierte Ich-Botschaft (Live-Vorschau):</strong>
+                <button type="button" class="btn-control" onclick="copyNvcSentence()" data-i18n="nvcCopyBtn">📋 Satz kopieren</button>
+              </div>
+              <div class="nvc-preview-text" id="nvcPreviewText"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 4: Konflikte konstruktiv lösen -->
+      <article class="module-card" id="mod-m4" data-module="m4">
+        <div class="module-header" onclick="toggleModule('m4')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#f59e0b">4</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m4Title">Konflikte konstruktiv lösen</h2>
+              <div class="module-subtitle" data-i18n="m4Sub">Eskalationsmuster erkennen, Deeskalations-Anker setzen und tragfähige Kompromisse finden</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m4" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m4Psycho">
+            <strong>Konflikte sind normal – die Art der Austragung entscheidet:</strong> Nach John Gottman vergiften vier Muster Beziehungen: <em>pauschale Kritik („Immer/Nie“)</em>, <em>Verachtung</em>, <em>Rechtfertigung</em> und <em>Mauern (Rückzug)</em>. Konstruktive Konfliktlösung beginnt mit einem <strong>sanften Gesprächseinstieg</strong>, <strong>aktivem Zuhören</strong> und einer <strong>20-Minuten-Auszeit</strong>, wenn der Puls zu hoch steigt.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="conflict-compare">
+              <div class="conflict-col" style="border-top: 3px solid #ef4444;">
+                <h4 style="color:#ef4444;" data-i18n="confBadTitle">⚠️ Was Konflikte anheizt</h4>
+                <ul id="confBadList"></ul>
+              </div>
+              <div class="conflict-col" style="border-top: 3px solid #10b981;">
+                <h4 style="color:#10b981;" data-i18n="confGoodTitle">✅ Was Konflikte entschärft</h4>
+                <ul id="confGoodList"></ul>
+              </div>
+            </div>
+
+            <div class="zone-title" data-i18n="m4ZoneTitle">🤝 Meine persönlichen Fairness-Regeln für schwierige Gespräche (anklicken):</div>
+            <div class="fair-rules-grid" id="fairRulesGrid"></div>
+
+            <div class="field-group">
+              <label for="note-m4" data-i18n="m4NoteLabel">Aktueller Konflikt oder Klärungsbedarf – Was ist mein Kernanliegen (ohne Schuldzuweisung)?</label>
+              <textarea id="note-m4" rows="2" data-i18n-placeholder="m4NotePh" placeholder="z. B. ‚Ich möchte klären, wie wir Aufgaben fairer aufteilen, ohne dass wir im Streit enden.‘"></textarea>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 5: Hilfe annehmen können -->
+      <article class="module-card" id="mod-m5" data-module="m5">
+        <div class="module-header" onclick="toggleModule('m5')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#10b981">5</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m5Title">Hilfe annehmen können</h2>
+              <div class="module-subtitle" data-i18n="m5Sub">Innere Blockaden hinterfragen und Unterstützung als gegenseitige Stärke erleben</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m5" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m5Psycho">
+            <strong>Warum Helfen leichter fällt als Annehmen:</strong> Viele Menschen unterstützen andere gerne, fühlen sich aber schwach oder schuldig, wenn sie selbst Hilfe brauchen. Dabei erleben Freunde und Angehörige es oft als <em>Vertrauensbeweis</em> und <em>Freude</em>, etwas Konkretes beitragen zu dürfen.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m5ZoneTitle">🔓 Gedanken-Check: Welche inneren Hürden bremsen dich? (Klicke für Gegenperspektive)</div>
+            <div class="help-grid" id="helpBarriersGrid"></div>
+
+            <div class="field-group">
+              <label for="note-m5" data-i18n="m5NoteLabel">Konkrete Mini-Bitte: Wen könnte ich diese Woche um eine kleine Unterstützung bitten?</label>
+              <input type="text" id="note-m5" data-i18n-placeholder="m5NotePh" placeholder="z. B. ‚Person X fragen, ob wir gemeinsam einkaufen oder kurz telefonieren können.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 6: Umgang mit Kritik -->
+      <article class="module-card" id="mod-m6" data-module="m6">
+        <div class="module-header" onclick="toggleModule('m6')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#ec4899">6</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m6Title">Umgang mit Kritik</h2>
+              <div class="module-subtitle" data-i18n="m6Sub">Verhalten von Selbstwert trennen und konstruktives Feedback von Abwertung unterscheiden</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m6" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m6Psycho">
+            <strong>Sachkritik trifft oft das Selbstwertgefühl:</strong> Unser Gehirn reagiert auf soziale Ablehnung ähnlich wie auf körperlichen Schmerz. Der wichtigste Schutz: <em>„Eine Kritik betrifft eine einzelne Handlung oder Situation – nicht meinen gesamten Wert als Mensch.“</em>
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m6ZoneTitle">🛡️ 4-Schritt-Filter bei Kritik (Trainings-Checkliste abhaken):</div>
+            <div class="crit-steps" id="critStepsGrid"></div>
+
+            <div class="field-group">
+              <label for="note-m6" data-i18n="m6NoteLabel">Mein persönlicher Satz für ruhige Souveränität bei Kritik:</label>
+              <input type="text" id="note-m6" data-i18n-placeholder="m6NotePh" placeholder="z. B. ‚Danke für die Rückmeldung, ich lasse das kurz sacken und melde mich morgen dazu.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 7: Unterstützende Beziehungen aufbauen -->
+      <article class="module-card" id="mod-m7" data-module="m7">
+        <div class="module-header" onclick="toggleModule('m7')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#6366f1">7</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m7Title">Unterstützende Beziehungen aufbauen</h2>
+              <div class="module-subtitle" data-i18n="m7Sub">Soziales Netzwerk kartieren (Vertraute · Alltags-Kontakte · Weitere Kreise) und pflegen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m7" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m7Psycho">
+            <strong>Qualität vor Quantität – und Vielfalt zählt:</strong> Ein stabiles soziales Netz besteht nicht nur aus engen Vertrauten, sondern auch aus lockeren Alltagsbegegnungen (Nachbarn, Vereine, Kollegen, Gruppen). Regelmäßige kleine Kontakt-Rituale halten Beziehungen lebendig, ohne zu überfordern.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m7ZoneTitle">🌐 Interaktive Beziehungs-Landkarte: Trage Menschen oder Gruppen in deine 3 Kreise ein</div>
+
+            <div class="network-layout">
+              <div class="network-svg-box">
+                <svg viewBox="0 0 240 240" aria-label="Soziale Kreise">
+                  <circle cx="120" cy="120" r="110" fill="var(--bg-subtle)" stroke="var(--border)" stroke-width="1.5" />
+                  <circle cx="120" cy="120" r="74" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" />
+                  <circle cx="120" cy="120" r="38" fill="var(--accent)" opacity="0.22" stroke="var(--accent)" stroke-width="2" />
+                  <circle cx="120" cy="120" r="14" fill="var(--accent)" />
+                  <text x="120" y="124" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff" id="svgIchLbl">ICH</text>
+                  <text x="120" y="92" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--text-main)" id="svgRing1Lbl">Eng (0)</text>
+                  <text x="120" y="56" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--text-main)" id="svgRing2Lbl">Alltag (0)</text>
+                  <text x="120" y="21" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--text-muted)" id="svgRing3Lbl">Weiter (0)</text>
+                  <g id="networkDotsGroup"></g>
+                </svg>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                <div class="contact-add-row">
+                  <input type="text" id="contactNameInput" data-i18n-placeholder="contactNamePh" placeholder="Name oder Gruppe (z. B. ‚Anna‘, ‚Laufgruppe‘)" />
+                  <select id="contactRingSelect" class="form-select">
+                    <option value="1" data-i18n="ring1Opt">Kreis 1: Enger Kreis</option>
+                    <option value="2" data-i18n="ring2Opt">Kreis 2: Freundes-/Alltagskreis</option>
+                    <option value="3" data-i18n="ring3Opt">Kreis 3: Weiterer Kreis / Gruppen</option>
+                  </select>
+                  <button type="button" class="btn-control" onclick="addContact()" data-i18n="btnAdd">+ Hinzufügen</button>
+                </div>
+
+                <div class="contact-list" id="contactListWrap"></div>
+
+                <div class="field-group">
+                  <label for="note-m7" data-i18n="m7NoteLabel">Mein Kontakt-Ritual für diese Woche (z. B. fester Anruf, gemeinsamer Spaziergang):</label>
+                  <input type="text" id="note-m7" data-i18n-placeholder="m7NotePh" placeholder="z. B. ‚Jeden Sonntagabend eine kurze Sprachnachricht an einen Freund senden.‘" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Bottom Utility Bar -->
+    <div class="stage-footer-actions">
+      <div style="font-size:0.85rem; color:var(--text-muted);" data-i18n="localSaveHint">
+        🔒 Alle Notizen und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert.
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button type="button" class="btn-control" onclick="copySummaryText()" data-i18n="copyAllBtn">📋 Reflexion kopieren</button>
+        <button type="button" class="btn-control" onclick="clearUserEntries()" data-i18n="clearAllBtn">🗑️ Eingaben zurücksetzen</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= A4 PRINT CONTAINER ================= -->
+  <div class="print-only" id="printContainer"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ================= I18N & DATA DEFINITIONS ================= */
+    const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+    const DATA_STORAGE_KEY = 'werkzeugkasten_beziehungen_kompetenz_v1';
+    const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+    const PALETTE_STORAGE_KEY = 'werkzeugkasten_palette';
+
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+
+    const MODULES_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+
+    const SPIRAL_STEPS = [
+      {
+        id: 'sp_cancel',
+        deTag: 'Phase 1 · Auslöser',
+        enTag: 'Phase 1 · Trigger',
+        deTitle: 'Verabredungen & Nachrichten aufschieben',
+        enTitle: 'Postponing meetups & messages',
+        deDesc: '„Ich melde mich, wenn ich wieder mehr Energie habe.“',
+        enDesc: '“I’ll reach out once I have more energy again.”',
+        deExit: '💡 Ausstiegs-Impuls: Erlaube dir kurze, unperfekte Lebenszeichen (1 Satz reicht) – du musst nicht „topfit“ sein, um Kontakt zu halten.',
+        enExit: '💡 Exit Impulse: Allow brief, imperfect signs of life (1 sentence is enough) – you don’t need to be “at 100%” to stay in touch.'
+      },
+      {
+        id: 'sp_ruminate',
+        deTag: 'Phase 2 · Gedankenkreisen',
+        enTag: 'Phase 2 · Rumination',
+        deTitle: 'Grübeln & negative Annahmen',
+        enTitle: 'Rumination & negative assumptions',
+        deDesc: '„Die anderen haben sicher eh keine Lust oder sind enttäuscht.“',
+        enDesc: '“Others probably aren’t interested anyway or are disappointed.”',
+        deExit: '💡 Ausstiegs-Impuls: Prüfe Gedanken als Hypothesen, nicht als Fakten. Viele Menschen freuen sich schlicht über ein ehrliches „Schön, von dir zu hören“.',
+        enExit: '💡 Exit Impulse: Treat thoughts as hypotheses, not facts. Most people are simply glad to hear an honest “Good to hear from you.”'
+      },
+      {
+        id: 'sp_shame',
+        deTag: 'Phase 3 · Rechtfertigungsdruck',
+        enTag: 'Phase 3 · Justification Pressure',
+        deTitle: 'Scham über die lange Funkstille',
+        enTitle: 'Shame over long radio silence',
+        deDesc: 'Je länger kein Kontakt war, desto höher wirkt die Hürde.',
+        enDesc: 'The longer the silence lasts, the higher the barrier feels.',
+        deExit: '💡 Ausstiegs-Impuls: Brücke bauen ohne Rechtfertigung: „Ich habe oft an dich gedacht und wollte endlich wieder Hallo sagen.“',
+        enExit: '💡 Exit Impulse: Build a bridge without over-explaining: “I’ve thought of you often and finally wanted to say hello again.”'
+      },
+      {
+        id: 'sp_isolation',
+        deTag: 'Phase 4 · Verlust an Resonanz',
+        enTag: 'Phase 4 · Loss of Resonance',
+        deTitle: 'Fehlende positive Erlebnisse & Struktur',
+        enTitle: 'Missing positive experiences & structure',
+        deDesc: 'Ohne Austausch fehlt Spiegelung, Humor und Rückenwind.',
+        enDesc: 'Without exchange, mirroring, humor, and encouragement fade.',
+        deExit: '💡 Ausstiegs-Impuls: Starte mit niedrigschwelligem Kontakt (z. B. gemeinsam spazieren gehen oder Kaffee trinken mit festem Zeitrahmen von 45 Min.).',
+        enExit: '💡 Exit Impulse: Start with low-threshold contact (e.g., a short walk or a 45-minute coffee with a clear end time).'
+      }
+    ];
+
+    const LONELINESS_LEVELS = [
+      { id: 'lone_intimate', deTitle: '💞 Intime / vertraute Nähe', enTitle: '💞 Intimate / Trusted Closeness', deHint: 'Mindestens 1 Person, bei der ich ganz ich selbst sein darf', enHint: 'At least 1 person with whom I can truly be myself' },
+      { id: 'lone_friends', deTitle: '☕ Freundschaft & Alltag', enTitle: '☕ Friendship & Everyday Life', deHint: 'Austausch, gemeinsame Unternehmungen, Lachen', enHint: 'Sharing daily life, activities, laughter' },
+      { id: 'lone_comm', deTitle: '🌍 Gemeinschaft & Sinn', enTitle: '🌍 Community & Belonging', deHint: 'Teil einer Gruppe, Nachbarschaft oder eines Vereins sein', enHint: 'Feeling part of a group, neighborhood, or club' }
+    ];
+
+    const BELONGING_SOURCES = [
+      { id: 'bel_1on1', de: '1:1-Gespräche', en: '1-on-1 conversations' },
+      { id: 'bel_hobby', de: 'Gemeinsame Hobbys / Projekte', en: 'Shared hobbies / projects' },
+      { id: 'bel_sport', de: 'Sport / Bewegung in der Gruppe', en: 'Group sports / movement' },
+      { id: 'bel_online', de: 'Austausch in interessensbasierten Communities', en: 'Interest-based communities' },
+      { id: 'bel_nature', de: 'Spaziergänge / Zeit mit Tieren', en: 'Walks / time with animals' },
+      { id: 'bel_help', de: 'Anderen etwas Gutes tun / Ehrenamt', en: 'Helping others / volunteering' }
+    ];
+
+    const CONFLICT_BAD = {
+      de: [
+        'Du-Botschaften & Verallgemeinerungen („Immer machst du…“, „Nie hörst du zu“)',
+        'Mehrere alte Themen gleichzeitig auf den Tisch bringen',
+        'Unterbrechen, Ironie, Augenrollen oder Abwertung',
+        'Bei hoher innerer Erregung (Puls > 100) weiterdiskutieren'
+      ],
+      en: [
+        'You-statements & generalizations (“You always…”, “You never listen”)',
+        'Bringing up several old issues all at once',
+        'Interrupting, sarcasm, eye-rolling, or contempt',
+        'Continuing to argue while emotionally flooded'
+      ]
+    };
+
+    const CONFLICT_GOOD = {
+      de: [
+        'Sanfter Einstieg mit konkreter Beobachtung & Ich-Botschaft',
+        'Bei EINEM konkreten Thema bleiben',
+        'Zusammenfassen, was man beim anderen verstanden hat („Habe ich dich richtig verstanden, dass…?“)',
+        'Bei Überhitzung 20 Min. Pause vereinbaren – mit fester Rückkehrzeit'
+      ],
+      en: [
+        'Soft startup with concrete observation & I-statement',
+        'Sticking to ONE specific topic at a time',
+        'Reflecting back what you heard (“Did I understand you right that…?”)',
+        'Agreeing on a 20-min cool-down break – with a set time to resume'
+      ]
+    };
+
+    const FAIR_RULES = [
+      { id: 'fr_one_topic', de: '1. Bei einem Thema bleiben', en: '1. Stick to one topic' },
+      { id: 'fr_i_msg', de: '2. Ich-Botschaften statt Du-Vorwürfe', en: '2. I-statements over You-blame' },
+      { id: 'fr_listen', de: '3. Ausreden lassen & kurz nachfragen', en: '3. Let finish & clarify' },
+      { id: 'fr_timeout', de: '4. 20-Minuten-Pause bei Überhitzung', en: '4. 20-minute cool-down pause' },
+      { id: 'fr_solution', de: '5. Fokus auf Lösung statt „Recht haben“', en: '5. Focus on solutions over winning' }
+    ];
+
+    const HELP_BARRIERS = [
+      {
+        id: 'hb_burden',
+        deThought: '„Ich will niemandem zur Last fallen.“',
+        enThought: '“I don’t want to be a burden to anyone.”',
+        deReframe: '✓ Gegenperspektive: Menschen entscheiden selbst, was für sie passt – eine klare, kleine Bitte überfordert niemanden, sondern schafft Nähe.',
+        enReframe: '✓ Reframe: People decide for themselves what fits – a clear, small request doesn’t overwhelm; it builds closeness.'
+      },
+      {
+        id: 'hb_weak',
+        deThought: '„Hilfe zu brauchen heißt, dass ich versage.“',
+        enThought: '“Needing help means I am failing.”',
+        deReframe: '✓ Gegenperspektive: Niemand ist als Einzelkämpfer gebaut. Verantwortungsvoll Ressourcen zu nutzen ist Kompetenz, keine Schwäche.',
+        enReframe: '✓ Reframe: Nobody is built to go it alone. Using support responsibly is competence, not weakness.'
+      },
+      {
+        id: 'hb_debt',
+        deThought: '„Dann stehe ich tief in der Schuld des anderen.“',
+        enThought: '“Then I’ll owe them a huge debt.”',
+        deReframe: '✓ Gegenperspektive: Freundschaft ist kein Kontobuch. Heute nimmst du Unterstützung an, ein andermal bist du wieder da.',
+        enReframe: '✓ Reframe: Friendship isn’t an accounting ledger. Today you receive support; another time you’ll be there for them.'
+      },
+      {
+        id: 'hb_control',
+        deThought: '„Wenn ich es selbst mache, wird es wenigstens richtig.“',
+        enThought: '“If I do it myself, at least it’s done right.”',
+        deReframe: '✓ Gegenperspektive: Entlastung darf wichtiger sein als Perfektion. 80 % erledigt mit Unterstützung schlägt 100 % Erschöpfung.',
+        enReframe: '✓ Reframe: Relief can matter more than perfection. 80% done with help beats 100% exhaustion.'
+      }
+    ];
+
+    const CRIT_STEPS = [
+      { id: 'cr_1', num: 'Schritt 1 / Step 1', deTitle: 'Stopp & Durchatmen', enTitle: 'Pause & Breathe', deDesc: 'Nicht sofort rechtfertigen oder angreifen. 3 Sekunden Luft holen.', enDesc: 'Don’t immediately defend or counterattack. Take a 3-second breath.' },
+      { id: 'cr_2', num: 'Schritt 2 / Step 2', deTitle: 'Verhalten ≠ Person', enTitle: 'Behavior ≠ Person', deDesc: 'Es geht um eine konkrete Sache, nicht um meinen Wert als Mensch.', enDesc: 'This concerns one specific action, not my worth as a person.' },
+      { id: 'cr_3', num: 'Schritt 3 / Step 3', deTitle: 'Körnchen Wahrheit prüfen', enTitle: 'Check for a Grain of Truth', deDesc: 'Was ist sachlich hilfreich – und was ist nur der Tonfall des anderen?', enDesc: 'What is factually useful – and what is just the other person’s tone?' },
+      { id: 'cr_4', num: 'Schritt 4 / Step 4', deTitle: 'Souverän antworten', enTitle: 'Respond Calmly', deDesc: 'Sachlich klären, Bedenkzeit nehmen oder unfaire Angriffe klar begrenzen.', enDesc: 'Clarify calmly, take time to think, or set a firm boundary on unfair attacks.' }
+    ];
+
+    const UI_TEXT = {
+      de: {
+        backLink: '← Übersicht',
+        pageTitle: '8. Beziehungen und soziale Kompetenz',
+        structBadge: '7 Bausteine · Interaktive Reflexion',
+        searchPlaceholder: 'Themen durchsuchen...',
+        paletteTitle: 'Farbschema wählen',
+        palVibrant: '🎨 Lebendig',
+        palCalm: '🌿 Sanft',
+        palMono: '🖨️ Grau',
+        impulseBtn: '🎲 Impuls',
+        resetBtn: '⟲ Gesamtansicht',
+        printBtn: '🖨️ Drucken',
+        focusLabel: 'Baustein-Fokus:',
+        focusAll: 'Alle 7 Themen',
+        m1Short: '1. Sozialer Rückzug',
+        m2Short: '2. Einsamkeit & Zugehörigkeit',
+        m3Short: '3. Bedürfnisse kommunizieren',
+        m4Short: '4. Konflikte lösen',
+        m5Short: '5. Hilfe annehmen',
+        m6Short: '6. Umgang mit Kritik',
+        m7Short: '7. Beziehungen aufbauen',
+        heroEyebrow: 'Therapie-Werkzeugkasten · Modul 8',
+        heroTitle: 'Verbindung gestalten, Grenzen klar äußern und soziale Netze pflegen',
+        heroDesc: 'Soziale Verbundenheit zählt zu den stärksten Schutzfaktoren für unsere psychische Gesundheit. Gleichzeitig fallen Kontakt, Abgrenzung und Hilfe-Annehmen in belastenden Phasen oft schwer. Erkunde die 7 Bausteine interaktiv – alle Eingaben bleiben lokal in deinem Browser gespeichert.',
+        progressLabel: 'Bearbeitungsstand der Reflexionen',
+        progressText: '{done} / 7 Bausteine aktiv',
+        barometerLabel: '🤝 Aktuelles Gefühl von Verbundenheit',
+        m1Title: 'Sozialer Rückzug und seine Folgen',
+        m1Sub: 'Warum Rückzug kurzfristig entlastet, langfristig aber Erschöpfung und Grübeln verstärkt',
+        m1Psycho: '<strong>Die Rückzugs-Falle verstehen:</strong> Bei Erschöpfung, Scham oder Überforderung wirkt Absagen zunächst wie eine spürbare Erleichterung (<em>negative Verstärkung</em>). Bleibt der Rückzug jedoch bestehen, fehlen positive Begegnungen, Korrektiverfahrungen und Struktur – die Stimmung sinkt weiter und die Hürde zum Wiederanknüpfen wächst.',
+        m1ZoneTitle: '🔄 Rückzugs-Check: Welche Muster erkennst du bei dir? (Klicke für Ausstiegs-Impuls)',
+        m1NoteLabel: 'Mein kleinster, realistischer Schritt raus aus dem Rückzug (z. B. 2-Satz-Nachricht):',
+        m1NotePh: 'z. B. ‚Ich schreibe heute einer vertrauten Person kurz: Mir fehlt gerade Energie, aber ich wollte kurz Hallo sagen.‘',
+        m2Title: 'Einsamkeit und Zugehörigkeit',
+        m2Sub: 'Unterschied zwischen Alleinsein und Einsamkeit sowie drei Ebenen von Zugehörigkeit',
+        m2Psycho: '<strong>Alleinsein ≠ Einsamkeit:</strong> Alleinsein ist ein äußerer Zustand, der wohltuend sein kann. <em>Einsamkeit</em> ist das schmerzhafte Gefühl einer Lücke zwischen gewünschten und erlebten Beziehungen – man kann sich auch mitten in einer Gruppe einsam fühlen, wenn echte Resonanz fehlt. Zugehörigkeit entsteht auf drei Ebenen: <strong>Intime Nähe</strong>, <strong>Freundschafts-/Alltagsresonanz</strong> und <strong>Gemeinschaft/Sinn</strong>.',
+        m2ZoneTitle: '🧭 Zugehörigkeits-Kompass: Wie erfüllt fühlen sich deine drei Ebenen aktuell an? (0–10)',
+        m2ChipsLabel: 'Wo oder wodurch erlebe ich am ehesten echte Zugehörigkeit?',
+        m2NoteLabel: 'Was möchte ich in den nächsten 2 Wochen für mehr Zugehörigkeit ausprobieren?',
+        m2NotePh: 'z. B. ‚Wieder regelmäßig zum Verein / Stammtisch / Hobby-Treff gehen.‘',
+        m3Title: 'Bedürfnisse kommunizieren',
+        m3Sub: 'Klar und wertschätzend sprechen mit der 4-Schritt-Ich-Botschaft (GFK-Modell)',
+        m3Psycho: '<strong>Gedankenlesen funktioniert nicht:</strong> Andere Menschen können unsere Grenzen und Wünsche nur berücksichtigen, wenn wir sie aussprechen. Eine strukturierte <em>Ich-Botschaft</em> (Beobachtung → Gefühl → Bedürfnis → konkrete Bitte) vermeidet Vorwürfe und erhöht die Chance auf Verständnis erheblich.',
+        m3ZoneTitle: '💬 Interaktiver Ich-Botschaften-Baukasten',
+        nvcObsLbl: '1. Beobachtung (Was konkret passiert ist – ohne Bewertung):',
+        nvcObsPh: 'z. B. ‚Pläne kurzfristig verschoben werden‘',
+        nvcFeelLbl: '2. Gefühl (Was es in mir auslöst):',
+        nvcFeelPh: 'z. B. ‚verunsichert und gestresst‘',
+        nvcNeedLbl: '3. Bedürfnis (Was mir wichtig ist):',
+        nvcNeedPh: 'z. B. ‚Verlässlichkeit und Planbarkeit‘',
+        nvcReqLbl: '4. Konkrete, machbare Bitte:',
+        nvcReqPh: 'z. B. ‚mir mindestens 2 Stunden vorher kurz Bescheid zu geben?‘',
+        nvcPreviewTitle: '✨ Formulierte Ich-Botschaft (Live-Vorschau):',
+        nvcCopyBtn: '📋 Satz kopieren',
+        m4Title: 'Konflikte konstruktiv lösen',
+        m4Sub: 'Eskalationsmuster erkennen, Deeskalations-Anker setzen und tragfähige Kompromisse finden',
+        m4Psycho: '<strong>Konflikte sind normal – die Art der Austragung entscheidet:</strong> Nach John Gottman vergiften vier Muster Beziehungen: <em>pauschale Kritik („Immer/Nie“)</em>, <em>Verachtung</em>, <em>Rechtfertigung</em> und <em>Mauern (Rückzug)</em>. Konstruktive Konfliktlösung beginnt mit einem <strong>sanften Gesprächseinstieg</strong>, <strong>aktivem Zuhören</strong> und einer <strong>20-Minuten-Auszeit</strong>, wenn der Puls zu hoch steigt.',
+        confBadTitle: '⚠️ Was Konflikte anheizt',
+        confGoodTitle: '✅ Was Konflikte entschärft',
+        m4ZoneTitle: '🤝 Meine persönlichen Fairness-Regeln für schwierige Gespräche (anklicken):',
+        m4NoteLabel: 'Aktueller Konflikt oder Klärungsbedarf – Was ist mein Kernanliegen (ohne Schuldzuweisung)?',
+        m4NotePh: 'z. B. ‚Ich möchte klären, wie wir Aufgaben fairer aufteilen, ohne dass wir im Streit enden.‘',
+        m5Title: 'Hilfe annehmen können',
+        m5Sub: 'Innere Blockaden hinterfragen und Unterstützung als gegenseitige Stärke erleben',
+        m5Psycho: '<strong>Warum Helfen leichter fällt als Annehmen:</strong> Viele Menschen unterstützen andere gerne, fühlen sich aber schwach oder schuldig, wenn sie selbst Hilfe brauchen. Dabei erleben Freunde und Angehörige es oft als <em>Vertrauensbeweis</em> und <em>Freude</em>, etwas Konkretes beitragen zu dürfen.',
+        m5ZoneTitle: '🔓 Gedanken-Check: Welche inneren Hürden bremsen dich? (Klicke für Gegenperspektive)',
+        m5NoteLabel: 'Konkrete Mini-Bitte: Wen könnte ich diese Woche um eine kleine Unterstützung bitten?',
+        m5NotePh: 'z. B. ‚Person X fragen, ob wir gemeinsam einkaufen oder kurz telefonieren können.‘',
+        m6Title: 'Umgang mit Kritik',
+        m6Sub: 'Verhalten von Selbstwert trennen und konstruktives Feedback von Abwertung unterscheiden',
+        m6Psycho: '<strong>Sachkritik trifft oft das Selbstwertgefühl:</strong> Unser Gehirn reagiert auf soziale Ablehnung ähnlich wie auf körperlichen Schmerz. Der wichtigste Schutz: <em>„Eine Kritik betrifft eine einzelne Handlung oder Situation – nicht meinen gesamten Wert als Mensch.“</em>',
+        m6ZoneTitle: '🛡️ 4-Schritt-Filter bei Kritik (Trainings-Checkliste abhaken):',
+        m6NoteLabel: 'Mein persönlicher Satz für ruhige Souveränität bei Kritik:',
+        m6NotePh: 'z. B. ‚Danke für die Rückmeldung, ich lasse das kurz sacken und melde mich morgen dazu.‘',
+        m7Title: 'Unterstützende Beziehungen aufbauen',
+        m7Sub: 'Soziales Netzwerk kartieren (Vertraute · Alltags-Kontakte · Weitere Kreise) und pflegen',
+        m7Psycho: '<strong>Qualität vor Quantität – und Vielfalt zählt:</strong> Ein stabiles soziales Netz besteht nicht nur aus engen Vertrauten, sondern auch aus lockeren Alltagsbegegnungen (Nachbarn, Vereine, Kollegen, Gruppen). Regelmäßige kleine Kontakt-Rituale halten Beziehungen lebendig, ohne zu überfordern.',
+        m7ZoneTitle: '🌐 Interaktive Beziehungs-Landkarte: Trage Menschen oder Gruppen in deine 3 Kreise ein',
+        contactNamePh: 'Name oder Gruppe (z. B. ‚Anna‘, ‚Laufgruppe‘)',
+        ring1Opt: 'Kreis 1: Enger Kreis',
+        ring2Opt: 'Kreis 2: Freundes-/Alltagskreis',
+        ring3Opt: 'Kreis 3: Weiterer Kreis / Gruppen',
+        btnAdd: '+ Hinzufügen',
+        m7NoteLabel: 'Mein Kontakt-Ritual für diese Woche (z. B. fester Anruf, gemeinsamer Spaziergang):',
+        m7NotePh: 'z. B. ‚Jeden Sonntagabend eine kurze Sprachnachricht an einen Freund senden.‘',
+        statusOpen: 'Offen',
+        statusDone: '✓ Bearbeitet',
+        localSaveHint: '🔒 Alle Notizen und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert.',
+        copyAllBtn: '📋 Reflexion kopieren',
+        clearAllBtn: '🗑️ Eingaben zurücksetzen',
+        toastImpulse: 'Zufallsimpuls: Baustein {n} geöffnet',
+        toastReset: 'Gesamtansicht wiederhergestellt',
+        toastCopied: 'In die Zwischenablage kopiert',
+        toastCleared: 'Alle persönlichen Eingaben zurückgesetzt'
+      },
+      en: {
+        backLink: '← Overview',
+        pageTitle: '8. Relationships and Social Competence',
+        structBadge: '7 Building Blocks · Interactive Reflection',
+        searchPlaceholder: 'Search topics...',
+        paletteTitle: 'Choose color palette',
+        palVibrant: '🎨 Vibrant',
+        palCalm: '🌿 Calm',
+        palMono: '🖨️ Mono',
+        impulseBtn: '🎲 Impulse',
+        resetBtn: '⟲ Reset View',
+        printBtn: '🖨️ Print',
+        focusLabel: 'Topic Focus:',
+        focusAll: 'All 7 Topics',
+        m1Short: '1. Social Withdrawal',
+        m2Short: '2. Loneliness & Belonging',
+        m3Short: '3. Communicating Needs',
+        m4Short: '4. Resolving Conflicts',
+        m5Short: '5. Accepting Help',
+        m6Short: '6. Handling Criticism',
+        m7Short: '7. Building Relationships',
+        heroEyebrow: 'Therapy Toolbox · Module 8',
+        heroTitle: 'Shaping Connection, Expressing Boundaries Clearly, and Nurturing Social Networks',
+        heroDesc: 'Social connectedness is one of the strongest protective factors for mental health. Yet reaching out, setting boundaries, and accepting help often feel difficult under strain. Explore the 7 building blocks interactively – all entries remain stored locally in your browser.',
+        progressLabel: 'Reflection Progress',
+        progressText: '{done} / 7 building blocks active',
+        barometerLabel: '🤝 Current Sense of Connection',
+        m1Title: 'Social Withdrawal and Its Consequences',
+        m1Sub: 'Why withdrawal brings short-term relief, yet fuels exhaustion and rumination long-term',
+        m1Psycho: '<strong>Understanding the Withdrawal Trap:</strong> During exhaustion, shame, or overwhelm, canceling plans initially feels like noticeable relief (<em>negative reinforcement</em>). Yet when withdrawal persists, positive encounters, corrective experiences, and structure vanish – mood dips further and the threshold to reconnect grows.',
+        m1ZoneTitle: '🔄 Withdrawal Check: Which Patterns Do You Recognize? (Click for Exit Impulse)',
+        m1NoteLabel: 'My smallest realistic step out of withdrawal (e.g., a 2-sentence message):',
+        m1NotePh: 'e.g., “Today I’ll send a brief text to a trusted friend: Low on energy right now, just wanted to say hi.”',
+        m2Title: 'Loneliness and Belonging',
+        m2Sub: 'Distinguishing solitude from loneliness and exploring three layers of belonging',
+        m2Psycho: '<strong>Solitude ≠ Loneliness:</strong> Solitude is an external state that can be restorative. <em>Loneliness</em> is the painful gap between desired and experienced relationships – one can feel lonely even in a crowd if genuine resonance is missing. Belonging grows across three layers: <strong>Intimate closeness</strong>, <strong>friendship/everyday resonance</strong>, and <strong>community/purpose</strong>.',
+        m2ZoneTitle: '🧭 Belonging Compass: How Fulfilled Do Your Three Layers Feel Right Now? (0–10)',
+        m2ChipsLabel: 'Where or how do I most readily experience genuine belonging?',
+        m2NoteLabel: 'What would I like to try over the next 2 weeks to foster belonging?',
+        m2NotePh: 'e.g., “Rejoin my local hobby group / club meetup regularly.”',
+        m3Title: 'Communicating Needs',
+        m3Sub: 'Speaking clearly and respectfully with the 4-step I-statement (NVC model)',
+        m3Psycho: '<strong>Mind-reading doesn’t work:</strong> Others can only respect our boundaries and wishes if we voice them. A structured <em>I-statement</em> (Observation → Feeling → Need → Concrete Request) avoids blame and substantially increases the chance of mutual understanding.',
+        m3ZoneTitle: '💬 Interactive I-Statement Builder',
+        nvcObsLbl: '1. Observation (What specifically happened – without judgment):',
+        nvcObsPh: 'e.g., “plans get changed at the last minute”',
+        nvcFeelLbl: '2. Feeling (How it affects me):',
+        nvcFeelPh: 'e.g., “unsettled and stressed”',
+        nvcNeedLbl: '3. Need (What matters to me):',
+        nvcNeedPh: 'e.g., “reliability and predictability”',
+        nvcReqLbl: '4. Concrete, doable request:',
+        nvcReqPh: 'e.g., “let me know at least 2 hours in advance?”',
+        nvcPreviewTitle: '✨ Formulated I-Statement (Live Preview):',
+        nvcCopyBtn: '📋 Copy Sentence',
+        m4Title: 'Resolving Conflicts Constructively',
+        m4Sub: 'Spotting escalation patterns, using cool-down anchors, and finding workable compromises',
+        m4Psycho: '<strong>Conflicts Are Normal – How We Handle Them Decides:</strong> According to John Gottman, four patterns erode relationships: <em>blanket criticism (“Always/Never”)</em>, <em>contempt</em>, <em>defensiveness</em>, and <em>stonewalling</em>. Constructive resolution starts with a <strong>soft startup</strong>, <strong>active listening</strong>, and a <strong>20-minute break</strong> when arousal spikes.',
+        confBadTitle: '⚠️ What Escalates Conflicts',
+        confGoodTitle: '✅ What De-escalates Conflicts',
+        m4ZoneTitle: '🤝 My Personal Fair-Fight Rules for Difficult Conversations (click to select):',
+        m4NoteLabel: 'Current conflict or issue to clarify – What is my core concern (without blame)?',
+        m4NotePh: 'e.g., “I’d like to clarify how we divide tasks more fairly without ending up in a fight.”',
+        m5Title: 'Being Able to Accept Help',
+        m5Sub: 'Questioning inner blocks and experiencing support as mutual strength',
+        m5Psycho: '<strong>Why Giving Help Feels Easier Than Receiving It:</strong> Many people gladly support others, yet feel weak or guilty when they need support themselves. In truth, friends and family often experience being asked as a <em>sign of trust</em> and a <em>joy</em> to contribute something tangible.',
+        m5ZoneTitle: '🔓 Thought Check: Which Inner Barriers Hold You Back? (Click for Reframe)',
+        m5NoteLabel: 'Concrete Mini-Request: Who could I ask for a small piece of support this week?',
+        m5NotePh: 'e.g., “Ask Person X if we could go grocery shopping together or have a quick call.”',
+        m6Title: 'Handling Criticism',
+        m6Sub: 'Separating behavior from self-worth and distinguishing constructive feedback from put-downs',
+        m6Psycho: '<strong>Feedback Often Hits Self-Worth:</strong> Our brain processes social rejection much like physical pain. The most important anchor: <em>“Criticism addresses a single action or situation – never my overall worth as a human being.”</em>',
+        m6ZoneTitle: '🛡️ 4-Step Filter for Criticism (check off training steps):',
+        m6NoteLabel: 'My personal anchor sentence for calm poise when receiving criticism:',
+        m6NotePh: 'e.g., “Thanks for the feedback – let me sit with that for a moment and get back to you tomorrow.”',
+        m7Title: 'Building Supportive Relationships',
+        m7Sub: 'Mapping your social network (Close circle · Everyday contacts · Wider groups) and tending it',
+        m7Psycho: '<strong>Quality Over Quantity – and Variety Counts:</strong> A resilient social net consists not only of close confidants, but also of lighter everyday connections (neighbors, clubs, colleagues, groups). Small, regular contact rituals keep relationships alive without overwhelming you.',
+        m7ZoneTitle: '🌐 Interactive Relationship Map: Place People or Groups in Your 3 Circles',
+        contactNamePh: 'Name or group (e.g., “Anna”, “Running group”)',
+        ring1Opt: 'Circle 1: Inner Circle',
+        ring2Opt: 'Circle 2: Friends / Everyday',
+        ring3Opt: 'Circle 3: Wider Circle / Groups',
+        btnAdd: '+ Add',
+        m7NoteLabel: 'My contact ritual for this week (e.g., set call, shared walk):',
+        m7NotePh: 'e.g., “Send a short voice note to a friend every Sunday evening.”',
+        statusOpen: 'Open',
+        statusDone: '✓ Completed',
+        localSaveHint: '🔒 All notes and settings are stored exclusively locally in your browser.',
+        copyAllBtn: '📋 Copy Reflection',
+        clearAllBtn: '🗑️ Reset Entries',
+        toastImpulse: 'Random impulse: Opened building block {n}',
+        toastReset: 'Full overview restored',
+        toastCopied: 'Copied to clipboard',
+        toastCleared: 'All personal entries reset'
+      }
+    };
+
+    /* ================= STATE MANAGEMENT ================= */
+    const defaultState = {
+      barometer: 5,
+      barometerTouched: false,
+      activeSpiralId: '',
+      noteM1: '',
+      loneScores: { lone_intimate: 5, lone_friends: 5, lone_comm: 5 },
+      loneTouched: false,
+      belongingChips: [],
+      noteM2: '',
+      nvcObs: '',
+      nvcFeel: '',
+      nvcNeed: '',
+      nvcReq: '',
+      fairRules: [],
+      noteM4: '',
+      activeHelpBarriers: [],
+      noteM5: '',
+      critChecked: [],
+      noteM6: '',
+      contacts: [],
+      noteM7: ''
+    };
+
+    let state = loadState();
+    let activeFocus = 'ALL';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DATA_STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        const merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+        merged.loneScores = Object.assign(JSON.parse(JSON.stringify(defaultState.loneScores)), parsed.loneScores || {});
+        return merged;
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(state));
+      updateProgressAndStatuses();
+    }
+
+    function tr(key, params = {}) {
+      let str = (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+      Object.keys(params).forEach(k => {
+        str = str.replace(`{${k}}`, params[k]);
+      });
+      return str;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ================= INTERACTIVE WIDGET RENDERERS ================= */
+    function updateBarometerUI() {
+      const val = Number(state.barometer);
+      const badge = document.getElementById('barometerBadge');
+      let label = '';
+      if (val <= 3) label = currentLang === 'de' ? 'Eher isoliert' : 'Rather isolated';
+      else if (val <= 6) label = currentLang === 'de' ? 'Teilweise verbunden' : 'Partially connected';
+      else label = currentLang === 'de' ? 'Gut eingebunden' : 'Well connected';
+      badge.textContent = `${val} / 10 · ${label}`;
+      badge.style.color = val <= 3 ? '#ef4444' : (val <= 6 ? '#f59e0b' : '#10b981');
+    }
+
+    // 1. Social Withdrawal Spiral
+    function renderSpiral() {
+      const grid = document.getElementById('spiralGrid');
+      grid.innerHTML = SPIRAL_STEPS.map(s => {
+        const active = state.activeSpiralId === s.id;
+        return `
+          <div class="spiral-step-card ${active ? 'active' : ''}" onclick="selectSpiralStep('${s.id}')">
+            <div class="spiral-badge">${currentLang === 'de' ? s.deTag : s.enTag}</div>
+            <div class="spiral-title">${currentLang === 'de' ? s.deTitle : s.enTitle}</div>
+            <div class="spiral-desc">${currentLang === 'de' ? s.deDesc : s.enDesc}</div>
+          </div>
+        `;
+      }).join('');
+
+      const banner = document.getElementById('spiralExitBanner');
+      const selected = SPIRAL_STEPS.find(s => s.id === state.activeSpiralId);
+      if (selected) {
+        banner.textContent = currentLang === 'de' ? selected.deExit : selected.enExit;
+        banner.classList.add('visible');
+      } else {
+        banner.classList.remove('visible');
+      }
+    }
+
+    function selectSpiralStep(id) {
+      state.activeSpiralId = state.activeSpiralId === id ? '' : id;
+      renderSpiral();
+      saveState();
+    }
+
+    // 2. Loneliness & Belonging
+    function renderLoneliness() {
+      const grid = document.getElementById('lonelinessGrid');
+      grid.innerHTML = LONELINESS_LEVELS.map(l => {
+        const val = Number(state.loneScores[l.id] ?? 5);
+        return `
+          <div class="lone-card">
+            <div class="lone-top">
+              <span>${currentLang === 'de' ? l.deTitle : l.enTitle}</span>
+              <span id="lone-val-${l.id}">${val} / 10</span>
+            </div>
+            <div class="lone-hint">${currentLang === 'de' ? l.deHint : l.enHint}</div>
+            <input type="range" min="0" max="10" value="${val}" oninput="updateLonelinessScore('${l.id}', this.value)" />
+          </div>
+        `;
+      }).join('');
+
+      const chipsWrap = document.getElementById('belongingChipsWrap');
+      chipsWrap.innerHTML = BELONGING_SOURCES.map(b => {
+        const active = state.belongingChips.includes(b.id);
+        return `
+          <button type="button" class="select-chip ${active ? 'active' : ''}" onclick="toggleBelongingChip('${b.id}')">
+            ${active ? '✓ ' : ''}${currentLang === 'de' ? b.de : b.en}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateLonelinessScore(id, val) {
+      const numVal = Number(val);
+      state.loneScores[id] = numVal;
+      state.loneTouched = true;
+      const lbl = document.getElementById(`lone-val-${id}`);
+      if (lbl) lbl.textContent = `${numVal} / 10`;
+      saveState();
+    }
+
+    function toggleBelongingChip(id) {
+      const idx = state.belongingChips.indexOf(id);
+      if (idx >= 0) state.belongingChips.splice(idx, 1);
+      else state.belongingChips.push(id);
+      renderLoneliness();
+      saveState();
+    }
+
+    // 3. NVC Ich-Botschaft Builder
+    function getFormattedNvcSentence() {
+      const obs = state.nvcObs.trim() || (currentLang === 'de' ? '[Beobachtung]' : '[observation]');
+      const feel = state.nvcFeel.trim() || (currentLang === 'de' ? '[Gefühl]' : '[feeling]');
+      const need = state.nvcNeed.trim() || (currentLang === 'de' ? '[Bedürfnis]' : '[need]');
+      const req = state.nvcReq.trim() || (currentLang === 'de' ? '[konkrete Bitte]' : '[concrete request]');
+
+      if (currentLang === 'de') {
+        return `„Wenn ${obs}, fühle ich mich ${feel}, weil mir ${need} wichtig ist. Wärst du bereit, ${req}“`;
+      }
+      return `“When ${obs}, I feel ${feel}, because ${need} matters to me. Would you be willing to ${req}”`;
+    }
+
+    function updateNvcPreview() {
+      document.getElementById('nvcPreviewText').textContent = getFormattedNvcSentence();
+    }
+
+    function copyNvcSentence() {
+      navigator.clipboard.writeText(getFormattedNvcSentence()).then(() => showToast(tr('toastCopied')));
+    }
+
+    // 4. Constructive Conflict Resolution
+    function renderConflictSection() {
+      document.getElementById('confBadList').innerHTML = CONFLICT_BAD[currentLang]
+        .map(item => `<li>${escapeHtml(item)}</li>`).join('');
+      document.getElementById('confGoodList').innerHTML = CONFLICT_GOOD[currentLang]
+        .map(item => `<li>${escapeHtml(item)}</li>`).join('');
+
+      const rulesGrid = document.getElementById('fairRulesGrid');
+      rulesGrid.innerHTML = FAIR_RULES.map(r => {
+        const active = state.fairRules.includes(r.id);
+        return `
+          <div class="fair-rule-item ${active ? 'active' : ''}" onclick="toggleFairRule('${r.id}')">
+            <span>${active ? '✅' : '⬜'}</span>
+            <span>${currentLang === 'de' ? r.de : r.en}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleFairRule(id) {
+      const idx = state.fairRules.indexOf(id);
+      if (idx >= 0) state.fairRules.splice(idx, 1);
+      else state.fairRules.push(id);
+      renderConflictSection();
+      saveState();
+    }
+
+    // 5. Accepting Help
+    function renderHelpBarriers() {
+      const grid = document.getElementById('helpBarriersGrid');
+      grid.innerHTML = HELP_BARRIERS.map(b => {
+        const active = state.activeHelpBarriers.includes(b.id);
+        return `
+          <div class="help-barrier-card ${active ? 'active' : ''}" onclick="toggleHelpBarrier('${b.id}')">
+            <div class="help-thought">${active ? '✓ ' : ''}${currentLang === 'de' ? b.deThought : b.enThought}</div>
+            <div class="help-reframe">${currentLang === 'de' ? b.deReframe : b.enReframe}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleHelpBarrier(id) {
+      const idx = state.activeHelpBarriers.indexOf(id);
+      if (idx >= 0) state.activeHelpBarriers.splice(idx, 1);
+      else state.activeHelpBarriers.push(id);
+      renderHelpBarriers();
+      saveState();
+    }
+
+    // 6. Handling Criticism
+    function renderCritSteps() {
+      const grid = document.getElementById('critStepsGrid');
+      grid.innerHTML = CRIT_STEPS.map(c => {
+        const active = state.critChecked.includes(c.id);
+        return `
+          <div class="crit-card ${active ? 'active' : ''}" onclick="toggleCritStep('${c.id}')">
+            <div class="crit-num">${active ? '✓ ' : ''}${c.num}</div>
+            <div class="crit-title">${currentLang === 'de' ? c.deTitle : c.enTitle}</div>
+            <div class="crit-desc">${currentLang === 'de' ? c.deDesc : c.enDesc}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleCritStep(id) {
+      const idx = state.critChecked.indexOf(id);
+      if (idx >= 0) state.critChecked.splice(idx, 1);
+      else state.critChecked.push(id);
+      renderCritSteps();
+      saveState();
+    }
+
+    // 7. Social Network Map
+    function renderContacts() {
+      const c1 = state.contacts.filter(c => String(c.ring) === '1');
+      const c2 = state.contacts.filter(c => String(c.ring) === '2');
+      const c3 = state.contacts.filter(c => String(c.ring) === '3');
+
+      document.getElementById('svgIchLbl').textContent = currentLang === 'de' ? 'ICH' : 'ME';
+      document.getElementById('svgRing1Lbl').textContent = currentLang === 'de' ? `Eng (${c1.length})` : `Close (${c1.length})`;
+      document.getElementById('svgRing2Lbl').textContent = currentLang === 'de' ? `Alltag (${c2.length})` : `Daily (${c2.length})`;
+      document.getElementById('svgRing3Lbl').textContent = currentLang === 'de' ? `Weiter (${c3.length})` : `Wider (${c3.length})`;
+
+      const dotsGroup = document.getElementById('networkDotsGroup');
+      const ringRadii = { '1': 27, '2': 56, '3': 92 };
+      const ringCounters = { '1': 0, '2': 0, '3': 0 };
+      const ringTotals = { '1': c1.length, '2': c2.length, '3': c3.length };
+
+      dotsGroup.innerHTML = state.contacts.map(c => {
+        const rKey = String(c.ring);
+        const idx = ringCounters[rKey]++;
+        const total = Math.max(ringTotals[rKey], 1);
+        const angle = (idx / total) * Math.PI * 2 + (Number(rKey) * 0.7);
+        const rad = ringRadii[rKey] || 56;
+        const cx = 120 + Math.cos(angle) * rad;
+        const cy = 120 + Math.sin(angle) * rad;
+        return `
+          <g>
+            <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="var(--accent)" stroke="#ffffff" stroke-width="1.2" />
+            <text x="${cx.toFixed(1)}" y="${(cy - 7).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" fill="var(--text-main)">
+              ${escapeHtml(c.name.slice(0, 12))}
+            </text>
+          </g>
+        `;
+      }).join('');
+
+      const listWrap = document.getElementById('contactListWrap');
+      const ringNames = {
+        '1': currentLang === 'de' ? 'Eng' : 'Close',
+        '2': currentLang === 'de' ? 'Alltag' : 'Daily',
+        '3': currentLang === 'de' ? 'Weiter' : 'Wider'
+      };
+      listWrap.innerHTML = state.contacts.map((c, idx) => `
+        <span class="contact-pill">
+          <span><strong>[${ringNames[c.ring]}]</strong> ${escapeHtml(c.name)}</span>
+          <button type="button" onclick="removeContact(${idx})" title="Entfernen">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function addContact() {
+      const nameInput = document.getElementById('contactNameInput');
+      const ringSelect = document.getElementById('contactRingSelect');
+      const name = nameInput.value.trim();
+      if (!name) return;
+      state.contacts.push({ name, ring: ringSelect.value });
+      nameInput.value = '';
+      renderContacts();
+      saveState();
+    }
+
+    function removeContact(idx) {
+      state.contacts.splice(idx, 1);
+      renderContacts();
+      saveState();
+    }
+
+    /* ================= PROGRESS & MODULE STATUS ================= */
+    function getModuleCompletionMap() {
+      return {
+        m1: Boolean(state.activeSpiralId) || state.noteM1.trim().length > 0,
+        m2: state.loneTouched || state.belongingChips.length > 0 || state.noteM2.trim().length > 0,
+        m3: Boolean(state.nvcObs.trim() || state.nvcFeel.trim() || state.nvcNeed.trim() || state.nvcReq.trim()),
+        m4: state.fairRules.length > 0 || state.noteM4.trim().length > 0,
+        m5: state.activeHelpBarriers.length > 0 || state.noteM5.trim().length > 0,
+        m6: state.critChecked.length > 0 || state.noteM6.trim().length > 0,
+        m7: state.contacts.length > 0 || state.noteM7.trim().length > 0
+      };
+    }
+
+    function updateProgressAndStatuses() {
+      const map = getModuleCompletionMap();
+      let doneCount = 0;
+      Object.keys(map).forEach(modId => {
+        const isDone = map[modId];
+        if (isDone) doneCount++;
+        const chip = document.getElementById(`status-${modId}`);
+        if (chip) {
+          chip.textContent = isDone ? tr('statusDone') : tr('statusOpen');
+          chip.classList.toggle('done', isDone);
+        }
+      });
+
+      document.getElementById('progressText').textContent = tr('progressText', { done: doneCount });
+      document.getElementById('progressFill').style.width = `${Math.round((doneCount / 7) * 100)}%`;
+    }
+
+    /* ================= FILTERING, SEARCH & ACCORDION ================= */
+    function toggleModule(modId) {
+      const card = document.getElementById(`mod-${modId}`);
+      if (card) card.classList.toggle('collapsed');
+    }
+
+    function jumpToModule(modId) {
+      setFocusFilter('ALL');
+      const card = document.getElementById(`mod-${modId}`);
+      if (!card) return;
+      card.classList.remove('collapsed');
+      document.querySelectorAll('.module-card').forEach(c => c.classList.remove('highlighted'));
+      card.classList.add('highlighted');
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function setFocusFilter(focusKey) {
+      activeFocus = focusKey;
+      document.querySelectorAll('.focus-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.focus === focusKey);
+      });
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('searchClear').style.display = query ? 'block' : 'none';
+
+      document.querySelectorAll('.module-card').forEach(card => {
+        const modId = card.dataset.module;
+        const matchesFocus = activeFocus === 'ALL' || activeFocus === modId;
+        const matchesSearch = !query || card.textContent.toLowerCase().includes(query);
+
+        if (matchesFocus && matchesSearch) {
+          card.classList.remove('hidden-by-filter');
+          if (activeFocus !== 'ALL' || query) {
+            card.classList.remove('collapsed');
+          }
+        } else {
+          card.classList.add('hidden-by-filter');
+        }
+      });
+    }
+
+    /* ================= I18N APPLICATION ================= */
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang;
+      document.title = `${tr('pageTitle')} – Therapie-Werkzeugkasten`;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = tr(key);
+        if (val.includes('<')) el.innerHTML = val;
+        else el.textContent = val;
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = tr(el.getAttribute('data-i18n-placeholder'));
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = tr(el.getAttribute('data-i18n-title'));
+      });
+
+      document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+      updateBarometerUI();
+      renderSpiral();
+      renderLoneliness();
+      updateNvcPreview();
+      renderConflictSection();
+      renderHelpBarriers();
+      renderCritSteps();
+      renderContacts();
+      updateProgressAndStatuses();
+    }
+
+    /* ================= A4 PRINT PREPARATION ================= */
+    function preparePrintView() {
+      const container = document.getElementById('printContainer');
+      const dateStr = new Date().toLocaleDateString(currentLang === 'de' ? 'de-DE' : 'en-US');
+
+      const loneSummary = LONELINESS_LEVELS.map(l =>
+        `${currentLang === 'de' ? l.deTitle : l.enTitle}: <strong>${state.loneScores[l.id] ?? 5}/10</strong>`
+      ).join(' · ');
+
+      const rulesLabels = state.fairRules
+        .map(id => FAIR_RULES.find(r => r.id === id))
+        .filter(Boolean)
+        .map(r => currentLang === 'de' ? r.de : r.en)
+        .join(', ');
+
+      const contactsSummary = state.contacts
+        .map(c => `[K${c.ring}] ${c.name}`)
+        .join(', ');
+
+      container.innerHTML = `
+        <div class="print-header">
+          <div>
+            <h1>${tr('pageTitle')}</h1>
+            <div class="print-meta">Therapie-Werkzeugkasten · ${tr('structBadge')} · ${tr('barometerLabel')}: ${state.barometer}/10</div>
+          </div>
+          <div class="print-meta">${dateStr}</div>
+        </div>
+
+        <div class="print-grid">
+          <div class="print-card">
+            <h3>1. ${tr('m1Title')}</h3>
+            <p>${escapeHtml(state.noteM1 || '—')}</p>
+          </div>
+
+          <div class="print-card">
+            <h3>2. ${tr('m2Title')}</h3>
+            <p>${loneSummary}</p>
+            ${state.noteM2 ? `<div class="print-user-entry">${escapeHtml(state.noteM2)}</div>` : ''}
+          </div>
+
+          <div class="print-card full-span">
+            <h3>3. ${tr('m3Title')}</h3>
+            <p><em>${escapeHtml(getFormattedNvcSentence())}</em></p>
+          </div>
+
+          <div class="print-card">
+            <h3>4. ${tr('m4Title')}</h3>
+            <p><strong>${currentLang === 'de' ? 'Fairness-Regeln:' : 'Fair rules:'}</strong> ${escapeHtml(rulesLabels || '—')}</p>
+            ${state.noteM4 ? `<div class="print-user-entry">${escapeHtml(state.noteM4)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>5. ${tr('m5Title')}</h3>
+            <p>${escapeHtml(state.noteM5 || '—')}</p>
+          </div>
+
+          <div class="print-card">
+            <h3>6. ${tr('m6Title')}</h3>
+            <p><strong>4-Schritt-Filter:</strong> ${state.critChecked.length} / 4</p>
+            ${state.noteM6 ? `<div class="print-user-entry">${escapeHtml(state.noteM6)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>7. ${tr('m7Title')}</h3>
+            <p><strong>${currentLang === 'de' ? 'Soziale Kreise:' : 'Social circles:'}</strong> ${escapeHtml(contactsSummary || '—')}</p>
+            ${state.noteM7 ? `<div class="print-user-entry">${escapeHtml(state.noteM7)}</div>` : ''}
+          </div>
+        </div>
+
+        <div class="print-footer">Therapie-Werkzeugkasten · Beziehungen & soziale Kompetenz</div>
+      `;
+    }
+
+    /* ================= EXPORT & RESET UTILITIES ================= */
+    function copySummaryText() {
+      const lines = [
+        `=== ${tr('pageTitle')} (Verbundenheit: ${state.barometer}/10) ===`,
+        state.noteM1 ? `1. Schritt aus Rückzug: ${state.noteM1}` : '',
+        state.noteM2 ? `2. Zugehörigkeit-Vorhaben: ${state.noteM2}` : '',
+        (state.nvcObs || state.nvcFeel || state.nvcNeed || state.nvcReq) ? `3. Ich-Botschaft: ${getFormattedNvcSentence()}` : '',
+        state.noteM4 ? `4. Konflikt-Anliegen: ${state.noteM4}` : '',
+        state.noteM5 ? `5. Mini-Bitte um Hilfe: ${state.noteM5}` : '',
+        state.noteM6 ? `6. Souveränitäts-Satz bei Kritik: ${state.noteM6}` : '',
+        state.contacts.length ? `7. Soziale Kreise: ${state.contacts.map(c => `[K${c.ring}] ${c.name}`).join(', ')}` : '',
+        state.noteM7 ? `   Kontakt-Ritual: ${state.noteM7}` : ''
+      ].filter(Boolean).join('\n');
+
+      navigator.clipboard.writeText(lines).then(() => showToast(tr('toastCopied')));
+    }
+
+    function clearUserEntries() {
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      syncInputsFromState();
+      applyLanguageUI();
+      showToast(tr('toastCleared'));
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('connectionBarometer').value = state.barometer;
+      document.getElementById('note-m1').value = state.noteM1 || '';
+      document.getElementById('note-m2').value = state.noteM2 || '';
+      document.getElementById('nvcObs').value = state.nvcObs || '';
+      document.getElementById('nvcFeel').value = state.nvcFeel || '';
+      document.getElementById('nvcNeed').value = state.nvcNeed || '';
+      document.getElementById('nvcReq').value = state.nvcReq || '';
+      document.getElementById('note-m4').value = state.noteM4 || '';
+      document.getElementById('note-m5').value = state.noteM5 || '';
+      document.getElementById('note-m6').value = state.noteM6 || '';
+      document.getElementById('note-m7').value = state.noteM7 || '';
+    }
+
+    /* ================= EVENT BINDINGS & INIT ================= */
+    function init() {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('themeToggle').textContent = '☀️';
+      }
+
+      const savedPal = localStorage.getItem(PALETTE_STORAGE_KEY) || 'vibrant';
+      document.body.dataset.palette = savedPal;
+      document.getElementById('paletteSelect').value = savedPal;
+
+      syncInputsFromState();
+
+      document.getElementById('connectionBarometer').addEventListener('input', e => {
+        state.barometer = Number(e.target.value);
+        state.barometerTouched = true;
+        updateBarometerUI();
+        saveState();
+      });
+
+      const nvcFields = [
+        ['nvcObs', 'nvcObs'],
+        ['nvcFeel', 'nvcFeel'],
+        ['nvcNeed', 'nvcNeed'],
+        ['nvcReq', 'nvcReq']
+      ];
+      nvcFields.forEach(([elId, key]) => {
+        document.getElementById(elId).addEventListener('input', e => {
+          state[key] = e.target.value;
+          updateNvcPreview();
+          saveState();
+        });
+      });
+
+      document.getElementById('contactNameInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addContact();
+        }
+      });
+
+      const noteBindings = [
+        ['note-m1', 'noteM1'],
+        ['note-m2', 'noteM2'],
+        ['note-m4', 'noteM4'],
+        ['note-m5', 'noteM5'],
+        ['note-m6', 'noteM6'],
+        ['note-m7', 'noteM7']
+      ];
+      noteBindings.forEach(([elId, stateKey]) => {
+        document.getElementById(elId).addEventListener('input', e => {
+          state[stateKey] = e.target.value;
+          saveState();
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', applyFilters);
+      document.getElementById('searchClear').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        applyFilters();
+      });
+
+      document.getElementById('paletteSelect').addEventListener('change', e => {
+        document.body.dataset.palette = e.target.value;
+        localStorage.setItem(PALETTE_STORAGE_KEY, e.target.value);
+      });
+
+      document.getElementById('impulseBtn').addEventListener('click', () => {
+        const idx = Math.floor(Math.random() * MODULES_IDS.length);
+        jumpToModule(MODULES_IDS[idx]);
+        showToast(tr('toastImpulse', { n: idx + 1 }));
+      });
+
+      document.getElementById('resetZoomBtn').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        setFocusFilter('ALL');
+        document.querySelectorAll('.module-card').forEach(c => {
+          c.classList.remove('collapsed', 'highlighted');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(tr('toastReset'));
+      });
+
+      document.getElementById('printBtn').addEventListener('click', () => {
+        preparePrintView();
+        window.print();
+      });
+      window.addEventListener('beforeprint', preparePrintView);
+
+      document.getElementById('langToggle').addEventListener('click', () => {
+        currentLang = currentLang === 'de' ? 'en' : 'de';
+        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+        applyLanguageUI();
+      });
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+        document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+      });
+
+      document.querySelectorAll('.focus-pill').forEach(btn => {
+        btn.addEventListener('click', () => setFocusFilter(btn.dataset.focus));
+      });
+
+      applyLanguageUI();
+    }
+
+    init();
+  </script>
+</body>
+</html>

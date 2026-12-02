@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selbstwert und Selbstakzeptanz – Therapie-Werkzeugkasten</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --accent-soft: rgba(139, 92, 246, 0.12);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --wedge-stroke: #ffffff;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #a78bfa;
+      --accent-hover: #c4b5fd;
+      --accent-soft: rgba(167, 139, 250, 0.15);
+      --shadow: 0 6px 24px -2px rgba(0, 0, 0, 0.45);
+      --wedge-stroke: #0b1120;
+    }
+
+    body[data-palette="calm"] {
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: rgba(13, 148, 136, 0.12);
+    }
+    body.dark-mode[data-palette="calm"] {
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-soft: rgba(45, 212, 191, 0.15);
+    }
+
+    body[data-palette="mono"] {
+      --accent: #475569;
+      --accent-hover: #334155;
+      --accent-soft: rgba(71, 85, 105, 0.12);
+    }
+    body.dark-mode[data-palette="mono"] {
+      --accent: #94a3b8;
+      --accent-hover: #cbd5e1;
+      --accent-soft: rgba(148, 163, 184, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    /* ================= HEADER ================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid transparent;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 1.8rem 0.4rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      width: 195px;
+      outline: none;
+      transition: border-color 0.15s, width 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      width: 225px;
+    }
+
+    #searchClear {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: none;
+      padding: 2px 4px;
+    }
+
+    .btn-control, select.btn-control {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-control:hover, select.btn-control:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff !important;
+      border-color: var(--accent);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* ================= FOCUS / TOPIC BAR ================= */
+    .focus-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .focus-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-right: 0.25rem;
+    }
+
+    .focus-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .focus-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .focus-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* ================= SINGLE MAIN STAGE (NO RIGHT SIDEBAR) ================= */
+    main.single-stage {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Hero Compass & Quick Navigation */
+    .hero-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .hero-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .progress-strip {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Interactive SVG Compass in Hero */
+    .compass-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+    }
+
+    .compass-svg {
+      width: 100%;
+      max-width: 270px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .compass-segment {
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      transform-origin: 0px 0px;
+    }
+
+    .compass-segment:hover {
+      opacity: 0.88;
+    }
+
+    .compass-caption {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+      text-align: center;
+    }
+
+    /* ================= MODULE SECTIONS ================= */
+    .modules-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .module-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .module-card.highlighted {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .module-card.hidden-by-filter {
+      display: none;
+    }
+
+    .module-header {
+      padding: 1.15rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      user-select: none;
+      background: linear-gradient(to right, var(--bg-subtle), transparent);
+    }
+
+    .module-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .module-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .module-title-wrap h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .module-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .module-header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .status-chip {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-chip.done {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .chevron-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .module-card.collapsed .chevron-btn {
+      transform: rotate(-90deg);
+    }
+
+    .module-card.collapsed .module-body {
+      display: none;
+    }
+
+    .module-body {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .psycho-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--accent);
+      padding: 0.95rem 1.1rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.93rem;
+    }
+
+    .psycho-box strong {
+      color: var(--text-main);
+    }
+
+    /* ================= INTERACTIVE WIDGETS ================= */
+    .interactive-zone {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .zone-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--accent);
+    }
+
+    /* 1. Pillar Sliders */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .pillar-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .pillar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .pillar-desc {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* 2. Performance vs Self-Worth Sorter */
+    .sorter-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      text-align: center;
+    }
+
+    .sorter-statement {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin: 0.5rem 0 1rem;
+      min-height: 2.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sorter-btns {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .sorter-feedback {
+      margin-top: 0.85rem;
+      font-size: 0.88rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+
+    .sorter-feedback.show {
+      display: block;
+    }
+
+    .sorter-feedback.ok {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .sorter-feedback.hint {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    /* 3. Inner Critic & Drivers */
+    .drivers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .driver-chip {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.8rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .driver-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .driver-chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .driver-chip-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: block;
+    }
+
+    .driver-chip-sub {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    .reframe-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 720px) {
+      .reframe-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    /* 4. Shame vs Guilt */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 680px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.95rem;
+    }
+
+    .compare-card h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .compare-card p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .translator-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* 5. Self-Compassion Break (Kristin Neff 3 Steps) */
+    .steps-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+
+    @media (max-width: 680px) {
+      .steps-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .step-num {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .step-quote {
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 0.5rem 0.65rem;
+      border-radius: 6px;
+    }
+
+    /* 6. Strengths & Resources */
+    .strengths-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .strength-tag {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .strength-tag:hover {
+      border-color: var(--accent);
+    }
+
+    .strength-tag.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .custom-add-row {
+      display: flex;
+      gap: 0.5rem;
+      max-width: 440px;
+    }
+
+    /* 7. Permission for Imperfection */
+    .permission-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .permission-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.9rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .permission-item:hover {
+      border-color: var(--accent);
+    }
+
+    .permission-item input[type="checkbox"] {
+      margin-top: 0.22rem;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .certificate-box {
+      background: var(--bg-panel);
+      border: 2px dashed var(--accent);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      text-align: center;
+    }
+
+    .certificate-quote {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0.45rem 0;
+    }
+
+    /* Footer Actions in Main Stage */
+    .stage-footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text-main);
+      color: var(--bg-panel);
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= A4 PRINT MODE ================= */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      header, .focus-bar, main, .toast {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10pt;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-header {
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 4mm;
+        margin-bottom: 5mm;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+
+      .print-header h1 {
+        font-size: 15pt;
+        font-weight: 800;
+      }
+
+      .print-header .print-meta {
+        font-size: 8.5pt;
+        color: #475569;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3.5mm;
+      }
+
+      .print-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        padding: 3mm 3.5mm;
+        break-inside: avoid;
+        background: #ffffff !important;
+      }
+
+      .print-card.full-span {
+        grid-column: 1 / -1;
+      }
+
+      .print-card h3 {
+        font-size: 10pt;
+        font-weight: 700;
+        margin-bottom: 1.5mm;
+        color: #0f172a;
+      }
+
+      .print-card p, .print-card li {
+        font-size: 8.8pt;
+        line-height: 1.4;
+        color: #1e293b;
+      }
+
+      .print-user-entry {
+        margin-top: 1.8mm;
+        padding: 1.8mm 2.2mm;
+        background: #f8fafc !important;
+        border-left: 2.5px solid #475569;
+        font-size: 8.5pt;
+      }
+
+      .print-footer {
+        margin-top: 5mm;
+        font-size: 8pt;
+        color: #64748b;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+      <h1 data-i18n="pageTitle">Selbstwert und Selbstakzeptanz</h1>
+      <span class="badge" data-i18n="structBadge">7 Bausteine · Interaktive Reflexion</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Themen durchsuchen..." />
+        <button id="searchClear" type="button" title="Suche löschen">✕</button>
+      </div>
+
+      <select id="paletteSelect" class="btn-control" aria-label="Farbschema" data-i18n-title="paletteTitle" title="Farbschema wählen">
+        <option value="vibrant" data-i18n="palVibrant">🎨 Lebendig</option>
+        <option value="calm" data-i18n="palCalm">🌿 Sanft</option>
+        <option value="mono" data-i18n="palMono">🖨️ Grau</option>
+      </select>
+
+      <button id="impulseBtn" class="btn-control" type="button" data-i18n="impulseBtn">🎲 Impuls</button>
+      <button id="resetZoomBtn" class="btn-control" type="button" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+      <button id="printBtn" class="btn-control" type="button" data-i18n="printBtn">🖨️ Drucken</button>
+      <button id="langToggle" class="btn-control" type="button" title="Sprache wechseln">EN</button>
+      <button id="themeToggle" class="btn-control" type="button" title="Hell-/Dunkelmodus">🌙</button>
+    </div>
+  </header>
+
+  <!-- ================= FOCUS / FILTER BAR ================= -->
+  <nav class="focus-bar" aria-label="Themenfilter">
+    <span class="focus-label" data-i18n="focusLabel">Baustein-Fokus:</span>
+    <button class="focus-pill active" data-focus="ALL" data-i18n="focusAll">Alle 7 Themen</button>
+    <button class="focus-pill" data-focus="m1"><span class="pill-dot" style="background:#8b5cf6"></span><span data-i18n="m1Short">1. Was ist Selbstwert?</span></button>
+    <button class="focus-pill" data-focus="m2"><span class="pill-dot" style="background:#3b82f6"></span><span data-i18n="m2Short">2. Wert vs. Leistung</span></button>
+    <button class="focus-pill" data-focus="m3"><span class="pill-dot" style="background:#ec4899"></span><span data-i18n="m3Short">3. Kritiker & Antreiber</span></button>
+    <button class="focus-pill" data-focus="m4"><span class="pill-dot" style="background:#f59e0b"></span><span data-i18n="m4Short">4. Scham & Schuld</span></button>
+    <button class="focus-pill" data-focus="m5"><span class="pill-dot" style="background:#10b981"></span><span data-i18n="m5Short">5. Selbstmitgefühl</span></button>
+    <button class="focus-pill" data-focus="m6"><span class="pill-dot" style="background:#06b6d4"></span><span data-i18n="m6Short">6. Stärken & Ressourcen</span></button>
+    <button class="focus-pill" data-focus="m7"><span class="pill-dot" style="background:#6366f1"></span><span data-i18n="m7Short">7. Fehler zugestehen</span></button>
+  </nav>
+
+  <!-- ================= MAIN SINGLE-COLUMN STAGE ================= -->
+  <main class="single-stage">
+
+    <!-- Hero & Interactive Compass -->
+    <section class="hero-card">
+      <div>
+        <div class="hero-eyebrow" data-i18n="heroEyebrow">Therapie-Werkzeugkasten · Modul 4</div>
+        <h2 class="hero-title" data-i18n="heroTitle">Vom inneren Leistungsdruck zur bedingungslosen Selbstachtung</h2>
+        <p class="hero-desc" data-i18n="heroDesc">
+          Selbstwert ist kein Konto, das man durch Perfektion füllen muss, sondern eine innere Grundhaltung. Erkunde die 7 Bausteine interaktiv – deine Eingaben bleiben lokal in deinem Browser gespeichert.
+        </p>
+
+        <div class="progress-strip">
+          <div class="progress-meta">
+            <span data-i18n="progressLabel">Bearbeitungsstand der Reflexionen</span>
+            <span id="progressText">0 / 7 Bausteine aktiv</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="compass-wrap">
+        <svg id="compassSvg" class="compass-svg" viewBox="-140 -140 280 280" aria-label="Selbstwert-Kompass"></svg>
+        <div class="compass-caption" data-i18n="compassHint">Klicke ein Segment an, um direkt zum Baustein zu springen</div>
+      </div>
+    </section>
+
+    <!-- 7 Interactive Modules -->
+    <div class="modules-stack" id="modulesStack">
+
+      <!-- MODUL 1: Was ist Selbstwert? -->
+      <article class="module-card" id="mod-m1" data-module="m1">
+        <div class="module-header" onclick="toggleModule('m1')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#8b5cf6">1</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m1Title">Was ist Selbstwert?</h2>
+              <div class="module-subtitle" data-i18n="m1Sub">Das innere Fundament aus Selbstakzeptanz, Selbstvertrauen und sozialer Zugehörigkeit</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m1" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m1Psycho">
+            <strong>Psychologischer Kern:</strong> Selbstwertgefühl beschreibt die emotionale Bewertung der eigenen Person – das tiefe Gefühl, als Mensch grundsätzlich „okay“ und liebenswert zu sein, unabhängig von äußeren Erfolgen. Es ruht auf mehreren Säulen: <em>Selbstakzeptanz</em> (sich annehmen, wie man ist), <em>Selbstwirksamkeit</em> (sich etwas zutrauen) und <em>sozialer Einbindung</em>.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m1ZoneTitle">🎛️ Interaktiver Check: Deine 4 Säulen des Selbstwerts</div>
+            <div class="pillars-grid">
+              <div class="pillar-item">
+                <div class="pillar-top">
+                  <span data-i18n="p1Name">Selbstakzeptanz</span>
+                  <span id="val-p1">5 / 10</span>
+                </div>
+                <div class="pillar-desc" data-i18n="p1Desc">Mich mit meinen Ecken und Kanten annehmen.</div>
+                <input type="range" min="0" max="10" value="5" data-pillar="p1" />
+              </div>
+
+              <div class="pillar-item">
+                <div class="pillar-top">
+                  <span data-i18n="p2Name">Selbstvertrauen</span>
+                  <span id="val-p2">5 / 10</span>
+                </div>
+                <div class="pillar-desc" data-i18n="p2Desc">Vertrauen in meine Fähigkeiten und Bewältigungskraft.</div>
+                <input type="range" min="0" max="10" value="5" data-pillar="p2" />
+              </div>
+
+              <div class="pillar-item">
+                <div class="pillar-top">
+                  <span data-i18n="p3Name">Selbstfürsorge</span>
+                  <span id="val-p3">5 / 10</span>
+                </div>
+                <div class="pillar-desc" data-i18n="p3Desc">Eigene Bedürfnisse wahrnehmen und Grenzen schützen.</div>
+                <input type="range" min="0" max="10" value="5" data-pillar="p3" />
+              </div>
+
+              <div class="pillar-item">
+                <div class="pillar-top">
+                  <span data-i18n="p4Name">Soziales Netz</span>
+                  <span id="val-p4">5 / 10</span>
+                </div>
+                <div class="pillar-desc" data-i18n="p4Desc">Mich gesehen und getragen fühlen, ohne eine Rolle zu spielen.</div>
+                <input type="range" min="0" max="10" value="5" data-pillar="p4" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="note-m1" data-i18n="m1NoteLabel">Welche Säule trägt dich aktuell gut – und welche wünscht sich mehr Aufmerksamkeit?</label>
+              <textarea id="note-m1" rows="2" data-i18n-placeholder="m1NotePh" placeholder="Deine Gedanken zu deinem aktuellen Fundament..."></textarea>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 2: Unterschied zwischen Selbstwert und Leistung -->
+      <article class="module-card" id="mod-m2" data-module="m2">
+        <div class="module-header" onclick="toggleModule('m2')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#3b82f6">2</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m2Title">Unterschied zwischen Selbstwert und Leistung</h2>
+              <div class="module-subtitle" data-i18n="m2Sub">Warum dein Wert als Mensch konstant bleibt, auch wenn Ergebnisse schwanken</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m2" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m2Psycho">
+            <strong>Entkopplung von Tun und Sein:</strong> <em>Leistung</em> beschreibt ein Ergebnis oder Verhalten in einer bestimmten Situation. <em>Selbstwert</em> beschreibt deine Würde als Mensch. Wer beides gleichsetzt („Ich bin nur wertvoll, wenn ich funktioniere“), gerät in einen erschöpfenden Hamsterrad-Kreislauf.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m2ZoneTitle">⚖️ Gedanken-Sortierer: Leistungs-Falle oder gesunder Selbstwert?</div>
+            <div class="sorter-card">
+              <div style="font-size:0.8rem; color:var(--text-muted);" id="sorterCounter">Aussage 1 / 5</div>
+              <div class="sorter-statement" id="sorterStatement">„Wenn ich dieses Projekt nicht perfekt abliefere, bin ich ein Versager.“</div>
+              <div class="sorter-btns">
+                <button type="button" class="btn-control" onclick="answerSorter('trap')" data-i18n="btnTrap">⚠️ Leistungs-Kopplung</button>
+                <button type="button" class="btn-control" onclick="answerSorter('worth')" data-i18n="btnWorth">🌱 Gesunder Selbstwert</button>
+                <button type="button" class="btn-control" onclick="nextSorter()" data-i18n="btnNextStmt">Nächste Aussage →</button>
+              </div>
+              <div class="sorter-feedback" id="sorterFeedback"></div>
+            </div>
+
+            <div class="field-group">
+              <label for="note-m2" data-i18n="m2NoteLabel">Mein persönlicher Satz zur Entkopplung (z. B. „Auch an Tagen ohne Produktivität darf ich da sein, weil…“):</label>
+              <input type="text" id="note-m2" data-i18n-placeholder="m2NotePh" placeholder="Formuliere deinen persönlichen Leitsatz..." />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 3: Innerer Kritiker und innere Antreiber -->
+      <article class="module-card" id="mod-m3" data-module="m3">
+        <div class="module-header" onclick="toggleModule('m3')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#ec4899">3</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m3Title">Innerer Kritiker und innere Antreiber</h2>
+              <div class="module-subtitle" data-i18n="m3Sub">Alte Schutzstrategien enttarnen und in konstruktive Begleiter übersetzen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m3" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m3Psycho">
+            <strong>Hinter den Kulissen:</strong> Innere Antreiber (aus der Transaktionsanalyse: <em>Sei perfekt, Sei stark, Mach schnell, Mach es allen recht, Streng dich an</em>) und der innere Kritiker wollten uns ursprünglich vor Ablehnung schützen. Heute erzeugen sie oft chronischen Stress.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m3ZoneTitle">🔍 Antreiber-Radar & Kritiker-Übersetzer</div>
+            <div class="drivers-grid" id="driversGrid"></div>
+
+            <div class="reframe-box">
+              <div class="field-group">
+                <label for="criticInput" data-i18n="criticLabel">Was sagt dein innerer Kritiker typischerweise?</label>
+                <textarea id="criticInput" rows="2" data-i18n-placeholder="criticPh" placeholder="z. B. ‚Das schaffst du sowieso nicht gut genug.‘"></textarea>
+              </div>
+              <div class="field-group">
+                <label for="allyInput" data-i18n="allyLabel">Wohlwollende Antwort (Erlaubnissatz / innerer Verbündeter):</label>
+                <textarea id="allyInput" rows="2" data-i18n-placeholder="allyPh" placeholder="z. B. ‚Ich darf Schritt für Schritt lernen und 80 % reichen heute völlig.‘"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 4: Umgang mit Scham und Schuld -->
+      <article class="module-card" id="mod-m4" data-module="m4">
+        <div class="module-header" onclick="toggleModule('m4')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#f59e0b">4</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m4Title">Umgang mit Scham und Schuld</h2>
+              <div class="module-subtitle" data-i18n="m4Sub">Zwischen „Ich habe einen Fehler gemacht“ und „Ich bin falsch“ unterscheiden</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m4" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m4Psycho">
+            <strong>Wichtige Unterscheidung (nach Brené Brown):</strong> <em>Schuld</em> bezieht sich auf ein Verhalten („Ich habe etwas Ungutes getan“) und ermöglicht Wiedergutmachung. <em>Scham</em> greift die gesamte Identität an („Ich bin schlecht / mangelhaft“) und führt zu Rückzug und Verstummen. Scham verliert ihre Macht, sobald sie ausgesprochen und mit Empathie betrachtet wird.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m4ZoneTitle">🧭 Perspektiv-Wechsel: Vom Scham-Urteil zur konkreten Verantwortung</div>
+            <div class="compare-grid">
+              <div class="compare-card">
+                <h4 style="color:#ef4444;" data-i18n="shameTitle">🥀 Scham-Fokus (Identität)</h4>
+                <p data-i18n="shameDesc">„Ich bin peinlich, unfähig oder grundlegend falsch.“ → Lähmung, Verstecken, Selbstabwertung.</p>
+              </div>
+              <div class="compare-card">
+                <h4 style="color:#10b981;" data-i18n="guiltTitle">🌿 Schuld- / Lern-Fokus (Verhalten)</h4>
+                <p data-i18n="guiltDesc">„Mein Verhalten in dieser Situation entsprach nicht meinen Werten.“ → Klarheit, Entschuldigung oder Kurskorrektur möglich.</p>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="shameInput" data-i18n="shameInputLabel">1. Scham-Gedanke benennen (dem Gefühl Worte geben):</label>
+              <input type="text" id="shameInput" data-i18n-placeholder="shameInputPh" placeholder="z. B. ‚Ich schäme mich, weil ich im Gespräch den Faden verloren habe.‘" />
+            </div>
+
+            <div class="field-group">
+              <label for="guiltReframeInput" data-i18n="guiltReframeLabel">2. Realistische Einordnung (Verhalten statt Identität):</label>
+              <input type="text" id="guiltReframeInput" data-i18n-placeholder="guiltReframePh" placeholder="z. B. ‚Ich war müde und nervös – das macht mich menschlich, nicht unfähig.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 5: Selbstmitgefühl lernen -->
+      <article class="module-card" id="mod-m5" data-module="m5">
+        <div class="module-header" onclick="toggleModule('m5')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#10b981">5</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m5Title">Selbstmitgefühl lernen</h2>
+              <div class="module-subtitle" data-i18n="m5Sub">Sich selbst wie einem guten Freund begegnen – gerade in schwierigen Momenten</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m5" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m5Psycho">
+            <strong>Die 3 Säulen nach Kristin Neff:</strong> Selbstmitgefühl bedeutet nicht Selbstmitleid, sondern besteht aus (1) <em>Achtsamkeit</em> (Schmerz anerkennen, ohne darin zu versinken), (2) <em>Gemeinsamer Menschlichkeit</em> (Leid und Unvollkommenheit verbinden uns mit allen Menschen) und (3) <em>Selbstfreundlichkeit</em>.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m5ZoneTitle">💚 Geführte Selbstmitgefühls-Pause in 3 Schritten</div>
+            <div class="steps-tabs">
+              <div class="step-card">
+                <div class="step-num" data-i18n="step1Tag">Schritt 1 · Achtsamkeit</div>
+                <strong data-i18n="step1Head">Anerkennen, was ist</strong>
+                <div class="step-quote" data-i18n="step1Quote">„Das ist gerade ein Moment des Schmerzes / der Überforderung.“</div>
+              </div>
+              <div class="step-card">
+                <div class="step-num" data-i18n="step2Tag">Schritt 2 · Menschlichkeit</div>
+                <strong data-i18n="step2Head">Du bist nicht allein</strong>
+                <div class="step-quote" data-i18n="step2Quote">„Schwierige Gefühle gehören zum Menschsein dazu – anderen geht es genauso.“</div>
+              </div>
+              <div class="step-card">
+                <div class="step-num" data-i18n="step3Tag">Schritt 3 · Freundlichkeit</div>
+                <strong data-i18n="step3Head">Wärme schenken</strong>
+                <div class="step-quote" data-i18n="step3Quote">„Möge ich mir jetzt die Güte und Geduld schenken, die ich brauche.“</div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="friendLetter" data-i18n="m5NoteLabel">Freundschafts-Perspektive: Was würdest du einem engen Freund in genau deiner jetzigen Lage sagen?</label>
+              <textarea id="friendLetter" rows="2" data-i18n-placeholder="m5NotePh" placeholder="Schreibe dir selbst diese mitfühlenden Worte..."></textarea>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 6: Eigene Stärken und Ressourcen erkennen -->
+      <article class="module-card" id="mod-m6" data-module="m6">
+        <div class="module-header" onclick="toggleModule('m6')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#06b6d4">6</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m6Title">Eigene Stärken und Ressourcen erkennen</h2>
+              <div class="module-subtitle" data-i18n="m6Sub">Stille Qualitäten, Bewältigungserfahrungen und Kraftquellen sichtbar machen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m6" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m6Psycho">
+            <strong>Den Blick weiten:</strong> Unser Gehirn besitzt einen evolutionären <em>Negativitäts-Bias</em> – Defizite fallen sofort auf, während eigene Stärken oft als „selbstverständlich“ abgetan werden. Zu Ressourcen zählen sowohl innere Charakterstärken als auch äußere Kraftorte, Rituale und verlässliche Menschen.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m6ZoneTitle">✨ Dein persönlicher Ressourcen-Schatz (klicke zutreffende Stärken an)</div>
+            <div class="strengths-pool" id="strengthsPool"></div>
+
+            <div class="custom-add-row">
+              <input type="text" id="customStrengthInput" data-i18n-placeholder="customStrengthPh" placeholder="Eigene Stärke / Ressource hinzufügen..." />
+              <button type="button" class="btn-control btn-accent" onclick="addCustomStrength()" data-i18n="addBtn">+ Hinzufügen</button>
+            </div>
+
+            <div class="field-group">
+              <label for="resourceMemory" data-i18n="m6NoteLabel">Konkreter Beweis: Wann hat dir eine dieser Stärken schon einmal durch eine schwierige Situation geholfen?</label>
+              <textarea id="resourceMemory" rows="2" data-i18n-placeholder="m6NotePh" placeholder="Beschreibe eine kleine oder große Situation..."></textarea>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 7: Sich selbst Fehler zugestehen -->
+      <article class="module-card" id="mod-m7" data-module="m7">
+        <div class="module-header" onclick="toggleModule('m7')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#6366f1">7</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m7Title">Sich selbst Fehler zugestehen</h2>
+              <div class="module-subtitle" data-i18n="m7Sub">Die Erlaubnis zur Unvollkommenheit als Voraussetzung für echtes Wachstum</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m7" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m7Psycho">
+            <strong>Fehlerfreundlichkeit:</strong> Fehler sind unvermeidbare Rückmeldungen beim Lernen und Handeln – kein Beweis für mangelnden Wert. Wer sich erlaubt, unvollkommen zu sein, gewinnt Mut für Neues und entlastet sich von ständiger Selbstüberwachung.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m7ZoneTitle">📜 Deine persönlichen Erlaubnissätze wählen</div>
+            <div class="permission-list" id="permissionList"></div>
+
+            <div class="certificate-box">
+              <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted);" data-i18n="certHead">Mein aktueller Fokus-Erlaubnissatz</div>
+              <div class="certificate-quote" id="activePermissionQuote">„Ich darf ein Lernender sein – nicht ein Fertiger.“</div>
+              <div style="font-size:0.8rem; color:var(--text-muted);" data-i18n="certSub">Wähle oben die Sätze aus, die du dir heute bewusst zugestehst.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Bottom Utility Bar -->
+    <div class="stage-footer-actions">
+      <div style="font-size:0.85rem; color:var(--text-muted);" data-i18n="localSaveHint">
+        🔒 Alle Notizen und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert.
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button type="button" class="btn-control" onclick="copySummaryText()" data-i18n="copyAllBtn">📋 Reflexion kopieren</button>
+        <button type="button" class="btn-control" onclick="clearUserEntries()" data-i18n="clearAllBtn">🗑️ Eingaben zurücksetzen</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= A4 PRINT CONTAINER ================= -->
+  <div class="print-only" id="printContainer"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ================= I18N & DATA DEFINITIONS ================= */
+    const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+    const DATA_STORAGE_KEY = 'werkzeugkasten_selbstwert_v1';
+    const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+    const PALETTE_STORAGE_KEY = 'werkzeugkasten_palette';
+
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+
+    const MODULES_META = [
+      { id: 'm1', color: '#8b5cf6', de: '1. Selbstwert', en: '1. Self-Worth' },
+      { id: 'm2', color: '#3b82f6', de: '2. Leistung', en: '2. Performance' },
+      { id: 'm3', color: '#ec4899', de: '3. Kritiker', en: '3. Inner Critic' },
+      { id: 'm4', color: '#f59e0b', de: '4. Scham/Schuld', en: '4. Shame/Guilt' },
+      { id: 'm5', color: '#10b981', de: '5. Mitgefühl', en: '5. Compassion' },
+      { id: 'm6', color: '#06b6d4', de: '6. Stärken', en: '6. Strengths' },
+      { id: 'm7', color: '#6366f1', de: '7. Fehler', en: '7. Imperfection' }
+    ];
+
+    const SORTER_ITEMS = [
+      {
+        type: 'trap',
+        de: '„Wenn ich dieses Projekt nicht perfekt abliefere, bin ich ein Versager.“',
+        en: '“If I don’t deliver this project perfectly, I am a failure.”',
+        fbDe: 'Genau: Hier wird ein einzelnes Arbeitsergebnis direkt mit dem eigenen Wert als Mensch gleichgesetzt.',
+        fbEn: 'Spot on: A single work result is being equated directly with your worth as a human being.'
+      },
+      {
+        type: 'worth',
+        de: '„Mir ist ein Fehler unterlaufen – ich schaue, was ich daraus lernen kann, bleibe aber als Mensch genauso wertvoll.“',
+        en: '“I made a mistake – I’ll see what I can learn from it, while remaining just as worthy as a person.”',
+        fbDe: 'Richtig: Verhalten und Lernprozess werden klar von der eigenen Grundwürde getrennt.',
+        fbEn: 'Correct: Behavior and learning are clearly separated from your fundamental human dignity.'
+      },
+      {
+        type: 'trap',
+        de: '„Ich darf erst ausruhen, wenn die gesamte To-do-Liste abgearbeitet ist.“',
+        en: '“I am only allowed to rest once the entire to-do list is finished.”',
+        fbDe: 'Richtig erkannt: Erholung wird hier als Belohnung für Leistung behandelt statt als menschliches Grundbedürfnis.',
+        fbEn: 'Well spotted: Rest is treated as a reward for performance rather than a basic human need.'
+      },
+      {
+        type: 'worth',
+        de: '„Meine Energie ist heute begrenzt, und das ändert nichts an meiner Daseinsberechtigung.“',
+        en: '“My energy is limited today, and that changes nothing about my right to exist.”',
+        fbDe: 'Stimmt: Selbstwert bleibt stabil, auch wenn die Tagesform schwankt.',
+        fbEn: 'True: Self-worth stays steady even when daily energy fluctuates.'
+      },
+      {
+        type: 'trap',
+        de: '„Nur wenn andere meine Arbeit loben, fühle ich mich wirklich okay.“',
+        en: '“Only when others praise my work do I truly feel okay.”',
+        fbDe: 'Treffer: Ein rein leistungs- und außenabhängiger Selbstwert schwankt mit jedem Feedback.',
+        fbEn: 'Bullseye: Self-worth tied purely to external validation fluctuates with every piece of feedback.'
+      }
+    ];
+
+    const DRIVERS_DATA = [
+      {
+        id: 'perfect',
+        deTitle: 'Sei perfekt!',
+        enTitle: 'Be perfect!',
+        deSub: 'Angst vor Fehlern & Kritik',
+        enSub: 'Fear of mistakes & criticism',
+        criticDe: '„Wenn noch ein Detail fehlt, ist alles wertlos.“',
+        criticEn: '“If even one detail is missing, everything is worthless.”',
+        allyDe: '„Gründlichkeit ist eine Stärke – und ‚gut genug‘ reicht für die meisten Dinge völlig aus.“',
+        allyEn: '“Thoroughness is a strength – and ‘good enough’ is completely fine for most things.”'
+      },
+      {
+        id: 'please',
+        deTitle: 'Mach es allen recht!',
+        enTitle: 'Please others!',
+        deSub: 'Eigene Bedürfnisse hinten anstellen',
+        enSub: 'Putting own needs last',
+        criticDe: '„Wenn ich Nein sage, mögen mich die anderen nicht mehr.“',
+        criticEn: '“If I say no, others won’t like me anymore.”',
+        allyDe: '„Ein ehrliches Nein zu anderen ist oft ein wichtiges Ja zu mir selbst.“',
+        allyEn: '“An honest no to others is often an important yes to myself.”'
+      },
+      {
+        id: 'strong',
+        deTitle: 'Sei stark!',
+        enTitle: 'Be strong!',
+        deSub: 'Keine Schwäche oder Gefühle zeigen',
+        enSub: 'Hide vulnerability & emotions',
+        criticDe: '„Hilfe zu brauchen ist ein Zeichen von Schwäche.“',
+        criticEn: '“Needing help is a sign of weakness.”',
+        allyDe: '„Gefühle zu zeigen und Unterstützung anzunehmen erfordert echten Mut.“',
+        allyEn: '“Showing feelings and accepting support takes real courage.”'
+      },
+      {
+        id: 'hurry',
+        deTitle: 'Mach schnell!',
+        enTitle: 'Hurry up!',
+        deSub: 'Ständige innere Getriebenheit',
+        enSub: 'Constant inner rush',
+        criticDe: '„Ich hänge hinterher, ich muss noch schneller funktionieren!“',
+        criticEn: '“I’m falling behind, I must function even faster!”',
+        allyDe: '„Ich darf mein eigenes Tempo wählen und zwischendurch tief durchatmen.“',
+        allyEn: '“I am allowed to choose my own pace and take a deep breath in between.”'
+      },
+      {
+        id: 'tryhard',
+        deTitle: 'Streng dich an!',
+        enTitle: 'Try hard!',
+        deSub: 'Nur Mühsames zählt als wertvoll',
+        enSub: 'Only struggle counts as valuable',
+        criticDe: '„Was leicht geht, hat keinen Wert – es muss anstrengend sein.“',
+        criticEn: '“What comes easily has no value – it has to be hard work.”',
+        allyDe: '„Dinge dürfen auch leicht gelingen, und ich muss nicht künstlich kämpfen.“',
+        allyEn: '“Things are allowed to come easily, and I don’t have to struggle unnecessarily.”'
+      }
+    ];
+
+    const DEFAULT_STRENGTHS = [
+      { id: 's_empathy', de: 'Einfühlungsvermögen', en: 'Empathy' },
+      { id: 's_humor', de: 'Humor', en: 'Humor' },
+      { id: 's_perseverance', de: 'Durchhaltevermögen', en: 'Perseverance' },
+      { id: 's_creativity', de: 'Kreativität & Ideenreichtum', en: 'Creativity' },
+      { id: 's_loyalty', de: 'Verlässlichkeit', en: 'Reliability' },
+      { id: 's_curiosity', de: 'Neugier & Lernfreude', en: 'Curiosity' },
+      { id: 's_honesty', de: 'Ehrlichkeit', en: 'Honesty' },
+      { id: 's_calm', de: 'Ruhe in Krisen', en: 'Calm in crises' },
+      { id: 's_analytical', de: 'Analytisches Denken', en: 'Analytical thinking' },
+      { id: 's_kindness', de: 'Hilfsbereitschaft', en: 'Kindness' },
+      { id: 's_reflect', de: 'Selbstreflexion', en: 'Self-reflection' },
+      { id: 's_nature', de: 'Kraftquelle: Natur / Bewegung', en: 'Resource: Nature / Movement' }
+    ];
+
+    const PERMISSIONS_DATA = [
+      {
+        id: 'perm1',
+        de: 'Ich darf ein Lernender sein – nicht ein Fertiger.',
+        en: 'I am allowed to be a learner – not a finished product.'
+      },
+      {
+        id: 'perm2',
+        de: 'Ich darf Fehler machen, ohne meinen Wert als Mensch in Frage zu stellen.',
+        en: 'I am allowed to make mistakes without questioning my worth as a person.'
+      },
+      {
+        id: 'perm3',
+        de: 'Ich darf „Ich weiß es gerade nicht“ oder „Ich brauche Hilfe“ sagen.',
+        en: 'I am allowed to say “I don’t know right now” or “I need help.”'
+      },
+      {
+        id: 'perm4',
+        de: 'Ich darf Pausen machen, bevor meine Batterien völlig leer sind.',
+        en: 'I am allowed to take breaks before my batteries are completely empty.'
+      },
+      {
+        id: 'perm5',
+        de: 'Ich darf meine Meinung ändern, wenn ich neue Erfahrungen mache.',
+        en: 'I am allowed to change my mind when I gain new experiences.'
+      }
+    ];
+
+    const UI_TEXT = {
+      de: {
+        backLink: '← Übersicht',
+        pageTitle: 'Selbstwert und Selbstakzeptanz',
+        structBadge: '7 Bausteine · Interaktive Reflexion',
+        searchPlaceholder: 'Themen durchsuchen...',
+        paletteTitle: 'Farbschema wählen',
+        palVibrant: '🎨 Lebendig',
+        palCalm: '🌿 Sanft',
+        palMono: '🖨️ Grau',
+        impulseBtn: '🎲 Impuls',
+        resetBtn: '⟲ Gesamtansicht',
+        printBtn: '🖨️ Drucken',
+        focusLabel: 'Baustein-Fokus:',
+        focusAll: 'Alle 7 Themen',
+        m1Short: '1. Was ist Selbstwert?',
+        m2Short: '2. Wert vs. Leistung',
+        m3Short: '3. Kritiker & Antreiber',
+        m4Short: '4. Scham & Schuld',
+        m5Short: '5. Selbstmitgefühl',
+        m6Short: '6. Stärken & Ressourcen',
+        m7Short: '7. Fehler zugestehen',
+        heroEyebrow: 'Therapie-Werkzeugkasten · Modul 4',
+        heroTitle: 'Vom inneren Leistungsdruck zur bedingungslosen Selbstachtung',
+        heroDesc: 'Selbstwert ist kein Konto, das man durch Perfektion füllen muss, sondern eine innere Grundhaltung. Erkunde die 7 Bausteine interaktiv – deine Eingaben bleiben lokal in deinem Browser gespeichert.',
+        progressLabel: 'Bearbeitungsstand der Reflexionen',
+        progressText: '{done} / 7 Bausteine aktiv',
+        compassHint: 'Klicke ein Segment an, um direkt zum Baustein zu springen',
+        statusOpen: 'Offen',
+        statusDone: '✓ Bearbeitet',
+        m1Title: 'Was ist Selbstwert?',
+        m1Sub: 'Das innere Fundament aus Selbstakzeptanz, Selbstvertrauen und sozialer Zugehörigkeit',
+        m1Psycho: '<strong>Psychologischer Kern:</strong> Selbstwertgefühl beschreibt die emotionale Bewertung der eigenen Person – das tiefe Gefühl, als Mensch grundsätzlich „okay“ und liebenswert zu sein, unabhängig von äußeren Erfolgen. Es ruht auf mehreren Säulen: <em>Selbstakzeptanz</em> (sich annehmen, wie man ist), <em>Selbstwirksamkeit</em> (sich etwas zutrauen) und <em>sozialer Einbindung</em>.',
+        m1ZoneTitle: '🎛️ Interaktiver Check: Deine 4 Säulen des Selbstwerts',
+        p1Name: 'Selbstakzeptanz',
+        p1Desc: 'Mich mit meinen Ecken und Kanten annehmen.',
+        p2Name: 'Selbstvertrauen',
+        p2Desc: 'Vertrauen in meine Fähigkeiten und Bewältigungskraft.',
+        p3Name: 'Selbstfürsorge',
+        p3Desc: 'Eigene Bedürfnisse wahrnehmen und Grenzen schützen.',
+        p4Name: 'Soziales Netz',
+        p4Desc: 'Mich gesehen und getragen fühlen, ohne eine Rolle zu spielen.',
+        m1NoteLabel: 'Welche Säule trägt dich aktuell gut – und welche wünscht sich mehr Aufmerksamkeit?',
+        m1NotePh: 'Deine Gedanken zu deinem aktuellen Fundament...',
+        m2Title: 'Unterschied zwischen Selbstwert und Leistung',
+        m2Sub: 'Warum dein Wert als Mensch konstant bleibt, auch wenn Ergebnisse schwanken',
+        m2Psycho: '<strong>Entkopplung von Tun und Sein:</strong> <em>Leistung</em> beschreibt ein Ergebnis oder Verhalten in einer bestimmten Situation. <em>Selbstwert</em> beschreibt deine Würde als Mensch. Wer beides gleichsetzt („Ich bin nur wertvoll, wenn ich funktioniere“), gerät in einen erschöpfenden Hamsterrad-Kreislauf.',
+        m2ZoneTitle: '⚖️ Gedanken-Sortierer: Leistungs-Falle oder gesunder Selbstwert?',
+        btnTrap: '⚠️ Leistungs-Kopplung',
+        btnWorth: '🌱 Gesunder Selbstwert',
+        btnNextStmt: 'Nächste Aussage →',
+        m2NoteLabel: 'Mein persönlicher Satz zur Entkopplung (z. B. „Auch an Tagen ohne Produktivität darf ich da sein, weil…“):',
+        m2NotePh: 'Formuliere deinen persönlichen Leitsatz...',
+        m3Title: 'Innerer Kritiker und innere Antreiber',
+        m3Sub: 'Alte Schutzstrategien enttarnen und in konstruktive Begleiter übersetzen',
+        m3Psycho: '<strong>Hinter den Kulissen:</strong> Innere Antreiber (aus der Transaktionsanalyse: <em>Sei perfekt, Sei stark, Mach schnell, Mach es allen recht, Streng dich an</em>) und der innere Kritiker wollten uns ursprünglich vor Ablehnung schützen. Heute erzeugen sie oft chronischen Stress.',
+        m3ZoneTitle: '🔍 Antreiber-Radar & Kritiker-Übersetzer (klicke einen Antreiber für ein Beispiel)',
+        criticLabel: 'Was sagt dein innerer Kritiker typischerweise?',
+        criticPh: 'z. B. ‚Das schaffst du sowieso nicht gut genug.‘',
+        allyLabel: 'Wohlwollende Antwort (Erlaubnissatz / innerer Verbündeter):',
+        allyPh: 'z. B. ‚Ich darf Schritt für Schritt lernen und 80 % reichen heute völlig.‘',
+        m4Title: 'Umgang mit Scham und Schuld',
+        m4Sub: 'Zwischen „Ich habe einen Fehler gemacht“ und „Ich bin falsch“ unterscheiden',
+        m4Psycho: '<strong>Wichtige Unterscheidung (nach Brené Brown):</strong> <em>Schuld</em> bezieht sich auf ein Verhalten („Ich habe etwas Ungutes getan“) und ermöglicht Wiedergutmachung. <em>Scham</em> greift die gesamte Identität an („Ich bin schlecht / mangelhaft“) und führt zu Rückzug und Verstummen. Scham verliert ihre Macht, sobald sie ausgesprochen und mit Empathie betrachtet wird.',
+        m4ZoneTitle: '🧭 Perspektiv-Wechsel: Vom Scham-Urteil zur konkreten Verantwortung',
+        shameTitle: '🥀 Scham-Fokus (Identität)',
+        shameDesc: '„Ich bin peinlich, unfähig oder grundlegend falsch.“ → Lähmung, Verstecken, Selbstabwertung.',
+        guiltTitle: '🌿 Schuld- / Lern-Fokus (Verhalten)',
+        guiltDesc: '„Mein Verhalten in dieser Situation entsprach nicht meinen Werten.“ → Klarheit, Entschuldigung oder Kurskorrektur möglich.',
+        shameInputLabel: '1. Scham-Gedanke benennen (dem Gefühl Worte geben):',
+        shameInputPh: 'z. B. ‚Ich schäme mich, weil ich im Gespräch den Faden verloren habe.‘',
+        guiltReframeLabel: '2. Realistische Einordnung (Verhalten statt Identität):',
+        guiltReframePh: 'z. B. ‚Ich war müde und nervös – das macht mich menschlich, nicht unfähig.‘',
+        m5Title: 'Selbstmitgefühl lernen',
+        m5Sub: 'Sich selbst wie einem guten Freund begegnen – gerade in schwierigen Momenten',
+        m5Psycho: '<strong>Die 3 Säulen nach Kristin Neff:</strong> Selbstmitgefühl bedeutet nicht Selbstmitleid, sondern besteht aus (1) <em>Achtsamkeit</em> (Schmerz anerkennen, ohne darin zu versinken), (2) <em>Gemeinsamer Menschlichkeit</em> (Leid und Unvollkommenheit verbinden uns mit allen Menschen) und (3) <em>Selbstfreundlichkeit</em>.',
+        m5ZoneTitle: '💚 Geführte Selbstmitgefühls-Pause in 3 Schritten',
+        step1Tag: 'Schritt 1 · Achtsamkeit',
+        step1Head: 'Anerkennen, was ist',
+        step1Quote: '„Das ist gerade ein Moment des Schmerzes / der Überforderung.“',
+        step2Tag: 'Schritt 2 · Menschlichkeit',
+        step2Head: 'Du bist nicht allein',
+        step2Quote: '„Schwierige Gefühle gehören zum Menschsein dazu – anderen geht es genauso.“',
+        step3Tag: 'Schritt 3 · Freundlichkeit',
+        step3Head: 'Wärme schenken',
+        step3Quote: '„Möge ich mir jetzt die Güte und Geduld schenken, die ich brauche.“',
+        m5NoteLabel: 'Freundschafts-Perspektive: Was würdest du einem engen Freund in genau deiner jetzigen Lage sagen?',
+        m5NotePh: 'Schreibe dir selbst diese mitfühlenden Worte...',
+        m6Title: 'Eigene Stärken und Ressourcen erkennen',
+        m6Sub: 'Stille Qualitäten, Bewältigungserfahrungen und Kraftquellen sichtbar machen',
+        m6Psycho: '<strong>Den Blick weiten:</strong> Unser Gehirn besitzt einen evolutionären <em>Negativitäts-Bias</em> – Defizite fallen sofort auf, während eigene Stärken oft als „selbstverständlich“ abgetan werden. Zu Ressourcen zählen sowohl innere Charakterstärken als auch äußere Kraftorte, Rituale und verlässliche Menschen.',
+        m6ZoneTitle: '✨ Dein persönlicher Ressourcen-Schatz (klicke zutreffende Stärken an)',
+        customStrengthPh: 'Eigene Stärke / Ressource hinzufügen...',
+        addBtn: '+ Hinzufügen',
+        m6NoteLabel: 'Konkreter Beweis: Wann hat dir eine dieser Stärken schon einmal durch eine schwierige Situation geholfen?',
+        m6NotePh: 'Beschreibe eine kleine oder große Situation...',
+        m7Title: 'Sich selbst Fehler zugestehen',
+        m7Sub: 'Die Erlaubnis zur Unvollkommenheit als Voraussetzung für echtes Wachstum',
+        m7Psycho: '<strong>Fehlerfreundlichkeit:</strong> Fehler sind unvermeidbare Rückmeldungen beim Lernen und Handeln – kein Beweis für mangelnden Wert. Wer sich erlaubt, unvollkommen zu sein, gewinnt Mut für Neues und entlastet sich von ständiger Selbstüberwachung.',
+        m7ZoneTitle: '📜 Deine persönlichen Erlaubnissätze wählen',
+        certHead: 'Mein aktueller Fokus-Erlaubnissatz',
+        certSub: 'Wähle oben die Sätze aus, die du dir heute bewusst zugestehst.',
+        localSaveHint: '🔒 Alle Notizen und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert.',
+        copyAllBtn: '📋 Reflexion kopieren',
+        clearAllBtn: '🗑️ Eingaben zurücksetzen',
+        toastImpulse: 'Zufallsimpuls: Baustein {n} geöffnet',
+        toastReset: 'Gesamtansicht wiederhergestellt',
+        toastCopied: 'Reflexion in die Zwischenablage kopiert',
+        toastCleared: 'Alle persönlichen Eingaben zurückgesetzt'
+      },
+      en: {
+        backLink: '← Overview',
+        pageTitle: 'Self-Worth and Self-Acceptance',
+        structBadge: '7 Building Blocks · Interactive Reflection',
+        searchPlaceholder: 'Search topics...',
+        paletteTitle: 'Choose color palette',
+        palVibrant: '🎨 Vibrant',
+        palCalm: '🌿 Calm',
+        palMono: '🖨️ Mono',
+        impulseBtn: '🎲 Impulse',
+        resetBtn: '⟲ Reset View',
+        printBtn: '🖨️ Print',
+        focusLabel: 'Topic Focus:',
+        focusAll: 'All 7 Topics',
+        m1Short: '1. What is Self-Worth?',
+        m2Short: '2. Worth vs. Performance',
+        m3Short: '3. Critic & Drivers',
+        m4Short: '4. Shame & Guilt',
+        m5Short: '5. Self-Compassion',
+        m6Short: '6. Strengths & Resources',
+        m7Short: '7. Embracing Mistakes',
+        heroEyebrow: 'Therapy Toolbox · Module 4',
+        heroTitle: 'From Inner Performance Pressure to Unconditional Self-Respect',
+        heroDesc: 'Self-worth is not a bank account to be filled through perfection, but a foundational attitude toward yourself. Explore the 7 building blocks interactively – your entries remain stored locally in your browser.',
+        progressLabel: 'Reflection Progress',
+        progressText: '{done} / 7 building blocks active',
+        compassHint: 'Click a segment to jump directly to that building block',
+        statusOpen: 'Open',
+        statusDone: '✓ Completed',
+        m1Title: 'What is Self-Worth?',
+        m1Sub: 'The inner foundation of self-acceptance, self-confidence, and social belonging',
+        m1Psycho: '<strong>Psychological Core:</strong> Self-worth describes the emotional valuation of oneself – the deep sense of being fundamentally “okay” and worthy of love regardless of external achievements. It rests on pillars like <em>self-acceptance</em>, <em>self-efficacy</em>, and <em>social connectedness</em>.',
+        m1ZoneTitle: '🎛️ Interactive Check: Your 4 Pillars of Self-Worth',
+        p1Name: 'Self-Acceptance',
+        p1Desc: 'Accepting myself with all my rough edges.',
+        p2Name: 'Self-Confidence',
+        p2Desc: 'Trusting my abilities and coping skills.',
+        p3Name: 'Self-Care',
+        p3Desc: 'Noticing my needs and protecting my boundaries.',
+        p4Name: 'Social Network',
+        p4Desc: 'Feeling seen and supported without playing a role.',
+        m1NoteLabel: 'Which pillar supports you well right now – and which one needs more attention?',
+        m1NotePh: 'Your thoughts on your current foundation...',
+        m2Title: 'Difference Between Self-Worth and Performance',
+        m2Sub: 'Why your human worth stays constant even when outcomes fluctuate',
+        m2Psycho: '<strong>Decoupling Doing from Being:</strong> <em>Performance</em> describes an outcome or behavior in a specific situation. <em>Self-worth</em> describes your dignity as a human being. Equating both (“I am only worthy when I produce”) leads into an exhausting hamster wheel.',
+        m2ZoneTitle: '⚖️ Thought Sorter: Performance Trap or Healthy Self-Worth?',
+        btnTrap: '⚠️ Performance Link',
+        btnWorth: '🌱 Healthy Self-Worth',
+        btnNextStmt: 'Next Statement →',
+        m2NoteLabel: 'My personal decoupling statement (e.g., “Even on unproductive days I deserve to be here because…”):',
+        m2NotePh: 'Write your personal guiding sentence...',
+        m3Title: 'Inner Critic and Inner Drivers',
+        m3Sub: 'Unmasking old protective strategies and translating them into constructive allies',
+        m3Psycho: '<strong>Behind the Scenes:</strong> Inner drivers (from Transactional Analysis: <em>Be perfect, Be strong, Hurry up, Please others, Try hard</em>) and the inner critic originally aimed to protect us from rejection. Today, they often create chronic stress.',
+        m3ZoneTitle: '🔍 Driver Radar & Critic Translator (click a driver for an example)',
+        criticLabel: 'What does your inner critic typically say?',
+        criticPh: 'e.g., “You won’t get this done well enough anyway.”',
+        allyLabel: 'Benevolent response (permission statement / inner ally):',
+        allyPh: 'e.g., “I am allowed to learn step by step, and 80% is completely enough today.”',
+        m4Title: 'Dealing with Shame and Guilt',
+        m4Sub: 'Distinguishing between “I made a mistake” and “I am a mistake”',
+        m4Psycho: '<strong>Key Distinction (Brené Brown):</strong> <em>Guilt</em> focuses on behavior (“I did something unhelpful”) and allows repair. <em>Shame</em> attacks core identity (“I am bad/flawed”) and triggers withdrawal. Shame loses power once spoken and met with empathy.',
+        m4ZoneTitle: '🧭 Perspective Shift: From Shame Judgment to Concrete Responsibility',
+        shameTitle: '🥀 Shame Focus (Identity)',
+        shameDesc: '“I am embarrassing, incapable, or fundamentally flawed.” → Paralysis, hiding, self-devaluation.',
+        guiltTitle: '🌿 Guilt / Learning Focus (Behavior)',
+        guiltDesc: '“My behavior in this situation didn’t match my values.” → Clarity, apology, or course correction possible.',
+        shameInputLabel: '1. Name the shame thought (give words to the feeling):',
+        shameInputPh: 'e.g., “I feel ashamed because I lost my train of thought during the conversation.”',
+        guiltReframeLabel: '2. Realistic reframing (behavior instead of identity):',
+        guiltReframePh: 'e.g., “I was tired and nervous – that makes me human, not incompetent.”',
+        m5Title: 'Learning Self-Compassion',
+        m5Sub: 'Treating yourself like a good friend – especially in difficult moments',
+        m5Psycho: '<strong>The 3 Pillars (Kristin Neff):</strong> Self-compassion is not self-pity; it consists of (1) <em>Mindfulness</em> (acknowledging pain without drowning in it), (2) <em>Common Humanity</em> (imperfection connects us all), and (3) <em>Self-Kindness</em>.',
+        m5ZoneTitle: '💚 Guided Self-Compassion Break in 3 Steps',
+        step1Tag: 'Step 1 · Mindfulness',
+        step1Head: 'Acknowledge what is',
+        step1Quote: '“This is a moment of pain / overwhelm right now.”',
+        step2Tag: 'Step 2 · Humanity',
+        step2Head: 'You are not alone',
+        step2Quote: '“Difficult feelings are part of being human – others feel this too.”',
+        step3Tag: 'Step 3 · Kindness',
+        step3Head: 'Offer warmth',
+        step3Quote: '“May I give myself the kindness and patience I need right now.”',
+        m5NoteLabel: 'Friend Perspective: What would you say to a close friend in your exact current situation?',
+        m5NotePh: 'Write these compassionate words to yourself...',
+        m6Title: 'Recognizing Your Own Strengths and Resources',
+        m6Sub: 'Making quiet qualities, coping experiences, and sources of energy visible',
+        m6Psycho: '<strong>Widening the Lens:</strong> Our brain has an evolutionary <em>negativity bias</em> – flaws stand out immediately while strengths are dismissed as “normal.” Resources include inner character strengths as well as safe places, rituals, and supportive people.',
+        m6ZoneTitle: '✨ Your Personal Resource Treasure (click strengths that apply to you)',
+        customStrengthPh: 'Add your own strength / resource...',
+        addBtn: '+ Add',
+        m6NoteLabel: 'Concrete Proof: When has one of these strengths helped you through a tough situation?',
+        m6NotePh: 'Describe a small or big moment...',
+        m7Title: 'Allowing Yourself to Make Mistakes',
+        m7Sub: 'Permission for imperfection as the foundation for genuine growth',
+        m7Psycho: '<strong>Mistake-Friendliness:</strong> Mistakes are unavoidable feedback during learning and action – never proof of lacking worth. Allowing yourself to be imperfect frees courage for new steps and relieves constant self-monitoring.',
+        m7ZoneTitle: '📜 Choose Your Personal Permission Statements',
+        certHead: 'My Current Focus Permission Statement',
+        certSub: 'Select the statements above that you consciously grant yourself today.',
+        localSaveHint: '🔒 All notes and settings are stored exclusively locally in your browser.',
+        copyAllBtn: '📋 Copy Reflection',
+        clearAllBtn: '🗑️ Reset Entries',
+        toastImpulse: 'Random impulse: Opened building block {n}',
+        toastReset: 'Full overview restored',
+        toastCopied: 'Reflection copied to clipboard',
+        toastCleared: 'All personal entries reset'
+      }
+    };
+
+    /* ================= STATE MANAGEMENT ================= */
+    const defaultState = {
+      pillars: { p1: 5, p2: 5, p3: 5, p4: 5 },
+      pillarsTouched: false,
+      noteM1: '',
+      sorterIndex: 0,
+      sorterSolved: [],
+      noteM2: '',
+      selectedDriver: '',
+      criticInput: '',
+      allyInput: '',
+      shameInput: '',
+      guiltReframeInput: '',
+      friendLetter: '',
+      selectedStrengths: [],
+      customStrengths: [],
+      resourceMemory: '',
+      selectedPermissions: ['perm1']
+    };
+
+    let state = loadState();
+    let activeFocus = 'ALL';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DATA_STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(state));
+      updateProgressAndStatuses();
+    }
+
+    function tr(key, params = {}) {
+      let str = (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+      Object.keys(params).forEach(k => {
+        str = str.replace(`{${k}}`, params[k]);
+      });
+      return str;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* ================= SVG COMPASS RENDERER ================= */
+    function renderCompass() {
+      const svg = document.getElementById('compassSvg');
+      const count = MODULES_META.length;
+      const step = 360 / count;
+      const rOuter = 118;
+      const rInner = 42;
+      let html = '';
+
+      MODULES_META.forEach((mod, idx) => {
+        const startDeg = idx * step - 90;
+        const endDeg = (idx + 1) * step - 90;
+        const midDeg = (startDeg + endDeg) / 2;
+
+        const rad1 = (startDeg * Math.PI) / 180;
+        const rad2 = (endDeg * Math.PI) / 180;
+        const midRad = (midDeg * Math.PI) / 180;
+
+        const x1o = Math.cos(rad1) * rOuter;
+        const y1o = Math.sin(rad1) * rOuter;
+        const x2o = Math.cos(rad2) * rOuter;
+        const y2o = Math.sin(rad2) * rOuter;
+
+        const x1i = Math.cos(rad1) * rInner;
+        const y1i = Math.sin(rad1) * rInner;
+        const x2i = Math.cos(rad2) * rInner;
+        const y2i = Math.sin(rad2) * rInner;
+
+        const d = [
+          `M ${x1i.toFixed(2)} ${y1i.toFixed(2)}`,
+          `L ${x1o.toFixed(2)} ${y1o.toFixed(2)}`,
+          `A ${rOuter} ${rOuter} 0 0 1 ${x2o.toFixed(2)} ${y2o.toFixed(2)}`,
+          `L ${x2i.toFixed(2)} ${y2i.toFixed(2)}`,
+          `A ${rInner} ${rInner} 0 0 0 ${x1i.toFixed(2)} ${y1i.toFixed(2)}`,
+          'Z'
+        ].join(' ');
+
+        const labelR = (rOuter + rInner) / 2 + 2;
+        const lx = Math.cos(midRad) * labelR;
+        const ly = Math.sin(midRad) * labelR;
+        const label = currentLang === 'de' ? mod.de : mod.en;
+
+        html += `
+          <g class="compass-segment" onclick="jumpToModule('${mod.id}')">
+            <path d="${d}" fill="${mod.color}" stroke="var(--wedge-stroke)" stroke-width="2.5"></path>
+            <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#ffffff" font-size="8.6" font-weight="700"
+                  text-anchor="middle" dominant-baseline="middle" style="pointer-events:none;">
+              ${label}
+            </text>
+          </g>
+        `;
+      });
+
+      html += `
+        <circle cx="0" cy="0" r="${rInner - 2}" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="2"></circle>
+        <text x="0" y="-4" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--text-main)">
+          ${currentLang === 'de' ? 'SELBST-' : 'SELF-'}
+        </text>
+        <text x="0" y="9" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--accent)">
+          ${currentLang === 'de' ? 'WERT' : 'WORTH'}
+        </text>
+      `;
+
+      svg.innerHTML = html;
+    }
+
+    function jumpToModule(modId) {
+      setFocusFilter('ALL');
+      const card = document.getElementById(`mod-${modId}`);
+      if (!card) return;
+      card.classList.remove('collapsed');
+      document.querySelectorAll('.module-card').forEach(c => c.classList.remove('highlighted'));
+      card.classList.add('highlighted');
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* ================= INTERACTIVE WIDGET RENDERERS ================= */
+    function renderDrivers() {
+      const grid = document.getElementById('driversGrid');
+      grid.innerHTML = DRIVERS_DATA.map(d => {
+        const isSel = state.selectedDriver === d.id;
+        return `
+          <button type="button" class="driver-chip ${isSel ? 'selected' : ''}" onclick="selectDriver('${d.id}')">
+            <span class="driver-chip-title">${currentLang === 'de' ? d.deTitle : d.enTitle}</span>
+            <span class="driver-chip-sub">${currentLang === 'de' ? d.deSub : d.enSub}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDriver(driverId) {
+      state.selectedDriver = driverId;
+      const d = DRIVERS_DATA.find(x => x.id === driverId);
+      if (d) {
+        const criticEl = document.getElementById('criticInput');
+        const allyEl = document.getElementById('allyInput');
+        criticEl.value = currentLang === 'de' ? d.criticDe : d.criticEn;
+        allyEl.value = currentLang === 'de' ? d.allyDe : d.allyEn;
+        state.criticInput = criticEl.value;
+        state.allyInput = allyEl.value;
+      }
+      renderDrivers();
+      saveState();
+    }
+
+    function renderSorter() {
+      const idx = state.sorterIndex % SORTER_ITEMS.length;
+      const item = SORTER_ITEMS[idx];
+      document.getElementById('sorterCounter').textContent =
+        (currentLang === 'de' ? `Aussage ${idx + 1} / ${SORTER_ITEMS.length}` : `Statement ${idx + 1} / ${SORTER_ITEMS.length}`);
+      document.getElementById('sorterStatement').textContent = currentLang === 'de' ? item.de : item.en;
+      const fb = document.getElementById('sorterFeedback');
+      fb.className = 'sorter-feedback';
+      fb.textContent = '';
+    }
+
+    function answerSorter(choice) {
+      const idx = state.sorterIndex % SORTER_ITEMS.length;
+      const item = SORTER_ITEMS[idx];
+      const fb = document.getElementById('sorterFeedback');
+      const isCorrect = choice === item.type;
+      fb.textContent = currentLang === 'de' ? item.fbDe : item.fbEn;
+      fb.className = `sorter-feedback show ${isCorrect ? 'ok' : 'hint'}`;
+      if (!state.sorterSolved.includes(idx)) {
+        state.sorterSolved.push(idx);
+        saveState();
+      }
+    }
+
+    function nextSorter() {
+      state.sorterIndex = (state.sorterIndex + 1) % SORTER_ITEMS.length;
+      renderSorter();
+      saveState();
+    }
+
+    function renderStrengths() {
+      const pool = document.getElementById('strengthsPool');
+      const allItems = [
+        ...DEFAULT_STRENGTHS.map(s => ({ id: s.id, label: currentLang === 'de' ? s.de : s.en })),
+        ...state.customStrengths.map((txt, i) => ({ id: `custom_${i}`, label: txt }))
+      ];
+
+      pool.innerHTML = allItems.map(item => {
+        const active = state.selectedStrengths.includes(item.label);
+        return `
+          <button type="button" class="strength-tag ${active ? 'active' : ''}" onclick="toggleStrength('${item.label.replace(/'/g, "\\'")}')">
+            ${active ? '✓ ' : ''}${item.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleStrength(label) {
+      const idx = state.selectedStrengths.indexOf(label);
+      if (idx >= 0) {
+        state.selectedStrengths.splice(idx, 1);
+      } else {
+        state.selectedStrengths.push(label);
+      }
+      renderStrengths();
+      saveState();
+    }
+
+    function addCustomStrength() {
+      const input = document.getElementById('customStrengthInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!state.customStrengths.includes(val)) {
+        state.customStrengths.push(val);
+      }
+      if (!state.selectedStrengths.includes(val)) {
+        state.selectedStrengths.push(val);
+      }
+      input.value = '';
+      renderStrengths();
+      saveState();
+    }
+
+    function renderPermissions() {
+      const list = document.getElementById('permissionList');
+      list.innerHTML = PERMISSIONS_DATA.map(p => {
+        const checked = state.selectedPermissions.includes(p.id);
+        const text = currentLang === 'de' ? p.de : p.en;
+        return `
+          <label class="permission-item">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePermission('${p.id}')" />
+            <span>${text}</span>
+          </label>
+        `;
+      }).join('');
+
+      const activeId = state.selectedPermissions[state.selectedPermissions.length - 1] || 'perm1';
+      const activeObj = PERMISSIONS_DATA.find(p => p.id === activeId) || PERMISSIONS_DATA[0];
+      document.getElementById('activePermissionQuote').textContent =
+        `„${currentLang === 'de' ? activeObj.de : activeObj.en}“`;
+    }
+
+    function togglePermission(id) {
+      const idx = state.selectedPermissions.indexOf(id);
+      if (idx >= 0) {
+        state.selectedPermissions.splice(idx, 1);
+      } else {
+        state.selectedPermissions.push(id);
+      }
+      renderPermissions();
+      saveState();
+    }
+
+    /* ================= PROGRESS & MODULE STATUS ================= */
+    function getModuleCompletionMap() {
+      return {
+        m1: state.pillarsTouched || state.noteM1.trim().length > 0,
+        m2: state.sorterSolved.length > 0 || state.noteM2.trim().length > 0,
+        m3: Boolean(state.selectedDriver) || state.criticInput.trim().length > 0 || state.allyInput.trim().length > 0,
+        m4: state.shameInput.trim().length > 0 || state.guiltReframeInput.trim().length > 0,
+        m5: state.friendLetter.trim().length > 0,
+        m6: state.selectedStrengths.length > 0 || state.resourceMemory.trim().length > 0,
+        m7: state.selectedPermissions.length > 1
+      };
+    }
+
+    function updateProgressAndStatuses() {
+      const map = getModuleCompletionMap();
+      let doneCount = 0;
+      Object.keys(map).forEach(modId => {
+        const isDone = map[modId];
+        if (isDone) doneCount++;
+        const chip = document.getElementById(`status-${modId}`);
+        if (chip) {
+          chip.textContent = isDone ? tr('statusDone') : tr('statusOpen');
+          chip.classList.toggle('done', isDone);
+        }
+      });
+
+      document.getElementById('progressText').textContent = tr('progressText', { done: doneCount });
+      document.getElementById('progressFill').style.width = `${Math.round((doneCount / 7) * 100)}%`;
+    }
+
+    /* ================= FILTERING, SEARCH & ACCORDION ================= */
+    function toggleModule(modId) {
+      const card = document.getElementById(`mod-${modId}`);
+      if (card) card.classList.toggle('collapsed');
+    }
+
+    function setFocusFilter(focusKey) {
+      activeFocus = focusKey;
+      document.querySelectorAll('.focus-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.focus === focusKey);
+      });
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('searchClear').style.display = query ? 'block' : 'none';
+
+      document.querySelectorAll('.module-card').forEach(card => {
+        const modId = card.dataset.module;
+        const matchesFocus = activeFocus === 'ALL' || activeFocus === modId;
+        const matchesSearch = !query || card.textContent.toLowerCase().includes(query);
+
+        if (matchesFocus && matchesSearch) {
+          card.classList.remove('hidden-by-filter');
+          if (activeFocus !== 'ALL' || query) {
+            card.classList.remove('collapsed');
+          }
+        } else {
+          card.classList.add('hidden-by-filter');
+        }
+      });
+    }
+
+    /* ================= I18N APPLICATION ================= */
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang;
+      document.title = `${tr('pageTitle')} – Therapie-Werkzeugkasten`;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = tr(key);
+        if (val.includes('<')) {
+          el.innerHTML = val;
+        } else {
+          el.textContent = val;
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = tr(el.getAttribute('data-i18n-placeholder'));
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = tr(el.getAttribute('data-i18n-title'));
+      });
+
+      document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+      renderCompass();
+      renderSorter();
+      renderDrivers();
+      renderStrengths();
+      renderPermissions();
+      updateProgressAndStatuses();
+    }
+
+    /* ================= A4 PRINT PREPARATION ================= */
+    function preparePrintView() {
+      const container = document.getElementById('printContainer');
+      const dateStr = new Date().toLocaleDateString(currentLang === 'de' ? 'de-DE' : 'en-US');
+
+      const strengthsList = state.selectedStrengths.length
+        ? state.selectedStrengths.join(', ')
+        : (currentLang === 'de' ? 'Noch keine ausgewählt' : 'None selected yet');
+
+      const permTexts = state.selectedPermissions
+        .map(id => PERMISSIONS_DATA.find(p => p.id === id))
+        .filter(Boolean)
+        .map(p => `• ${currentLang === 'de' ? p.de : p.en}`)
+        .join('<br>');
+
+      container.innerHTML = `
+        <div class="print-header">
+          <div>
+            <h1>${tr('pageTitle')}</h1>
+            <div class="print-meta">Therapie-Werkzeugkasten · ${tr('structBadge')}</div>
+          </div>
+          <div class="print-meta">${dateStr}</div>
+        </div>
+
+        <div class="print-grid">
+          <div class="print-card">
+            <h3>1. ${tr('m1Title')}</h3>
+            <p>${tr('p1Name')}: <strong>${state.pillars.p1}/10</strong> · ${tr('p2Name')}: <strong>${state.pillars.p2}/10</strong><br>
+               ${tr('p3Name')}: <strong>${state.pillars.p3}/10</strong> · ${tr('p4Name')}: <strong>${state.pillars.p4}/10</strong></p>
+            ${state.noteM1 ? `<div class="print-user-entry">${escapeHtml(state.noteM1)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>2. ${tr('m2Title')}</h3>
+            <p>${currentLang === 'de'
+              ? 'Leistung beschreibt ein Ergebnis, Selbstwert beschreibt deine unverlierbare Würde als Mensch.'
+              : 'Performance describes an outcome; self-worth describes your inviolable dignity as a human being.'}</p>
+            ${state.noteM2 ? `<div class="print-user-entry">${escapeHtml(state.noteM2)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>3. ${tr('m3Title')}</h3>
+            <p><strong>${currentLang === 'de' ? 'Antreiber:' : 'Driver:'}</strong> ${state.selectedDriver || '—'}</p>
+            ${state.criticInput ? `<div class="print-user-entry"><strong>Kritiker:</strong> ${escapeHtml(state.criticInput)}</div>` : ''}
+            ${state.allyInput ? `<div class="print-user-entry"><strong>Verbündeter:</strong> ${escapeHtml(state.allyInput)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>4. ${tr('m4Title')}</h3>
+            <p>${currentLang === 'de'
+              ? 'Scham sagt „Ich bin falsch“ – Verantwortung sagt „Mein Verhalten passte nicht, ich kann lernen“.'
+              : 'Shame says “I am flawed” – responsibility says “My behavior didn’t fit, I can learn.”'}</p>
+            ${state.shameInput ? `<div class="print-user-entry"><strong>Scham-Gedanke:</strong> ${escapeHtml(state.shameInput)}</div>` : ''}
+            ${state.guiltReframeInput ? `<div class="print-user-entry"><strong>Einordnung:</strong> ${escapeHtml(state.guiltReframeInput)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>5. ${tr('m5Title')}</h3>
+            <p>1. ${tr('step1Head')} · 2. ${tr('step2Head')} · 3. ${tr('step3Head')}</p>
+            ${state.friendLetter ? `<div class="print-user-entry">${escapeHtml(state.friendLetter)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>6. ${tr('m6Title')}</h3>
+            <p><strong>${currentLang === 'de' ? 'Ausgewählte Stärken:' : 'Selected Strengths:'}</strong> ${escapeHtml(strengthsList)}</p>
+            ${state.resourceMemory ? `<div class="print-user-entry">${escapeHtml(state.resourceMemory)}</div>` : ''}
+          </div>
+
+          <div class="print-card full-span">
+            <h3>7. ${tr('m7Title')}</h3>
+            <p>${permTexts || '—'}</p>
+          </div>
+        </div>
+
+        <div class="print-footer">Therapie-Werkzeugkasten · Selbstwert & Selbstakzeptanz</div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ================= EXPORT & RESET UTILITIES ================= */
+    function copySummaryText() {
+      const lines = [
+        `=== ${tr('pageTitle')} ===`,
+        `1. Säulen: Akzeptanz ${state.pillars.p1}/10, Vertrauen ${state.pillars.p2}/10, Fürsorge ${state.pillars.p3}/10, Netz ${state.pillars.p4}/10`,
+        state.noteM1 ? `   Notiz: ${state.noteM1}` : '',
+        state.noteM2 ? `2. Entkopplungs-Satz: ${state.noteM2}` : '',
+        state.allyInput ? `3. Wohlwollende Antwort: ${state.allyInput}` : '',
+        state.guiltReframeInput ? `4. Realistische Einordnung: ${state.guiltReframeInput}` : '',
+        state.friendLetter ? `5. Selbstmitgefühl: ${state.friendLetter}` : '',
+        state.selectedStrengths.length ? `6. Stärken: ${state.selectedStrengths.join(', ')}` : '',
+        state.resourceMemory ? `   Beweis: ${state.resourceMemory}` : ''
+      ].filter(Boolean).join('\n');
+
+      navigator.clipboard.writeText(lines).then(() => showToast(tr('toastCopied')));
+    }
+
+    function clearUserEntries() {
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      syncInputsFromState();
+      renderDrivers();
+      renderStrengths();
+      renderPermissions();
+      renderSorter();
+      showToast(tr('toastCleared'));
+    }
+
+    function syncInputsFromState() {
+      ['p1', 'p2', 'p3', 'p4'].forEach(p => {
+        const slider = document.querySelector(`input[data-pillar="${p}"]`);
+        if (slider) slider.value = state.pillars[p];
+        const valEl = document.getElementById(`val-${p}`);
+        if (valEl) valEl.textContent = `${state.pillars[p]} / 10`;
+      });
+
+      document.getElementById('note-m1').value = state.noteM1 || '';
+      document.getElementById('note-m2').value = state.noteM2 || '';
+      document.getElementById('criticInput').value = state.criticInput || '';
+      document.getElementById('allyInput').value = state.allyInput || '';
+      document.getElementById('shameInput').value = state.shameInput || '';
+      document.getElementById('guiltReframeInput').value = state.guiltReframeInput || '';
+      document.getElementById('friendLetter').value = state.friendLetter || '';
+      document.getElementById('resourceMemory').value = state.resourceMemory || '';
+    }
+
+    /* ================= EVENT BINDINGS & INIT ================= */
+    function init() {
+      // Theme init
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('themeToggle').textContent = '☀️';
+      }
+
+      // Palette init
+      const savedPal = localStorage.getItem(PALETTE_STORAGE_KEY) || 'vibrant';
+      document.body.dataset.palette = savedPal;
+      document.getElementById('paletteSelect').value = savedPal;
+
+      // Sync form inputs
+      syncInputsFromState();
+
+      // Pillar range listeners
+      document.querySelectorAll('input[data-pillar]').forEach(slider => {
+        slider.addEventListener('input', e => {
+          const key = e.target.dataset.pillar;
+          const val = Number(e.target.value);
+          state.pillars[key] = val;
+          state.pillarsTouched = true;
+          document.getElementById(`val-${key}`).textContent = `${val} / 10`;
+          saveState();
+        });
+      });
+
+      // Text input listeners
+      const bindings = [
+        ['note-m1', 'noteM1'],
+        ['note-m2', 'noteM2'],
+        ['criticInput', 'criticInput'],
+        ['allyInput', 'allyInput'],
+        ['shameInput', 'shameInput'],
+        ['guiltReframeInput', 'guiltReframeInput'],
+        ['friendLetter', 'friendLetter'],
+        ['resourceMemory', 'resourceMemory']
+      ];
+      bindings.forEach(([elId, stateKey]) => {
+        document.getElementById(elId).addEventListener('input', e => {
+          state[stateKey] = e.target.value;
+          saveState();
+        });
+      });
+
+      // Custom strength Enter key
+      document.getElementById('customStrengthInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addCustomStrength();
+        }
+      });
+
+      // Header controls
+      document.getElementById('searchInput').addEventListener('input', applyFilters);
+      document.getElementById('searchClear').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        applyFilters();
+      });
+
+      document.getElementById('paletteSelect').addEventListener('change', e => {
+        document.body.dataset.palette = e.target.value;
+        localStorage.setItem(PALETTE_STORAGE_KEY, e.target.value);
+      });
+
+      document.getElementById('impulseBtn').addEventListener('click', () => {
+        const idx = Math.floor(Math.random() * MODULES_META.length);
+        const mod = MODULES_META[idx];
+        jumpToModule(mod.id);
+        showToast(tr('toastImpulse', { n: idx + 1 }));
+      });
+
+      document.getElementById('resetZoomBtn').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        setFocusFilter('ALL');
+        document.querySelectorAll('.module-card').forEach(c => {
+          c.classList.remove('collapsed', 'highlighted');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(tr('toastReset'));
+      });
+
+      document.getElementById('printBtn').addEventListener('click', () => {
+        preparePrintView();
+        window.print();
+      });
+      window.addEventListener('beforeprint', preparePrintView);
+
+      document.getElementById('langToggle').addEventListener('click', () => {
+        currentLang = currentLang === 'de' ? 'en' : 'de';
+        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+        applyLanguageUI();
+      });
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+        document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+      });
+
+      // Focus pills
+      document.querySelectorAll('.focus-pill').forEach(btn => {
+        btn.addEventListener('click', () => setFocusFilter(btn.dataset.focus));
+      });
+
+      applyLanguageUI();
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6. Stress und Belastbarkeit – Therapie-Werkzeugkasten</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --shadow: 0 6px 24px -2px rgba(0, 0, 0, 0.45);
+    }
+
+    body[data-palette="calm"] {
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: rgba(13, 148, 136, 0.12);
+    }
+    body.dark-mode[data-palette="calm"] {
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-soft: rgba(45, 212, 191, 0.15);
+    }
+
+    body[data-palette="mono"] {
+      --accent: #475569;
+      --accent-hover: #334155;
+      --accent-soft: rgba(71, 85, 105, 0.12);
+    }
+    body.dark-mode[data-palette="mono"] {
+      --accent: #94a3b8;
+      --accent-hover: #cbd5e1;
+      --accent-soft: rgba(148, 163, 184, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    /* ================= HEADER ================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 1.8rem 0.4rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      width: 195px;
+      outline: none;
+      transition: border-color 0.15s, width 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      width: 225px;
+    }
+
+    #searchClear {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: none;
+      padding: 2px 4px;
+    }
+
+    .btn-control, select.btn-control {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-control:hover, select.btn-control:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ================= FOCUS / FILTER BAR ================= */
+    .focus-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .focus-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-right: 0.25rem;
+    }
+
+    .focus-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .focus-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .focus-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* ================= SINGLE MAIN STAGE (NO RIGHT SIDEBAR) ================= */
+    main.single-stage {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Hero Banner (No Wheel) */
+    .hero-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.65rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    .hero-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 820px;
+    }
+
+    .hero-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .hero-bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .progress-strip, .quick-pulse-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .pulse-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .pulse-row input[type="range"] {
+      flex: 1;
+    }
+
+    .pulse-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* ================= MODULE SECTIONS ================= */
+    .modules-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .module-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .module-card.highlighted {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .module-card.hidden-by-filter {
+      display: none;
+    }
+
+    .module-header {
+      padding: 1.15rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      user-select: none;
+      background: linear-gradient(to right, var(--bg-subtle), transparent);
+    }
+
+    .module-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .module-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .module-title-wrap h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .module-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .module-header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .status-chip {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-chip.done {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .chevron-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .module-card.collapsed .chevron-btn {
+      transform: rotate(-90deg);
+    }
+
+    .module-card.collapsed .module-body {
+      display: none;
+    }
+
+    .module-body {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .psycho-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--accent);
+      padding: 0.95rem 1.1rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.93rem;
+    }
+
+    .interactive-zone {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .zone-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--accent);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* 1. Body Stress Map */
+    .body-map-layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 1.1rem;
+      align-items: center;
+    }
+
+    @media (max-width: 740px) {
+      .body-map-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .body-svg-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .body-svg-card svg {
+      width: 165px;
+      height: auto;
+    }
+
+    .body-hotspot {
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .body-hotspot:hover {
+      opacity: 0.85;
+    }
+
+    .body-zones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .body-zone-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.85rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .body-zone-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .body-zone-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .body-zone-head {
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .body-zone-sub {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    /* 2. Eustress vs Distress Curve */
+    .curve-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .curve-svg {
+      width: 100%;
+      max-height: 175px;
+    }
+
+    .curve-status-panel {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.7rem 0.95rem;
+      font-size: 0.88rem;
+    }
+
+    /* 3. Personal Stressors (Chips + Custom Input) */
+    .stressor-cats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .stressor-cat-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .stressor-cat-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .stressor-chip {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .stressor-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .stressor-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .custom-add-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    /* 4. 5 Inner Drivers (Innere Antreiber) */
+    .drivers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .driver-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .driver-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .driver-mantra {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .driver-antidote {
+      margin-top: 0.25rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--success);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .driver-card.high-driver {
+      border-color: var(--warning);
+    }
+
+    .driver-card.high-driver .driver-antidote {
+      display: block;
+    }
+
+    /* 5. Recovery & Regeneration (4 Pillars) */
+    .regen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .regen-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .regen-card:hover {
+      border-color: var(--accent);
+    }
+
+    .regen-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .regen-tag {
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .regen-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 0.15rem 0;
+    }
+
+    .regen-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* 6. Traffic Light Early Warning System */
+    .ampel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+    }
+
+    @media (max-width: 760px) {
+      .ampel-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ampel-col {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .ampel-col h4 {
+      font-size: 0.9rem;
+    }
+
+    .ampel-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* 7. Acute Overwhelm Emergency Protocol */
+    .acute-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 780px) {
+      .acute-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .breathing-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.75rem;
+    }
+
+    .breath-orb-wrap {
+      width: 120px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .breath-orb {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 2.5px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--accent);
+      transition: transform 3.8s ease-in-out, background-color 0.4s ease;
+    }
+
+    .breath-orb.inhale {
+      transform: scale(1.62);
+    }
+
+    .breath-orb.hold {
+      transform: scale(1.62);
+    }
+
+    .breath-orb.exhale {
+      transform: scale(1.0);
+    }
+
+    .grounding-list {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .ground-step {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.5rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+
+    .ground-step.checked {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.4);
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .ground-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Footer Actions in Main Stage */
+    .stage-footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text-main);
+      color: var(--bg-panel);
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= A4 PRINT MODE ================= */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      header, .focus-bar, main, .toast {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10pt;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-header {
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 4mm;
+        margin-bottom: 5mm;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+
+      .print-header h1 {
+        font-size: 15pt;
+        font-weight: 800;
+      }
+
+      .print-header .print-meta {
+        font-size: 8.5pt;
+        color: #475569;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3.5mm;
+      }
+
+      .print-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        padding: 3mm 3.5mm;
+        break-inside: avoid;
+        background: #ffffff !important;
+      }
+
+      .print-card.full-span {
+        grid-column: 1 / -1;
+      }
+
+      .print-card h3 {
+        font-size: 10pt;
+        font-weight: 700;
+        margin-bottom: 1.5mm;
+        color: #0f172a;
+      }
+
+      .print-card p {
+        font-size: 8.8pt;
+        line-height: 1.4;
+        color: #1e293b;
+      }
+
+      .print-user-entry {
+        margin-top: 1.8mm;
+        padding: 1.8mm 2.2mm;
+        background: #f8fafc !important;
+        border-left: 2.5px solid #475569;
+        font-size: 8.5pt;
+      }
+
+      .print-footer {
+        margin-top: 5mm;
+        font-size: 8pt;
+        color: #64748b;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+      <h1 data-i18n="pageTitle">6. Stress und Belastbarkeit</h1>
+      <span class="badge" data-i18n="structBadge">7 Bausteine · Interaktive Reflexion</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Themen durchsuchen..." />
+        <button id="searchClear" type="button" title="Suche löschen">✕</button>
+      </div>
+
+      <select id="paletteSelect" class="btn-control" aria-label="Farbschema" data-i18n-title="paletteTitle" title="Farbschema wählen">
+        <option value="vibrant" data-i18n="palVibrant">🎨 Lebendig</option>
+        <option value="calm" data-i18n="palCalm">🌿 Sanft</option>
+        <option value="mono" data-i18n="palMono">🖨️ Grau</option>
+      </select>
+
+      <button id="impulseBtn" class="btn-control" type="button" data-i18n="impulseBtn">🎲 Impuls</button>
+      <button id="resetZoomBtn" class="btn-control" type="button" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+      <button id="printBtn" class="btn-control" type="button" data-i18n="printBtn">🖨️ Drucken</button>
+      <button id="langToggle" class="btn-control" type="button" title="Sprache wechseln">EN</button>
+      <button id="themeToggle" class="btn-control" type="button" title="Hell-/Dunkelmodus">🌙</button>
+    </div>
+  </header>
+
+  <!-- ================= FOCUS / FILTER BAR ================= -->
+  <nav class="focus-bar" aria-label="Themenfilter">
+    <span class="focus-label" data-i18n="focusLabel">Baustein-Fokus:</span>
+    <button class="focus-pill active" data-focus="ALL" data-i18n="focusAll">Alle 7 Themen</button>
+    <button class="focus-pill" data-focus="m1"><span class="pill-dot" style="background:#0284c7"></span><span data-i18n="m1Short">1. Stress im Körper</span></button>
+    <button class="focus-pill" data-focus="m2"><span class="pill-dot" style="background:#0d9488"></span><span data-i18n="m2Short">2. Positiver & negativer Stress</span></button>
+    <button class="focus-pill" data-focus="m3"><span class="pill-dot" style="background:#f59e0b"></span><span data-i18n="m3Short">3. Persönliche Stressoren</span></button>
+    <button class="focus-pill" data-focus="m4"><span class="pill-dot" style="background:#ec4899"></span><span data-i18n="m4Short">4. Innere Antreiber</span></button>
+    <button class="focus-pill" data-focus="m5"><span class="pill-dot" style="background:#10b981"></span><span data-i18n="m5Short">5. Erholung & Regeneration</span></button>
+    <button class="focus-pill" data-focus="m6"><span class="pill-dot" style="background:#8b5cf6"></span><span data-i18n="m6Short">6. Belastungsgrenzen</span></button>
+    <button class="focus-pill" data-focus="m7"><span class="pill-dot" style="background:#ef4444"></span><span data-i18n="m7Short">7. Umgang mit Überforderung</span></button>
+  </nav>
+
+  <!-- ================= MAIN SINGLE-COLUMN STAGE ================= -->
+  <main class="single-stage">
+
+    <!-- Hero Overview & Live Stress Barometer -->
+    <section class="hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="hero-eyebrow" data-i18n="heroEyebrow">Therapie-Werkzeugkasten · Modul 6</div>
+          <h2 class="hero-title" data-i18n="heroTitle">Stress verstehen, Signale steuern und Widerstandskraft stärken</h2>
+          <p class="hero-desc" data-i18n="heroDesc">
+            Stress ist eine natürliche Aktivierungsreaktion unseres Organismus – problematisch wird er erst, wenn Anspannung dauerhaft ohne Erholung bleibt. Erkunde die 7 Bausteine interaktiv; alle Angaben bleiben lokal in deinem Browser gespeichert.
+          </p>
+        </div>
+      </div>
+
+      <div class="hero-bottom-grid">
+        <div class="progress-strip">
+          <div class="progress-meta">
+            <span data-i18n="progressLabel">Bearbeitungsstand der Reflexionen</span>
+            <span id="progressText">0 / 7 Bausteine aktiv</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="quick-pulse-box">
+          <div class="progress-meta">
+            <span data-i18n="barometerLabel">🌡️ Aktuelles Anspannungs-Barometer</span>
+            <span class="pulse-badge" id="barometerBadge">5 / 10</span>
+          </div>
+          <div class="pulse-row">
+            <input type="range" id="stressBarometer" min="0" max="10" value="5" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Interactive Modules -->
+    <div class="modules-stack" id="modulesStack">
+
+      <!-- MODUL 1: Was passiert bei Stress im Körper? -->
+      <article class="module-card" id="mod-m1" data-module="m1">
+        <div class="module-header" onclick="toggleModule('m1')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#0284c7">1</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m1Title">Was passiert bei Stress im Körper?</h2>
+              <div class="module-subtitle" data-i18n="m1Sub">Sympathikus-Aktivierung, Stresshormone und körperliche Alarmsignale verstehen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m1" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m1Psycho">
+            <strong>Biologische Blitzreaktion (Kampf-oder-Flucht-System):</strong> Erkennt das Gehirn eine Bedrohung oder Überlastung, aktiviert der <em>Sympathikus</em> binnen Sekunden Adrenalin, Noradrenalin und Cortisol. Puls und Blutdruck steigen, Muskeln spannen sich an, die Atmung wird flacher – während Verdauung, Immunabwehr und Regeneration vorübergehend gedrosselt werden.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m1ZoneTitle">🧍 Interaktive Körperkarte: Wo spürst du Stress zuerst? (Klicke auf die Regionen)</div>
+
+            <div class="body-map-layout">
+              <div class="body-svg-card">
+                <svg viewBox="0 0 140 260" aria-label="Körperkarte Stressreaktionen">
+                  <!-- Silhouette -->
+                  <circle cx="70" cy="30" r="18" fill="var(--bg-subtle)" stroke="var(--border)" stroke-width="2" />
+                  <path d="M44 58 Q70 50 96 58 L104 135 L90 138 L86 235 L74 235 L70 155 L66 235 L54 235 L50 138 L36 135 Z"
+                        fill="var(--bg-subtle)" stroke="var(--border)" stroke-width="2" />
+                  <!-- Interactive Hotspots -->
+                  <circle id="hs-head" class="body-hotspot" cx="70" cy="28" r="11" fill="#64748b" opacity="0.45" onclick="toggleBodyZone('head')" />
+                  <rect id="hs-neck" class="body-hotspot" x="45" y="54" width="50" height="16" rx="8" fill="#64748b" opacity="0.45" onclick="toggleBodyZone('neck')" />
+                  <circle id="hs-chest" class="body-hotspot" cx="70" cy="88" r="14" fill="#64748b" opacity="0.45" onclick="toggleBodyZone('chest')" />
+                  <circle id="hs-stomach" class="body-hotspot" cx="70" cy="122" r="13" fill="#64748b" opacity="0.45" onclick="toggleBodyZone('stomach')" />
+                  <rect id="hs-limbs" class="body-hotspot" x="48" y="160" width="44" height="26" rx="8" fill="#64748b" opacity="0.45" onclick="toggleBodyZone('limbs')" />
+                </svg>
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.35rem; text-align:center;" data-i18n="bodySvgHint">
+                  Punkte oder Karten anklicken
+                </div>
+              </div>
+
+              <div class="body-zones-grid" id="bodyZonesGrid"></div>
+            </div>
+
+            <div class="field-group">
+              <label for="note-m1" data-i18n="m1NoteLabel">Mein persönliches Frühwarn-Signal im Körper:</label>
+              <input type="text" id="note-m1" data-i18n-placeholder="m1NotePh" placeholder="z. B. ‚Wenn sich mein Kiefer verkrampft und ich flach atme, bin ich im Stressmodus.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 2: Positiver und negativer Stress -->
+      <article class="module-card" id="mod-m2" data-module="m2">
+        <div class="module-header" onclick="toggleModule('m2')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#0d9488">2</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m2Title">Positiver und negativer Stress</h2>
+              <div class="module-subtitle" data-i18n="m2Sub">Eustress (anregende Herausforderung) vs. Distress (chronische Überlastung)</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m2" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m2Psycho">
+            <strong>Die Dosis und Bewältigbarkeit entscheiden (Yerkes-Dodson-Prinzip):</strong> <em>Eustress</em> entsteht, wenn eine Aufgabe als sinnvoll, machbar und zeitlich begrenzt erlebt wird – er steigert Fokus und Energie. <em>Distress</em> entsteht, wenn Anforderungen die gefühlten Ressourcen dauerhaft übersteigen, Kontrollverlust droht oder Erholungsphasen fehlen.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m2ZoneTitle">📈 Interaktive Belastungskurve: Wo stehst du aktuell auf dem Spektrum?</div>
+
+            <div class="curve-box">
+              <svg class="curve-svg" viewBox="0 0 520 155" aria-label="Eustress Distress Kurve">
+                <defs>
+                  <linearGradient id="stressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="50%" stop-color="#10b981" />
+                    <stop offset="80%" stop-color="#f59e0b" />
+                    <stop offset="100%" stop-color="#ef4444" />
+                  </linearGradient>
+                </defs>
+                <line x1="30" y1="130" x2="495" y2="130" stroke="var(--border)" stroke-width="2" />
+                <path d="M 35 122 Q 260 5 485 122" fill="none" stroke="url(#stressGrad)" stroke-width="5" stroke-linecap="round" />
+                <text x="75" y="146" font-size="11" fill="var(--text-muted)" text-anchor="middle" id="lblLow">Unterforderung</text>
+                <text x="260" y="146" font-size="11" font-weight="700" fill="#10b981" text-anchor="middle" id="lblMid">Eustress / Flow</text>
+                <text x="445" y="146" font-size="11" font-weight="700" fill="#ef4444" text-anchor="middle" id="lblHigh">Distress / Erschöpfung</text>
+                <circle id="curveMarker" cx="260" cy="63" r="9" fill="var(--bg-panel)" stroke="var(--accent)" stroke-width="4" />
+              </svg>
+
+              <div style="display:flex; align-items:center; gap:0.8rem;">
+                <input type="range" id="eustressSlider" min="0" max="100" value="50" />
+                <span class="pulse-badge" id="eustressVal">50%</span>
+              </div>
+
+              <div class="curve-status-panel" id="curveFeedbackBox"></div>
+            </div>
+
+            <div class="field-group">
+              <label for="note-m2" data-i18n="m2NoteLabel">Was gibt mir aktuell positive Energie (Eustress) – und was raubt mir Kraft (Distress)?</label>
+              <textarea id="note-m2" rows="2" data-i18n-placeholder="m2NotePh" placeholder="Eustress: ... | Distress: ..."></textarea>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 3: Persönliche Stressoren erkennen -->
+      <article class="module-card" id="mod-m3" data-module="m3">
+        <div class="module-header" onclick="toggleModule('m3')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#f59e0b">3</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m3Title">Persönliche Stressoren erkennen</h2>
+              <div class="module-subtitle" data-i18n="m3Sub">Äußere Auslöser in Arbeit, Alltag, Beziehungen und Reizumgebung identifizieren</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m3" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m3Psycho">
+            <strong>Was für den einen harmlos ist, stresst den anderen massiv:</strong> Stressoren sind äußere Bedingungen oder Anforderungen, die unsere Stressreaktion auslösen. Sie lassen sich grob in <em>Leistungs- & Zeitdruck</em>, <em>soziale/zwischenmenschliche Spannungen</em> sowie <em>Reizüberflutung & Unsicherheit</em> einteilen.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m3ZoneTitle">🔍 Stressoren-Landkarte: Wähle deine aktuellen Hauptauslöser aus</div>
+
+            <div class="stressor-cats" id="stressorCatsGrid"></div>
+
+            <div class="field-group">
+              <label for="customStressorInput" data-i18n="m3CustomLabel">Eigenen persönlichen Stressor hinzufügen:</label>
+              <div class="custom-add-row">
+                <input type="text" id="customStressorInput" data-i18n-placeholder="m3CustomPh" placeholder="z. B. ‚Unangekündigte Planänderungen am Wochenende‘" />
+                <button type="button" class="btn-control" onclick="addCustomStressor()" data-i18n="btnAdd">+ Hinzufügen</button>
+              </div>
+              <div class="chip-wrap" id="customStressorsList" style="margin-top:0.35rem;"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 4: Stressverstärker und innere Antreiber -->
+      <article class="module-card" id="mod-m4" data-module="m4">
+        <div class="module-header" onclick="toggleModule('m4')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#ec4899">4</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m4Title">Stressverstärker und innere Antreiber</h2>
+              <div class="module-subtitle" data-i18n="m4Sub">Wie eigene Bewertungen und die 5 inneren Antreiber (nach Kahler) den Druck verdoppeln</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m4" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m4Psycho">
+            <strong>Mentale Stressverstärker (nach Kaluza / Transaktionsanalyse):</strong> Nicht nur die Situation erzeugt Stress, sondern auch unsere inneren Regeln wie <em>„Sei perfekt!“</em>, <em>„Mach es allen recht!“</em>, <em>„Sei stark!“</em>, <em>„Beeil dich!“</em> oder <em>„Streng dich an!“</em>. Ab einer Ausprägung von ≥ 7 erscheint direkt ein hilfreicher Erlaubnissatz.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m4ZoneTitle">⚙️ Antreiber-Check: Wie stark wirken diese 5 inneren Stimmen bei dir? (0–10)</div>
+            <div class="drivers-grid" id="driversGrid"></div>
+
+            <div class="field-group">
+              <label for="note-m4" data-i18n="m4NoteLabel">Mein persönlicher Erlaubnissatz gegen meinen stärksten Antreiber:</label>
+              <input type="text" id="note-m4" data-i18n-placeholder="m4NotePh" placeholder="z. B. ‚80 % reichen heute völlig aus – ich darf Fehler machen.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 5: Erholung und Regeneration -->
+      <article class="module-card" id="mod-m5" data-module="m5">
+        <div class="module-header" onclick="toggleModule('m5')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#10b981">5</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m5Title">Erholung und Regeneration</h2>
+              <div class="module-subtitle" data-i18n="m5Sub">Parasympathikus aktivieren: Warum passives Scrollen oft keine echte Erholung ist</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m5" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m5Psycho">
+            <strong>Aktive vs. passive Regeneration:</strong> Echte Erholung bedeutet nicht nur „nichts tun“, sondern den <em>Parasympathikus</em> (unser Ruhe- und Reparatursystem) anzuregen. Besonders wirksam sind <strong>mentales Abschalten</strong>, <strong>sanfte Bewegung</strong>, <strong>Reizreduktion</strong> und <strong>wohltuende soziale oder kreative Inseln</strong>.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m5ZoneTitle">🌿 Regenerations-Baukasten: Wähle deine persönlichen Kraftquellen aus</div>
+            <div class="regen-grid" id="regenGrid"></div>
+
+            <div class="field-group">
+              <label for="note-m5" data-i18n="m5NoteLabel">Meine konkrete Mikro-Pause (5–15 Min.) für heute:</label>
+              <input type="text" id="note-m5" data-i18n-placeholder="m5NotePh" placeholder="z. B. ‚Nach Feierabend 10 Minuten ohne Bildschirm auf den Balkon / an die frische Luft.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 6: Individuelle Belastungsgrenzen -->
+      <article class="module-card" id="mod-m6" data-module="m6">
+        <div class="module-header" onclick="toggleModule('m6')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#8b5cf6">6</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m6Title">Individuelle Belastungsgrenzen</h2>
+              <div class="module-subtitle" data-i18n="m6Sub">Persönliches Frühwarnsystem (Grün – Gelb – Rot) für rechtzeitiges Gegensteuern</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m6" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m6Psycho">
+            <strong>Belastbarkeit ist keine konstante Zahl:</strong> Sie schwankt je nach Schlaf, Gesundheit, Lebensphase und Unterstützung. Wer seine persönlichen Anzeichen für den Übergang von <em>Grün</em> (stabil) zu <em>Gelb</em> (angespannt) kennt, kann gegensteuern, bevor der <em>Rote Bereich</em> (Erschöpfung/Blockade) erreicht wird.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m6ZoneTitle">🚦 Mein persönliches Belastungs-Ampelsystem ausfüllen</div>
+            <div class="ampel-grid">
+              <div class="ampel-col" style="border-top: 4px solid #10b981;">
+                <h4 style="color:#10b981;" data-i18n="ampGreenTitle">🟢 Grüner Bereich (Im Gleichgewicht)</h4>
+                <div class="ampel-hint" data-i18n="ampGreenHint">Woran merke ich, dass meine Akkus gut geladen sind?</div>
+                <textarea id="ampGreen" rows="3" data-i18n-placeholder="ampGreenPh" placeholder="z. B. guter Schlaf, Humor, Geduld, Lust auf Projekte..."></textarea>
+              </div>
+
+              <div class="ampel-col" style="border-top: 4px solid #f59e0b;">
+                <h4 style="color:#f59e0b;" data-i18n="ampYellowTitle">🟡 Gelber Bereich (Frühwarnzeichen)</h4>
+                <div class="ampel-hint" data-i18n="ampYellowHint">Welche ersten Anzeichen zeigen: „Es wird langsam zu viel“?</div>
+                <textarea id="ampYellow" rows="3" data-i18n-placeholder="ampYellowPh" placeholder="z. B. Pausen auslassen, Grübeln abends, schnell genervt..."></textarea>
+              </div>
+
+              <div class="ampel-col" style="border-top: 4px solid #ef4444;">
+                <h4 style="color:#ef4444;" data-i18n="ampRedTitle">🔴 Roter Bereich (Stopp-Grenze)</h4>
+                <div class="ampel-hint" data-i18n="ampRedHint">Was ist mein sofortiger Notfall-Stopp, wenn ich hier lande?</div>
+                <textarea id="ampRed" rows="3" data-i18n-placeholder="ampRedPh" placeholder="z. B. Termine absagen, Handy stummschalten, Ruhetag einlegen..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 7: Umgang mit Überforderung -->
+      <article class="module-card" id="mod-m7" data-module="m7">
+        <div class="module-header" onclick="toggleModule('m7')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#ef4444">7</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m7Title">Umgang mit Überforderung</h2>
+              <div class="module-subtitle" data-i18n="m7Sub">Akute Ersthilfe für das Nervensystem: Atem-Taktgeber, 5-4-3-2-1-Grounding & Triage</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m7" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m7Psycho">
+            <strong>Erst regulieren, dann organisieren:</strong> Bei akuter Überforderung ist der präfrontale Kortex (planen, abwägen) blockiert. Versuche dann nicht, sofort alle Probleme zu lösen: Senke zuerst über die <em>verlängerte Ausatmung</em> und <em>Sinnesorientierung</em> die körperliche Erregung, und reduziere danach radikal auf den <strong>einen nächsten machbaren Schritt</strong>.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m7ZoneTitle">🛟 Akut-Werkzeugkasten bei Überforderung</div>
+
+            <div class="acute-layout">
+              <!-- Breathing Timer -->
+              <div class="breathing-card">
+                <div style="font-size:0.86rem; font-weight:700;" data-i18n="breathTitle">🌬️ 4-2-6 Beruhigungs-Atmung</div>
+                <div class="breath-orb-wrap">
+                  <div class="breath-orb" id="breathOrb" data-i18n="breathReady">Bereit</div>
+                </div>
+                <div style="font-size:0.8rem; color:var(--text-muted);" id="breathInstruction" data-i18n="breathDesc">
+                  4 Sek. einatmen · 2 Sek. halten · 6 Sek. langsam ausatmen
+                </div>
+                <button type="button" class="btn-control" id="breathToggleBtn" onclick="toggleBreathing()" data-i18n="breathStartBtn">
+                  ▶ Atem-Übung starten
+                </button>
+              </div>
+
+              <!-- 5-4-3-2-1 Grounding Checklist -->
+              <div class="grounding-list">
+                <div style="font-size:0.86rem; font-weight:700; margin-bottom:0.15rem;" data-i18n="groundTitle">
+                  🧭 5-4-3-2-1 Sinnes-Anker (abhaken zum Orientieren im Hier & Jetzt)
+                </div>
+                <div id="groundStepsContainer"></div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="note-m7" data-i18n="m7NoteLabel">Triage bei Überforderung – Was darf ich heute streichen/verschieben, und was ist mein EINZIGER nächster Mini-Schritt?</label>
+              <textarea id="note-m7" rows="2" data-i18n-placeholder="m7NotePh" placeholder="Weglassen: ... | Mein nächster 5-Minuten-Schritt: ..."></textarea>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Bottom Utility Bar -->
+    <div class="stage-footer-actions">
+      <div style="font-size:0.85rem; color:var(--text-muted);" data-i18n="localSaveHint">
+        🔒 Alle Notizen und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert.
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button type="button" class="btn-control" onclick="copySummaryText()" data-i18n="copyAllBtn">📋 Reflexion kopieren</button>
+        <button type="button" class="btn-control" onclick="clearUserEntries()" data-i18n="clearAllBtn">🗑️ Eingaben zurücksetzen</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= A4 PRINT CONTAINER ================= -->
+  <div class="print-only" id="printContainer"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ================= I18N & DATA DEFINITIONS ================= */
+    const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+    const DATA_STORAGE_KEY = 'werkzeugkasten_stress_belastbarkeit_v1';
+    const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+    const PALETTE_STORAGE_KEY = 'werkzeugkasten_palette';
+
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+
+    const MODULES_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+
+    const BODY_ZONES_DATA = [
+      { id: 'head', deHead: 'Kopf & Kiefer', enHead: 'Head & Jaw', deSub: 'Druckkopfschmerz, Zähne zusammenbeißen, Konzentrationsabfall', enSub: 'Tension headache, jaw clenching, drop in focus' },
+      { id: 'neck', deHead: 'Nacken & Schultern', enHead: 'Neck & Shoulders', deSub: 'Hochgezogene Schultern, verhärtete Muskulatur', enSub: 'Raised shoulders, stiff muscle tension' },
+      { id: 'chest', deHead: 'Herz & Atmung', enHead: 'Heart & Breathing', deSub: 'Herzklopfen, Engegefühl in der Brust, flaches schnelles Atmen', enSub: 'Racing heart, chest tightness, shallow rapid breathing' },
+      { id: 'stomach', deHead: 'Magen & Bauch', enHead: 'Stomach & Gut', deSub: 'Flaues Gefühl, Appetitverlust oder Heißhunger, Übelkeit', enSub: 'Queasy stomach, appetite shifts, nausea' },
+      { id: 'limbs', deHead: 'Energie & Schlaf', enHead: 'Energy & Sleep', deSub: 'Innere Unruhe, kalte Hände, Einschlaf- oder Durchschlafprobleme', enSub: 'Inner restlessness, cold hands, trouble sleeping' }
+    ];
+
+    const STRESSOR_CATEGORIES = [
+      {
+        id: 'cat_time',
+        deTitle: '⏱️ Zeit- & Leistungsdruck',
+        enTitle: '⏱️ Time & Performance Pressure',
+        items: [
+          { id: 'st_deadlines', de: 'Enge Fristen', en: 'Tight deadlines' },
+          { id: 'st_multitask', de: 'Zu viele Aufgaben gleichzeitig', en: 'Too many tasks at once' },
+          { id: 'st_interrupt', de: 'Ständige Unterbrechungen', en: 'Constant interruptions' },
+          { id: 'st_perfection', de: 'Hoher Qualitätsdruck', en: 'High quality pressure' }
+        ]
+      },
+      {
+        id: 'cat_social',
+        deTitle: '👥 Soziale & emotionale Stressoren',
+        enTitle: '👥 Social & Emotional Stressors',
+        items: [
+          { id: 'st_conflicts', de: 'Ungelöste Konflikte', en: 'Unresolved conflicts' },
+          { id: 'st_cant_say_no', de: 'Schwierigkeit Nein zu sagen', en: 'Difficulty saying no' },
+          { id: 'st_caring', de: 'Fürsorge & Verantwortung für andere', en: 'Caring for others' },
+          { id: 'st_isolation', de: 'Wenig Unterstützung / Alleinsein', en: 'Lack of support / isolation' }
+        ]
+      },
+      {
+        id: 'cat_env',
+        deTitle: '🌐 Reizflut & Unsicherheit',
+        enTitle: '🌐 Sensory Overload & Uncertainty',
+        items: [
+          { id: 'st_digital', de: 'Dauerhafte Erreichbarkeit', en: 'Constant digital availability' },
+          { id: 'st_noise', de: 'Lärm & Reizüberflutung', en: 'Noise & sensory overload' },
+          { id: 'st_uncertainty', de: 'Unklare Erwartungen / Zukunftssorgen', en: 'Unclear expectations / uncertainty' },
+          { id: 'st_sleep', de: 'Schlafmangel', en: 'Lack of sleep' }
+        ]
+      }
+    ];
+
+    const DRIVERS_DATA = [
+      {
+        id: 'drv_perfect',
+        deName: 'Sei perfekt!',
+        enName: 'Be perfect!',
+        deMantra: '„Fehler sind gefährlich – alles muss 100 % stimmen.“',
+        enMantra: '“Mistakes are dangerous – everything must be 100% right.”',
+        deAntidote: '💡 Erlaubnis: „Gut genug ist oft klüger als perfekt. Ich darf menschlich sein.“',
+        enAntidote: '💡 Permission: “Good enough is often wiser than perfect. I am allowed to be human.”'
+      },
+      {
+        id: 'drv_please',
+        deName: 'Mach es allen recht!',
+        enName: 'Please others!',
+        deMantra: '„Meine Wünsche zählen erst, wenn alle anderen zufrieden sind.“',
+        enMantra: '“My wishes only count once everyone else is happy.”',
+        deAntidote: '💡 Erlaubnis: „Ich darf meine eigenen Bedürfnisse genauso ernst nehmen wie die anderer.“',
+        enAntidote: '💡 Permission: “I may take my own needs just as seriously as others’.”'
+      },
+      {
+        id: 'drv_strong',
+        deName: 'Sei stark!',
+        enName: 'Be strong!',
+        deMantra: '„Zeige keine Schwäche und bitte niemanden um Hilfe.“',
+        enMantra: '“Show no weakness and never ask anyone for help.”',
+        deAntidote: '💡 Erlaubnis: „Hilfe anzunehmen und Gefühle zu zeigen ist ein Zeichen von Stärke.“',
+        enAntidote: '💡 Permission: “Accepting help and showing feelings is a sign of strength.”'
+      },
+      {
+        id: 'drv_hurry',
+        deName: 'Beeil dich!',
+        enName: 'Hurry up!',
+        deMantra: '„Keine Zeit verlieren – alles muss sofort erledigt sein.“',
+        enMantra: '“Don’t waste time – everything must be done immediately.”',
+        deAntidote: '💡 Erlaubnis: „Ich darf mir Zeit nehmen und in meinem eigenen Tempo gehen.“',
+        enAntidote: '💡 Permission: “I am allowed to take my time and move at my own pace.”'
+      },
+      {
+        id: 'drv_tryhard',
+        deName: 'Streng dich an!',
+        enName: 'Try hard!',
+        deMantra: '„Nur was mühsam erkämpft ist, hat wirklich Wert.“',
+        enMantra: '“Only what is achieved through struggle has real value.”',
+        deAntidote: '💡 Erlaubnis: „Dinge dürfen mir auch leicht fallen – Pausen gehören zur Leistung.“',
+        enAntidote: '💡 Permission: “Things are allowed to feel easy – rest is part of performance.”'
+      }
+    ];
+
+    const REGEN_PILLARS = [
+      { id: 'reg_detach', deTag: 'Mentales Abschalten', enTag: 'Mental Detachment', deTitle: 'Gedankliche Pause vom Alltag', enTitle: 'Mental break from daily demands', deDesc: 'Bewusster Feierabend, Handy-Flugmodus, Musik oder Lesen ohne Leistungsziel.', enDesc: 'Intentional off-duty time, airplane mode, music, or reading without goals.' },
+      { id: 'reg_move', deTag: 'Körperlicher Abbau', enTag: 'Physical Release', deTitle: 'Stresshormone in Bewegung umsetzen', enTitle: 'Metabolizing stress hormones', deDesc: 'Spaziergang im Grünen, Dehnen, Radfahren oder ruhiges Ausschütteln.', enDesc: 'Walk in nature, stretching, cycling, or gentle physical release.' },
+      { id: 'reg_quiet', deTag: 'Reiz-Fasten', enTag: 'Sensory Quiet', deTitle: 'Nervensystem entlasten', enTitle: 'Relieving the nervous system', deDesc: '15 Minuten Stille, gedimmtes Licht, warme Dusche oder Augen schließen.', enDesc: '15 minutes of silence, dimmed lights, a warm shower, or closing your eyes.' },
+      { id: 'reg_joy', deTag: 'Wohltuende Verbindung', enTag: 'Nourishing Connection', deTitle: 'Auftanken durch Freude & Nähe', enTitle: 'Recharging through joy & warmth', deDesc: 'Gespräch ohne Problemlöse-Druck, Zeit mit Haustier, Hobby oder Humor.', enDesc: 'A chat without problem-solving pressure, time with a pet, hobby, or humor.' }
+    ];
+
+    const GROUNDING_STEPS = [
+      { id: 'g5', num: '5', de: '5 Dinge bewusst sehen, die gerade im Raum sind', en: '5 things you can consciously see around you right now' },
+      { id: 'g4', num: '4', de: '4 Dinge körperlich spüren (z. B. Füße am Boden, Stuhllehne)', en: '4 things you can physically feel (e.g., feet on floor, chair back)' },
+      { id: 'g3', num: '3', de: '3 Geräusche in der Nähe oder Ferne wahrnehmen', en: '3 sounds you can hear nearby or in the distance' },
+      { id: 'g2', num: '2', de: '2 Gerüche wahrnehmen (oder an einen Lieblingsduft denken)', en: '2 scents you notice (or recall a favorite calming scent)' },
+      { id: 'g1', num: '1', de: '1 tiefen, langen Atemzug nehmen und die Schultern sinken lassen', en: '1 slow, deep breath while letting your shoulders drop' }
+    ];
+
+    const UI_TEXT = {
+      de: {
+        backLink: '← Übersicht',
+        pageTitle: '6. Stress und Belastbarkeit',
+        structBadge: '7 Bausteine · Interaktive Reflexion',
+        searchPlaceholder: 'Themen durchsuchen...',
+        paletteTitle: 'Farbschema wählen',
+        palVibrant: '🎨 Lebendig',
+        palCalm: '🌿 Sanft',
+        palMono: '🖨️ Grau',
+        impulseBtn: '🎲 Impuls',
+        resetBtn: '⟲ Gesamtansicht',
+        printBtn: '🖨️ Drucken',
+        focusLabel: 'Baustein-Fokus:',
+        focusAll: 'Alle 7 Themen',
+        m1Short: '1. Stress im Körper',
+        m2Short: '2. Positiver & negativer Stress',
+        m3Short: '3. Persönliche Stressoren',
+        m4Short: '4. Innere Antreiber',
+        m5Short: '5. Erholung & Regeneration',
+        m6Short: '6. Belastungsgrenzen',
+        m7Short: '7. Umgang mit Überforderung',
+        heroEyebrow: 'Therapie-Werkzeugkasten · Modul 6',
+        heroTitle: 'Stress verstehen, Signale steuern und Widerstandskraft stärken',
+        heroDesc: 'Stress ist eine natürliche Aktivierungsreaktion unseres Organismus – problematisch wird er erst, wenn Anspannung dauerhaft ohne Erholung bleibt. Erkunde die 7 Bausteine interaktiv; alle Angaben bleiben lokal in deinem Browser gespeichert.',
+        progressLabel: 'Bearbeitungsstand der Reflexionen',
+        progressText: '{done} / 7 Bausteine aktiv',
+        barometerLabel: '🌡️ Aktuelles Anspannungs-Barometer',
+        m1Title: 'Was passiert bei Stress im Körper?',
+        m1Sub: 'Sympathikus-Aktivierung, Stresshormone und körperliche Alarmsignale verstehen',
+        m1Psycho: '<strong>Biologische Blitzreaktion (Kampf-oder-Flucht-System):</strong> Erkennt das Gehirn eine Bedrohung oder Überlastung, aktiviert der <em>Sympathikus</em> binnen Sekunden Adrenalin, Noradrenalin und Cortisol. Puls und Blutdruck steigen, Muskeln spannen sich an, die Atmung wird flacher – während Verdauung, Immunabwehr und Regeneration vorübergehend gedrosselt werden.',
+        m1ZoneTitle: '🧍 Interaktive Körperkarte: Wo spürst du Stress zuerst? (Klicke auf die Regionen)',
+        bodySvgHint: 'Punkte oder Karten anklicken',
+        m1NoteLabel: 'Mein persönliches Frühwarn-Signal im Körper:',
+        m1NotePh: 'z. B. ‚Wenn sich mein Kiefer verkrampft und ich flach atme, bin ich im Stressmodus.‘',
+        m2Title: 'Positiver und negativer Stress',
+        m2Sub: 'Eustress (anregende Herausforderung) vs. Distress (chronische Überlastung)',
+        m2Psycho: '<strong>Die Dosis und Bewältigbarkeit entscheiden (Yerkes-Dodson-Prinzip):</strong> <em>Eustress</em> entsteht, wenn eine Aufgabe als sinnvoll, machbar und zeitlich begrenzt erlebt wird – er steigert Fokus und Energie. <em>Distress</em> entsteht, wenn Anforderungen die gefühlten Ressourcen dauerhaft übersteigen, Kontrollverlust droht oder Erholungsphasen fehlen.',
+        m2ZoneTitle: '📈 Interaktive Belastungskurve: Wo stehst du aktuell auf dem Spektrum?',
+        lblLow: 'Unterforderung',
+        lblMid: 'Eustress / Flow',
+        lblHigh: 'Distress / Erschöpfung',
+        m2NoteLabel: 'Was gibt mir aktuell positive Energie (Eustress) – und was raubt mir Kraft (Distress)?',
+        m2NotePh: 'Eustress: ... | Distress: ...',
+        m3Title: 'Persönliche Stressoren erkennen',
+        m3Sub: 'Äußere Auslöser in Arbeit, Alltag, Beziehungen und Reizumgebung identifizieren',
+        m3Psycho: '<strong>Was für den einen harmlos ist, stresst den anderen massiv:</strong> Stressoren sind äußere Bedingungen oder Anforderungen, die unsere Stressreaktion auslösen. Sie lassen sich grob in <em>Leistungs- & Zeitdruck</em>, <em>soziale/zwischenmenschliche Spannungen</em> sowie <em>Reizüberflutung & Unsicherheit</em> einteilen.',
+        m3ZoneTitle: '🔍 Stressoren-Landkarte: Wähle deine aktuellen Hauptauslöser aus',
+        m3CustomLabel: 'Eigenen persönlichen Stressor hinzufügen:',
+        m3CustomPh: 'z. B. ‚Unangekündigte Planänderungen am Wochenende‘',
+        btnAdd: '+ Hinzufügen',
+        m4Title: 'Stressverstärker und innere Antreiber',
+        m4Sub: 'Wie eigene Bewertungen und die 5 inneren Antreiber (nach Kahler) den Druck verdoppeln',
+        m4Psycho: '<strong>Mentale Stressverstärker (nach Kaluza / Transaktionsanalyse):</strong> Nicht nur die Situation erzeugt Stress, sondern auch unsere inneren Regeln wie <em>„Sei perfekt!“</em>, <em>„Mach es allen recht!“</em>, <em>„Sei stark!“</em>, <em>„Beeil dich!“</em> oder <em>„Streng dich an!“</em>. Ab einer Ausprägung von ≥ 7 erscheint direkt ein hilfreicher Erlaubnissatz.',
+        m4ZoneTitle: '⚙️ Antreiber-Check: Wie stark wirken diese 5 inneren Stimmen bei dir? (0–10)',
+        m4NoteLabel: 'Mein persönlicher Erlaubnissatz gegen meinen stärksten Antreiber:',
+        m4NotePh: 'z. B. ‚80 % reichen heute völlig aus – ich darf Fehler machen.‘',
+        m5Title: 'Erholung und Regeneration',
+        m5Sub: 'Parasympathikus aktivieren: Warum passives Scrollen oft keine echte Erholung ist',
+        m5Psycho: '<strong>Aktive vs. passive Regeneration:</strong> Echte Erholung bedeutet nicht nur „nichts tun“, sondern den <em>Parasympathikus</em> (unser Ruhe- und Reparatursystem) anzuregen. Besonders wirksam sind <strong>mentales Abschalten</strong>, <strong>sanfte Bewegung</strong>, <strong>Reizreduktion</strong> und <strong>wohltuende soziale oder kreative Inseln</strong>.',
+        m5ZoneTitle: '🌿 Regenerations-Baukasten: Wähle deine persönlichen Kraftquellen aus',
+        m5NoteLabel: 'Meine konkrete Mikro-Pause (5–15 Min.) für heute:',
+        m5NotePh: 'z. B. ‚Nach Feierabend 10 Minuten ohne Bildschirm auf den Balkon / an die frische Luft.‘',
+        m6Title: 'Individuelle Belastungsgrenzen',
+        m6Sub: 'Persönliches Frühwarnsystem (Grün – Gelb – Rot) für rechtzeitiges Gegensteuern',
+        m6Psycho: '<strong>Belastbarkeit ist keine konstante Zahl:</strong> Sie schwankt je nach Schlaf, Gesundheit, Lebensphase und Unterstützung. Wer seine persönlichen Anzeichen für den Übergang von <em>Grün</em> (stabil) zu <em>Gelb</em> (angespannt) kennt, kann gegensteuern, bevor der <em>Rote Bereich</em> (Erschöpfung/Blockade) erreicht wird.',
+        m6ZoneTitle: '🚦 Mein persönliches Belastungs-Ampelsystem ausfüllen',
+        ampGreenTitle: '🟢 Grüner Bereich (Im Gleichgewicht)',
+        ampGreenHint: 'Woran merke ich, dass meine Akkus gut geladen sind?',
+        ampGreenPh: 'z. B. guter Schlaf, Humor, Geduld, Lust auf Projekte...',
+        ampYellowTitle: '🟡 Gelber Bereich (Frühwarnzeichen)',
+        ampYellowHint: 'Welche ersten Anzeichen zeigen: „Es wird langsam zu viel“?',
+        ampYellowPh: 'z. B. Pausen auslassen, Grübeln abends, schnell genervt...',
+        ampRedTitle: '🔴 Roter Bereich (Stopp-Grenze)',
+        ampRedHint: 'Was ist mein sofortiger Notfall-Stopp, wenn ich hier lande?',
+        ampRedPh: 'z. B. Termine absagen, Handy stummschalten, Ruhetag einlegen...',
+        m7Title: 'Umgang mit Überforderung',
+        m7Sub: 'Akute Ersthilfe für das Nervensystem: Atem-Taktgeber, 5-4-3-2-1-Grounding & Triage',
+        m7Psycho: '<strong>Erst regulieren, dann organisieren:</strong> Bei akuter Überforderung ist der präfrontale Kortex (planen, abwägen) blockiert. Versuche dann nicht, sofort alle Probleme zu lösen: Senke zuerst über die <em>verlängerte Ausatmung</em> und <em>Sinnesorientierung</em> die körperliche Erregung, und reduziere danach radikal auf den <strong>einen nächsten machbaren Schritt</strong>.',
+        m7ZoneTitle: '🛟 Akut-Werkzeugkasten bei Überforderung',
+        breathTitle: '🌬️ 4-2-6 Beruhigungs-Atmung',
+        breathReady: 'Bereit',
+        breathDesc: '4 Sek. einatmen · 2 Sek. halten · 6 Sek. langsam ausatmen',
+        breathStartBtn: '▶ Atem-Übung starten',
+        breathStopBtn: '⏹ Atem-Übung stoppen',
+        breathIn: 'Einatmen (4s)',
+        breathHold: 'Halten (2s)',
+        breathOut: 'Ausatmen (6s)',
+        groundTitle: '🧭 5-4-3-2-1 Sinnes-Anker (abhaken zum Orientieren im Hier & Jetzt)',
+        m7NoteLabel: 'Triage bei Überforderung – Was darf ich heute streichen/verschieben, und was ist mein EINZIGER nächster Mini-Schritt?',
+        m7NotePh: 'Weglassen: ... | Mein nächster 5-Minuten-Schritt: ...',
+        statusOpen: 'Offen',
+        statusDone: '✓ Bearbeitet',
+        localSaveHint: '🔒 Alle Notizen und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert.',
+        copyAllBtn: '📋 Reflexion kopieren',
+        clearAllBtn: '🗑️ Eingaben zurücksetzen',
+        toastImpulse: 'Zufallsimpuls: Baustein {n} geöffnet',
+        toastReset: 'Gesamtansicht wiederhergestellt',
+        toastCopied: 'Reflexion in die Zwischenablage kopiert',
+        toastCleared: 'Alle persönlichen Eingaben zurückgesetzt'
+      },
+      en: {
+        backLink: '← Overview',
+        pageTitle: '6. Stress and Resilience',
+        structBadge: '7 Building Blocks · Interactive Reflection',
+        searchPlaceholder: 'Search topics...',
+        paletteTitle: 'Choose color palette',
+        palVibrant: '🎨 Vibrant',
+        palCalm: '🌿 Calm',
+        palMono: '🖨️ Mono',
+        impulseBtn: '🎲 Impulse',
+        resetBtn: '⟲ Reset View',
+        printBtn: '🖨️ Print',
+        focusLabel: 'Topic Focus:',
+        focusAll: 'All 7 Topics',
+        m1Short: '1. Stress in the Body',
+        m2Short: '2. Positive & Negative Stress',
+        m3Short: '3. Personal Stressors',
+        m4Short: '4. Inner Drivers',
+        m5Short: '5. Recovery & Regeneration',
+        m6Short: '6. Capacity Limits',
+        m7Short: '7. Coping with Overwhelm',
+        heroEyebrow: 'Therapy Toolbox · Module 6',
+        heroTitle: 'Understanding Stress, Steering Early Signals, and Strengthening Resilience',
+        heroDesc: 'Stress is a natural activation response of our organism – it only becomes harmful when tension persists without recovery. Explore the 7 building blocks interactively; all entries remain stored locally in your browser.',
+        progressLabel: 'Reflection Progress',
+        progressText: '{done} / 7 building blocks active',
+        barometerLabel: '🌡️ Current Tension Barometer',
+        m1Title: 'What Happens in the Body During Stress?',
+        m1Sub: 'Understanding sympathetic activation, stress hormones, and physical alarm signals',
+        m1Psycho: '<strong>Biological Rapid Response (Fight-or-Flight System):</strong> When the brain detects threat or overload, the <em>sympathetic nervous system</em> releases adrenaline, noradrenaline, and cortisol within seconds. Heart rate and blood pressure rise, muscles tense up, and breathing becomes shallow – while digestion, immune defense, and repair are temporarily throttled.',
+        m1ZoneTitle: '🧍 Interactive Body Map: Where Do You Feel Stress First? (Click regions)',
+        bodySvgHint: 'Click dots or cards',
+        m1NoteLabel: 'My personal early warning sign in the body:',
+        m1NotePh: 'e.g., “When my jaw clenches and my breathing turns shallow, I am in stress mode.”',
+        m2Title: 'Positive and Negative Stress',
+        m2Sub: 'Eustress (stimulating challenge) vs. Distress (chronic overload)',
+        m2Psycho: '<strong>Dose and Manageability Decide (Yerkes-Dodson Principle):</strong> <em>Eustress</em> arises when a task feels meaningful, manageable, and time-limited – boosting focus and energy. <em>Distress</em> occurs when demands chronically exceed perceived resources, control feels lost, or recovery phases are missing.',
+        m2ZoneTitle: '📈 Interactive Load Curve: Where Are You Currently on the Spectrum?',
+        lblLow: 'Underload',
+        lblMid: 'Eustress / Flow',
+        lblHigh: 'Distress / Exhaustion',
+        m2NoteLabel: 'What currently gives me positive energy (eustress) – and what drains me (distress)?',
+        m2NotePh: 'Eustress: ... | Distress: ...',
+        m3Title: 'Recognizing Personal Stressors',
+        m3Sub: 'Identifying external triggers across work, daily life, relationships, and sensory environment',
+        m3Psycho: '<strong>What feels harmless to one person can heavily stress another:</strong> Stressors are external conditions or demands that trigger our stress response. They broadly group into <em>time & performance pressure</em>, <em>social/interpersonal tension</em>, and <em>sensory overload & uncertainty</em>.',
+        m3ZoneTitle: '🔍 Stressor Map: Select Your Current Main Triggers',
+        m3CustomLabel: 'Add your own personal stressor:',
+        m3CustomPh: 'e.g., “Unannounced schedule changes on the weekend”',
+        btnAdd: '+ Add',
+        m4Title: 'Stress Amplifiers and Inner Drivers',
+        m4Sub: 'How personal appraisals and the 5 inner drivers (Kahler) double the pressure',
+        m4Psycho: '<strong>Mental Stress Amplifiers (Kaluza / Transactional Analysis):</strong> Stress is fueled not only by external events, but also by internalized rules like <em>“Be perfect!”</em>, <em>“Please others!”</em>, <em>“Be strong!”</em>, <em>“Hurry up!”</em>, or <em>“Try hard!”</em>. At a score of ≥ 7, a helpful permission statement unlocks directly below.',
+        m4ZoneTitle: '⚙️ Driver Check: How Strongly Do These 5 Inner Voices Operate in You? (0–10)',
+        m4NoteLabel: 'My personal permission statement against my strongest driver:',
+        m4NotePh: 'e.g., “80% is plenty today – I am allowed to make mistakes.”',
+        m5Title: 'Recovery and Regeneration',
+        m5Sub: 'Activating the parasympathetic system: Why passive scrolling often isn’t true rest',
+        m5Psycho: '<strong>Active vs. Passive Regeneration:</strong> True recovery means more than “doing nothing” – it means engaging the <em>parasympathetic nervous system</em> (our rest-and-repair mode). Especially effective are <strong>mental detachment</strong>, <strong>gentle movement</strong>, <strong>sensory quiet</strong>, and <strong>nourishing social or creative islands</strong>.',
+        m5ZoneTitle: '🌿 Regeneration Builder: Select Your Personal Sources of Recovery',
+        m5NoteLabel: 'My concrete micro-break (5–15 min.) for today:',
+        m5NotePh: 'e.g., “After work, 10 minutes screen-free on the balcony / in fresh air.”',
+        m6Title: 'Individual Capacity Limits',
+        m6Sub: 'Personal early-warning system (Green – Yellow – Red) for timely course correction',
+        m6Psycho: '<strong>Resilience Is Not a Fixed Number:</strong> It fluctuates with sleep, health, life phase, and support. Knowing your personal signs of shifting from <em>Green</em> (balanced) to <em>Yellow</em> (strained) lets you adjust before hitting the <em>Red Zone</em> (exhaustion/shutdown).',
+        m6ZoneTitle: '🚦 Fill Out My Personal Capacity Traffic-Light System',
+        ampGreenTitle: '🟢 Green Zone (Balanced)',
+        ampGreenHint: 'How do I notice my batteries are well charged?',
+        ampGreenPh: 'e.g., good sleep, humor, patience, curiosity for projects...',
+        ampYellowTitle: '🟡 Yellow Zone (Early Warning Signs)',
+        ampYellowHint: 'What first signs show “it’s slowly getting too much”?',
+        ampYellowPh: 'e.g., skipping breaks, evening rumination, easily irritated...',
+        ampRedTitle: '🔴 Red Zone (Stop Limit)',
+        ampRedHint: 'What is my immediate emergency stop when I land here?',
+        ampRedPh: 'e.g., cancel appointments, mute phone, take a full rest day...',
+        m7Title: 'Coping with Overwhelm',
+        m7Sub: 'Acute first aid for the nervous system: Breathing pacer, 5-4-3-2-1 grounding & triage',
+        m7Psycho: '<strong>Regulate First, Organize Second:</strong> In acute overwhelm, the prefrontal cortex (planning, weighing options) goes offline. Don’t try to solve everything at once: first lower physiological arousal via <em>extended exhalation</em> and <em>sensory grounding</em>, then narrow down to the <strong>single next doable step</strong>.',
+        m7ZoneTitle: '🛟 Acute Overwhelm First-Aid Kit',
+        breathTitle: '🌬️ 4-2-6 Calming Breath',
+        breathReady: 'Ready',
+        breathDesc: '4 sec inhale · 2 sec hold · 6 sec slow exhale',
+        breathStartBtn: '▶ Start Breathing Pacer',
+        breathStopBtn: '⏹ Stop Breathing Pacer',
+        breathIn: 'Inhale (4s)',
+        breathHold: 'Hold (2s)',
+        breathOut: 'Exhale (6s)',
+        groundTitle: '🧭 5-4-3-2-1 Sensory Anchor (check off to orient in the here & now)',
+        m7NoteLabel: 'Overwhelm Triage – What can I drop/postpone today, and what is my SINGLE next mini-step?',
+        m7NotePh: 'Drop/postpone: ... | My next 5-minute step: ...',
+        statusOpen: 'Open',
+        statusDone: '✓ Completed',
+        localSaveHint: '🔒 All notes and settings are stored exclusively locally in your browser.',
+        copyAllBtn: '📋 Copy Reflection',
+        clearAllBtn: '🗑️ Reset Entries',
+        toastImpulse: 'Random impulse: Opened building block {n}',
+        toastReset: 'Full overview restored',
+        toastCopied: 'Reflection copied to clipboard',
+        toastCleared: 'All personal entries reset'
+      }
+    };
+
+    /* ================= STATE MANAGEMENT ================= */
+    const defaultState = {
+      barometer: 5,
+      barometerTouched: false,
+      bodyZones: [],
+      noteM1: '',
+      eustressLevel: 50,
+      eustressTouched: false,
+      noteM2: '',
+      selectedStressors: [],
+      customStressors: [],
+      drivers: { drv_perfect: 4, drv_please: 4, drv_strong: 4, drv_hurry: 4, drv_tryhard: 4 },
+      driversTouched: false,
+      noteM4: '',
+      selectedRegen: [],
+      noteM5: '',
+      ampGreen: '',
+      ampYellow: '',
+      ampRed: '',
+      groundChecked: [],
+      noteM7: ''
+    };
+
+    let state = loadState();
+    let activeFocus = 'ALL';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DATA_STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        const merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+        merged.drivers = Object.assign(JSON.parse(JSON.stringify(defaultState.drivers)), parsed.drivers || {});
+        return merged;
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(state));
+      updateProgressAndStatuses();
+    }
+
+    function tr(key, params = {}) {
+      let str = (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+      Object.keys(params).forEach(k => {
+        str = str.replace(`{${k}}`, params[k]);
+      });
+      return str;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ================= INTERACTIVE WIDGET RENDERERS ================= */
+    function updateBarometerUI() {
+      const val = Number(state.barometer);
+      const badge = document.getElementById('barometerBadge');
+      let label = '';
+      if (val <= 3) label = currentLang === 'de' ? 'Ruhig' : 'Calm';
+      else if (val <= 6) label = currentLang === 'de' ? 'Aktiviert' : 'Activated';
+      else if (val <= 8) label = currentLang === 'de' ? 'Hoch' : 'High';
+      else label = currentLang === 'de' ? 'Alarm' : 'Alarm';
+      badge.textContent = `${val} / 10 · ${label}`;
+      badge.style.color = val <= 3 ? '#10b981' : (val <= 6 ? '#0284c7' : (val <= 8 ? '#f59e0b' : '#ef4444'));
+    }
+
+    // 1. Body Map
+    function renderBodyZones() {
+      const grid = document.getElementById('bodyZonesGrid');
+      grid.innerHTML = BODY_ZONES_DATA.map(z => {
+        const active = state.bodyZones.includes(z.id);
+        return `
+          <button type="button" class="body-zone-btn ${active ? 'active' : ''}" onclick="toggleBodyZone('${z.id}')">
+            <span class="body-zone-head">${active ? '✓ ' : ''}${currentLang === 'de' ? z.deHead : z.enHead}</span>
+            <span class="body-zone-sub">${currentLang === 'de' ? z.deSub : z.enSub}</span>
+          </button>
+        `;
+      }).join('');
+
+      BODY_ZONES_DATA.forEach(z => {
+        const hs = document.getElementById(`hs-${z.id}`);
+        if (!hs) return;
+        const active = state.bodyZones.includes(z.id);
+        hs.setAttribute('fill', active ? '#ef4444' : '#64748b');
+        hs.setAttribute('opacity', active ? '0.9' : '0.4');
+      });
+    }
+
+    function toggleBodyZone(id) {
+      const idx = state.bodyZones.indexOf(id);
+      if (idx >= 0) state.bodyZones.splice(idx, 1);
+      else state.bodyZones.push(id);
+      renderBodyZones();
+      saveState();
+    }
+
+    // 2. Eustress vs Distress Curve
+    function updateCurveUI() {
+      const p = Number(state.eustressLevel);
+      document.getElementById('eustressVal').textContent = `${p}%`;
+      document.getElementById('lblLow').textContent = tr('lblLow');
+      document.getElementById('lblMid').textContent = tr('lblMid');
+      document.getElementById('lblHigh').textContent = tr('lblHigh');
+
+      // Quadratic Bezier M 35 122 Q 260 5 485 122
+      const t = p / 100;
+      const x = (1 - t) * (1 - t) * 35 + 2 * (1 - t) * t * 260 + t * t * 485;
+      const y = (1 - t) * (1 - t) * 122 + 2 * (1 - t) * t * 5 + t * t * 122;
+      const marker = document.getElementById('curveMarker');
+      marker.setAttribute('cx', x.toFixed(1));
+      marker.setAttribute('cy', y.toFixed(1));
+
+      const fb = document.getElementById('curveFeedbackBox');
+      if (p < 30) {
+        fb.style.borderLeftColor = '#38bdf8';
+        fb.innerHTML = currentLang === 'de'
+          ? '<strong>Unterforderungs-Bereich (0–29 %):</strong> Wenig Reiz oder Antrieb. Kleine, sinnstiftende Ziele oder Bewegung können gesunde Aktivierung bringen.'
+          : '<strong>Underload Zone (0–29%):</strong> Low stimulation or drive. Small meaningful goals or physical movement can bring healthy activation.';
+      } else if (p <= 68) {
+        fb.style.borderLeftColor = '#10b981';
+        fb.innerHTML = currentLang === 'de'
+          ? '<strong>Eustress- / Flow-Bereich (30–68 %):</strong> Anregende Herausforderung bei vorhandener Kontrolle. Achte trotzdem auf regelmäßige Pausen, damit daraus kein Dauerlauf wird.'
+          : '<strong>Eustress / Flow Zone (30–68%):</strong> Stimulating challenge paired with a sense of control. Keep scheduling regular breaks so it stays sustainable.';
+      } else {
+        fb.style.borderLeftColor = '#ef4444';
+        fb.innerHTML = currentLang === 'de'
+          ? '<strong>Distress- / Überlastungs-Bereich (69–100 %):</strong> Hohe Daueranspannung! Jetzt haben Entlastung, Prioritäten-Kürzung und Regeneration Vorrang.'
+          : '<strong>Distress / Overload Zone (69–100%):</strong> High sustained tension! Relief, trimming priorities, and recovery take priority right now.';
+      }
+    }
+
+    // 3. Stressors
+    function renderStressors() {
+      const grid = document.getElementById('stressorCatsGrid');
+      grid.innerHTML = STRESSOR_CATEGORIES.map(cat => `
+        <div class="stressor-cat-card">
+          <div class="stressor-cat-title">${currentLang === 'de' ? cat.deTitle : cat.enTitle}</div>
+          <div class="chip-wrap">
+            ${cat.items.map(it => {
+              const active = state.selectedStressors.includes(it.id);
+              return `
+                <button type="button" class="stressor-chip ${active ? 'active' : ''}" onclick="toggleStressor('${it.id}')">
+                  ${active ? '✓ ' : ''}${currentLang === 'de' ? it.de : it.en}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const customWrap = document.getElementById('customStressorsList');
+      customWrap.innerHTML = state.customStressors.map((txt, i) => `
+        <button type="button" class="stressor-chip active" onclick="removeCustomStressor(${i})" title="Entfernen">
+          ✓ ${escapeHtml(txt)} ✕
+        </button>
+      `).join('');
+    }
+
+    function toggleStressor(id) {
+      const idx = state.selectedStressors.indexOf(id);
+      if (idx >= 0) state.selectedStressors.splice(idx, 1);
+      else state.selectedStressors.push(id);
+      renderStressors();
+      saveState();
+    }
+
+    function addCustomStressor() {
+      const input = document.getElementById('customStressorInput');
+      const val = input.value.trim();
+      if (!val) return;
+      state.customStressors.push(val);
+      input.value = '';
+      renderStressors();
+      saveState();
+    }
+
+    function removeCustomStressor(idx) {
+      state.customStressors.splice(idx, 1);
+      renderStressors();
+      saveState();
+    }
+
+    // 4. Inner Drivers
+// 4. Inner Drivers
+    function renderDrivers() {
+      const grid = document.getElementById('driversGrid');
+      grid.innerHTML = DRIVERS_DATA.map(d => {
+        const val = Number(state.drivers[d.id] ?? 4);
+        const isHigh = val >= 7;
+        return `
+          <div class="driver-card ${isHigh ? 'high-driver' : ''}" id="drv-card-${d.id}">
+            <div class="driver-top">
+              <span>${currentLang === 'de' ? d.deName : d.enName}</span>
+              <span id="drv-val-${d.id}">${val} / 10</span>
+            </div>
+            <div class="driver-mantra">${currentLang === 'de' ? d.deMantra : d.enMantra}</div>
+            <input type="range" min="0" max="10" value="${val}" oninput="updateDriver('${d.id}', this.value)" />
+            <div class="driver-antidote">${currentLang === 'de' ? d.deAntidote : d.enAntidote}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateDriver(id, val) {
+      const numVal = Number(val);
+      state.drivers[id] = numVal;
+      state.driversTouched = true;
+
+      const valLabel = document.getElementById(`drv-val-${id}`);
+      if (valLabel) valLabel.textContent = `${numVal} / 10`;
+
+      const card = document.getElementById(`drv-card-${id}`);
+      if (card) card.classList.toggle('high-driver', numVal >= 7);
+
+      saveState();
+    }
+
+    // 5. Regeneration
+    function renderRegen() {
+      const grid = document.getElementById('regenGrid');
+      grid.innerHTML = REGEN_PILLARS.map(r => {
+        const active = state.selectedRegen.includes(r.id);
+        return `
+          <div class="regen-card ${active ? 'active' : ''}" onclick="toggleRegen('${r.id}')">
+            <div class="regen-tag">${active ? '✓ ' : ''}${currentLang === 'de' ? r.deTag : r.enTag}</div>
+            <div class="regen-title">${currentLang === 'de' ? r.deTitle : r.enTitle}</div>
+            <div class="regen-desc">${currentLang === 'de' ? r.deDesc : r.enDesc}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleRegen(id) {
+      const idx = state.selectedRegen.indexOf(id);
+      if (idx >= 0) state.selectedRegen.splice(idx, 1);
+      else state.selectedRegen.push(id);
+      renderRegen();
+      saveState();
+    }
+
+    // 7. Breathing Pacer & Grounding
+    let breathTimer = null;
+    let breathRunning = false;
+
+    function toggleBreathing() {
+      if (breathRunning) {
+        stopBreathing();
+      } else {
+        startBreathing();
+      }
+    }
+
+    function startBreathing() {
+      breathRunning = true;
+      document.getElementById('breathToggleBtn').textContent = tr('breathStopBtn');
+      const orb = document.getElementById('breathOrb');
+
+      const runCycle = () => {
+        if (!breathRunning) return;
+        orb.className = 'breath-orb inhale';
+        orb.textContent = tr('breathIn');
+
+        breathTimer = setTimeout(() => {
+          if (!breathRunning) return;
+          orb.className = 'breath-orb hold';
+          orb.textContent = tr('breathHold');
+
+          breathTimer = setTimeout(() => {
+            if (!breathRunning) return;
+            orb.className = 'breath-orb exhale';
+            orb.textContent = tr('breathOut');
+
+            breathTimer = setTimeout(() => {
+              if (breathRunning) runCycle();
+            }, 6000);
+          }, 2000);
+        }, 4000);
+      };
+
+      runCycle();
+    }
+
+    function stopBreathing() {
+      breathRunning = false;
+      clearTimeout(breathTimer);
+      const orb = document.getElementById('breathOrb');
+      orb.className = 'breath-orb';
+      orb.textContent = tr('breathReady');
+      document.getElementById('breathToggleBtn').textContent = tr('breathStartBtn');
+    }
+
+    function renderGrounding() {
+      const container = document.getElementById('groundStepsContainer');
+      container.innerHTML = GROUNDING_STEPS.map(g => {
+        const checked = state.groundChecked.includes(g.id);
+        return `
+          <div class="ground-step ${checked ? 'checked' : ''}" onclick="toggleGround('${g.id}')">
+            <span class="ground-badge">${checked ? '✓' : g.num}</span>
+            <span>${currentLang === 'de' ? g.de : g.en}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleGround(id) {
+      const idx = state.groundChecked.indexOf(id);
+      if (idx >= 0) state.groundChecked.splice(idx, 1);
+      else state.groundChecked.push(id);
+      renderGrounding();
+      saveState();
+    }
+
+    /* ================= PROGRESS & MODULE STATUS ================= */
+    function getModuleCompletionMap() {
+      return {
+        m1: state.bodyZones.length > 0 || state.noteM1.trim().length > 0,
+        m2: state.eustressTouched || state.noteM2.trim().length > 0,
+        m3: state.selectedStressors.length > 0 || state.customStressors.length > 0,
+        m4: state.driversTouched || state.noteM4.trim().length > 0,
+        m5: state.selectedRegen.length > 0 || state.noteM5.trim().length > 0,
+        m6: state.ampGreen.trim().length > 0 || state.ampYellow.trim().length > 0 || state.ampRed.trim().length > 0,
+        m7: state.groundChecked.length > 0 || state.noteM7.trim().length > 0
+      };
+    }
+
+    function updateProgressAndStatuses() {
+      const map = getModuleCompletionMap();
+      let doneCount = 0;
+      Object.keys(map).forEach(modId => {
+        const isDone = map[modId];
+        if (isDone) doneCount++;
+        const chip = document.getElementById(`status-${modId}`);
+        if (chip) {
+          chip.textContent = isDone ? tr('statusDone') : tr('statusOpen');
+          chip.classList.toggle('done', isDone);
+        }
+      });
+
+      document.getElementById('progressText').textContent = tr('progressText', { done: doneCount });
+      document.getElementById('progressFill').style.width = `${Math.round((doneCount / 7) * 100)}%`;
+    }
+
+    /* ================= FILTERING, SEARCH & ACCORDION ================= */
+    function toggleModule(modId) {
+      const card = document.getElementById(`mod-${modId}`);
+      if (card) card.classList.toggle('collapsed');
+    }
+
+    function jumpToModule(modId) {
+      setFocusFilter('ALL');
+      const card = document.getElementById(`mod-${modId}`);
+      if (!card) return;
+      card.classList.remove('collapsed');
+      document.querySelectorAll('.module-card').forEach(c => c.classList.remove('highlighted'));
+      card.classList.add('highlighted');
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function setFocusFilter(focusKey) {
+      activeFocus = focusKey;
+      document.querySelectorAll('.focus-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.focus === focusKey);
+      });
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('searchClear').style.display = query ? 'block' : 'none';
+
+      document.querySelectorAll('.module-card').forEach(card => {
+        const modId = card.dataset.module;
+        const matchesFocus = activeFocus === 'ALL' || activeFocus === modId;
+        const matchesSearch = !query || card.textContent.toLowerCase().includes(query);
+
+        if (matchesFocus && matchesSearch) {
+          card.classList.remove('hidden-by-filter');
+          if (activeFocus !== 'ALL' || query) {
+            card.classList.remove('collapsed');
+          }
+        } else {
+          card.classList.add('hidden-by-filter');
+        }
+      });
+    }
+
+    /* ================= I18N APPLICATION ================= */
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang;
+      document.title = `${tr('pageTitle')} – Therapie-Werkzeugkasten`;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = tr(key);
+        if (val.includes('<')) el.innerHTML = val;
+        else el.textContent = val;
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = tr(el.getAttribute('data-i18n-placeholder'));
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = tr(el.getAttribute('data-i18n-title'));
+      });
+
+      document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+      updateBarometerUI();
+      renderBodyZones();
+      updateCurveUI();
+      renderStressors();
+      renderDrivers();
+      renderRegen();
+      renderGrounding();
+      updateProgressAndStatuses();
+      if (!breathRunning) {
+        document.getElementById('breathOrb').textContent = tr('breathReady');
+        document.getElementById('breathToggleBtn').textContent = tr('breathStartBtn');
+      }
+    }
+
+    /* ================= A4 PRINT PREPARATION ================= */
+    function preparePrintView() {
+      const container = document.getElementById('printContainer');
+      const dateStr = new Date().toLocaleDateString(currentLang === 'de' ? 'de-DE' : 'en-US');
+
+      const bodyText = state.bodyZones
+        .map(id => BODY_ZONES_DATA.find(z => z.id === id))
+        .filter(Boolean)
+        .map(z => currentLang === 'de' ? z.deHead : z.enHead)
+        .join(', ');
+
+      const allStressorLabels = [];
+      STRESSOR_CATEGORIES.forEach(c => c.items.forEach(it => {
+        if (state.selectedStressors.includes(it.id)) {
+          allStressorLabels.push(currentLang === 'de' ? it.de : it.en);
+        }
+      }));
+      state.customStressors.forEach(cs => allStressorLabels.push(cs));
+
+      const driversSummary = DRIVERS_DATA.map(d =>
+        `${currentLang === 'de' ? d.deName : d.enName}: <strong>${state.drivers[d.id] ?? 4}/10</strong>`
+      ).join(' · ');
+
+      const regenText = state.selectedRegen
+        .map(id => REGEN_PILLARS.find(r => r.id === id))
+        .filter(Boolean)
+        .map(r => currentLang === 'de' ? r.deTag : r.enTag)
+        .join(', ');
+
+      container.innerHTML = `
+        <div class="print-header">
+          <div>
+            <h1>${tr('pageTitle')}</h1>
+            <div class="print-meta">Therapie-Werkzeugkasten · ${tr('structBadge')} · ${tr('barometerLabel')}: ${state.barometer}/10</div>
+          </div>
+          <div class="print-meta">${dateStr}</div>
+        </div>
+
+        <div class="print-grid">
+          <div class="print-card">
+            <h3>1. ${tr('m1Title')}</h3>
+            <p><strong>${currentLang === 'de' ? 'Körperregionen:' : 'Body regions:'}</strong> ${escapeHtml(bodyText || '—')}</p>
+            ${state.noteM1 ? `<div class="print-user-entry">${escapeHtml(state.noteM1)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>2. ${tr('m2Title')}</h3>
+            <p><strong>${currentLang === 'de' ? 'Belastungslevel:' : 'Load level:'}</strong> ${state.eustressLevel}%</p>
+            ${state.noteM2 ? `<div class="print-user-entry">${escapeHtml(state.noteM2)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>3. ${tr('m3Title')}</h3>
+            <p>${escapeHtml(allStressorLabels.join(', ') || '—')}</p>
+          </div>
+
+          <div class="print-card">
+            <h3>4. ${tr('m4Title')}</h3>
+            <p>${driversSummary}</p>
+            ${state.noteM4 ? `<div class="print-user-entry">${escapeHtml(state.noteM4)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>5. ${tr('m5Title')}</h3>
+            <p><strong>${currentLang === 'de' ? 'Kraftquellen:' : 'Sources:'}</strong> ${escapeHtml(regenText || '—')}</p>
+            ${state.noteM5 ? `<div class="print-user-entry">${escapeHtml(state.noteM5)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>7. ${tr('m7Title')}</h3>
+            <p>${currentLang === 'de' ? '5-4-3-2-1 Grounding:' : '5-4-3-2-1 Grounding:'} <strong>${state.groundChecked.length} / 5</strong></p>
+            ${state.noteM7 ? `<div class="print-user-entry">${escapeHtml(state.noteM7)}</div>` : ''}
+          </div>
+
+          <div class="print-card full-span">
+            <h3>6. ${tr('m6Title')}</h3>
+            <p><strong>🟢</strong> ${escapeHtml(state.ampGreen || '—')} &nbsp;|&nbsp;
+               <strong>🟡</strong> ${escapeHtml(state.ampYellow || '—')} &nbsp;|&nbsp;
+               <strong>🔴</strong> ${escapeHtml(state.ampRed || '—')}</p>
+          </div>
+        </div>
+
+        <div class="print-footer">Therapie-Werkzeugkasten · Stress & Belastbarkeit</div>
+      `;
+    }
+
+    /* ================= EXPORT & RESET UTILITIES ================= */
+    function copySummaryText() {
+      const lines = [
+        `=== ${tr('pageTitle')} (Barometer: ${state.barometer}/10) ===`,
+        state.noteM1 ? `1. Körper-Signal: ${state.noteM1}` : '',
+        `2. Belastungskurve: ${state.eustressLevel}%${state.noteM2 ? ' – ' + state.noteM2 : ''}`,
+        state.selectedStressors.length || state.customStressors.length ? `3. Stressoren: ${[...state.selectedStressors, ...state.customStressors].join(', ')}` : '',
+        state.noteM4 ? `4. Erlaubnissatz: ${state.noteM4}` : '',
+        state.noteM5 ? `5. Mikro-Pause: ${state.noteM5}` : '',
+        state.ampGreen ? `6. Ampel Grün: ${state.ampGreen}` : '',
+        state.ampYellow ? `   Ampel Gelb: ${state.ampYellow}` : '',
+        state.ampRed ? `   Ampel Rot: ${state.ampRed}` : '',
+        state.noteM7 ? `7. Triage bei Überforderung: ${state.noteM7}` : ''
+      ].filter(Boolean).join('\n');
+
+      navigator.clipboard.writeText(lines).then(() => showToast(tr('toastCopied')));
+    }
+
+    function clearUserEntries() {
+      stopBreathing();
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      syncInputsFromState();
+      applyLanguageUI();
+      showToast(tr('toastCleared'));
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('stressBarometer').value = state.barometer;
+      document.getElementById('eustressSlider').value = state.eustressLevel;
+      document.getElementById('note-m1').value = state.noteM1 || '';
+      document.getElementById('note-m2').value = state.noteM2 || '';
+      document.getElementById('note-m4').value = state.noteM4 || '';
+      document.getElementById('note-m5').value = state.noteM5 || '';
+      document.getElementById('ampGreen').value = state.ampGreen || '';
+      document.getElementById('ampYellow').value = state.ampYellow || '';
+      document.getElementById('ampRed').value = state.ampRed || '';
+      document.getElementById('note-m7').value = state.noteM7 || '';
+    }
+
+    /* ================= EVENT BINDINGS & INIT ================= */
+    function init() {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('themeToggle').textContent = '☀️';
+      }
+
+      const savedPal = localStorage.getItem(PALETTE_STORAGE_KEY) || 'vibrant';
+      document.body.dataset.palette = savedPal;
+      document.getElementById('paletteSelect').value = savedPal;
+
+      syncInputsFromState();
+
+      document.getElementById('stressBarometer').addEventListener('input', e => {
+        state.barometer = Number(e.target.value);
+        state.barometerTouched = true;
+        updateBarometerUI();
+        saveState();
+      });
+
+      document.getElementById('eustressSlider').addEventListener('input', e => {
+        state.eustressLevel = Number(e.target.value);
+        state.eustressTouched = true;
+        updateCurveUI();
+        saveState();
+      });
+
+      document.getElementById('customStressorInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addCustomStressor();
+        }
+      });
+
+      const bindings = [
+        ['note-m1', 'noteM1'],
+        ['note-m2', 'noteM2'],
+        ['note-m4', 'noteM4'],
+        ['note-m5', 'noteM5'],
+        ['ampGreen', 'ampGreen'],
+        ['ampYellow', 'ampYellow'],
+        ['ampRed', 'ampRed'],
+        ['note-m7', 'noteM7']
+      ];
+      bindings.forEach(([elId, stateKey]) => {
+        document.getElementById(elId).addEventListener('input', e => {
+          state[stateKey] = e.target.value;
+          saveState();
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', applyFilters);
+      document.getElementById('searchClear').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        applyFilters();
+      });
+
+      document.getElementById('paletteSelect').addEventListener('change', e => {
+        document.body.dataset.palette = e.target.value;
+        localStorage.setItem(PALETTE_STORAGE_KEY, e.target.value);
+      });
+
+      document.getElementById('impulseBtn').addEventListener('click', () => {
+        const idx = Math.floor(Math.random() * MODULES_IDS.length);
+        jumpToModule(MODULES_IDS[idx]);
+        showToast(tr('toastImpulse', { n: idx + 1 }));
+      });
+
+      document.getElementById('resetZoomBtn').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        setFocusFilter('ALL');
+        document.querySelectorAll('.module-card').forEach(c => {
+          c.classList.remove('collapsed', 'highlighted');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(tr('toastReset'));
+      });
+
+      document.getElementById('printBtn').addEventListener('click', () => {
+        preparePrintView();
+        window.print();
+      });
+      window.addEventListener('beforeprint', preparePrintView);
+
+      document.getElementById('langToggle').addEventListener('click', () => {
+        currentLang = currentLang === 'de' ? 'en' : 'de';
+        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+        applyLanguageUI();
+      });
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+        document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+      });
+
+      document.querySelectorAll('.focus-pill').forEach(btn => {
+        btn.addEventListener('click', () => setFocusFilter(btn.dataset.focus));
+      });
+
+      applyLanguageUI();
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>11. Rückfallprophylaxe und langfristige Stabilität – Therapie-Werkzeugkasten</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: rgba(13, 148, 136, 0.12);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-soft: rgba(45, 212, 191, 0.15);
+      --shadow: 0 6px 24px -2px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Farbschemata */
+    body[data-palette="calm"] {
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.12);
+    }
+    body.dark-mode[data-palette="calm"] {
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --accent-soft: rgba(96, 165, 250, 0.15);
+    }
+
+    body[data-palette="mono"] {
+      --accent: #475569;
+      --accent-hover: #334155;
+      --accent-soft: rgba(71, 85, 105, 0.12);
+    }
+    body.dark-mode[data-palette="mono"] {
+      --accent: #94a3b8;
+      --accent-hover: #cbd5e1;
+      --accent-soft: rgba(148, 163, 184, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    /* ================= HEADER ================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 1.8rem 0.4rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      width: 195px;
+      outline: none;
+      transition: border-color 0.15s, width 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      width: 225px;
+    }
+
+    #searchClear {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: none;
+      padding: 2px 4px;
+    }
+
+    .btn-control, select.btn-control {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-control:hover, select.btn-control:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ================= FOCUS / FILTER BAR ================= */
+    .focus-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .focus-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-right: 0.25rem;
+    }
+
+    .focus-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .focus-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .focus-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* ================= SINGLE MAIN STAGE (NO RIGHT SIDEBAR) ================= */
+    main.single-stage {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .hero-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.65rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    .hero-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 840px;
+    }
+
+    .hero-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .hero-bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .progress-strip, .quick-pulse-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .pulse-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .pulse-row input[type="range"] {
+      flex: 1;
+    }
+
+    .pulse-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* ================= MODULE SECTIONS ================= */
+    .modules-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .module-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .module-card.hidden-by-filter {
+      display: none;
+    }
+
+    .module-header {
+      padding: 1.15rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      user-select: none;
+      background: linear-gradient(to right, var(--bg-subtle), transparent);
+    }
+
+    .module-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .module-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .module-title-wrap h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .module-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .module-header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .status-chip {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-chip.done {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .chevron-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .module-card.collapsed .chevron-btn {
+      transform: rotate(-90deg);
+    }
+
+    .module-card.collapsed .module-body {
+      display: none;
+    }
+
+    .module-body {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .psycho-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--accent);
+      padding: 0.95rem 1.1rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.93rem;
+    }
+
+    /* Interactive Tool Area inside Module */
+    .interactive-zone {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .zone-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--accent);
+    }
+
+    /* Traffic Light / Early Warning Signs */
+    .ampel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 820px) {
+      .ampel-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ampel-col {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .ampel-col.green { border-top: 4px solid #10b981; }
+    .ampel-col.yellow { border-top: 4px solid #f59e0b; }
+    .ampel-col.red { border-top: 4px solid #ef4444; }
+
+    .ampel-head {
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .check-chip {
+      font-size: 0.8rem;
+      padding: 0.32rem 0.62rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .check-chip.selected {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .ampel-col.yellow .check-chip.selected {
+      background: #d97706;
+      border-color: #d97706;
+    }
+
+    .ampel-col.red .check-chip.selected {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    /* Risk Factors & Sliders */
+    .risk-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .risk-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .risk-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .risk-val {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Helpful Strategies */
+    .strategy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .strategy-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.85rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .strategy-card:hover {
+      border-color: var(--accent);
+    }
+
+    .strategy-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .strategy-card input[type="checkbox"] {
+      margin-top: 0.2rem;
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* Bad Day Decision Tree / Simulator */
+    .badday-selector {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .energy-btn {
+      flex: 1;
+      min-width: 150px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text-main);
+    }
+
+    .energy-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .energy-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .energy-btn strong {
+      display: block;
+      font-size: 0.9rem;
+    }
+
+    .energy-btn span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .badday-recommendation {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.95rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    /* Emergency Step Builder */
+    .emergency-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .step-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--danger);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Support Network */
+    .network-form {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1.2fr auto;
+      gap: 0.55rem;
+    }
+
+    @media (max-width: 780px) {
+      .network-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .network-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .contact-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .contact-role {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .contact-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .contact-info {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 2px 5px;
+    }
+
+    .del-btn:hover {
+      color: var(--danger);
+    }
+
+    /* Recovery Wave SVG + Myth vs Reality */
+    .recovery-svg-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+
+    .myth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .myth-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .myth-card:hover {
+      border-color: var(--accent);
+    }
+
+    .myth-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    .myth-card.flipped {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    /* Form Inputs */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    textarea, input[type="text"], select.form-select {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus, select.form-select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.58rem 0.95rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Footer Actions */
+    .stage-footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text-main);
+      color: var(--bg-panel);
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= A4 PRINT MODE ================= */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      header, .focus-bar, main, .toast {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10pt;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-header {
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 4mm;
+        margin-bottom: 5mm;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+
+      .print-header h1 {
+        font-size: 15pt;
+        font-weight: 800;
+      }
+
+      .print-header .print-meta {
+        font-size: 8.5pt;
+        color: #475569;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3.5mm;
+      }
+
+      .print-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        padding: 3mm 3.5mm;
+        break-inside: avoid;
+        background: #ffffff !important;
+      }
+
+      .print-card h3 {
+        font-size: 10pt;
+        font-weight: 700;
+        margin-bottom: 1.5mm;
+        color: #0f172a;
+      }
+
+      .print-card p, .print-card ul {
+        font-size: 8.8pt;
+        line-height: 1.4;
+        color: #1e293b;
+      }
+
+      .print-card ul {
+        padding-left: 4mm;
+      }
+
+      .print-user-entry {
+        margin-top: 1.8mm;
+        padding: 1.8mm 2.2mm;
+        background: #f8fafc !important;
+        border-left: 2.5px solid #475569;
+        font-size: 8.5pt;
+      }
+
+      .print-footer {
+        margin-top: 5mm;
+        font-size: 8pt;
+        color: #64748b;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+      <h1 data-i18n="pageTitle">11. Rückfallprophylaxe und langfristige Stabilität</h1>
+      <span class="badge" data-i18n="structBadge">7 Bausteine · Interaktiver Krisen- & Stabilitätsplan</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Themen durchsuchen..." />
+        <button id="searchClear" type="button" title="Suche löschen">✕</button>
+      </div>
+
+      <select id="paletteSelect" class="btn-control" aria-label="Farbschema" data-i18n-title="paletteTitle" title="Farbschema wählen">
+        <option value="vibrant" data-i18n="palVibrant">🎨 Lebendig</option>
+        <option value="calm" data-i18n="palCalm">🌿 Sanft</option>
+        <option value="mono" data-i18n="palMono">🖨️ Grau</option>
+      </select>
+
+      <button id="resetZoomBtn" class="btn-control" type="button" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+      <button id="printBtn" class="btn-control" type="button" data-i18n="printBtn">🖨️ Drucken</button>
+      <button id="langToggle" class="btn-control" type="button" title="Sprache wechseln">EN</button>
+      <button id="themeToggle" class="btn-control" type="button" title="Hell-/Dunkelmodus">🌙</button>
+    </div>
+  </header>
+
+  <!-- ================= FOCUS / FILTER BAR ================= -->
+  <nav class="focus-bar" aria-label="Themenfilter">
+    <span class="focus-label" data-i18n="focusLabel">Baustein-Fokus:</span>
+    <button class="focus-pill active" data-focus="ALL" data-i18n="focusAll">Alle 7 Themen</button>
+    <button class="focus-pill" data-focus="m1"><span class="pill-dot" style="background:#f59e0b"></span><span data-i18n="m1Short">1. Frühwarnzeichen</span></button>
+    <button class="focus-pill" data-focus="m2"><span class="pill-dot" style="background:#ef4444"></span><span data-i18n="m2Short">2. Risikofaktoren</span></button>
+    <button class="focus-pill" data-focus="m3"><span class="pill-dot" style="background:#10b981"></span><span data-i18n="m3Short">3. Was geholfen hat</span></button>
+    <button class="focus-pill" data-focus="m4"><span class="pill-dot" style="background:#6366f1"></span><span data-i18n="m4Short">4. Schlechte Tage</span></button>
+    <button class="focus-pill" data-focus="m5"><span class="pill-dot" style="background:#e11d48"></span><span data-i18n="m5Short">5. Notfallstrategien</span></button>
+    <button class="focus-pill" data-focus="m6"><span class="pill-dot" style="background:#0ea5e9"></span><span data-i18n="m6Short">6. Netzwerk</span></button>
+    <button class="focus-pill" data-focus="m7"><span class="pill-dot" style="background:#8b5cf6"></span><span data-i18n="m7Short">7. Realistische Erwartungen</span></button>
+  </nav>
+
+  <!-- ================= MAIN SINGLE-COLUMN STAGE ================= -->
+  <main class="single-stage">
+
+    <!-- Hero Overview -->
+    <section class="hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="hero-eyebrow" data-i18n="heroEyebrow">Therapie-Werkzeugkasten · Modul 11</div>
+          <h2 class="hero-title" data-i18n="heroTitle">Dein persönlicher Stabilitäts- & Rückfallprophylaxe-Plan</h2>
+          <p class="hero-desc" data-i18n="heroDesc">
+            Rückfallprophylaxe bedeutet nicht, nie wieder einen schlechten Tag zu haben – sondern frühe Signale rechtzeitig zu erkennen, eigene Ressourcen parat zu haben und bei Schwankungen handlungsfähig zu bleiben. Alle Eingaben werden lokal in deinem Browser gespeichert und lassen sich übersichtlich auf A4 ausdrucken.
+          </p>
+        </div>
+      </div>
+
+      <div class="hero-bottom-grid">
+        <div class="progress-strip">
+          <div class="progress-meta">
+            <span data-i18n="progressLabel">Bearbeitungsstand deines Stabilitätsplans</span>
+            <span id="progressText">0 / 7 Bausteine aktiv</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="quick-pulse-box">
+          <div class="progress-meta">
+            <span data-i18n="barometerLabel">🌡️ Aktueller Stabilitäts-Check</span>
+            <span class="pulse-badge" id="ampelPulseBadge">7 / 10</span>
+          </div>
+          <div class="pulse-row">
+            <input type="range" id="stabilityBarometer" min="0" max="10" value="7" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Interactive Modules -->
+    <div class="modules-stack" id="modulesStack">
+
+      <!-- MODUL 1: Persönliche Frühwarnzeichen -->
+      <article class="module-card" id="mod-m1" data-module="m1">
+        <div class="module-header" onclick="toggleModule('m1')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#f59e0b">1</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m1Title">Persönliche Frühwarnzeichen</h2>
+              <div class="module-subtitle" data-i18n="m1Sub">Kleine Veränderungen auf Körper-, Gedanken-, Gefühls- und Verhaltensebene früh bemerken</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m1" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m1Psycho">
+            <strong>Warum Frühwarnzeichen so wertvoll sind:</strong> Ein Rückfall kommt selten aus dem Nichts. Meist kündigt sich Überlastung Tage oder Wochen vorher durch subtile Signale an (z. B. veränderter Schlaf, sozialer Rückzug, gereizte Gedanken oder Vernachlässigung von Routinen). Wer seine „Gelbe Zone“ kennt, kann früh gegensteuern.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m1ZoneTitle">🚦 Meine persönliche Ampel (Klicke zutreffende Signale an):</div>
+            <div class="ampel-grid">
+              <div class="ampel-col green">
+                <div class="ampel-head" data-i18n="ampelGreenTitle">🟢 Grüne Zone (Stabil)</div>
+                <div class="chip-list" id="chips-green"></div>
+              </div>
+              <div class="ampel-col yellow">
+                <div class="ampel-head" data-i18n="ampelYellowTitle">🟡 Gelbe Zone (Frühwarnzeichen)</div>
+                <div class="chip-list" id="chips-yellow"></div>
+              </div>
+              <div class="ampel-col red">
+                <div class="ampel-head" data-i18n="ampelRedTitle">🔴 Rote Zone (Akute Krise)</div>
+                <div class="chip-list" id="chips-red"></div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="note-m1" data-i18n="m1NoteLabel">Eigene Frühwarnzeichen (Woran merke ich selbst oder mein Umfeld es zuerst?):</label>
+              <input type="text" id="note-m1" data-i18n-placeholder="m1NotePh" placeholder="z. B. ‚Ich sage Verabredungen kurzfristig ab, grüble abends im Bett, lasse Mahlzeiten aus...‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 2: Individuelle Risikofaktoren -->
+      <article class="module-card" id="mod-m2" data-module="m2">
+        <div class="module-header" onclick="toggleModule('m2')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#ef4444">2</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m2Title">Individuelle Risikofaktoren</h2>
+              <div class="module-subtitle" data-i18n="m2Sub">Typische Auslöser, Stressoren und verletzliche Situationen realistisch einschätzen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m2" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m2Psycho">
+            <strong>Verletzlichkeit kennen statt fürchten:</strong> Risikofaktoren sind keine „Schwäche“, sondern bekannte Reibungspunkte (z. B. Schlafmangel, Überarbeitung, ungelöste Konflikte, Jahreszeitenwechsel oder Alleinsein). Wenn du weißt, welche Faktoren bei dir besonders stark wirken, kannst du gezielt Puffer einbauen.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m2ZoneTitle">🎚️ Risikofaktoren-Radar (Bewerte deine persönliche Empfindlichkeit von 0–10):</div>
+            <div class="risk-list" id="riskList"></div>
+
+            <div class="field-group">
+              <label for="note-m2" data-i18n="m2NoteLabel">Meine wichtigsten Schutz- & Puffermaßnahmen für hohe Risikofaktoren:</label>
+              <textarea id="note-m2" data-i18n-placeholder="m2NotePh" placeholder="z. B. ‚Bei hoher Arbeitsbelastung: Feste Feierabend-Uhrzeit setzen und mindestens 1 Abend pro Woche unverplant lassen.‘"></textarea>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 3: Was hat mir bisher geholfen? -->
+      <article class="module-card" id="mod-m3" data-module="m3">
+        <div class="module-header" onclick="toggleModule('m3')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#10b981">3</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m3Title">Was hat mir bisher geholfen?</h2>
+              <div class="module-subtitle" data-i18n="m3Sub">Erprobte Bewältigungsstrategien, Skills und Kraftquellen griffbereit festhalten</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m3" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m3Psycho">
+            <strong>Dein persönlicher Erfahrungsschatz:</strong> In schwierigen Phasen fällt es dem Gehirn schwer, sich an hilfreiche Strategien zu erinnern („Tunnelblick“). Eine vorbereitete Sammlung von Dingen, die dir nachweislich schon einmal Entlastung gebracht haben, erspart dir im Ernstfall langes Nachdenken.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m3ZoneTitle">🧰 Mein erprobter Werkzeugkoffer (Wähle aus, was bei dir funktioniert):</div>
+            <div class="strategy-grid" id="strategyGrid"></div>
+
+            <div class="field-group">
+              <label for="note-m3" data-i18n="m3NoteLabel">Meine ganz persönlichen Kraftquellen, Hobbys oder Therapie-Erkenntnisse:</label>
+              <textarea id="note-m3" data-i18n-placeholder="m3NotePh" placeholder="z. B. ‚Spaziergang mit Musik, warm duschen, Gedanken aufschreiben, mit einer vertrauten Person sprechen...‘"></textarea>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 4: Umgang mit schlechten Tagen -->
+      <article class="module-card" id="mod-m4" data-module="m4">
+        <div class="module-header" onclick="toggleModule('m4')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#6366f1">4</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m4Title">Umgang mit schlechten Tagen</h2>
+              <div class="module-subtitle" data-i18n="m4Sub">Selbstmitgefühl statt Selbstkritik: Den Tagesplan an die reale Energie anpassen</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m4" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m4Psycho">
+            <strong>Ein schlechter Tag ist kein Rückfall:</strong> Stimmungstiefs, Erschöpfung oder innere Unruhe gehören zum menschlichen Leben dazu. Entscheidend ist, wie wir darauf reagieren: Katastrophendenken („Alles fängt wieder von vorne an!“) verstärkt den Stress, während ein <em>„Minimalprogramm mit Selbstmitgefühl“</em> den Tag abfedert.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m4ZoneTitle">🔋 Energie-Modus wählen (Was passt heute zu meinem Akku?):</div>
+            <div class="badday-selector">
+              <button type="button" class="energy-btn active" data-energy="low" onclick="selectEnergyMode('low')">
+                <strong data-i18n="enLowTitle">🪫 20 % Akku (Schontag)</strong>
+                <span data-i18n="enLowSub">Reizreduktion & Basispflege</span>
+              </button>
+              <button type="button" class="energy-btn" data-energy="mid" onclick="selectEnergyMode('mid')">
+                <strong data-i18n="enMidTitle">🔋 50 % Akku (Sanfter Schritt)</strong>
+                <span data-i18n="enMidSub">Kleine Struktur ohne Druck</span>
+              </button>
+              <button type="button" class="energy-btn" data-energy="high" onclick="selectEnergyMode('high')">
+                <strong data-i18n="enHighTitle">⚡ 80 %+ Akku (Aufbau)</strong>
+                <span data-i18n="enHighSub">Aktivieren ohne Überpacen</span>
+              </button>
+            </div>
+
+            <div class="badday-recommendation" id="energyRecommendation"></div>
+
+            <div class="field-group">
+              <label for="note-m4" data-i18n="m4NoteLabel">Mein persönliches „Minimalprogramm“ für Tage mit wenig Energie (3 kleine Basics):</label>
+              <input type="text" id="note-m4" data-i18n-placeholder="m4NotePh" placeholder="z. B. ‚1. Aufstehen & lüften, 2. Etwas Warmes trinken/essen, 3. Ohne Schuldgefühl ausruhen.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 5: Notfallstrategien -->
+      <article class="module-card" id="mod-m5" data-module="m5">
+        <div class="module-header" onclick="toggleModule('m5')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#e11d48">5</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m5Title">Notfallstrategien</h2>
+              <div class="module-subtitle" data-i18n="m5Sub">Klare Schritt-für-Schritt-Handlungskette bei akuter Überforderung oder Krise</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m5" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m5Psycho">
+            <strong>Wenn der Kopf blockiert, hilft ein fester Ablauf:</strong> Bei starker innerer Anspannung (Rote Zone) sinkt die Fähigkeit, komplexe Entscheidungen zu treffen. Lege hier vier konkrete Schritte fest, die du der Reihe nach abarbeiten kannst – beginnend bei körperlicher Beruhigung bis hin zum Kontakt nach außen.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m5ZoneTitle">🚨 Mein 4-Schritte-Notfallplan:</div>
+            <div class="emergency-steps">
+              <div class="step-row">
+                <div class="step-badge">1</div>
+                <input type="text" id="em-step1" data-i18n-placeholder="em1Ph" placeholder="Schritt 1 – Situation unterbrechen & Reize reduzieren (z. B. ‚Raum wechseln, hinsetzen, kaltes Wasser ins Gesicht‘)" />
+              </div>
+              <div class="step-row">
+                <div class="step-badge">2</div>
+                <input type="text" id="em-step2" data-i18n-placeholder="em2Ph" placeholder="Schritt 2 – Körper/Nervensystem regulieren (z. B. ‚4-7-8 Atmung, Eiswürfel/Igelball, 5-4-3-2-1 Übung‘)" />
+              </div>
+              <div class="step-row">
+                <div class="step-badge">3</div>
+                <input type="text" id="em-step3" data-i18n-placeholder="em3Ph" placeholder="Schritt 3 – Vertraute Person kontaktieren (z. B. ‚Anrufen oder vorher vereinbartes Codewort schicken‘)" />
+              </div>
+              <div class="step-row">
+                <div class="step-badge">4</div>
+                <input type="text" id="em-step4" data-i18n-placeholder="em4Ph" placeholder="Schritt 4 – Professionelle Hilfe nutzen (z. B. ‚Praxis, Krisendienst, TelefonSeelsorge 0800 111 0 111, Notaufnahme‘)" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 6: Unterstützungsnetzwerk -->
+      <article class="module-card" id="mod-m6" data-module="m6">
+        <div class="module-header" onclick="toggleModule('m6')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#0ea5e9">6</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m6Title">Unterstützungsnetzwerk</h2>
+              <div class="module-subtitle" data-i18n="m6Sub">Menschen, Fachstellen und Anlaufpunkte für unterschiedliche Bedürfnisse</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m6" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m6Psycho">
+            <strong>Du musst da nicht allein durch:</strong> Ein tragfähiges Netzwerk besteht idealerweise aus verschiedenen Säulen – Menschen zum Zuhören oder Ablenken im Alltag sowie professionellen Ansprechpersonen (Hausarztpraxis, Psychotherapie, Beratungsstellen, Krisendienste).
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m6ZoneTitle">🤝 Meine Kontakt- & Anlaufstellen-Karten:</div>
+            <div class="network-form">
+              <input type="text" id="netName" data-i18n-placeholder="netNamePh" placeholder="Name / Stelle (z. B. Alex, Praxis Dr. ...)" />
+              <select id="netRole" class="form-select">
+                <option value="private" data-i18n="rolePrivate">Freunde / Familie</option>
+                <option value="therapy" data-i18n="roleTherapy">Therapie / Ärzt*in</option>
+                <option value="crisis" data-i18n="roleCrisis">Krisendienst / Notfall</option>
+              </select>
+              <input type="text" id="netInfo" data-i18n-placeholder="netInfoPh" placeholder="Telefon / Wobei hilft diese Person?" />
+              <button type="button" class="btn-primary" onclick="addContact()" data-i18n="netAddBtn">+ Hinzufügen</button>
+            </div>
+
+            <div class="network-cards" id="networkCards"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODUL 7: Realistische Erwartungen an die Genesung -->
+      <article class="module-card" id="mod-m7" data-module="m7">
+        <div class="module-header" onclick="toggleModule('m7')">
+          <div class="module-header-left">
+            <div class="module-num" style="background:#8b5cf6">7</div>
+            <div class="module-title-wrap">
+              <h2 data-i18n="m7Title">Realistische Erwartungen an die Genesung</h2>
+              <div class="module-subtitle" data-i18n="m7Sub">Genesung verläuft in Wellen statt als gerade Linie – Fortschritte fair bewerten</div>
+            </div>
+          </div>
+          <div class="module-header-right">
+            <span class="status-chip" id="status-m7" data-i18n="statusOpen">Offen</span>
+            <button class="chevron-btn" type="button" aria-label="Ein-/Ausklappen">▾</button>
+          </div>
+        </div>
+
+        <div class="module-body">
+          <div class="psycho-box" data-i18n="m7Psycho">
+            <strong>Wellenbewegungen sind normal:</strong> Viele Menschen erwarten nach einer Besserung eine steil aufsteigende Gerade. Wenn dann eine natürliche Welle nach unten kommt, fühlt es sich wie „zurück auf Null“ an – obwohl man insgesamt bereits deutlich weiter ist und heute mehr Werkzeuge besitzt als zu Beginn.
+          </div>
+
+          <div class="interactive-zone">
+            <div class="zone-title" data-i18n="m7ZoneTitle">📈 Genesungsverlauf & Perspektivwechsel (Klicke die Karten zum Umdrehen an):</div>
+
+            <div class="recovery-svg-box">
+              <svg viewBox="0 0 700 175" style="width:100%; height:auto; display:block;" aria-label="Genesungsverlauf Grafik">
+                <!-- Grid lines -->
+                <line x1="45" y1="25" x2="45" y2="145" stroke="var(--border)" stroke-width="2" />
+                <line x1="45" y1="145" x2="670" y2="145" stroke="var(--border)" stroke-width="2" />
+                <!-- Idealized straight line (dashed) -->
+                <line x1="55" y1="130" x2="650" y2="35" stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="6,6" opacity="0.65" />
+                <text x="465" y="28" fill="var(--text-muted)" font-size="11" font-weight="600" id="svgIdealLabel">Erwartung (gerade Linie)</text>
+                <!-- Realistic wave curve -->
+                <path d="M 55 130 C 95 95, 115 122, 150 98 C 185 74, 205 110, 245 82 C 285 55, 315 95, 360 68 C 405 42, 435 78, 485 52 C 535 28, 575 55, 650 32"
+                      fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" />
+                <circle cx="315" cy="83" r="5" fill="#f59e0b" />
+                <text x="260" y="114" fill="#d97706" font-size="11" font-weight="700" id="svgDipLabel">Natürliche Welle ≠ Rückfall auf 0</text>
+                <text x="515" y="74" fill="var(--accent)" font-size="11" font-weight="700" id="svgRealLabel">Realität (Aufwärtstrend in Wellen)</text>
+              </svg>
+            </div>
+
+            <div class="myth-grid" id="mythGrid"></div>
+
+            <div class="field-group">
+              <label for="note-m7" data-i18n="m7NoteLabel">Mein persönlicher Leitsatz für mehr Geduld und realistische Erwartungen mit mir selbst:</label>
+              <input type="text" id="note-m7" data-i18n-placeholder="m7NotePh" placeholder="z. B. ‚Ich muss heute nicht 100 % schaffen – kleine, beständige Schritte zählen.‘" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Bottom Utility Bar -->
+    <div class="stage-footer-actions">
+      <div style="font-size:0.85rem; color:var(--text-muted);" data-i18n="localSaveHint">
+        🔒 Alle Eingaben werden ausschließlich lokal in deinem Browser gespeichert.
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button type="button" class="btn-control" onclick="copySummaryText()" data-i18n="copyAllBtn">📋 Plan als Text kopieren</button>
+        <button type="button" class="btn-control" onclick="clearUserEntries()" data-i18n="clearAllBtn">🗑️ Eingaben zurücksetzen</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= A4 PRINT CONTAINER ================= -->
+  <div class="print-only" id="printContainer"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ================= I18N & DATA DEFINITIONS ================= */
+    const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+    const DATA_STORAGE_KEY = 'werkzeugkasten_rueckfallprophylaxe_v1';
+    const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+    const PALETTE_STORAGE_KEY = 'werkzeugkasten_palette';
+
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+
+    const AMPEL_CHIPS = {
+      green: [
+        { id: 'g1', de: 'Erholsamer Schlaf', en: 'Restful sleep' },
+        { id: 'g2', de: 'Feste Tagesstruktur', en: 'Steady daily routine' },
+        { id: 'g3', de: 'Kontakt zu Freund*innen', en: 'Staying in touch' },
+        { id: 'g4', de: 'Freude an kleinen Dingen', en: 'Enjoying small things' },
+        { id: 'g5', de: 'Pausen rechtzeitig nehmen', en: 'Taking timely breaks' }
+      ],
+      yellow: [
+        { id: 'y1', de: 'Ein-/Durchschlafprobleme', en: 'Sleep disturbances' },
+        { id: 'y2', de: 'Sozialer Rückzug', en: 'Social withdrawal' },
+        { id: 'y3', de: 'Erhöhte Reizbarkeit', en: 'Increased irritability' },
+        { id: 'y4', de: 'Grübelspirale abends', en: 'Evening rumination' },
+        { id: 'y5', de: 'Mahlzeiten / Pausen auslassen', en: 'Skipping meals / breaks' },
+        { id: 'y6', de: 'Innere Unruhe / Erschöpfung', en: 'Inner restlessness / fatigue' }
+      ],
+      red: [
+        { id: 'r1', de: 'Anhaltende Hoffnungslosigkeit', en: 'Persistent hopelessness' },
+        { id: 'r2', de: 'Komplette Isolation', en: 'Complete isolation' },
+        { id: 'r3', de: 'Starke Panik / Überforderung', en: 'Severe panic / overwhelm' },
+        { id: 'r4', de: 'Alltag nicht mehr bewältigbar', en: 'Unable to manage daily tasks' }
+      ]
+    };
+
+    const RISK_FACTORS = [
+      { id: 'rf_sleep', de: 'Schlafmangel & verschobener Rhythmus', en: 'Sleep deprivation & shifted rhythm' },
+      { id: 'rf_overload', de: 'Überarbeitung & fehlende Pausen', en: 'Overwork & lack of breaks' },
+      { id: 'rf_conflict', de: 'Ungesagte Konflikte & Überanpassung', en: 'Unspoken conflicts & people-pleasing' },
+      { id: 'rf_isolation', de: 'Zu viel Alleinsein & fehlender Austausch', en: 'Too much isolation & lack of connection' },
+      { id: 'rf_perfection', de: 'Perfektionismus & hoher Selbstanspruch', en: 'Perfectionism & harsh self-standards' },
+      { id: 'rf_transition', de: 'Veränderungen, Termine & Reizüberflutung', en: 'Transitions, deadlines & sensory overload' }
+    ];
+
+    const HELPFUL_STRATEGIES = [
+      { id: 'st_walk', de: '🚶 Bewegung an der frischen Luft (15–30 Min.)', en: '🚶 Fresh air walk (15–30 min)' },
+      { id: 'st_breath', de: '🌬️ Atemübung / Körperwahrnehmung', en: '🌬️ Breathing / grounding exercise' },
+      { id: 'st_talk', de: '💬 Ehrliches Gespräch mit Vertrauensperson', en: '💬 Honest talk with a trusted person' },
+      { id: 'st_write', de: '✍️ Gedanken & Sorgen ungefiltert aufschreiben', en: '✍️ Write down thoughts & worries' },
+      { id: 'st_routine', de: '🕰️ Kleine Anker-Routine (Aufstehen, Essen, Duschen)', en: '🕰️ Small anchor routine (wake, eat, shower)' },
+      { id: 'st_media', de: '📵 Bewusste Medien- & Nachrichtenpause', en: '📵 Intentional screen & news break' },
+      { id: 'st_music', de: '🎧 Musik, Hörbuch oder kreative Tätigkeit', en: '🎧 Music, audiobook, or creative hobby' },
+      { id: 'st_compassion', de: '🤍 Freundlicher innerer Dialog statt Selbstkritik', en: '🤍 Kind self-talk instead of self-criticism' }
+    ];
+
+    const MYTH_CARDS = [
+      {
+        id: 'my1',
+        deMyth: '❌ Mythos: „Wenn es mir wieder besser geht, darf kein schlechter Tag mehr kommen.“',
+        deReal: '✅ Realität: Stimmungsschwankungen sind normal. Stabilität heißt, mit Tiefs freundlicher und schneller umgehen zu können.',
+        enMyth: '❌ Myth: “Once I feel better, I should never have a bad day again.”',
+        enReal: '✅ Reality: Mood fluctuations are normal. Stability means navigating dips more gently and recovering faster.'
+      },
+      {
+        id: 'my2',
+        deMyth: '❌ Mythos: „Ein Rückschritt macht alle bisherigen Fortschritte zunichte.“',
+        deReal: '✅ Realität: Gelernte Strategien und Einsichten bleiben erhalten. Ein Tief ist eine Momentaufnahme, kein Neustart bei Null.',
+        enMyth: '❌ Myth: “One setback erases all progress made so far.”',
+        enReal: '✅ Reality: Learned skills and insights stay with you. A dip is a snapshot, not starting over from zero.'
+      },
+      {
+        id: 'my3',
+        deMyth: '❌ Mythos: „Ich muss erst wieder 100 % belastbar sein, bevor ich leben darf.“',
+        deReal: '✅ Realität: Kleine, sinnvolle Aktivitäten und Pausen im Hier und Jetzt sind der Weg zur Stabilität – nicht erst das Ergebnis.',
+        enMyth: '❌ Myth: “I must be 100% resilient before I am allowed to enjoy life.”',
+        enReal: '✅ Reality: Small meaningful activities and rest right now are the path to stability – not just the outcome.'
+      }
+    ];
+
+    const UI_TEXT = {
+      de: {
+        backLink: '← Übersicht',
+        pageTitle: '11. Rückfallprophylaxe und langfristige Stabilität',
+        structBadge: '7 Bausteine · Interaktiver Krisen- & Stabilitätsplan',
+        searchPlaceholder: 'Themen durchsuchen...',
+        paletteTitle: 'Farbschema wählen',
+        palVibrant: '🎨 Lebendig',
+        palCalm: '🌿 Sanft',
+        palMono: '🖨️ Grau',
+        resetBtn: '⟲ Gesamtansicht',
+        printBtn: '🖨️ Drucken',
+        focusLabel: 'Baustein-Fokus:',
+        focusAll: 'Alle 7 Themen',
+        m1Short: '1. Frühwarnzeichen',
+        m2Short: '2. Risikofaktoren',
+        m3Short: '3. Was geholfen hat',
+        m4Short: '4. Schlechte Tage',
+        m5Short: '5. Notfallstrategien',
+        m6Short: '6. Netzwerk',
+        m7Short: '7. Realistische Erwartungen',
+        heroEyebrow: 'Therapie-Werkzeugkasten · Modul 11',
+        heroTitle: 'Dein persönlicher Stabilitäts- & Rückfallprophylaxe-Plan',
+        heroDesc: 'Rückfallprophylaxe bedeutet nicht, nie wieder einen schlechten Tag zu haben – sondern frühe Signale rechtzeitig zu erkennen, eigene Ressourcen parat zu haben und bei Schwankungen handlungsfähig zu bleiben. Alle Eingaben werden lokal in deinem Browser gespeichert und lassen sich übersichtlich auf A4 ausdrucken.',
+        progressLabel: 'Bearbeitungsstand deines Stabilitätsplans',
+        progressText: '{done} / 7 Bausteine aktiv',
+        barometerLabel: '🌡️ Aktueller Stabilitäts-Check',
+        m1Title: 'Persönliche Frühwarnzeichen',
+        m1Sub: 'Kleine Veränderungen auf Körper-, Gedanken-, Gefühls- und Verhaltensebene früh bemerken',
+        m1Psycho: '<strong>Warum Frühwarnzeichen so wertvoll sind:</strong> Ein Rückfall kommt selten aus dem Nichts. Meist kündigt sich Überlastung Tage oder Wochen vorher durch subtile Signale an (z. B. veränderter Schlaf, sozialer Rückzug, gereizte Gedanken oder Vernachlässigung von Routinen). Wer seine „Gelbe Zone“ kennt, kann früh gegensteuern.',
+        m1ZoneTitle: '🚦 Meine persönliche Ampel (Klicke zutreffende Signale an):',
+        ampelGreenTitle: '🟢 Grüne Zone (Stabil)',
+        ampelYellowTitle: '🟡 Gelbe Zone (Frühwarnzeichen)',
+        ampelRedTitle: '🔴 Rote Zone (Akute Krise)',
+        m1NoteLabel: 'Eigene Frühwarnzeichen (Woran merke ich selbst oder mein Umfeld es zuerst?):',
+        m1NotePh: 'z. B. ‚Ich sage Verabredungen kurzfristig ab, grüble abends im Bett, lasse Mahlzeiten aus...‘',
+        m2Title: 'Individuelle Risikofaktoren',
+        m2Sub: 'Typische Auslöser, Stressoren und verletzliche Situationen realistisch einschätzen',
+        m2Psycho: '<strong>Verletzlichkeit kennen statt fürchten:</strong> Risikofaktoren sind keine „Schwäche“, sondern bekannte Reibungspunkte (z. B. Schlafmangel, Überarbeitung, ungelöste Konflikte, Jahreszeitenwechsel oder Alleinsein). Wenn du weißt, welche Faktoren bei dir besonders stark wirken, kannst du gezielt Puffer einbauen.',
+        m2ZoneTitle: '🎚️ Risikofaktoren-Radar (Bewerte deine persönliche Empfindlichkeit von 0–10):',
+        m2NoteLabel: 'Meine wichtigsten Schutz- & Puffermaßnahmen für hohe Risikofaktoren:',
+        m2NotePh: 'z. B. ‚Bei hoher Arbeitsbelastung: Feste Feierabend-Uhrzeit setzen und mindestens 1 Abend pro Woche unverplant lassen.‘',
+        m3Title: 'Was hat mir bisher geholfen?',
+        m3Sub: 'Erprobte Bewältigungsstrategien, Skills und Kraftquellen griffbereit festhalten',
+        m3Psycho: '<strong>Dein persönlicher Erfahrungsschatz:</strong> In schwierigen Phasen fällt es dem Gehirn schwer, sich an hilfreiche Strategien zu erinnern („Tunnelblick“). Eine vorbereitete Sammlung von Dingen, die dir nachweislich schon einmal Entlastung gebracht haben, erspart dir im Ernstfall langes Nachdenken.',
+        m3ZoneTitle: '🧰 Mein erprobter Werkzeugkoffer (Wähle aus, was bei dir funktioniert):',
+        m3NoteLabel: 'Meine ganz persönlichen Kraftquellen, Hobbys oder Therapie-Erkenntnisse:',
+        m3NotePh: 'z. B. ‚Spaziergang mit Musik, warm duschen, Gedanken aufschreiben, mit einer vertrauten Person sprechen...‘',
+        m4Title: 'Umgang mit schlechten Tagen',
+        m4Sub: 'Selbstmitgefühl statt Selbstkritik: Den Tagesplan an die reale Energie anpassen',
+        m4Psycho: '<strong>Ein schlechter Tag ist kein Rückfall:</strong> Stimmungstiefs, Erschöpfung oder innere Unruhe gehören zum menschlichen Leben dazu. Entscheidend ist, wie wir darauf reagieren: Katastrophendenken („Alles fängt wieder von vorne an!“) verstärkt den Stress, während ein <em>„Minimalprogramm mit Selbstmitgefühl“</em> den Tag abfedert.',
+        m4ZoneTitle: '🔋 Energie-Modus wählen (Was passt heute zu meinem Akku?):',
+        enLowTitle: '🪫 20 % Akku (Schontag)',
+        enLowSub: 'Reizreduktion & Basispflege',
+        enMidTitle: '🔋 50 % Akku (Sanfter Schritt)',
+        enMidSub: 'Kleine Struktur ohne Druck',
+        enHighTitle: '⚡ 80 %+ Akku (Aufbau)',
+        enHighSub: 'Aktivieren ohne Überpacen',
+        enLowRec: '<strong>Empfehlung für 20 % Akku:</strong> Streiche alle nicht zwingenden To-dos. Fokus nur auf Grundbedürfnisse (Trinken, kleine Mahlzeit, Lüften, Ruhen). Erlaube dir ausdrücklich, heute nur im Schongang zu laufen – ohne schlechtes Gewissen.',
+        enMidRec: '<strong>Empfehlung für 50 % Akku:</strong> Wähle genau <em>eine</em> überschaubare Aufgabe (15–20 Min.) und kombiniere sie mit einer angenehmen Pause. Kurzer Spaziergang oder eine kurze Nachricht an eine vertraute Person.',
+        enHighRec: '<strong>Empfehlung für 80 %+ Akku:</strong> Nutze die gute Energie für Dinge, die dir Freude machen oder Struktur stärken – aber halte bewusst noch 20 % Reserve zurück, damit kein Erschöpfungs-Rückschlag entsteht.',
+        m4NoteLabel: 'Mein persönliches „Minimalprogramm“ für Tage mit wenig Energie (3 kleine Basics):',
+        m4NotePh: 'z. B. ‚1. Aufstehen & lüften, 2. Etwas Warmes trinken/essen, 3. Ohne Schuldgefühl ausruhen.‘',
+        m5Title: 'Notfallstrategien',
+        m5Sub: 'Klare Schritt-für-Schritt-Handlungskette bei akuter Überforderung oder Krise',
+        m5Psycho: '<strong>Wenn der Kopf blockiert, hilft ein fester Ablauf:</strong> Bei starker innerer Anspannung (Rote Zone) sinkt die Fähigkeit, komplexe Entscheidungen zu treffen. Lege hier vier konkrete Schritte fest, die du der Reihe nach abarbeiten kannst – beginnend bei körperlicher Beruhigung bis hin zum Kontakt nach außen.',
+        m5ZoneTitle: '🚨 Mein 4-Schritte-Notfallplan:',
+        em1Ph: 'Schritt 1 – Situation unterbrechen & Reize reduzieren (z. B. ‚Raum wechseln, hinsetzen, kaltes Wasser ins Gesicht‘)',
+        em2Ph: 'Schritt 2 – Körper/Nervensystem regulieren (z. B. ‚4-7-8 Atmung, Eiswürfel/Igelball, 5-4-3-2-1 Übung‘)',
+        em3Ph: 'Schritt 3 – Vertraute Person kontaktieren (z. B. ‚Anrufen oder vorher vereinbartes Codewort schicken‘)',
+        em4Ph: 'Schritt 4 – Professionelle Hilfe nutzen (z. B. ‚Praxis, Krisendienst, TelefonSeelsorge 0800 111 0 111, Notaufnahme‘)',
+        m6Title: 'Unterstützungsnetzwerk',
+        m6Sub: 'Menschen, Fachstellen und Anlaufpunkte für unterschiedliche Bedürfnisse',
+        m6Psycho: '<strong>Du musst da nicht allein durch:</strong> Ein tragfähiges Netzwerk besteht idealerweise aus verschiedenen Säulen – Menschen zum Zuhören oder Ablenken im Alltag sowie professionellen Ansprechpersonen (Hausarztpraxis, Psychotherapie, Beratungsstellen, Krisendienste).',
+        m6ZoneTitle: '🤝 Meine Kontakt- & Anlaufstellen-Karten:',
+        netNamePh: 'Name / Stelle (z. B. Alex, Praxis Dr. ...)',
+        rolePrivate: 'Freunde / Familie',
+        roleTherapy: 'Therapie / Ärzt*in',
+        roleCrisis: 'Krisendienst / Notfall',
+        netInfoPh: 'Telefon / Wobei hilft diese Person?',
+        netAddBtn: '+ Hinzufügen',
+        m7Title: 'Realistische Erwartungen an die Genesung',
+        m7Sub: 'Genesung verläuft in Wellen statt als gerade Linie – Fortschritte fair bewerten',
+        m7Psycho: '<strong>Wellenbewegungen sind normal:</strong> Viele Menschen erwarten nach einer Besserung eine steil aufsteigende Gerade. Wenn dann eine natürliche Welle nach unten kommt, fühlt es sich wie „zurück auf Null“ an – obwohl man insgesamt bereits deutlich weiter ist und heute mehr Werkzeuge besitzt als zu Beginn.',
+        m7ZoneTitle: '📈 Genesungsverlauf & Perspektivwechsel (Klicke die Karten zum Umdrehen an):',
+        svgIdealLabel: 'Erwartung (gerade Linie)',
+        svgDipLabel: 'Natürliche Welle ≠ Rückfall auf 0',
+        svgRealLabel: 'Realität (Aufwärtstrend in Wellen)',
+        m7NoteLabel: 'Mein persönlicher Leitsatz für mehr Geduld und realistische Erwartungen mit mir selbst:',
+        m7NotePh: 'z. B. ‚Ich muss heute nicht 100 % schaffen – kleine, beständige Schritte zählen.‘',
+        statusOpen: 'Offen',
+        statusDone: '✓ Bearbeitet',
+        localSaveHint: '🔒 Alle Eingaben werden ausschließlich lokal in deinem Browser gespeichert.',
+        copyAllBtn: '📋 Plan als Text kopieren',
+        clearAllBtn: '🗑️ Eingaben zurücksetzen',
+        toastReset: 'Gesamtansicht wiederhergestellt',
+        toastCopied: 'Stabilitätsplan in die Zwischenablage kopiert',
+        toastCleared: 'Alle persönlichen Eingaben zurückgesetzt',
+        flipHint: 'Klicken zum Perspektivwechsel'
+      },
+      en: {
+        backLink: '← Overview',
+        pageTitle: '11. Relapse Prevention and Long-Term Stability',
+        structBadge: '7 Building Blocks · Interactive Crisis & Stability Plan',
+        searchPlaceholder: 'Search topics...',
+        paletteTitle: 'Choose color palette',
+        palVibrant: '🎨 Vibrant',
+        palCalm: '🌿 Calm',
+        palMono: '🖨️ Mono',
+        resetBtn: '⟲ Reset View',
+        printBtn: '🖨️ Print',
+        focusLabel: 'Topic Focus:',
+        focusAll: 'All 7 Topics',
+        m1Short: '1. Early Warning Signs',
+        m2Short: '2. Risk Factors',
+        m3Short: '3. What Helped',
+        m4Short: '4. Bad Days',
+        m5Short: '5. Emergency Plan',
+        m6Short: '6. Support Network',
+        m7Short: '7. Realistic Expectations',
+        heroEyebrow: 'Therapy Toolbox · Module 11',
+        heroTitle: 'Your Personal Stability & Relapse Prevention Plan',
+        heroDesc: 'Relapse prevention does not mean never having a rough day again—it means recognizing early signals in time, keeping your personal resources ready, and staying capable of action during fluctuations. All entries are stored locally in your browser and print cleanly on A4.',
+        progressLabel: 'Stability Plan Completion',
+        progressText: '{done} / 7 building blocks active',
+        barometerLabel: '🌡️ Current Stability Check',
+        m1Title: 'Personal Early Warning Signs',
+        m1Sub: 'Noticing subtle shifts across body, thoughts, emotions, and behavior early on',
+        m1Psycho: '<strong>Why Early Warning Signs Matter:</strong> A relapse rarely comes out of nowhere. Overload usually announces itself days or weeks ahead through subtle cues (e.g., sleep changes, social withdrawal, irritable thoughts, or skipping routines). Knowing your “Yellow Zone” lets you steer early.',
+        m1ZoneTitle: '🚦 My Personal Traffic Light (Click signals that apply to you):',
+        ampelGreenTitle: '🟢 Green Zone (Stable)',
+        ampelYellowTitle: '🟡 Yellow Zone (Early Warnings)',
+        ampelRedTitle: '🔴 Red Zone (Acute Crisis)',
+        m1NoteLabel: 'Personal early warning signs (What do I or people close to me notice first?):',
+        m1NotePh: 'e.g., “Canceling plans last-minute, ruminating in bed, skipping meals...”',
+        m2Title: 'Individual Risk Factors',
+        m2Sub: 'Realistically assessing typical triggers, stressors, and vulnerable situations',
+        m2Psycho: '<strong>Knowing Vulnerability Instead of Fearing It:</strong> Risk factors are not a “weakness,” but known friction points (e.g., sleep loss, overwork, unresolved conflict, seasonal shifts, or isolation). Knowing which factors hit hardest helps you build targeted buffers.',
+        m2ZoneTitle: '🎚️ Risk Factor Radar (Rate your personal sensitivity from 0–10):',
+        m2NoteLabel: 'My key protective buffers for high-sensitivity risk factors:',
+        m2NotePh: 'e.g., “During heavy workload: Set a hard stop time and keep at least 1 evening unscheduled.”',
+        m3Title: 'What Has Helped Me So Far?',
+        m3Sub: 'Keeping proven coping strategies, skills, and sources of strength ready at hand',
+        m3Psycho: '<strong>Your Personal Experience Archive:</strong> During tough phases, tunnel vision makes it hard to recall helpful strategies. Having a prepared collection of things that have already brought relief saves mental energy when you need it most.',
+        m3ZoneTitle: '🧰 My Proven Toolbox (Select what works for you):',
+        m3NoteLabel: 'My personal sources of strength, hobbies, or therapy insights:',
+        m3NotePh: 'e.g., “Walk with music, warm shower, journaling thoughts, talking to someone I trust...”',
+        m4Title: 'Coping with Bad Days',
+        m4Sub: 'Self-compassion over self-criticism: Adapting today’s plan to your actual energy',
+        m4Psycho: '<strong>A Bad Day Is Not a Relapse:</strong> Low moods, fatigue, or restlessness are part of being human. What matters is our response: catastrophic thinking (“Everything is starting all over!”) fuels stress, whereas a <em>“minimal self-compassionate routine”</em> cushions the day.',
+        m4ZoneTitle: '🔋 Select Energy Mode (What fits my battery today?):',
+        enLowTitle: '🪫 20% Battery (Low-Energy Day)',
+        enLowSub: 'Reduce stimuli & basic care',
+        enMidTitle: '🔋 50% Battery (Gentle Step)',
+        enMidSub: 'Light structure without pressure',
+        enHighTitle: '⚡ 80%+ Battery (Building)',
+        enHighSub: 'Engage without overpacing',
+        enLowRec: '<strong>20% Battery Guidance:</strong> Drop all non-essential tasks. Focus strictly on basics (hydration, small meal, fresh air, rest). Explicitly allow yourself to run in low-power mode today—guilt-free.',
+        enMidRec: '<strong>50% Battery Guidance:</strong> Pick just <em>one</em> manageable task (15–20 min) paired with a restful break. Take a brief walk or send a short message to someone you trust.',
+        enHighRec: '<strong>80%+ Battery Guidance:</strong> Use good energy for things that bring joy or reinforce structure—while intentionally keeping 20% in reserve to prevent a burnout rebound.',
+        m4NoteLabel: 'My personal “Minimal Routine” for low-energy days (3 small basics):',
+        m4NotePh: 'e.g., “1. Get up & air out room, 2. Have something warm to drink/eat, 3. Rest guilt-free.”',
+        m5Title: 'Emergency Strategies',
+        m5Sub: 'Clear step-by-step action chain during acute overwhelm or crisis',
+        m5Psycho: '<strong>When Your Mind Freezes, a Fixed Sequence Helps:</strong> Under intense tension (Red Zone), making complex decisions becomes hard. Define four concrete steps you can follow in order—starting with physical grounding and moving toward external support.',
+        m5ZoneTitle: '🚨 My 4-Step Emergency Plan:',
+        em1Ph: 'Step 1 – Interrupt situation & reduce stimuli (e.g., “Change rooms, sit down, splash cold water”)',
+        em2Ph: 'Step 2 – Regulate body/nervous system (e.g., “4-7-8 breathing, cold pack, 5-4-3-2-1 grounding”)',
+        em3Ph: 'Step 3 – Contact a trusted person (e.g., “Call or text agreed check-in codeword”)',
+        em4Ph: 'Step 4 – Reach out to professional help (e.g., “Therapist/doctor, local crisis line, emergency care”)',
+        m6Title: 'Support Network',
+        m6Sub: 'People, professionals, and contact points for different kinds of support',
+        m6Psycho: '<strong>You Don’t Have to Carry This Alone:</strong> A resilient network ideally combines everyday pillars—friends or family who listen or distract—with professional contacts (GP, therapist, counseling centers, crisis hotlines).',
+        m6ZoneTitle: '🤝 My Contact & Support Cards:',
+        netNamePh: 'Name / Service (e.g., Alex, Dr. Smith...)',
+        rolePrivate: 'Friends / Family',
+        roleTherapy: 'Therapy / Doctor',
+        roleCrisis: 'Crisis Line / Emergency',
+        netInfoPh: 'Phone / How can they help?',
+        netAddBtn: '+ Add',
+        m7Title: 'Realistic Expectations for Recovery',
+        m7Sub: 'Recovery moves in waves rather than a straight line – evaluating progress fairly',
+        m7Psycho: '<strong>Waves Are Normal:</strong> Many expect recovery to be a steep straight upward line. When a natural downward wave happens, it can feel like “back to square one”—even though overall you are much further ahead and hold far more tools than at the start.',
+        m7ZoneTitle: '📈 Recovery Curve & Perspective Shift (Click cards to flip):',
+        svgIdealLabel: 'Expectation (straight line)',
+        svgDipLabel: 'Natural wave ≠ Back to zero',
+        svgRealLabel: 'Reality (upward trend in waves)',
+        m7NoteLabel: 'My personal guiding reminder for patience and realistic self-expectations:',
+        m7NotePh: 'e.g., “I don’t need to hit 100% today—small, steady steps count.”',
+        statusOpen: 'Open',
+        statusDone: '✓ Completed',
+        localSaveHint: '🔒 All entries are stored exclusively locally in your browser.',
+        copyAllBtn: '📋 Copy Plan as Text',
+        clearAllBtn: '🗑️ Reset Entries',
+        toastReset: 'Full overview restored',
+        toastCopied: 'Stability plan copied to clipboard',
+        toastCleared: 'All personal entries reset',
+        flipHint: 'Click to flip perspective'
+      }
+    };
+
+    /* ================= STATE MANAGEMENT ================= */
+    const defaultState = {
+      stabilityScore: 7,
+      selectedChips: [],
+      noteM1: '',
+      riskScores: {
+        rf_sleep: 6,
+        rf_overload: 7,
+        rf_conflict: 5,
+        rf_isolation: 5,
+        rf_perfection: 6,
+        rf_transition: 5
+      },
+      riskTouched: false,
+      noteM2: '',
+      selectedStrategies: [],
+      noteM3: '',
+      energyMode: 'low',
+      noteM4: '',
+      emStep1: '',
+      emStep2: '',
+      emStep3: '',
+      emStep4: '',
+      contacts: [
+        { name: 'TelefonSeelsorge (DE)', role: 'crisis', info: '0800 111 0 111 (24/7 kostenlos)' }
+      ],
+      flippedMyths: [],
+      noteM7: ''
+    };
+
+    let state = loadState();
+    let activeFocus = 'ALL';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DATA_STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(state));
+      updateProgressAndStatuses();
+    }
+
+    function tr(key, params = {}) {
+      let str = (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+      Object.keys(params).forEach(k => {
+        str = str.replace(`{${k}}`, params[k]);
+      });
+      return str;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* ================= INTERACTIVE WIDGET RENDERERS ================= */
+    function renderAmpelChips() {
+      ['green', 'yellow', 'red'].forEach(zone => {
+        const container = document.getElementById(`chips-${zone}`);
+        container.innerHTML = '';
+        AMPEL_CHIPS[zone].forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'check-chip' + (state.selectedChips.includes(item.id) ? ' selected' : '');
+          btn.textContent = currentLang === 'de' ? item.de : item.en;
+          btn.onclick = () => {
+            const idx = state.selectedChips.indexOf(item.id);
+            if (idx >= 0) state.selectedChips.splice(idx, 1);
+            else state.selectedChips.push(item.id);
+            renderAmpelChips();
+            saveState();
+          };
+          container.appendChild(btn);
+        });
+      });
+    }
+
+    function renderRiskSliders() {
+      const container = document.getElementById('riskList');
+      container.innerHTML = '';
+      RISK_FACTORS.forEach(rf => {
+        const val = state.riskScores[rf.id] ?? 5;
+        const div = document.createElement('div');
+        div.className = 'risk-item';
+        div.innerHTML = `
+          <div class="risk-item-top">
+            <span>${currentLang === 'de' ? rf.de : rf.en}</span>
+            <span class="risk-val" id="val-${rf.id}">${val} / 10</span>
+          </div>
+          <input type="range" min="0" max="10" value="${val}" aria-label="${currentLang === 'de' ? rf.de : rf.en}" />
+        `;
+        const slider = div.querySelector('input');
+        slider.oninput = (e) => {
+          const v = Number(e.target.value);
+          state.riskScores[rf.id] = v;
+          state.riskTouched = true;
+          document.getElementById(`val-${rf.id}`).textContent = `${v} / 10`;
+          saveState();
+        };
+        container.appendChild(div);
+      });
+    }
+
+    function renderStrategies() {
+      const container = document.getElementById('strategyGrid');
+      container.innerHTML = '';
+      HELPFUL_STRATEGIES.forEach(st => {
+        const isChecked = state.selectedStrategies.includes(st.id);
+        const label = document.createElement('label');
+        label.className = 'strategy-card' + (isChecked ? ' active' : '');
+        label.innerHTML = `
+          <input type="checkbox" ${isChecked ? 'checked' : ''} />
+          <span style="font-size:0.86rem; font-weight:600;">${currentLang === 'de' ? st.de : st.en}</span>
+        `;
+        const cb = label.querySelector('input');
+        cb.onchange = () => {
+          if (cb.checked) {
+            if (!state.selectedStrategies.includes(st.id)) state.selectedStrategies.push(st.id);
+          } else {
+            state.selectedStrategies = state.selectedStrategies.filter(id => id !== st.id);
+          }
+          renderStrategies();
+          saveState();
+        };
+        container.appendChild(label);
+      });
+    }
+
+    function selectEnergyMode(mode) {
+      state.energyMode = mode;
+      document.querySelectorAll('.energy-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.energy === mode);
+      });
+      const recBox = document.getElementById('energyRecommendation');
+      const map = { low: 'enLowRec', mid: 'enMidRec', high: 'enHighRec' };
+      recBox.innerHTML = tr(map[mode] || 'enLowRec');
+      saveState();
+    }
+
+    function renderContacts() {
+      const container = document.getElementById('networkCards');
+      container.innerHTML = '';
+      const roleLabels = {
+        private: tr('rolePrivate'),
+        therapy: tr('roleTherapy'),
+        crisis: tr('roleCrisis')
+      };
+      state.contacts.forEach((c, index) => {
+        const card = document.createElement('div');
+        card.className = 'contact-card';
+        card.innerHTML = `
+          <div>
+            <div class="contact-role">${roleLabels[c.role] || roleLabels.private}</div>
+            <div class="contact-name">${escapeHtml(c.name)}</div>
+            <div class="contact-info">${escapeHtml(c.info)}</div>
+          </div>
+          <button type="button" class="del-btn" title="Entfernen" onclick="removeContact(${index})">✕</button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function addContact() {
+      const nameEl = document.getElementById('netName');
+      const roleEl = document.getElementById('netRole');
+      const infoEl = document.getElementById('netInfo');
+      const name = nameEl.value.trim();
+      const info = infoEl.value.trim();
+      if (!name) {
+        nameEl.focus();
+        return;
+      }
+      state.contacts.push({ name, role: roleEl.value, info });
+      nameEl.value = '';
+      infoEl.value = '';
+      renderContacts();
+      saveState();
+    }
+
+    function removeContact(idx) {
+      state.contacts.splice(idx, 1);
+      renderContacts();
+      saveState();
+    }
+
+    function renderMythCards() {
+      const container = document.getElementById('mythGrid');
+      container.innerHTML = '';
+      MYTH_CARDS.forEach(mc => {
+        const flipped = state.flippedMyths.includes(mc.id);
+        const card = document.createElement('div');
+        card.className = 'myth-card' + (flipped ? ' flipped' : '');
+        const text = flipped
+          ? (currentLang === 'de' ? mc.deReal : mc.enReal)
+          : (currentLang === 'de' ? mc.deMyth : mc.enMyth);
+        card.innerHTML = `
+          <div class="myth-tag" style="color:${flipped ? 'var(--accent)' : 'var(--text-muted)'}">${tr('flipHint')}</div>
+          <div style="font-size:0.87rem; font-weight:600;">${text}</div>
+        `;
+        card.onclick = () => {
+          const i = state.flippedMyths.indexOf(mc.id);
+          if (i >= 0) state.flippedMyths.splice(i, 1);
+          else state.flippedMyths.push(mc.id);
+          renderMythCards();
+          saveState();
+        };
+        container.appendChild(card);
+      });
+    }
+
+    function updateBarometerUI() {
+      const val = Number(state.stabilityScore);
+      const badge = document.getElementById('ampelPulseBadge');
+      let zoneText = '';
+      if (val >= 7) zoneText = currentLang === 'de' ? '🟢 Stabil' : '🟢 Stable';
+      else if (val >= 4) zoneText = currentLang === 'de' ? '🟡 Achtsam sein' : '🟡 Mindful';
+      else zoneText = currentLang === 'de' ? '🔴 Schutz aktivieren' : '🔴 Activate support';
+      badge.textContent = `${val} / 10 · ${zoneText}`;
+      badge.style.color = val >= 7 ? '#10b981' : (val >= 4 ? '#f59e0b' : '#ef4444');
+    }
+
+    /* ================= PROGRESS & MODULE STATUS ================= */
+    function getModuleCompletionMap() {
+      return {
+        m1: state.selectedChips.length > 0 || state.noteM1.trim().length > 0,
+        m2: state.riskTouched || state.noteM2.trim().length > 0,
+        m3: state.selectedStrategies.length > 0 || state.noteM3.trim().length > 0,
+        m4: state.noteM4.trim().length > 0,
+        m5: Boolean(state.emStep1.trim() || state.emStep2.trim() || state.emStep3.trim() || state.emStep4.trim()),
+        m6: state.contacts.length > 1,
+        m7: state.flippedMyths.length > 0 || state.noteM7.trim().length > 0
+      };
+    }
+
+    function updateProgressAndStatuses() {
+      const map = getModuleCompletionMap();
+      let doneCount = 0;
+      Object.keys(map).forEach(modId => {
+        const isDone = map[modId];
+        if (isDone) doneCount++;
+        const chip = document.getElementById(`status-${modId}`);
+        if (chip) {
+          chip.textContent = isDone ? tr('statusDone') : tr('statusOpen');
+          chip.classList.toggle('done', isDone);
+        }
+      });
+
+      document.getElementById('progressText').textContent = tr('progressText', { done: doneCount });
+      document.getElementById('progressFill').style.width = `${Math.round((doneCount / 7) * 100)}%`;
+    }
+
+    /* ================= FILTERING, SEARCH & ACCORDION ================= */
+    function toggleModule(modId) {
+      const card = document.getElementById(`mod-${modId}`);
+      if (card) card.classList.toggle('collapsed');
+    }
+
+    function setFocusFilter(focusKey) {
+      activeFocus = focusKey;
+      document.querySelectorAll('.focus-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.focus === focusKey);
+      });
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('searchClear').style.display = query ? 'block' : 'none';
+
+      document.querySelectorAll('.module-card').forEach(card => {
+        const modId = card.dataset.module;
+        const matchesFocus = activeFocus === 'ALL' || activeFocus === modId;
+        const matchesSearch = !query || card.textContent.toLowerCase().includes(query);
+
+        if (matchesFocus && matchesSearch) {
+          card.classList.remove('hidden-by-filter');
+          if (activeFocus !== 'ALL' || query) {
+            card.classList.remove('collapsed');
+          }
+        } else {
+          card.classList.add('hidden-by-filter');
+        }
+      });
+    }
+
+    /* ================= I18N APPLICATION ================= */
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang;
+      document.title = `${tr('pageTitle')} – Therapie-Werkzeugkasten`;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = tr(key);
+        if (val.includes('<')) el.innerHTML = val;
+        else el.textContent = val;
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = tr(el.getAttribute('data-i18n-placeholder'));
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = tr(el.getAttribute('data-i18n-title'));
+      });
+
+      document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+      // SVG labels
+      document.getElementById('svgIdealLabel').textContent = tr('svgIdealLabel');
+      document.getElementById('svgDipLabel').textContent = tr('svgDipLabel');
+      document.getElementById('svgRealLabel').textContent = tr('svgRealLabel');
+
+      renderAmpelChips();
+      renderRiskSliders();
+      renderStrategies();
+      selectEnergyMode(state.energyMode || 'low');
+      renderContacts();
+      renderMythCards();
+      updateBarometerUI();
+      updateProgressAndStatuses();
+    }
+
+    /* ================= A4 PRINT PREPARATION ================= */
+    function preparePrintView() {
+      const container = document.getElementById('printContainer');
+      const dateStr = new Date().toLocaleDateString(currentLang === 'de' ? 'de-DE' : 'en-US');
+
+      const getChipLabels = (zone) => AMPEL_CHIPS[zone]
+        .filter(c => state.selectedChips.includes(c.id))
+        .map(c => currentLang === 'de' ? c.de : c.en)
+        .join(', ');
+
+      const topRisks = RISK_FACTORS
+        .map(rf => ({ label: currentLang === 'de' ? rf.de : rf.en, score: state.riskScores[rf.id] ?? 5 }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3)
+        .map(r => `${r.label} (${r.score}/10)`)
+        .join(' · ');
+
+      const chosenStrategies = HELPFUL_STRATEGIES
+        .filter(s => state.selectedStrategies.includes(s.id))
+        .map(s => currentLang === 'de' ? s.de : s.en)
+        .join(', ');
+
+      const contactsHtml = state.contacts.length
+        ? `<ul>${state.contacts.map(c => `<li><strong>${escapeHtml(c.name)}</strong>${c.info ? ': ' + escapeHtml(c.info) : ''}</li>`).join('')}</ul>`
+        : '<p>—</p>';
+
+      container.innerHTML = `
+        <div class="print-header">
+          <div>
+            <h1>${tr('pageTitle')}</h1>
+            <div class="print-meta">Therapie-Werkzeugkasten · ${tr('structBadge')} · ${tr('barometerLabel')}: ${state.stabilityScore}/10</div>
+          </div>
+          <div class="print-meta">${dateStr}</div>
+        </div>
+
+        <div class="print-grid">
+          <div class="print-card">
+            <h3>1. ${tr('m1Title')}</h3>
+            <p><strong>🟢:</strong> ${escapeHtml(getChipLabels('green') || '—')}</p>
+            <p><strong>🟡:</strong> ${escapeHtml(getChipLabels('yellow') || '—')}</p>
+            <p><strong>🔴:</strong> ${escapeHtml(getChipLabels('red') || '—')}</p>
+            ${state.noteM1 ? `<div class="print-user-entry">${escapeHtml(state.noteM1)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>2. ${tr('m2Title')}</h3>
+            <p><strong>Top-Faktoren:</strong> ${escapeHtml(topRisks)}</p>
+            ${state.noteM2 ? `<div class="print-user-entry">${escapeHtml(state.noteM2)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>3. ${tr('m3Title')}</h3>
+            <p>${escapeHtml(chosenStrategies || '—')}</p>
+            ${state.noteM3 ? `<div class="print-user-entry">${escapeHtml(state.noteM3)}</div>` : ''}
+          </div>
+
+          <div class="print-card">
+            <h3>4. ${tr('m4Title')}</h3>
+            <p>${state.noteM4 ? escapeHtml(state.noteM4) : tr('enLowRec')}</p>
+          </div>
+
+          <div class="print-card">
+            <h3>5. ${tr('m5Title')}</h3>
+            <ul>
+              <li><strong>1:</strong> ${escapeHtml(state.emStep1 || '—')}</li>
+              <li><strong>2:</strong> ${escapeHtml(state.emStep2 || '—')}</li>
+              <li><strong>3:</strong> ${escapeHtml(state.emStep3 || '—')}</li>
+              <li><strong>4:</strong> ${escapeHtml(state.emStep4 || '—')}</li>
+            </ul>
+          </div>
+
+          <div class="print-card">
+            <h3>6. ${tr('m6Title')}</h3>
+            ${contactsHtml}
+          </div>
+
+          <div class="print-card" style="grid-column: span 2;">
+            <h3>7. ${tr('m7Title')}</h3>
+            <p>${escapeHtml(state.noteM7 || (currentLang === 'de' ? 'Genesung verläuft in Wellen statt als gerade Linie. Ein schlechter Tag ist kein Rückfall auf Null.' : 'Recovery moves in waves rather than a straight line. A rough day is not starting over from zero.'))}</p>
+          </div>
+        </div>
+
+        <div class="print-footer">Therapie-Werkzeugkasten · Rückfallprophylaxe & Stabilität</div>
+      `;
+    }
+
+    /* ================= EXPORT & RESET UTILITIES ================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copySummaryText() {
+      const yellowSigns = AMPEL_CHIPS.yellow
+        .filter(c => state.selectedChips.includes(c.id))
+        .map(c => currentLang === 'de' ? c.de : c.en)
+        .join(', ');
+
+      const lines = [
+        `=== ${tr('pageTitle')} (${state.stabilityScore}/10) ===`,
+        `1. Frühwarnzeichen: ${[yellowSigns, state.noteM1].filter(Boolean).join(' | ') || '—'}`,
+        `2. Schutzmaßnahmen: ${state.noteM2 || '—'}`,
+        `3. Hilfreiche Strategien: ${state.noteM3 || '—'}`,
+        `4. Minimalprogramm: ${state.noteM4 || '—'}`,
+        `5. Notfallplan: 1) ${state.emStep1 || '-'} | 2) ${state.emStep2 || '-'} | 3) ${state.emStep3 || '-'} | 4) ${state.emStep4 || '-'}`,
+        `6. Netzwerk: ${state.contacts.map(c => `${c.name} (${c.info})`).join('; ') || '—'}`,
+        `7. Leitsatz: ${state.noteM7 || '—'}`
+      ].join('\n');
+
+      navigator.clipboard.writeText(lines).then(() => showToast(tr('toastCopied')));
+    }
+
+    function clearUserEntries() {
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      syncInputsFromState();
+      applyLanguageUI();
+      showToast(tr('toastCleared'));
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('stabilityBarometer').value = state.stabilityScore;
+      document.getElementById('note-m1').value = state.noteM1 || '';
+      document.getElementById('note-m2').value = state.noteM2 || '';
+      document.getElementById('note-m3').value = state.noteM3 || '';
+      document.getElementById('note-m4').value = state.noteM4 || '';
+      document.getElementById('em-step1').value = state.emStep1 || '';
+      document.getElementById('em-step2').value = state.emStep2 || '';
+      document.getElementById('em-step3').value = state.emStep3 || '';
+      document.getElementById('em-step4').value = state.emStep4 || '';
+      document.getElementById('note-m7').value = state.noteM7 || '';
+    }
+
+    /* ================= EVENT BINDINGS & INIT ================= */
+    function init() {
+      // Restore theme & palette
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('themeToggle').textContent = '☀️';
+      }
+
+      const savedPal = localStorage.getItem(PALETTE_STORAGE_KEY) || 'vibrant';
+      document.body.dataset.palette = savedPal;
+      document.getElementById('paletteSelect').value = savedPal;
+
+      syncInputsFromState();
+
+      // Barometer
+      document.getElementById('stabilityBarometer').addEventListener('input', e => {
+        state.stabilityScore = Number(e.target.value);
+        updateBarometerUI();
+        saveState();
+      });
+
+      // Text inputs
+      const textBindings = [
+        ['note-m1', 'noteM1'],
+        ['note-m2', 'noteM2'],
+        ['note-m3', 'noteM3'],
+        ['note-m4', 'noteM4'],
+        ['em-step1', 'emStep1'],
+        ['em-step2', 'emStep2'],
+        ['em-step3', 'emStep3'],
+        ['em-step4', 'emStep4'],
+        ['note-m7', 'noteM7']
+      ];
+      textBindings.forEach(([elId, stateKey]) => {
+        document.getElementById(elId).addEventListener('input', e => {
+          state[stateKey] = e.target.value;
+          saveState();
+        });
+      });
+
+      // Search
+      document.getElementById('searchInput').addEventListener('input', applyFilters);
+      document.getElementById('searchClear').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        applyFilters();
+      });
+
+      // Palette
+      document.getElementById('paletteSelect').addEventListener('change', e => {
+        document.body.dataset.palette = e.target.value;
+        localStorage.setItem(PALETTE_STORAGE_KEY, e.target.value);
+      });
+
+      // Reset View
+      document.getElementById('resetZoomBtn').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        setFocusFilter('ALL');
+        document.querySelectorAll('.module-card').forEach(c => {
+          c.classList.remove('collapsed');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(tr('toastReset'));
+      });
+
+      // Print
+      document.getElementById('printBtn').addEventListener('click', () => {
+        preparePrintView();
+        window.print();
+      });
+      window.addEventListener('beforeprint', preparePrintView);
+
+      // Language Toggle
+      document.getElementById('langToggle').addEventListener('click', () => {
+        currentLang = currentLang === 'de' ? 'en' : 'de';
+        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+        applyLanguageUI();
+      });
+
+      // Theme Toggle
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+        document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+      });
+
+      // Focus Pills
+      document.querySelectorAll('.focus-pill').forEach(btn => {
+        btn.addEventListener('click', () => setFocusFilter(btn.dataset.focus));
+      });
+
+      applyLanguageUI();
+    }
+
+    init();
+  </script>
+</body>
+</html>
