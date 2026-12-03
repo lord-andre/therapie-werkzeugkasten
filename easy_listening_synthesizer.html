@@ -389,9 +389,15 @@
     /* Kopfbereich */
     .studio-header {
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top-bar {
+      display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -406,9 +412,8 @@
       color: var(--accent);
       background: var(--accent-soft);
       border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 4px 12px;
+      padding: 5px 12px;
       border-radius: 999px;
-      margin-bottom: 10px;
     }
 
     .status-dot {
@@ -443,34 +448,326 @@
       margin-top: 2px;
     }
 
-    /* Tempo-Box */
+    /* Header-Controls (Ausklappbarer Sleep-Timer + Tempo-Pill) */
+    .header-right-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
     .bpm-box {
       background: var(--surface-bg);
       border: 1px solid var(--surface-border);
-      border-radius: var(--radius-lg);
-      padding: 10px 14px;
-      text-align: right;
-      min-width: 112px;
+      border-radius: 999px;
+      padding: 5px 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .bpm-label {
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--text-secondary);
     }
 
     .bpm-value {
-      font-size: 1.2rem;
+      font-size: 0.88rem;
       font-weight: 600;
       color: var(--accent);
       font-variant-numeric: tabular-nums;
     }
 
     .bpm-unit {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 400;
       color: var(--text-secondary);
+    }
+
+    .sleep-timer-wrapper {
+      position: relative;
+    }
+
+    .sleep-timer-toggle {
+      background: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sleep-timer-toggle:hover {
+      color: var(--text-primary);
+      border-color: rgba(148, 163, 184, 0.32);
+    }
+
+    .sleep-timer-toggle.has-timer {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--warm-gold);
+    }
+
+    .sleep-timer-countdown {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--warm-gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sleep-timer-popover {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      z-index: 30;
+      background: rgba(15, 23, 34, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+      padding: 12px;
+      min-width: 245px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sleep-timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .timer-chip {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .timer-chip:hover {
+      color: var(--text-primary);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .timer-chip.active {
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: var(--warm-gold);
+    }
+
+    /* Custom Number-Input ohne hässliche Standard-Browser-Pfeile */
+    .custom-number-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(9, 13, 22, 0.78);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      overflow: hidden;
+      height: 28px;
+    }
+
+    .custom-number-stepper:focus-within {
+      border-color: var(--warm-gold);
+    }
+
+    .timer-custom-input {
+      width: 42px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 0 4px;
+      text-align: center;
+      -moz-appearance: textfield;
+    }
+
+    .timer-custom-input::-webkit-outer-spin-button,
+    .timer-custom-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .timer-custom-input:focus {
+      outline: none;
+    }
+
+    .stepper-arrows {
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--surface-border);
+      height: 100%;
+    }
+
+    .stepper-arrow-btn {
+      flex: 1;
+      width: 18px;
+      background: rgba(148, 163, 184, 0.08);
+      border: none;
+      color: var(--text-secondary);
+      font-size: 8px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .stepper-arrow-btn:first-child {
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .stepper-arrow-btn:hover {
+      background: rgba(251, 191, 36, 0.22);
+      color: var(--warm-gold);
+    }
+
+    /* Dropdowns, Control-Groups & Step-LEDs im Studio-Design */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .select-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .select-wrapper select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 12px 40px 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .select-wrapper select:hover {
+      border-color: rgba(148, 163, 184, 0.32);
+      background: rgba(20, 30, 44, 0.85);
+    }
+
+    .select-wrapper select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .select-wrapper select option {
+      background: #171f2c;
+      color: #f1f5f9;
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .melody-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      padding-left: 2px;
+    }
+
+    .step-leds-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-leds {
+      flex: 1;
+      display: flex;
+      gap: 5px;
+    }
+
+    .step-led {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      transition: background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .step-led.active {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .step-led.note-hit {
+      background: var(--warm-gold);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.55);
+    }
+
+    .bar-counter {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .tempo-control-row {
+      background: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 11px 15px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .tempo-control-row span {
+      white-space: nowrap;
     }
 
     /* Visualizer & LED-Step-Leiste */
@@ -503,131 +800,46 @@
       position: absolute;
       bottom: 8px;
       right: 10px;
+      left: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       font-size: 12px;
       font-weight: 500;
       color: var(--text-primary);
-      background: rgba(15, 23, 34, 0.82);
+      background: rgba(15, 23, 34, 0.86);
       border: 1px solid var(--surface-border);
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 8px;
       backdrop-filter: blur(6px);
       font-variant-numeric: tabular-nums;
-    }
-
-    /* Step-LEDs (zeigt den aktuellen Schritt im Takt) */
-    .step-leds-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .step-leds {
-      display: flex;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .step-led {
-      height: 6px;
-      flex: 1;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.16);
-      transition: background-color 0.12s ease, box-shadow 0.12s ease;
-    }
-
-    .step-led.active {
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent-glow);
-    }
-
-    .step-led.note-hit {
-      background: var(--warm-gold);
-      box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
-    }
-
-    .bar-counter {
-      font-size: 12px;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      margin-left: 8px;
-    }
-
-    /* Formular- & Auswahlbereich */
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .control-label {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-secondary);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .select-wrapper {
-      position: relative;
-    }
-
-    select {
-      width: 100%;
-      appearance: none;
-      -webkit-appearance: none;
-      background: var(--surface-bg);
-      border: 1px solid var(--surface-border);
-      border-radius: var(--radius-lg);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 0.98rem;
-      font-weight: 500;
-      padding: 14px 42px 14px 16px;
-      cursor: pointer;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
-    }
-
-    select:hover, select:focus {
-      outline: none;
-      border-color: var(--accent);
-      background: rgba(23, 33, 49, 0.95);
-    }
-
-    .select-arrow {
-      position: absolute;
-      right: 16px;
-      top: 50%;
-      transform: translateY(-50%);
       pointer-events: none;
-      color: var(--text-secondary);
     }
 
-    .melody-desc {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      padding-left: 4px;
-    }
-
-    /* Tempo-Feinjustierung */
-    .tempo-control-row {
-      background: var(--surface-bg);
-      border: 1px solid var(--surface-border);
-      border-radius: var(--radius-lg);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .tempo-control-row span {
-      font-size: 13px;
+    .chord-pill-status {
       color: var(--text-secondary);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chord-pill-slot-chord {
+      display: inline-block;
+      width: 215px;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .chord-pill-slot-note {
+      display: inline-block;
+      width: 90px;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--warm-gold);
+      white-space: pre;
     }
 
     .reset-bpm-btn {
@@ -897,6 +1109,63 @@
       font-size: 11.5px;
       color: var(--text-muted);
     }
+
+    /* Abgetrennte Sektion für Gewitter & Donner */
+    .thunder-section {
+      margin-top: 6px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .thunder-hero-card {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(15, 23, 34, 0.88));
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .thunder-hero-card.flash {
+      border-color: rgba(253, 224, 71, 0.85);
+      box-shadow: 0 0 26px rgba(253, 224, 71, 0.28);
+    }
+
+    .thunder-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .thunder-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(167, 139, 250, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.38);
+      color: #c4b5fd;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .thunder-toggle-btn.active {
+      background: #a78bfa;
+      color: #090d16;
+      box-shadow: 0 0 18px rgba(167, 139, 250, 0.4);
+    }
   </style>
 </head>
 <body>
@@ -904,17 +1173,57 @@
   <main class="studio-card">
     <!-- Kopfbereich -->
     <header class="studio-header">
-      <div>
+      <div class="header-top-bar">
         <div class="status-badge">
           <span id="statusDot" class="status-dot"></span>
           <span id="statusText">Bereit</span>
         </div>
+
+        <div class="header-right-group">
+          <!-- Standardmäßig eingeklappter Sleep-Timer -->
+          <div id="sleepTimerWrapper" class="sleep-timer-wrapper">
+            <button id="sleepTimerToggleBtn" type="button" class="sleep-timer-toggle" aria-expanded="false" aria-controls="sleepTimerPopover">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              <span>Timer:</span>
+              <span id="sleepTimerDisplay" class="sleep-timer-countdown">Aus</span>
+              <svg id="sleepTimerChevron" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="transition: transform 0.2s ease;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <div id="sleepTimerPopover" class="sleep-timer-popover hidden" aria-label="Sleep-Timer Einstellungen">
+              <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-secondary);">
+                Ausschalt-Timer wählen
+              </div>
+              <div id="sleepTimerPresets" class="sleep-timer-controls">
+                <button type="button" class="timer-chip active" data-mins="0">Aus</button>
+                <button type="button" class="timer-chip" data-mins="15">15m</button>
+                <button type="button" class="timer-chip" data-mins="30">30m</button>
+                <button type="button" class="timer-chip" data-mins="45">45m</button>
+                <button type="button" class="timer-chip" data-mins="60">60m</button>
+                <div class="custom-number-stepper" title="Eigene Minuten einstellen">
+                  <input id="sleepCustomMinsInput" type="number" min="1" max="480" placeholder="Min" class="timer-custom-input" />
+                  <div class="stepper-arrows">
+                    <button id="sleepStepUpBtn" type="button" class="stepper-arrow-btn" aria-label="Minuten erhöhen">▲</button>
+                    <button id="sleepStepDownBtn" type="button" class="stepper-arrow-btn" aria-label="Minuten verringern">▼</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bpm-box">
+            <span class="bpm-label">Tempo</span>
+            <span class="bpm-value"><span id="bpmDisplay">72</span> <span class="bpm-unit">BPM</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div>
         <h1 class="studio-title">Lounge &amp; Easy Listening Studio</h1>
         <p class="studio-subtitle">Echtzeit-Synthesizer für entspannte Hintergrundmusik</p>
-      </div>
-      <div class="bpm-box">
-        <div class="bpm-label">Tempo</div>
-        <div class="bpm-value"><span id="bpmDisplay">72</span> <span class="bpm-unit">BPM</span></div>
       </div>
     </header>
 
@@ -950,7 +1259,9 @@
       <section class="visualizer-wrapper" aria-label="Klangvisualisierung">
         <div class="canvas-container">
           <canvas id="visualizerCanvas"></canvas>
-          <div id="chordDisplay" class="chord-pill">Pause – Klicke auf Start</div>
+          <div id="chordDisplay" class="chord-pill">
+            <span class="chord-pill-status">Pause – Klicke auf Start</span>
+          </div>
         </div>
         <div class="step-leds-row">
           <div id="stepLedsContainer" class="step-leds">
@@ -1081,6 +1392,89 @@
           <div class="rain-param-hint">Sanftes An- und Abschwellen wie bei Wind</div>
         </div>
       </div>
+
+      <!-- ====================================================================
+           ABGETRENNTER BEREICH: GEWITTER & DONNER
+           ==================================================================== -->
+      <section class="thunder-section" aria-label="Gewitter und Donner">
+        <div id="thunderHeroCard" class="thunder-hero-card">
+          <div>
+            <div style="font-weight: 600; font-size: 0.98rem; color: #ffffff; display:flex; align-items:center; gap:8px;">
+              <span>Gewitter &amp; Donner</span>
+              <span id="thunderStatusBadge" style="font-size:11px; color:#c4b5fd; background:rgba(167,139,250,0.14); padding:2px 8px; border-radius:999px;">Aus</span>
+            </div>
+            <div id="thunderStatusDesc" style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 2px;">
+              Separates Donnergrollen mit verschachtelten Blitzen
+            </div>
+          </div>
+          <div class="thunder-actions">
+            <button id="thunderTestBtn" type="button" class="btn-secondary" title="Sofort einen mehrfachen Donnerschlag auslösen">
+              ⚡ Donner testen
+            </button>
+            <button id="thunderResetBtn" type="button" class="btn-secondary" title="Gewitter-Einstellungen auf Standard zurücksetzen">
+              Standard
+            </button>
+            <button id="thunderToggleBtn" type="button" class="thunder-toggle-btn">
+              <span id="thunderToggleLabel">Gewitter einschalten</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Gewitter-Presets -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>Gewitter-Vorlagen (Presets)</span>
+            <span id="thunderStorageStatus" class="storage-status">● Gewitter-Setup gespeichert</span>
+          </div>
+          <div id="thunderPresetsContainer" class="rain-presets-row">
+            <button type="button" class="rain-preset-chip" data-thunder-preset="wetterleuchten">Fernes Wetterleuchten</button>
+            <button type="button" class="rain-preset-chip active" data-thunder-preset="sommergewitter">Sommergewitter (Standard)</button>
+            <button type="button" class="rain-preset-chip" data-thunder-preset="unwetter">Nahes Unwetter</button>
+          </div>
+        </div>
+
+        <div class="rain-params-grid">
+          <!-- Donner-Lautstärke -->
+          <div class="rain-param-card">
+            <div class="rain-param-header">
+              <span>Donner-Lautstärke</span>
+              <span id="thunderVolVal" class="rain-param-val">65%</span>
+            </div>
+            <input id="thunderVolSlider" type="range" min="0" max="100" value="65" />
+            <div class="rain-param-hint">Pegel der Donnerschläge</div>
+          </div>
+
+          <!-- Häufigkeit -->
+          <div class="rain-param-card">
+            <div class="rain-param-header">
+              <span>Häufigkeit (Abstand)</span>
+              <span id="thunderFreqVal" class="rain-param-val">Alle ~22 Sek.</span>
+            </div>
+            <input id="thunderFreqSlider" type="range" min="5" max="90" value="22" />
+            <div class="rain-param-hint">Durchschnittlicher Abstand zwischen Blitzen</div>
+          </div>
+
+          <!-- Donner-Dauer (Nachhall / Grollen) -->
+          <div class="rain-param-card">
+            <div class="rain-param-header">
+              <span>Donner-Dauer (Ausklang)</span>
+              <span id="thunderDurVal" class="rain-param-val">4.5 Sek.</span>
+            </div>
+            <input id="thunderDurSlider" type="range" min="1.5" max="9.0" step="0.5" value="4.5" />
+            <div class="rain-param-hint">Kurz = trockener Knall · Lang = rollendes Echo</div>
+          </div>
+
+          <!-- Entfernung / Tiefe -->
+          <div class="rain-param-card">
+            <div class="rain-param-header">
+              <span>Entfernung (Tiefe / Grollen)</span>
+              <span id="thunderDistVal" class="rain-param-val">Mittel (240 Hz)</span>
+            </div>
+            <input id="thunderDistSlider" type="range" min="90" max="550" step="10" value="240" />
+            <div class="rain-param-hint">Niedrig = fernes tiefes Grollen · Hoch = naher Einschlag</div>
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- ======================================================================
@@ -1391,6 +1785,44 @@
       }
     };
 
+    const THUNDER_STORAGE_KEY = "easy_listening_studio_thunder_v1";
+    const THUNDER_PRESETS = {
+      wetterleuchten: {
+        volume: 42,
+        intervalSec: 36,
+        durationSec: 6.5,
+        distanceFreq: 130
+      },
+      sommergewitter: {
+        volume: 65,
+        intervalSec: 22,
+        durationSec: 4.5,
+        distanceFreq: 240
+      },
+      unwetter: {
+        volume: 85,
+        intervalSec: 12,
+        durationSec: 5.5,
+        distanceFreq: 420
+      }
+    };
+    const DEFAULT_THUNDER_CONFIG = {
+      ...THUNDER_PRESETS.sommergewitter,
+      enabled: false
+    };
+
+    function loadThunderConfigFromStorage() {
+      try {
+        const raw = localStorage.getItem(THUNDER_STORAGE_KEY);
+        if (raw) {
+          return { ...DEFAULT_THUNDER_CONFIG, ...JSON.parse(raw) };
+        }
+      } catch (err) {
+        console.warn("Konnte Gewitter-Einstellungen nicht laden:", err);
+      }
+      return { ...DEFAULT_THUNDER_CONFIG };
+    }
+
     function loadRainConfigFromStorage() {
       try {
         const raw = localStorage.getItem(RAIN_STORAGE_KEY);
@@ -1566,6 +1998,13 @@
         this.rainDropTimer = null;
         this.rainSources = [];
 
+        // Gewitter- & Donner-Zustand
+        this.thunderConfig = loadThunderConfigFromStorage();
+        this.isThundering = Boolean(this.thunderConfig.enabled);
+        this.thunderTimer = null;
+        this.noiseBuffers = null;
+        this.onThunderStrike = null;
+
         this.currentSong = MELODIEN[0];
         this.currentBpm = MELODIEN[0].bpm;
 
@@ -1655,7 +2094,10 @@
 
       setupRainGraph() {
         if (this.rainMasterGain) return;
-        const buffers = this.createNoiseBuffers();
+        if (!this.noiseBuffers) {
+          this.noiseBuffers = this.createNoiseBuffers();
+        }
+        const buffers = this.noiseBuffers;
         const now = this.audioCtx.currentTime;
 
         this.rainMasterGain = this.audioCtx.createGain();
@@ -1825,6 +2267,187 @@
 
         osc.start(now);
         osc.stop(now + 0.075);
+      }
+
+      // ======================================================================
+      // GEWITTER & DONNER SYNTHESE (MIT VERSCHACHTELTEN BLITZEN & VARIANZ)
+      // ======================================================================
+      updateThunderConfig(partialConfig) {
+        this.thunderConfig = { ...this.thunderConfig, ...partialConfig };
+        if (this.isThundering && partialConfig.intervalSec !== undefined) {
+          if (this.thunderTimer) clearTimeout(this.thunderTimer);
+          this.scheduleNextThunder();
+        }
+      }
+
+      async toggleThunder() {
+        if (!this.isThundering) {
+          await this.startThunder();
+        } else {
+          this.stopThunder();
+        }
+        return this.isThundering;
+      }
+
+      async startThunder() {
+        this.ensureAudioContext();
+        if (this.audioCtx.state === "suspended") {
+          await this.audioCtx.resume();
+        }
+        this.isThundering = true;
+        this.thunderConfig.enabled = true;
+        if (this.thunderTimer) clearTimeout(this.thunderTimer);
+        // Direkt beim Start einen ersten Donner auslösen, danach im Intervall
+        this.triggerThunder();
+        this.scheduleNextThunder();
+      }
+
+      stopThunder() {
+        this.isThundering = false;
+        this.thunderConfig.enabled = false;
+        if (this.thunderTimer) {
+          clearTimeout(this.thunderTimer);
+          this.thunderTimer = null;
+        }
+      }
+
+      scheduleNextThunder() {
+        if (!this.isThundering) return;
+        const avgMs = Math.max(4000, this.thunderConfig.intervalSec * 1000);
+        // Natürliche Streuung zwischen 50 % und 150 % des gewählten Intervalls
+        const nextDelay = avgMs * (0.5 + Math.random());
+        this.thunderTimer = setTimeout(() => {
+          if (!this.isThundering) return;
+          this.triggerThunder();
+          this.scheduleNextThunder();
+        }, nextDelay);
+      }
+
+      async triggerThunder() {
+        this.ensureAudioContext();
+        if (this.audioCtx.state === "suspended") {
+          await this.audioCtx.resume();
+        }
+        if (this.isMuted) return;
+
+        if (!this.noiseBuffers) {
+          this.noiseBuffers = this.createNoiseBuffers();
+        }
+
+        const cfg = this.thunderConfig;
+        const baseNow = this.audioCtx.currentTime;
+        const baseDur = Math.max(1.5, cfg.durationSec);
+        const basePeakGain = Math.max(0.001, (cfg.volume / 100) * 0.85);
+
+        // Zufällige Entfernungs- und Stereo-Varianz für diesen Blitzkomplex
+        const distanceJitter = 0.72 + Math.random() * 0.58;
+        const effectiveFreq = Math.max(65, Math.min(750, cfg.distanceFreq * distanceJitter));
+        const basePan = (Math.random() * 1.4) - 0.7;
+
+        // 1 bis 4 verschachtelte Teilentladungen (Multi-Stroke-Blitze)
+        const strokeRoll = Math.random();
+        const strokeCount = strokeRoll < 0.25 ? 1 : strokeRoll < 0.62 ? 2 : strokeRoll < 0.88 ? 3 : 4;
+
+        let offsetSec = 0;
+        for (let s = 0; s < strokeCount; s++) {
+          const strokeStart = baseNow + offsetSec;
+          const isMainStroke = s === 0 || (s === 1 && Math.random() > 0.45);
+          const strokeScale = isMainStroke
+            ? (0.85 + Math.random() * 0.25)
+            : (0.35 + Math.random() * 0.42);
+          const strokeDur = baseDur * (isMainStroke ? (0.85 + Math.random() * 0.35) : (0.5 + Math.random() * 0.35));
+          const strokeGainVal = basePeakGain * strokeScale;
+          const strokePan = Math.max(-0.9, Math.min(0.9, basePan + (Math.random() - 0.5) * 0.35));
+
+          // 1. Tiefer Groll-Teppich aus Brown Noise
+          const rumbleSrc = this.audioCtx.createBufferSource();
+          rumbleSrc.buffer = this.noiseBuffers.brownBuffer;
+          rumbleSrc.loop = true;
+
+          const rumbleFilter = this.audioCtx.createBiquadFilter();
+          rumbleFilter.type = "lowpass";
+          rumbleFilter.Q.setValueAtTime(1.1 + Math.random() * 0.9, strokeStart);
+          rumbleFilter.frequency.setValueAtTime(effectiveFreq * (1.3 + Math.random() * 0.4), strokeStart);
+          rumbleFilter.frequency.exponentialRampToValueAtTime(Math.max(48, effectiveFreq * 0.4), strokeStart + strokeDur);
+
+          const rumbleGain = this.audioCtx.createGain();
+          rumbleGain.gain.setValueAtTime(0.0001, strokeStart);
+          rumbleGain.gain.linearRampToValueAtTime(Math.max(0.0002, strokeGainVal), strokeStart + 0.08 + Math.random() * 0.12);
+          rumbleGain.gain.exponentialRampToValueAtTime(Math.max(0.0002, strokeGainVal * 0.32), strokeStart + strokeDur * 0.42);
+          rumbleGain.gain.exponentialRampToValueAtTime(0.0001, strokeStart + strokeDur);
+
+          // 2. Knacken / Peitschen bei näheren Einschlägen
+          const crackSrc = this.audioCtx.createBufferSource();
+          crackSrc.buffer = this.noiseBuffers.pinkBuffer;
+          const crackFilter = this.audioCtx.createBiquadFilter();
+          crackFilter.type = "bandpass";
+          crackFilter.frequency.setValueAtTime(effectiveFreq * (2.2 + Math.random() * 1.1), strokeStart);
+          crackFilter.Q.setValueAtTime(0.8 + Math.random() * 0.8, strokeStart);
+
+          const crackGain = this.audioCtx.createGain();
+          const crackLevel = strokeGainVal * Math.min(0.7, effectiveFreq / 600);
+          crackGain.gain.setValueAtTime(0.0001, strokeStart);
+          crackGain.gain.linearRampToValueAtTime(Math.max(0.0002, crackLevel), strokeStart + 0.02);
+          crackGain.gain.exponentialRampToValueAtTime(0.0001, strokeStart + Math.min(0.95, strokeDur * 0.3));
+
+          // 3. Sub-Bass-Druckwelle für spürbare Tiefe
+          const subOsc = this.audioCtx.createOscillator();
+          subOsc.type = "sine";
+          subOsc.frequency.setValueAtTime(52 + Math.random() * 14, strokeStart);
+          subOsc.frequency.exponentialRampToValueAtTime(28, strokeStart + Math.min(1.4, strokeDur * 0.45));
+          const subGain = this.audioCtx.createGain();
+          subGain.gain.setValueAtTime(0.0001, strokeStart);
+          subGain.gain.linearRampToValueAtTime(Math.max(0.0002, strokeGainVal * 0.35), strokeStart + 0.06);
+          subGain.gain.exponentialRampToValueAtTime(0.0001, strokeStart + Math.min(1.5, strokeDur * 0.5));
+
+          const panner = this.audioCtx.createStereoPanner ? this.audioCtx.createStereoPanner() : null;
+          if (panner) {
+            panner.pan.setValueAtTime(strokePan, strokeStart);
+            rumbleSrc.connect(rumbleFilter);
+            rumbleFilter.connect(rumbleGain);
+            rumbleGain.connect(panner);
+
+            crackSrc.connect(crackFilter);
+            crackFilter.connect(crackGain);
+            crackGain.connect(panner);
+
+            subOsc.connect(subGain);
+            subGain.connect(panner);
+
+            panner.connect(this.analyser);
+          } else {
+            rumbleSrc.connect(rumbleFilter);
+            rumbleFilter.connect(rumbleGain);
+            rumbleGain.connect(this.analyser);
+
+            crackSrc.connect(crackFilter);
+            crackFilter.connect(crackGain);
+            crackGain.connect(this.analyser);
+
+            subOsc.connect(subGain);
+            subGain.connect(this.analyser);
+          }
+
+          rumbleSrc.start(strokeStart);
+          rumbleSrc.stop(strokeStart + strokeDur + 0.1);
+          crackSrc.start(strokeStart);
+          crackSrc.stop(strokeStart + Math.min(1.1, strokeDur * 0.35));
+          subOsc.start(strokeStart);
+          subOsc.stop(strokeStart + Math.min(1.6, strokeDur * 0.55));
+
+          // Optischer Blitzimpuls für jeden verschachtelten Teilblitz
+          if (typeof this.onThunderStrike === "function") {
+            const delayMs = Math.round(offsetSec * 1000);
+            setTimeout(() => {
+              if (typeof this.onThunderStrike === "function") {
+                this.onThunderStrike();
+              }
+            }, delayMs);
+          }
+
+          // Abstand zur nächsten Teilentladung (0.12s bis 0.85s)
+          offsetSec += 0.12 + Math.random() * 0.73;
+        }
       }
 
       applySoundPreset(klangKey, immediate = false) {
@@ -2143,6 +2766,351 @@
     const rainWindSlider = document.getElementById("rainWindSlider");
     const rainWindVal = document.getElementById("rainWindVal");
 
+    // Gewitter & Donner DOM-Elemente
+    const thunderHeroCard = document.getElementById("thunderHeroCard");
+    const thunderStatusBadge = document.getElementById("thunderStatusBadge");
+    const thunderStorageStatus = document.getElementById("thunderStorageStatus");
+    const thunderPresetsContainer = document.getElementById("thunderPresetsContainer");
+    const thunderToggleBtn = document.getElementById("thunderToggleBtn");
+    const thunderToggleLabel = document.getElementById("thunderToggleLabel");
+    const thunderTestBtn = document.getElementById("thunderTestBtn");
+    const thunderResetBtn = document.getElementById("thunderResetBtn");
+    const thunderVolSlider = document.getElementById("thunderVolSlider");
+    const thunderVolVal = document.getElementById("thunderVolVal");
+    const thunderFreqSlider = document.getElementById("thunderFreqSlider");
+    const thunderFreqVal = document.getElementById("thunderFreqVal");
+    const thunderDurSlider = document.getElementById("thunderDurSlider");
+    const thunderDurVal = document.getElementById("thunderDurVal");
+    const thunderDistSlider = document.getElementById("thunderDistSlider");
+    const thunderDistVal = document.getElementById("thunderDistVal");
+
+    function saveThunderConfigToStorage() {
+      try {
+        localStorage.setItem(THUNDER_STORAGE_KEY, JSON.stringify({
+          ...engine.thunderConfig,
+          enabled: engine.isThundering
+        }));
+        thunderStorageStatus.textContent = "✓ Gewitter-Setup gespeichert";
+        rainStorageStatus.textContent = "✓ Wetter-Setup gespeichert";
+      } catch (err) {
+        console.warn("Konnte Gewitter-Einstellungen nicht speichern:", err);
+      }
+    }
+
+    function clearActiveThunderPresetChips() {
+      thunderPresetsContainer.querySelectorAll(".rain-preset-chip").forEach(chip => {
+        chip.classList.remove("active");
+      });
+    }
+
+    function formatThunderDistanceLabel(freq) {
+      if (freq < 160) return `Fern (${freq} Hz)`;
+      if (freq < 340) return `Mittel (${freq} Hz)`;
+      return `Nah (${freq} Hz)`;
+    }
+
+    function syncThunderUIWithConfig() {
+      const cfg = engine.thunderConfig;
+      thunderVolSlider.value = cfg.volume;
+      thunderVolVal.textContent = `${cfg.volume}%`;
+
+      thunderFreqSlider.value = cfg.intervalSec;
+      thunderFreqVal.textContent = `Alle ~${cfg.intervalSec} Sek.`;
+
+      thunderDurSlider.value = cfg.durationSec;
+      thunderDurVal.textContent = `${cfg.durationSec.toFixed(1)} Sek.`;
+
+      thunderDistSlider.value = cfg.distanceFreq;
+      thunderDistVal.textContent = formatThunderDistanceLabel(cfg.distanceFreq);
+    }
+
+    function updateThunderButtonState() {
+      if (engine.isThundering) {
+        thunderToggleBtn.classList.add("active");
+        thunderToggleLabel.textContent = "Gewitter ausschalten";
+        thunderStatusBadge.textContent = "Aktiv";
+        rainTabBadge.classList.remove("hidden");
+      } else {
+        thunderToggleBtn.classList.remove("active");
+        thunderToggleLabel.textContent = "Gewitter einschalten";
+        thunderStatusBadge.textContent = "Aus";
+        if (!engine.isRaining) {
+          rainTabBadge.classList.add("hidden");
+        }
+      }
+      updateGlobalStatusBadge();
+    }
+
+    engine.onThunderStrike = () => {
+      thunderHeroCard.classList.add("flash");
+      setTimeout(() => thunderHeroCard.classList.remove("flash"), 220);
+    };
+
+    thunderToggleBtn.addEventListener("click", async () => {
+      await engine.toggleThunder();
+      updateThunderButtonState();
+      saveThunderConfigToStorage();
+    });
+
+    thunderTestBtn.addEventListener("click", async () => {
+      await engine.triggerThunder();
+    });
+
+    thunderResetBtn.addEventListener("click", () => {
+      const wasEnabled = engine.isThundering;
+      engine.updateThunderConfig({ ...DEFAULT_THUNDER_CONFIG, enabled: wasEnabled });
+      clearActiveThunderPresetChips();
+      const defaultChip = thunderPresetsContainer.querySelector('[data-thunder-preset="sommergewitter"]');
+      if (defaultChip) defaultChip.classList.add("active");
+      syncThunderUIWithConfig();
+      saveThunderConfigToStorage();
+      thunderStorageStatus.textContent = "✓ Auf Standard zurückgesetzt";
+    });
+
+    thunderPresetsContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest(".rain-preset-chip");
+      if (!btn) return;
+      const presetKey = btn.dataset.thunderPreset;
+      const preset = THUNDER_PRESETS[presetKey];
+      if (!preset) return;
+
+      clearActiveThunderPresetChips();
+      btn.classList.add("active");
+      engine.updateThunderConfig({ ...preset });
+      syncThunderUIWithConfig();
+      saveThunderConfigToStorage();
+    });
+
+    thunderVolSlider.addEventListener("input", (e) => {
+      const volume = parseInt(e.target.value, 10);
+      thunderVolVal.textContent = `${volume}%`;
+      clearActiveThunderPresetChips();
+      engine.updateThunderConfig({ volume });
+      saveThunderConfigToStorage();
+    });
+
+    thunderFreqSlider.addEventListener("input", (e) => {
+      const intervalSec = parseInt(e.target.value, 10);
+      thunderFreqVal.textContent = `Alle ~${intervalSec} Sek.`;
+      clearActiveThunderPresetChips();
+      engine.updateThunderConfig({ intervalSec });
+      saveThunderConfigToStorage();
+    });
+
+    thunderDurSlider.addEventListener("input", (e) => {
+      const durationSec = parseFloat(e.target.value);
+      thunderDurVal.textContent = `${durationSec.toFixed(1)} Sek.`;
+      clearActiveThunderPresetChips();
+      engine.updateThunderConfig({ durationSec });
+      saveThunderConfigToStorage();
+    });
+
+    thunderDistSlider.addEventListener("input", (e) => {
+      const distanceFreq = parseInt(e.target.value, 10);
+      thunderDistVal.textContent = formatThunderDistanceLabel(distanceFreq);
+      clearActiveThunderPresetChips();
+      engine.updateThunderConfig({ distanceFreq });
+      saveThunderConfigToStorage();
+    });
+
+    // ========================================================================
+    // SLEEP-TIMER LOGIK (EINGEKLAPPT + PRESETS + EIGENE ZEIT)
+    // ========================================================================
+    const sleepTimerWrapper = document.getElementById("sleepTimerWrapper");
+    const sleepTimerToggleBtn = document.getElementById("sleepTimerToggleBtn");
+    const sleepTimerChevron = document.getElementById("sleepTimerChevron");
+    const sleepTimerPopover = document.getElementById("sleepTimerPopover");
+    const sleepTimerDisplay = document.getElementById("sleepTimerDisplay");
+    const sleepTimerPresets = document.getElementById("sleepTimerPresets");
+    const sleepCustomMinsInput = document.getElementById("sleepCustomMinsInput");
+    const sleepStepUpBtn = document.getElementById("sleepStepUpBtn");
+    const sleepStepDownBtn = document.getElementById("sleepStepDownBtn");
+
+    let sleepTimerEndMs = null;
+    let sleepTimerInterval = null;
+
+    function toggleSleepTimerPopover(forceState) {
+      const willOpen = typeof forceState === "boolean"
+        ? forceState
+        : sleepTimerPopover.classList.contains("hidden");
+      sleepTimerPopover.classList.toggle("hidden", !willOpen);
+      sleepTimerToggleBtn.setAttribute("aria-expanded", String(willOpen));
+      sleepTimerChevron.style.transform = willOpen ? "rotate(180deg)" : "rotate(0deg)";
+    }
+
+    sleepTimerToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleSleepTimerPopover();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!sleepTimerWrapper.contains(e.target)) {
+        toggleSleepTimerPopover(false);
+      }
+    });
+
+    function formatCountdown(remainingMs) {
+      const totalSec = Math.max(0, Math.ceil(remainingMs / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function stopAllAudioOnSleepTimer() {
+      if (engine.isPlaying) {
+        engine.stop();
+        iconPlay.classList.remove("hidden");
+        iconPause.classList.add("hidden");
+        playPauseLabel.textContent = "Musik starten";
+        chordDisplay.innerHTML = `<span class="chord-pill-status">Sleep-Timer beendet – Pause</span>`;
+        stepLedsContainer.querySelectorAll(".step-led").forEach(led => {
+          led.classList.remove("active", "note-hit");
+        });
+      }
+      if (engine.isRaining) {
+        engine.stopRain();
+        updateRainButtonState();
+      }
+      if (engine.isThundering) {
+        engine.stopThunder();
+        updateThunderButtonState();
+      }
+      updateGlobalStatusBadge();
+    }
+
+    function setSleepTimerMinutes(minutes, activeChip = null) {
+      if (sleepTimerInterval) {
+        clearInterval(sleepTimerInterval);
+        sleepTimerInterval = null;
+      }
+
+      sleepTimerPresets.querySelectorAll(".timer-chip").forEach(c => c.classList.remove("active"));
+      if (activeChip) {
+        activeChip.classList.add("active");
+      }
+
+      if (!minutes || minutes <= 0) {
+        sleepTimerEndMs = null;
+        sleepTimerDisplay.textContent = "Aus";
+        sleepTimerToggleBtn.classList.remove("has-timer");
+        const offChip = sleepTimerPresets.querySelector('[data-mins="0"]');
+        if (offChip) offChip.classList.add("active");
+        return;
+      }
+
+      sleepTimerEndMs = Date.now() + minutes * 60 * 1000;
+      sleepTimerDisplay.textContent = formatCountdown(sleepTimerEndMs - Date.now());
+      sleepTimerToggleBtn.classList.add("has-timer");
+
+      sleepTimerInterval = setInterval(() => {
+        if (!sleepTimerEndMs) return;
+        const remaining = sleepTimerEndMs - Date.now();
+        if (remaining <= 0) {
+          clearInterval(sleepTimerInterval);
+          sleepTimerInterval = null;
+          sleepTimerEndMs = null;
+          sleepTimerDisplay.textContent = "Aus";
+          sleepTimerToggleBtn.classList.remove("has-timer");
+          sleepTimerPresets.querySelectorAll(".timer-chip").forEach(c => c.classList.remove("active"));
+          const offChip = sleepTimerPresets.querySelector('[data-mins="0"]');
+          if (offChip) offChip.classList.add("active");
+          stopAllAudioOnSleepTimer();
+          return;
+        }
+        sleepTimerDisplay.textContent = formatCountdown(remaining);
+      }, 500);
+    }
+
+    sleepTimerPresets.addEventListener("click", (e) => {
+      const chip = e.target.closest(".timer-chip");
+      if (!chip) return;
+      const mins = parseInt(chip.dataset.mins, 10) || 0;
+      sleepCustomMinsInput.value = "";
+      setSleepTimerMinutes(mins, chip);
+    });
+
+    const applyCustomSleepTimer = () => {
+      const customMins = parseInt(sleepCustomMinsInput.value, 10);
+      if (!isNaN(customMins) && customMins > 0) {
+        const clamped = Math.min(480, customMins);
+        sleepCustomMinsInput.value = clamped;
+        setSleepTimerMinutes(clamped, null);
+      }
+    };
+
+    sleepStepUpBtn.addEventListener("click", () => {
+      const cur = parseInt(sleepCustomMinsInput.value, 10) || 0;
+      sleepCustomMinsInput.value = Math.min(480, cur + 5);
+      applyCustomSleepTimer();
+    });
+
+    sleepStepDownBtn.addEventListener("click", () => {
+      const cur = parseInt(sleepCustomMinsInput.value, 10) || 10;
+      const next = Math.max(1, cur - 5);
+      sleepCustomMinsInput.value = next;
+      applyCustomSleepTimer();
+    });
+
+    sleepCustomMinsInput.addEventListener("change", applyCustomSleepTimer);
+    sleepCustomMinsInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyCustomSleepTimer();
+      }
+    });
+
+    // ========================================================================
+    // MELODIE-DROPDOWN, LEDS & REGEN-UI INITIALISIERUNG
+    // ========================================================================
+    function buildStepLeds(stepCount) {
+      stepLedsContainer.innerHTML = "";
+      const count = Math.max(1, stepCount || 8);
+      for (let i = 0; i < count; i++) {
+        const led = document.createElement("div");
+        led.className = "step-led";
+        stepLedsContainer.appendChild(led);
+      }
+    }
+
+    function updateSongMetadataUI(song, activeBpm) {
+      if (!song) return;
+      const preset = KLANG_PRESETS[song.klang] || KLANG_PRESETS.pad;
+      soundBadge.textContent = `Klang: ${preset.anzeigeName}`;
+      melodyDescription.textContent = song.beschreibung || "";
+      const bpmToShow = activeBpm || song.bpm || 72;
+      bpmDisplay.textContent = bpmToShow;
+      tempoSlider.value = bpmToShow;
+      const firstBarSteps = song.takte && song.takte[0] ? song.takte[0].melodie.length : 8;
+      buildStepLeds(firstBarSteps);
+      barCounter.textContent = `Takt 1 / ${song.takte ? song.takte.length : 1}`;
+    }
+
+    function populateMelodyDropdown() {
+      melodySelect.innerHTML = "";
+      MELODIEN.forEach((song, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${song.name} (${song.bpm} BPM)`;
+        melodySelect.appendChild(opt);
+      });
+      if (selectedSongIndex >= MELODIEN.length) {
+        selectedSongIndex = 0;
+      }
+      melodySelect.value = String(selectedSongIndex);
+      updateSongMetadataUI(MELODIEN[selectedSongIndex]);
+    }
+
+    melodySelect.addEventListener("change", (e) => {
+      selectedSongIndex = parseInt(e.target.value, 10) || 0;
+      const song = MELODIEN[selectedSongIndex];
+      if (!song) return;
+      engine.setSong(song, false);
+      updateSongMetadataUI(song, song.bpm);
+      if (!editorTabPanel.classList.contains("hidden")) {
+        renderEditorForCurrentSong();
+      }
+    });
+
     function saveRainConfigToStorage() {
       try {
         localStorage.setItem(RAIN_STORAGE_KEY, JSON.stringify(engine.rainConfig));
@@ -2153,13 +3121,13 @@
     }
 
     function formatRainColorLabel(val) {
-      if (val < 25) return "Brown (Tief & Dumpf)";
-      if (val < 65) return "Pink (Ausgewogen)";
+      if (val < 30) return "Brown (Tief & Dumpf)";
+      if (val < 70) return "Pink (Ausgewogen)";
       return "White (Hell & Prasselnd)";
     }
 
-    function formatDropPitchLabel(val) {
-      if (val < 33) return "Groß & Tief";
+    function formatRainPitchLabel(val) {
+      if (val < 35) return "Große Tropfen";
       if (val < 68) return "Mittel";
       return "Feiner Niesel";
     }
@@ -2179,31 +3147,31 @@
       rainDropRateVal.textContent = `${cfg.dropRate}%`;
 
       rainDropPitchSlider.value = cfg.dropPitch;
-      rainDropPitchVal.textContent = formatDropPitchLabel(cfg.dropPitch);
+      rainDropPitchVal.textContent = formatRainPitchLabel(cfg.dropPitch);
 
       rainWindSlider.value = cfg.wind;
       rainWindVal.textContent = `${cfg.wind}%`;
-    }
-
-    function clearActivePresetChips() {
-      rainPresetsContainer.querySelectorAll(".rain-preset-chip").forEach(chip => {
-        chip.classList.remove("active");
-      });
     }
 
     function updateRainButtonState() {
       if (engine.isRaining) {
         rainToggleBtn.classList.add("active");
         rainToggleLabel.textContent = "Regen ausschalten";
-        rainStatusDesc.textContent = "Aktiv – Rauscht sanft im Hintergrund";
+        rainStatusDesc.textContent = "Regen-Atmosphäre ist aktiv";
         rainTabBadge.classList.remove("hidden");
       } else {
         rainToggleBtn.classList.remove("active");
         rainToggleLabel.textContent = "Regen einschalten";
         rainStatusDesc.textContent = "Läuft unabhängig oder sanft unter deiner Musik";
-        rainTabBadge.classList.add("hidden");
+        if (!engine.isThundering) {
+          rainTabBadge.classList.add("hidden");
+        }
       }
       updateGlobalStatusBadge();
+    }
+
+    function clearActiveRainPresetChips() {
+      rainPresetsContainer.querySelectorAll(".rain-preset-chip").forEach(c => c.classList.remove("active"));
     }
 
     rainToggleBtn.addEventListener("click", async () => {
@@ -2212,14 +3180,12 @@
     });
 
     rainPresetsContainer.addEventListener("click", (e) => {
-      const btn = e.target.closest(".rain-preset-chip");
-      if (!btn) return;
-      const presetKey = btn.dataset.preset;
-      const preset = RAIN_PRESETS[presetKey];
+      const chip = e.target.closest(".rain-preset-chip");
+      if (!chip) return;
+      const preset = RAIN_PRESETS[chip.dataset.preset];
       if (!preset) return;
-
-      clearActivePresetChips();
-      btn.classList.add("active");
+      clearActiveRainPresetChips();
+      chip.classList.add("active");
       engine.updateRainConfig({ ...preset });
       syncRainUIWithConfig();
       saveRainConfigToStorage();
@@ -2228,7 +3194,7 @@
     rainVolSlider.addEventListener("input", (e) => {
       const volume = parseInt(e.target.value, 10);
       rainVolVal.textContent = `${volume}%`;
-      clearActivePresetChips();
+      clearActiveRainPresetChips();
       engine.updateRainConfig({ volume });
       saveRainConfigToStorage();
     });
@@ -2236,7 +3202,7 @@
     rainColorSlider.addEventListener("input", (e) => {
       const color = parseInt(e.target.value, 10);
       rainColorVal.textContent = formatRainColorLabel(color);
-      clearActivePresetChips();
+      clearActiveRainPresetChips();
       engine.updateRainConfig({ color });
       saveRainConfigToStorage();
     });
@@ -2244,7 +3210,7 @@
     rainFilterSlider.addEventListener("input", (e) => {
       const filterFreq = parseInt(e.target.value, 10);
       rainFilterVal.textContent = `${filterFreq} Hz`;
-      clearActivePresetChips();
+      clearActiveRainPresetChips();
       engine.updateRainConfig({ filterFreq });
       saveRainConfigToStorage();
     });
@@ -2252,15 +3218,15 @@
     rainDropRateSlider.addEventListener("input", (e) => {
       const dropRate = parseInt(e.target.value, 10);
       rainDropRateVal.textContent = `${dropRate}%`;
-      clearActivePresetChips();
+      clearActiveRainPresetChips();
       engine.updateRainConfig({ dropRate });
       saveRainConfigToStorage();
     });
 
     rainDropPitchSlider.addEventListener("input", (e) => {
       const dropPitch = parseInt(e.target.value, 10);
-      rainDropPitchVal.textContent = formatDropPitchLabel(dropPitch);
-      clearActivePresetChips();
+      rainDropPitchVal.textContent = formatRainPitchLabel(dropPitch);
+      clearActiveRainPresetChips();
       engine.updateRainConfig({ dropPitch });
       saveRainConfigToStorage();
     });
@@ -2268,65 +3234,9 @@
     rainWindSlider.addEventListener("input", (e) => {
       const wind = parseInt(e.target.value, 10);
       rainWindVal.textContent = `${wind}%`;
-      clearActivePresetChips();
+      clearActiveRainPresetChips();
       engine.updateRainConfig({ wind });
       saveRainConfigToStorage();
-    });
-
-    // Step-LEDs passend zur Schrittzahl erzeugen
-    function buildStepLeds(count) {
-      stepLedsContainer.innerHTML = "";
-      for (let i = 0; i < count; i++) {
-        const led = document.createElement("div");
-        led.className = "step-led";
-        stepLedsContainer.appendChild(led);
-      }
-    }
-
-    function updateSongMetadataUI(song, customBpm = null) {
-      const activeBpm = customBpm !== null ? customBpm : song.bpm;
-      bpmDisplay.textContent = activeBpm;
-      tempoSlider.value = activeBpm;
-      melodyDescription.textContent = song.beschreibung || "";
-
-      const preset = KLANG_PRESETS[song.klang] || KLANG_PRESETS.pad;
-      soundBadge.textContent = `Klang: ${preset.anzeigeName}`;
-
-      const firstBar = song.takte && song.takte[0];
-      const stepCount = firstBar && Array.isArray(firstBar.melodie) ? firstBar.melodie.length : 8;
-      buildStepLeds(stepCount);
-      barCounter.textContent = `Takt 1 / ${song.takte.length}`;
-    }
-
-    // Dropdown aus MELODIEN-Array befüllen
-    function populateMelodyDropdown() {
-      melodySelect.innerHTML = "";
-      MELODIEN.forEach((song, index) => {
-        const option = document.createElement("option");
-        option.value = String(index);
-        option.textContent = `${song.name} (${song.bpm} BPM)`;
-        melodySelect.appendChild(option);
-      });
-      if (selectedSongIndex >= MELODIEN.length) {
-        selectedSongIndex = 0;
-      }
-      melodySelect.value = String(selectedSongIndex);
-      if (MELODIEN[selectedSongIndex]) {
-        updateSongMetadataUI(MELODIEN[selectedSongIndex]);
-      }
-    }
-
-    // Melodie im Dropdown wechseln
-    melodySelect.addEventListener("change", (e) => {
-      selectedSongIndex = parseInt(e.target.value, 10) || 0;
-      const song = MELODIEN[selectedSongIndex];
-      if (!song) return;
-
-      engine.setSong(song, false);
-      updateSongMetadataUI(song);
-      if (!editorTabPanel.classList.contains("hidden")) {
-        renderEditorForCurrentSong();
-      }
     });
 
     // Tempo-Slider
@@ -2345,18 +3255,27 @@
     });
 
     function updateGlobalStatusBadge() {
-      if (engine.isPlaying && engine.isRaining) {
+      const hasWeather = engine.isRaining || engine.isThundering;
+      const weatherText = engine.isRaining && engine.isThundering
+        ? "Regen & Gewitter"
+        : engine.isRaining ? "Regen" : "Gewitter";
+
+      if (engine.isPlaying && hasWeather) {
         statusDot.classList.add("active");
-        statusText.textContent = "Musik & Regen aktiv";
+        statusText.textContent = `Musik & ${weatherText}`;
       } else if (engine.isPlaying) {
         statusDot.classList.add("active");
         statusText.textContent = "Musik läuft";
-      } else if (engine.isRaining) {
+      } else if (hasWeather) {
         statusDot.classList.add("active");
-        statusText.textContent = "Regen läuft";
+        statusText.textContent = `${weatherText} läuft`;
       } else {
         statusDot.classList.remove("active");
         statusText.textContent = "Bereit";
+      }
+
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.playbackState = (engine.isPlaying || hasWeather) ? "playing" : "paused";
       }
     }
 
@@ -2372,7 +3291,7 @@
         iconPlay.classList.remove("hidden");
         iconPause.classList.add("hidden");
         playPauseLabel.textContent = "Musik starten";
-        chordDisplay.textContent = "Pause – Klicke auf Start";
+        chordDisplay.innerHTML = `<span class="chord-pill-status">Pause – Klicke auf Start</span>`;
         stepLedsContainer.querySelectorAll(".step-led").forEach(led => {
           led.classList.remove("active", "note-hit");
         });
@@ -2410,7 +3329,10 @@
     // Step-Callback für Visualizer, LEDs und Editor-Highlight
     engine.onStep = ({ barIndex, totalBars, stepIndex, chord, note }) => {
       barCounter.textContent = `Takt ${barIndex + 1} / ${totalBars}`;
-      chordDisplay.textContent = `Akkord: ${chord.join(" · ")}${note ? "  |  Note: " + note : ""}`;
+      const chordStr = chord.join(" · ");
+      const paddedNote = note ? note.padEnd(3, " ") : "--";
+      const noteStr = note ? `Note: ${note}` : "Note: —";
+      chordDisplay.innerHTML = `<span class="chord-pill-slot-chord">Akkord: ${chordStr}</span><span class="chord-pill-slot-note">Note: ${paddedNote}</span>`;
 
       const leds = stepLedsContainer.querySelectorAll(".step-led");
       leds.forEach((led, idx) => {
@@ -2806,8 +3728,18 @@
     window.addEventListener("load", () => {
       populateMelodyDropdown();
       syncRainUIWithConfig();
+      syncThunderUIWithConfig();
+      updateThunderButtonState();
       resizeCanvas();
       drawVisualizer();
+
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: "Lounge & Regen Studio",
+          artist: "Easy Listening Web Audio",
+          album: "Ambient & Wetter"
+        });
+      }
     });
   </script>
 </body>
