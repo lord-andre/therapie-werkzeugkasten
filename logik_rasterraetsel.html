@@ -731,7 +731,7 @@
       <div class="control-group" style="min-width: 225px;">
         <label for="puzzleType">Rätsel-Art</label>
         <select id="puzzleType">
-          <option value="sudoku" selected>Sudoku (Klassisch)</option>
+          <option value="sudoku" selected>Sudoku (Rein logisch)</option>
           <option value="binoxxo">Binoxxo (X &amp; O)</option>
           <option value="nonogram">Nonogramm (Bildlogik)</option>
         </select>
@@ -752,11 +752,7 @@
 
       <div class="control-group">
         <label for="difficulty">Schwierigkeitsgrad</label>
-        <select id="difficulty">
-          <option value="easy">Leicht</option>
-          <option value="medium" selected>Mittel</option>
-          <option value="hard">Schwer</option>
-        </select>
+        <select id="difficulty"></select>
       </div>
 
       <div class="control-group" id="printStyleGroup" style="display: none; min-width: 210px;">
@@ -821,9 +817,15 @@
           { value: "6", label: "6 × 6 (Mini, 2×3-Blöcke)" },
           { value: "9", label: "9 × 9 (Standard, 3×3-Blöcke)", default: true }
         ],
+        difficulties: [
+          { value: "easy",   label: "Leicht (Singles)" },
+          { value: "medium", label: "Mittel (+ Paare & Linien)", default: true },
+          { value: "hard",   label: "Schwer (+ Hidden & X-Wing)" },
+          { value: "expert", label: "Experte (+ Kettenlogik)" }
+        ],
         rules: [
           "1. Fülle jedes leere Feld so aus, dass in jeder Zeile und jeder Spalte jede Zahl von 1 bis N genau einmal vorkommt.",
-          "2. Auch in jedem fett umrandeten Teilblock darf jede Zahl nur einmal stehen."
+          "2. Auch in jedem fett umrandeten Teilblock darf jede Zahl nur einmal stehen (rein logisch lösbar, ohne Raten)."
         ]
       },
       binoxxo: {
@@ -834,6 +836,11 @@
           { value: "8", label: "8 × 8 (je 4 X & O)", default: true },
           { value: "10", label: "10 × 10 (je 5 X & O)" },
           { value: "12", label: "12 × 12 (je 6 X & O)" }
+        ],
+        difficulties: [
+          { value: "easy",   label: "Leicht" },
+          { value: "medium", label: "Mittel", default: true },
+          { value: "hard",   label: "Schwer" }
         ],
         rules: [
           "1. Trage in jedes Feld entweder ein X oder ein O ein.",
@@ -849,6 +856,11 @@
           { value: "10", label: "10 × 10 (Standard)", default: true },
           { value: "15", label: "15 × 15 (Groß)" }
         ],
+        difficulties: [
+          { value: "easy",   label: "Leicht" },
+          { value: "medium", label: "Mittel", default: true },
+          { value: "hard",   label: "Schwer" }
+        ],
         rules: [
           "1. Die Zahlen am Rand zeigen an, wie viele zusammenhängende Felder in dieser Zeile/Spalte ausgemalt werden.",
           "2. Zwischen zwei Zahlenblöcken muss mindestens ein Feld frei bleiben.",
@@ -857,7 +869,29 @@
       }
     };
 
-    const DIFF_LABELS = { easy: "Leicht", medium: "Mittel", hard: "Schwer" };
+    const DIFF_LABELS = { easy: "Leicht", medium: "Mittel", hard: "Schwer", expert: "Experte" };
+
+    const SUDOKU_LOGICAL_CONFIG = {
+      6: {
+        easy:   { minClues: 18, maxTier: 1 },
+        medium: { minClues: 14, maxTier: 2 },
+        hard:   { minClues: 12, maxTier: 3 },
+        expert: { minClues: 10, maxTier: 4 }
+      },
+      9: {
+        easy:   { minClues: 42, maxTier: 1 },
+        medium: { minClues: 34, maxTier: 2 },
+        hard:   { minClues: 27, maxTier: 3 },
+        expert: { minClues: 23, maxTier: 4 }
+      }
+    };
+
+    const TIER_LABELS = {
+      1: "Singles",
+      2: "Paare/Linien",
+      3: "Hidden/X-Wing",
+      4: "Kettenlogik"
+    };
 
     const DIFFICULTY_CONFIG = {
       easy:   { label: "Leicht",  fillProb: 0.66, accentChance: 0.06 },
@@ -1269,13 +1303,85 @@
         if (opt.default) el.selected = true;
         sizeSelect.appendChild(el);
       });
+
+      const diffSelect = document.getElementById("difficulty");
+      const prevDiff = diffSelect.value;
+      diffSelect.innerHTML = "";
+      meta.difficulties.forEach(opt => {
+        const el = document.createElement("option");
+        el.value = opt.value;
+        el.textContent = opt.label;
+        if (prevDiff && meta.difficulties.some(d => d.value === prevDiff)) {
+          if (opt.value === prevDiff) el.selected = true;
+        } else if (opt.default) {
+          el.selected = true;
+        }
+        diffSelect.appendChild(el);
+      });
     }
 
     /* =========================================================================
-       1. SUDOKU GENERATOR (6x6 & 9x9, EINDEUTIG LÖSBAR)
+       1. SUDOKU GENERATOR (6x6 & 9x9, REIN LOGISCH LÖSBAR OHNE RATEN)
        ========================================================================= */
     function getSudokuBoxDims(n) {
       return n === 6 ? { boxR: 2, boxC: 3 } : { boxR: 3, boxC: 3 };
+    }
+
+    const SUDOKU_STRUCT_CACHE = {};
+    function getSudokuStructures(n) {
+      if (SUDOKU_STRUCT_CACHE[n]) return SUDOKU_STRUCT_CACHE[n];
+      const { boxR, boxC } = getSudokuBoxDims(n);
+
+      const peers = Array.from({ length: n }, (_, r) =>
+        Array.from({ length: n }, (_, c) => {
+          const set = new Set();
+          for (let i = 0; i < n; i++) {
+            if (i !== c) set.add(r * n + i);
+            if (i !== r) set.add(i * n + c);
+          }
+          const br = Math.floor(r / boxR) * boxR;
+          const bc = Math.floor(c / boxC) * boxC;
+          for (let dr = 0; dr < boxR; dr++) {
+            for (let dc = 0; dc < boxC; dc++) {
+              const nr = br + dr;
+              const nc = bc + dc;
+              if (nr !== r || nc !== c) set.add(nr * n + nc);
+            }
+          }
+          return Array.from(set).map(idx => [Math.floor(idx / n), idx % n]);
+        })
+      );
+
+      const allUnits = [];
+      const boxUnits = [];
+      const lineUnits = [];
+
+      for (let r = 0; r < n; r++) {
+        const cells = Array.from({ length: n }, (_, c) => [r, c]);
+        const u = { type: "row", idx: r, cells };
+        allUnits.push(u);
+        lineUnits.push(u);
+      }
+      for (let c = 0; c < n; c++) {
+        const cells = Array.from({ length: n }, (_, r) => [r, c]);
+        const u = { type: "col", idx: c, cells };
+        allUnits.push(u);
+        lineUnits.push(u);
+      }
+      for (let br = 0; br < n; br += boxR) {
+        for (let bc = 0; bc < n; bc += boxC) {
+          const cells = [];
+          for (let dr = 0; dr < boxR; dr++) {
+            for (let dc = 0; dc < boxC; dc++) cells.push([br + dr, bc + dc]);
+          }
+          const u = { type: "box", cells };
+          allUnits.push(u);
+          boxUnits.push(u);
+        }
+      }
+
+      SUDOKU_STRUCT_CACHE[n] = { peers, allUnits, boxUnits, lineUnits };
+      return SUDOKU_STRUCT_CACHE[n];
     }
 
     function generateFullSudoku(n) {
@@ -1307,85 +1413,342 @@
       return rowOrder.map(r => colOrder.map(c => symMap[base[r][c] - 1]));
     }
 
-    function countSudokuSolutions(board, n, limit = 2) {
-      const { boxR, boxC } = getSudokuBoxDims(n);
-      const grid = board.map(r => [...r]);
+    function evaluateSudokuLogicalSolvability(startBoard, solution, n, maxTierAllowed) {
+      const { peers, allUnits, boxUnits, lineUnits } = getSudokuStructures(n);
+      const board = startBoard.map(row => row.slice());
 
-      function solve() {
-        let bestR = -1, bestC = -1, bestCands = null;
-
-        for (let r = 0; r < n; r++) {
-          for (let c = 0; c < n; c++) {
-            if (grid[r][c] !== 0) continue;
-            const used = new Set();
-            for (let i = 0; i < n; i++) {
-              if (grid[r][i]) used.add(grid[r][i]);
-              if (grid[i][c]) used.add(grid[i][c]);
-            }
-            const br = Math.floor(r / boxR) * boxR;
-            const bc = Math.floor(c / boxC) * boxC;
-            for (let dr = 0; dr < boxR; dr++) {
-              for (let dc = 0; dc < boxC; dc++) {
-                const v = grid[br + dr][bc + dc];
-                if (v) used.add(v);
-              }
-            }
-            const cands = [];
-            for (let v = 1; v <= n; v++) {
-              if (!used.has(v)) cands.push(v);
-            }
-            if (cands.length === 0) return 0;
-            if (!bestCands || cands.length < bestCands.length) {
-              bestCands = cands;
-              bestR = r;
-              bestC = c;
-              if (cands.length === 1) break;
-            }
+      const cands = Array.from({ length: n }, (_, r) =>
+        Array.from({ length: n }, (_, c) => {
+          if (board[r][c] !== 0) return null;
+          const used = new Set();
+          for (const [pr, pc] of peers[r][c]) {
+            if (board[pr][pc] !== 0) used.add(board[pr][pc]);
           }
-          if (bestCands && bestCands.length === 1) break;
-        }
+          const list = [];
+          for (let d = 1; d <= n; d++) {
+            if (!used.has(d)) list.push(d);
+          }
+          return list;
+        })
+      );
 
-        if (bestR === -1) return 1;
-
-        let total = 0;
-        for (const v of bestCands) {
-          grid[bestR][bestC] = v;
-          total += solve();
-          grid[bestR][bestC] = 0;
-          if (total >= limit) return total;
+      function placeVal(r, c, val) {
+        board[r][c] = val;
+        cands[r][c] = null;
+        for (const [pr, pc] of peers[r][c]) {
+          if (cands[pr][pc]) {
+            const idx = cands[pr][pc].indexOf(val);
+            if (idx >= 0) cands[pr][pc].splice(idx, 1);
+          }
         }
-        return total;
       }
 
-      return solve();
+      let highestTier = 1;
+      let progress = true;
+
+      while (progress) {
+        progress = false;
+
+        // Stufe 1a: Naked Single
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (cands[r][c]) {
+              if (cands[r][c].length === 0) return { solvable: false, highestTier };
+              if (cands[r][c].length === 1) {
+                const v = cands[r][c][0];
+                if (v !== solution[r][c]) return { solvable: false, highestTier };
+                placeVal(r, c, v);
+                progress = true;
+              }
+            }
+          }
+        }
+        if (progress) continue;
+
+        // Stufe 1b: Hidden Single
+        for (const u of allUnits) {
+          for (let d = 1; d <= n; d++) {
+            let hit = null;
+            let count = 0;
+            for (const [ur, uc] of u.cells) {
+              if (cands[ur][uc] && cands[ur][uc].includes(d)) {
+                hit = [ur, uc];
+                count++;
+                if (count > 1) break;
+              }
+            }
+            if (count === 1 && hit) {
+              const [hr, hc] = hit;
+              if (d !== solution[hr][hc]) return { solvable: false, highestTier };
+              placeVal(hr, hc, d);
+              progress = true;
+              break;
+            }
+          }
+          if (progress) break;
+        }
+        if (progress) continue;
+        if (maxTierAllowed < 2) break;
+
+        // Stufe 2a: Locked Candidates (Pointing & Box-Line Reduction)
+        for (const box of boxUnits) {
+          for (let d = 1; d <= n; d++) {
+            const holders = box.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
+            if (holders.length < 2) continue;
+            const sameR = holders.every(([r]) => r === holders[0][0]);
+            const sameC = holders.every(([, c]) => c === holders[0][1]);
+            if (sameR || sameC) {
+              const line = lineUnits.find(lu =>
+                (sameR && lu.type === "row" && lu.idx === holders[0][0]) ||
+                (sameC && lu.type === "col" && lu.idx === holders[0][1])
+              );
+              if (!line) continue;
+              const boxSet = new Set(box.cells.map(([r, c]) => r * n + c));
+              for (const [lr, lc] of line.cells) {
+                if (!boxSet.has(lr * n + lc) && cands[lr][lc]) {
+                  const idx = cands[lr][lc].indexOf(d);
+                  if (idx >= 0) {
+                    cands[lr][lc].splice(idx, 1);
+                    progress = true;
+                  }
+                }
+              }
+            }
+          }
+        }
+        for (const line of lineUnits) {
+          for (let d = 1; d <= n; d++) {
+            const holders = line.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
+            if (holders.length < 2) continue;
+            for (const box of boxUnits) {
+              const boxSet = new Set(box.cells.map(([r, c]) => r * n + c));
+              if (!holders.every(([r, c]) => boxSet.has(r * n + c))) continue;
+              const lineSet = new Set(line.cells.map(([r, c]) => r * n + c));
+              for (const [br, bc] of box.cells) {
+                if (!lineSet.has(br * n + bc) && cands[br][bc]) {
+                  const idx = cands[br][bc].indexOf(d);
+                  if (idx >= 0) {
+                    cands[br][bc].splice(idx, 1);
+                    progress = true;
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (progress) {
+          highestTier = Math.max(highestTier, 2);
+          continue;
+        }
+
+        // Stufe 2b: Naked Pair
+        for (const u of allUnits) {
+          const pairs = u.cells.filter(([r, c]) => cands[r][c] && cands[r][c].length === 2);
+          for (let i = 0; i < pairs.length; i++) {
+            for (let j = i + 1; j < pairs.length; j++) {
+              const [r1, c1] = pairs[i];
+              const [r2, c2] = pairs[j];
+              const a = cands[r1][c1];
+              const b = cands[r2][c2];
+              if (a[0] === b[0] && a[1] === b[1]) {
+                for (const [ur, uc] of u.cells) {
+                  if ((ur === r1 && uc === c1) || (ur === r2 && uc === c2)) continue;
+                  if (!cands[ur][uc]) continue;
+                  for (const d of a) {
+                    const idx = cands[ur][uc].indexOf(d);
+                    if (idx >= 0) {
+                      cands[ur][uc].splice(idx, 1);
+                      progress = true;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (progress) {
+          highestTier = Math.max(highestTier, 2);
+          continue;
+        }
+        if (maxTierAllowed < 3) break;
+
+        // Stufe 3a: Hidden Pair
+        for (const u of allUnits) {
+          const posMap = new Map();
+          for (let d = 1; d <= n; d++) {
+            const cellsWithD = u.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
+            if (cellsWithD.length === 2) posMap.set(d, cellsWithD);
+          }
+          const digits = Array.from(posMap.keys());
+          for (let i = 0; i < digits.length; i++) {
+            for (let j = i + 1; j < digits.length; j++) {
+              const d1 = digits[i], d2 = digits[j];
+              const c1 = posMap.get(d1), c2 = posMap.get(d2);
+              if (c1[0][0] === c2[0][0] && c1[0][1] === c2[0][1] && c1[1][0] === c2[1][0] && c1[1][1] === c2[1][1]) {
+                for (const [hr, hc] of c1) {
+                  if (cands[hr][hc].length > 2) {
+                    cands[hr][hc] = [d1, d2];
+                    progress = true;
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (progress) {
+          highestTier = Math.max(highestTier, 3);
+          continue;
+        }
+
+        // Stufe 3b: X-Wing (Zeilen & Spalten)
+        const rows = lineUnits.filter(u => u.type === "row");
+        const cols = lineUnits.filter(u => u.type === "col");
+        for (let d = 1; d <= n; d++) {
+          const rPairs = [];
+          for (const ru of rows) {
+            const hits = ru.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
+            if (hits.length === 2) rPairs.push({ r: hits[0][0], c1: hits[0][1], c2: hits[1][1] });
+          }
+          for (let i = 0; i < rPairs.length; i++) {
+            for (let j = i + 1; j < rPairs.length; j++) {
+              if (rPairs[i].c1 === rPairs[j].c1 && rPairs[i].c2 === rPairs[j].c2) {
+                const { r: r1, c1, c2 } = rPairs[i];
+                const r2 = rPairs[j].r;
+                for (let rr = 0; rr < n; rr++) {
+                  if (rr === r1 || rr === r2) continue;
+                  for (const cc of [c1, c2]) {
+                    if (cands[rr][cc]) {
+                      const idx = cands[rr][cc].indexOf(d);
+                      if (idx >= 0) {
+                        cands[rr][cc].splice(idx, 1);
+                        progress = true;
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          const cPairs = [];
+          for (const cu of cols) {
+            const hits = cu.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
+            if (hits.length === 2) cPairs.push({ c: hits[0][1], r1: hits[0][0], r2: hits[1][0] });
+          }
+          for (let i = 0; i < cPairs.length; i++) {
+            for (let j = i + 1; j < cPairs.length; j++) {
+              if (cPairs[i].r1 === cPairs[j].r1 && cPairs[i].r2 === cPairs[j].r2) {
+                const { c: c1, r1, r2 } = cPairs[i];
+                const c2 = cPairs[j].c;
+                for (let cc = 0; cc < n; cc++) {
+                  if (cc === c1 || cc === c2) continue;
+                  for (const rr of [r1, r2]) {
+                    if (cands[rr][cc]) {
+                      const idx = cands[rr][cc].indexOf(d);
+                      if (idx >= 0) {
+                        cands[rr][cc].splice(idx, 1);
+                        progress = true;
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (progress) {
+          highestTier = Math.max(highestTier, 3);
+          continue;
+        }
+        if (maxTierAllowed < 4) break;
+
+        // Stufe 4: Widerspruchs-Kette (Forcing Chain auf Bivalue-Feldern)
+        for (let r = 0; r < n && !progress; r++) {
+          for (let c = 0; c < n && !progress; c++) {
+            if (!cands[r][c] || cands[r][c].length !== 2) continue;
+            for (const testD of cands[r][c]) {
+              const sim = board.map(row => row.slice());
+              sim[r][c] = testD;
+              let contra = false;
+              let changed = true;
+              let steps = 0;
+              while (changed && steps < 25 && !contra) {
+                changed = false;
+                steps++;
+                for (let sr = 0; sr < n; sr++) {
+                  for (let sc = 0; sc < n; sc++) {
+                    if (sim[sr][sc] !== 0) continue;
+                    const used = new Set();
+                    for (const [pr, pc] of peers[sr][sc]) {
+                      if (sim[pr][pc] !== 0) used.add(sim[pr][pc]);
+                    }
+                    let rem = 0, lastD = 0;
+                    for (let d = 1; d <= n; d++) {
+                      if (!used.has(d)) { rem++; lastD = d; }
+                    }
+                    if (rem === 0) { contra = true; break; }
+                    if (rem === 1) { sim[sr][sc] = lastD; changed = true; }
+                  }
+                  if (contra) break;
+                }
+              }
+              if (contra) {
+                const idx = cands[r][c].indexOf(testD);
+                if (idx >= 0) {
+                  cands[r][c].splice(idx, 1);
+                  highestTier = Math.max(highestTier, 4);
+                  progress = true;
+                  break;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (board[r][c] !== solution[r][c]) {
+            return { solvable: false, highestTier };
+          }
+        }
+      }
+      return { solvable: true, highestTier };
     }
 
     function generateSudoku(n, difficulty) {
+      const cfg = SUDOKU_LOGICAL_CONFIG[n][difficulty] || SUDOKU_LOGICAL_CONFIG[n].medium;
       const solution = generateFullSudoku(n);
       const puzzle = solution.map(r => [...r]);
 
       const totalCells = n * n;
-      const targetClues = n === 6
-        ? (difficulty === "easy" ? 18 : (difficulty === "medium" ? 14 : 11))
-        : (difficulty === "easy" ? 42 : (difficulty === "medium" ? 33 : 26));
-
       let currentClues = totalCells;
       const coords = shuffle(
         Array.from({ length: totalCells }, (_, idx) => [Math.floor(idx / n), idx % n])
       );
 
       for (const [r, c] of coords) {
-        if (currentClues <= targetClues) break;
+        if (currentClues <= cfg.minClues) break;
         const backup = puzzle[r][c];
         puzzle[r][c] = 0;
-        if (countSudokuSolutions(puzzle, n, 2) !== 1) {
-          puzzle[r][c] = backup;
-        } else {
+
+        const check = evaluateSudokuLogicalSolvability(puzzle, solution, n, cfg.maxTier);
+        if (check.solvable) {
           currentClues--;
+        } else {
+          puzzle[r][c] = backup;
         }
       }
 
-      return { type: "sudoku", n, puzzle, solution };
+      const finalCheck = evaluateSudokuLogicalSolvability(puzzle, solution, n, cfg.maxTier);
+      return {
+        type: "sudoku",
+        n,
+        puzzle,
+        solution,
+        clues: currentClues,
+        techLabel: TIER_LABELS[finalCheck.highestTier] || ""
+      };
     }
 
     function renderSudokuBoard(data, showSolution) {
@@ -2089,7 +2452,7 @@
 
       const startTime = performance.now();
       const meta = PUZZLE_META[type];
-      const config = DIFFICULTY_CONFIG[difficulty];
+      const config = DIFFICULTY_CONFIG[difficulty] || DIFFICULTY_CONFIG.medium;
       const usedNames = new Set();
 
       for (let i = 1; i <= count; i++) {
@@ -2111,7 +2474,11 @@
 
         const header = document.createElement("div");
         header.className = "puzzle-header";
-        header.innerHTML = `<span class="puzzle-title">${meta.name} #${i}</span><span class="puzzle-meta">${sizeBadge} &middot; ${DIFF_LABELS[difficulty]}</span>`;
+        if (type === "sudoku") {
+          header.innerHTML = `<span class="puzzle-title">${meta.name} #${i}</span><span class="puzzle-meta">${sizeBadge} &middot; ${DIFF_LABELS[difficulty]} &middot; ${puzzleData.clues} Hinweise (${puzzleData.techLabel})</span>`;
+        } else {
+          header.innerHTML = `<span class="puzzle-title">${meta.name} #${i}</span><span class="puzzle-meta">${sizeBadge} &middot; ${DIFF_LABELS[difficulty]}</span>`;
+        }
         card.appendChild(header);
 
         const solCard = document.createElement("article");
@@ -2146,7 +2513,9 @@
       const elapsed = Math.round(performance.now() - startTime);
       if (type === "nonogram") {
         const modeName = nonoMode === "picture" ? "Bild-Modus" : "Zufallsmuster";
-        statusText.textContent = `${count} ${count === 1 ? "Nonogramm" : "Nonogramme"} (${modeName}, ${sizeVal}×${sizeVal}, ${config.label}) in ${elapsed} ms erzeugt.`;
+        statusText.textContent = `${count} ${count === 1 ? "Nonogramm" : "Nonogramme"} (${modeName}, ${sizeVal}×${sizeVal}, ${DIFF_LABELS[difficulty]}) in ${elapsed} ms erzeugt.`;
+      } else if (type === "sudoku") {
+        statusText.textContent = `${count} rein logisch lösbare ${meta.name}-Rätsel (${sizeVal}×${sizeVal}, ${DIFF_LABELS[difficulty]}) in ${elapsed} ms erzeugt.`;
       } else {
         statusText.textContent = `${count} ${meta.name}-Rätsel (${DIFF_LABELS[difficulty]}) in ${elapsed} ms erzeugt.`;
       }
