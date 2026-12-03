@@ -837,6 +837,11 @@ main {
       </label>
 
       <label class="toggle-row">
+        <span id="lblAxisLock">Beim Ziehen in einer Zeile/Spalte einrasten</span>
+        <input type="checkbox" id="axisLockChk" checked />
+      </label>
+
+      <label class="toggle-row">
         <span id="lblShowErrors">Fehler sofort rot markieren</span>
         <input type="checkbox" id="showErrorsChk" checked />
       </label>
@@ -963,6 +968,7 @@ main {
       lblHint1: "Tipp (1/2)",
       lblHint2: "Anwenden (2/2)",
       lblAutoCross: "Fertige Zeilen/Spalten automatisch mit × auffüllen",
+      lblAxisLock: "Beim Ziehen in einer Zeile/Spalte einrasten",
       lblShowErrors: "Fehler sofort rot markieren",
       lblRevealName: "Motivnamen schon vorher anzeigen",
       lblSound: "Soundeffekte aktivieren",
@@ -1051,6 +1057,7 @@ main {
       lblHint1: "Hint (1/2)",
       lblHint2: "Apply (2/2)",
       lblAutoCross: "Auto-fill completed rows/columns with ×",
+      lblAxisLock: "Lock drag direction to single row or column",
       lblShowErrors: "Highlight mistakes immediately",
       lblRevealName: "Show picture name beforehand",
       lblSound: "Enable sound effects",
@@ -1561,7 +1568,15 @@ main {
       return done;
     }
 
-    // Finde alle aktuell gesetzten Blöcke auf dem Spielfeld inklusive Info, ob links/rechts sicher begrenzt
+    // Wenn keine offenen Felder (0) mehr existieren und alle Blöcke exakt passen, sind alle fertig
+    if (!lineState.includes(0)) {
+      const currentClues = getCluesForLine(lineState);
+      if (JSON.stringify(currentClues) === JSON.stringify(targetClues)) {
+        return new Array(M).fill(true);
+      }
+    }
+
+    // Finde alle aktuell gesetzten Blöcke auf dem Spielfeld
     const sealedBlocks = [];
     let i = 0;
     while (i < N) {
@@ -1579,16 +1594,6 @@ main {
         });
       } else {
         i++;
-      }
-    }
-
-    // Nur wenn KEINE offenen Felder (0) mehr existieren ODER wirklich alle Blöcke sicher abgeschlossen sind,
-    // dürfen alle Hinweise als fertig gelten.
-    const hasOpenCells = lineState.includes(0);
-    if (!hasOpenCells) {
-      const currentClues = getCluesForLine(lineState);
-      if (JSON.stringify(currentClues) === JSON.stringify(targetClues)) {
-        return new Array(M).fill(true);
       }
     }
 
@@ -1638,17 +1643,15 @@ main {
       }
     }
 
-    // 3. Eindeutig zuordenbare abgeschlossene Blöcke in der Mitte
+    // 3. Eindeutig zuordenbare abgeschlossene Blöcke in der Mitte:
+    // Nur wenn diese Zahl im GESAMTEN targetClues nur genau 1x vorkommt
+    // (nicht schon durch Präfix/Suffix auf 1 reduziert, weil sonst bei "2 2" der 2. übrig bleibt!).
     for (const blk of sealedBlocks) {
       if (!blk.sealed) continue;
-      const matchingIndices = [];
-      for (let k = 0; k < M; k++) {
-        if (!done[k] && targetClues[k] === blk.len) matchingIndices.push(k);
-      }
       const totalWantedOfLen = targetClues.filter(x => x === blk.len).length;
-      const totalSealedOfLen = sealedBlocks.filter(b => b.sealed && b.len === blk.len).length;
-      if (matchingIndices.length === 1 && totalSealedOfLen <= totalWantedOfLen) {
-        done[matchingIndices[0]] = true;
+      if (totalWantedOfLen === 1) {
+        const idx = targetClues.indexOf(blk.len);
+        if (idx !== -1) done[idx] = true;
       }
     }
 
@@ -2101,6 +2104,7 @@ main {
     toolMode: "fill", // "fill" | "cross"
     soundEnabled: true,
     autoCross: true,
+    axisLock: true,
     showErrors: true,
     revealName: false,
     undoStack: [],
@@ -2119,6 +2123,8 @@ main {
   let timerInterval = null;
   let isPointerDown = false;
   let dragTargetVal = 0;
+  let dragStartCell = null; // { r, c }
+  let dragAxis = null;      // null | "row" | "col"
 
   function saveState() {
     try {
@@ -2133,6 +2139,7 @@ main {
         board: state.board,
         soundEnabled: state.soundEnabled,
         autoCross: state.autoCross,
+        axisLock: state.axisLock,
         showErrors: state.showErrors,
         revealName: state.revealName,
         solved: state.solved,
@@ -2749,6 +2756,7 @@ main {
     document.getElementById("lblUndo").textContent = t.lblUndo;
     document.getElementById("lblHint").textContent = state.activeHint ? t.lblHint2 : t.lblHint1;
     document.getElementById("lblAutoCross").textContent = t.lblAutoCross;
+    document.getElementById("lblAxisLock").textContent = t.lblAxisLock;
     document.getElementById("lblShowErrors").textContent = t.lblShowErrors;
     document.getElementById("lblRevealName").textContent = t.lblRevealName;
     document.getElementById("lblSound").textContent = t.lblSound;
@@ -2803,26 +2811,70 @@ main {
       }
 
       isPointerDown = true;
+      dragStartCell = { r, c };
+      dragAxis = null;
       const desired = e.button === 2 ? -1 : (state.toolMode === "fill" ? 1 : -1);
       const current = state.board[r][c];
       dragTargetVal = current === desired ? 0 : desired;
       setCell(r, c, dragTargetVal, true);
     });
 
-    table.addEventListener("pointerover", (e) => {
-      if (!isPointerDown || state.solved) return;
-      const td = e.target.closest(".nono-cell");
+    table.addEventListener("pointermove", (e) => {
+      if (!isPointerDown || state.solved || !dragStartCell) return;
+
+      // Auch bei Touch / schnellem Ziehen das Feld direkt unter dem Zeiger ermitteln
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const td = el ? el.closest(".nono-cell") : null;
       if (!td) return;
-      const r = Number(td.dataset.r);
-      const c = Number(td.dataset.c);
-      state.cursor = { r, c };
-      if (state.board[r][c] !== dragTargetVal) {
-        setCell(r, c, dragTargetVal, false);
+
+      let r = Number(td.dataset.r);
+      let c = Number(td.dataset.c);
+
+      if (state.axisLock) {
+        const dr = Math.abs(r - dragStartCell.r);
+        const dc = Math.abs(c - dragStartCell.c);
+
+        // Sobald man die Startzelle verlässt, Achse festlegen (Zeile oder Spalte)
+        if (!dragAxis && (dr > 0 || dc > 0)) {
+          if (dr === 0) {
+            dragAxis = "row";
+          } else if (dc === 0) {
+            dragAxis = "col";
+          } else {
+            dragAxis = dc >= dr ? "row" : "col";
+          }
+        }
+
+        if (dragAxis === "row") {
+          r = dragStartCell.r;
+          const step = c >= dragStartCell.c ? 1 : -1;
+          for (let cc = dragStartCell.c; cc !== c + step; cc += step) {
+            if (state.board[r][cc] !== dragTargetVal) {
+              setCell(r, cc, dragTargetVal, false);
+            }
+          }
+        } else if (dragAxis === "col") {
+          c = dragStartCell.c;
+          const step = r >= dragStartCell.r ? 1 : -1;
+          for (let rr = dragStartCell.r; rr !== r + step; rr += step) {
+            if (state.board[rr][c] !== dragTargetVal) {
+              setCell(rr, c, dragTargetVal, false);
+            }
+          }
+        }
+        state.cursor = { r, c };
+      } else {
+        state.cursor = { r, c };
+        if (state.board[r][c] !== dragTargetVal) {
+          setCell(r, c, dragTargetVal, false);
+        }
       }
     });
 
     window.addEventListener("pointerup", () => {
       isPointerDown = false;
+      dragStartCell = null;
+      dragAxis = null;
     });
 
     // Tastatursteuerung
@@ -2979,6 +3031,11 @@ main {
       saveState();
     });
 
+    document.getElementById("axisLockChk").addEventListener("change", (e) => {
+      state.axisLock = e.target.checked;
+      saveState();
+    });
+
     document.getElementById("showErrorsChk").addEventListener("change", (e) => {
       state.showErrors = e.target.checked;
       renderBoard();
@@ -3065,6 +3122,7 @@ main {
     document.getElementById("sizeSelect").value = String(state.size);
     document.getElementById("sourceSelect").value = state.sourceMode;
     document.getElementById("autoCrossChk").checked = state.autoCross;
+    document.getElementById("axisLockChk").checked = state.axisLock !== false;
     document.getElementById("showErrorsChk").checked = state.showErrors;
     document.getElementById("revealNameChk").checked = state.revealName;
     document.getElementById("soundChk").checked = state.soundEnabled;
