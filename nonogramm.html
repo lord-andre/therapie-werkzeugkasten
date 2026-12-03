@@ -1597,7 +1597,9 @@ main {
       }
     }
 
-    // 1. Von links nach rechts abgleichen (sicherer Präfix)
+    // 1. Von links nach rechts abgleichen (sicherer Präfix):
+    // WICHTIG: Vor einem Block dürfen nur Kreuze (-1) stehen, niemals ein offenes Feld (0)!
+    // Sonst könnte links vom Block später noch ein weiterer Block entstehen.
     let clueIdxLeft = 0;
     for (let pos = 0; pos < N && clueIdxLeft < M; ) {
       if (lineState[pos] === -1) {
@@ -1620,7 +1622,8 @@ main {
       }
     }
 
-    // 2. Von rechts nach links abgleichen (sicherer Suffix)
+    // 2. Von rechts nach links abgleichen (sicherer Suffix):
+    // WICHTIG: Rechts vom Block dürfen nur Kreuze (-1) stehen, niemals ein offenes Feld (0)!
     let clueIdxRight = M - 1;
     for (let pos = N - 1; pos >= 0 && clueIdxRight >= 0; ) {
       if (lineState[pos] === -1) {
@@ -1645,13 +1648,27 @@ main {
 
     // 3. Eindeutig zuordenbare abgeschlossene Blöcke in der Mitte:
     // Nur wenn diese Zahl im GESAMTEN targetClues nur genau 1x vorkommt
-    // (nicht schon durch Präfix/Suffix auf 1 reduziert, weil sonst bei "2 2" der 2. übrig bleibt!).
+    // UND alle noch übrigen offenen Bereiche (0) in der Zeile gar keinen weiteren Block dieser Länge aufnehmen könnten!
     for (const blk of sealedBlocks) {
       if (!blk.sealed) continue;
       const totalWantedOfLen = targetClues.filter(x => x === blk.len).length;
       if (totalWantedOfLen === 1) {
-        const idx = targetClues.indexOf(blk.len);
-        if (idx !== -1) done[idx] = true;
+        // Prüfe, ob in den offenen (0) Bereichen noch ein Block dieser Länge möglich wäre
+        let maxOpenRun = 0;
+        let curRun = 0;
+        for (let p = 0; p < N; p++) {
+          if (lineState[p] === 0) {
+            curRun++;
+            if (curRun > maxOpenRun) maxOpenRun = curRun;
+          } else {
+            curRun = 0;
+          }
+        }
+        // Wenn kein offener Bereich groß genug für blk.len ist, ist dieser Block garantiert der gesuchte
+        if (maxOpenRun < blk.len) {
+          const idx = targetClues.indexOf(blk.len);
+          if (idx !== -1) done[idx] = true;
+        }
       }
     }
 
