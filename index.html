@@ -185,9 +185,13 @@
       color: var(--text-main);
       padding: 0.44rem 0.8rem;
       border-radius: 0.5rem;
-      font-size: 0.86rem;
+      font-size: 16px;
       width: 235px;
+      min-height: 40px;
       outline: none;
+      touch-action: manipulation;
+      -webkit-user-select: text;
+      user-select: text;
       transition: border-color 0.2s;
     }
 
@@ -1086,15 +1090,17 @@
     window.addEventListener("keydown", (event) => {
       const target = event.target;
       const isTypingField =
-        target.tagName === "INPUT" ||
-        target.tagName === "TEXTAREA" ||
-        target.isContentEditable;
+        target && (
+          target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable
+        );
 
-      if (isTypingField) {
+      if (isTypingField || event.isComposing) {
         return;
       }
 
-      if (event.key.length === 1) {
+      if (typeof event.key === "string" && event.key.length === 1) {
         inputBuffer = (inputBuffer + event.key.toLowerCase()).slice(-maxLength);
 
         for (const code of codes) {
@@ -1126,7 +1132,7 @@
 
     <div class="controls">
       <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Werkzeug oder Schwerpunkt suchen..." autocomplete="off" />
+        <input type="search" id="searchInput" inputmode="search" enterkeyhint="search" placeholder="Werkzeug oder Schwerpunkt suchen..." autocomplete="off" />
       </div>
       <button type="button" id="printListBtn" title="Modul-Übersicht drucken oder als PDF speichern" aria-label="Modul-Übersicht drucken">🖨️ Liste drucken</button>
       <div class="lang-switch" role="group" aria-label="Sprache / Language">
@@ -2009,9 +2015,15 @@
       });
     });
 
-    document.getElementById('searchInput').addEventListener('input', (e) => {
+    const searchInputEl = document.getElementById('searchInput');
+    searchInputEl.addEventListener('input', (e) => {
       searchQuery = e.target.value;
       renderTools();
+    });
+    searchInputEl.addEventListener('click', () => {
+      if (document.activeElement !== searchInputEl) {
+        searchInputEl.focus();
+      }
     });
 
     document.querySelectorAll('.pill').forEach(pill => {
