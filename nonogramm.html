@@ -921,6 +921,8 @@ main {
           <div class="stat-lbl" id="lblStatHints">Tipps genutzt</div>
         </div>
       </div>
+      <button class="tool-btn" id="clearStorageBtn" style="width:100%;">🗑️ <span id="lblClearStorage">Storage leeren</span></button>
+      <div class="studio-msg" id="storageMsg"></div>
     </div>
   </aside>
 </main>
@@ -1007,6 +1009,8 @@ main {
       colLabel: (i) => `Spalte ${i + 1}`,
       lblProtectCross: "Beim Ziehen bestehende Kreuze (×) schützen",
       lblLoadCollection: "Sammlung (.md) laden",
+      lblClearStorage: "Storage leeren",
+      storageCleared: "Gespeicherte Daten und gelöste Motive wurden geleert.",
       collectionLoaded: (count) => `${count} zusätzliche Motive aus Sammlung geladen!`,
       collectionInvalid: "Keine gültigen Nonogramme in der Datei gefunden.",
       patterns: {
@@ -1100,6 +1104,8 @@ main {
       colLabel: (i) => `Column ${i + 1}`,
       lblProtectCross: "Protect existing crosses (×) while dragging",
       lblLoadCollection: "Load Collection (.md)",
+      lblClearStorage: "Clear Storage",
+      storageCleared: "Saved data and solved puzzles have been cleared.",
       collectionLoaded: (count) => `Loaded ${count} additional puzzles from collection!`,
       collectionInvalid: "No valid nonograms found in file.",
       patterns: {
@@ -2243,6 +2249,7 @@ main {
     undoStack: [],
     activeHint: null,
     solved: false,
+    solvedPuzzleIds: [],
     errors: 0,
     elapsedSec: 0,
     stats: {
@@ -2276,6 +2283,7 @@ main {
         showErrors: state.showErrors,
         revealName: state.revealName,
         solved: state.solved,
+        solvedPuzzleIds: state.solvedPuzzleIds,
         errors: state.errors,
         elapsedSec: state.elapsedSec,
         stats: state.stats
@@ -2293,6 +2301,7 @@ main {
       const saved = JSON.parse(raw);
       if (!saved || !Array.isArray(saved.solution) || saved.solution.length < 5) return false;
       Object.assign(state, saved);
+      if (!Array.isArray(state.solvedPuzzleIds)) state.solvedPuzzleIds = [];
       state.clues = computeAllClues(state.solution);
       state.cursor = { r: 0, c: 0 };
       state.undoStack = [];
@@ -2311,20 +2320,23 @@ main {
     sel.innerHTML = "";
     const matching = getAllCuratedPuzzles().filter(p => p.size === state.size);
 
+    const solvedSet = new Set(state.solvedPuzzleIds || []);
     matching.forEach((p, idx) => {
       const opt = document.createElement("option");
       opt.value = p.id;
+      const doneMark = solvedSet.has(p.id) ? " ✓" : "";
       const extTag = p.isExternal ? " ★" : "";
       opt.textContent = state.revealName
-        ? `#${idx + 1} – ${p.title[state.lang]}${extTag}`
-        : `${state.lang === "de" ? "Motiv" : "Picture"} #${idx + 1} (${state.size}×${state.size})${extTag}`;
+        ? `#${idx + 1} – ${p.title[state.lang]}${doneMark}${extTag}`
+        : `${state.lang === "de" ? "Motiv" : "Picture"} #${idx + 1} (${state.size}×${state.size})${doneMark}${extTag}`;
       sel.appendChild(opt);
     });
 
     if (state.puzzleId.startsWith("proc_") || state.puzzleId.startsWith("custom_")) {
       const opt = document.createElement("option");
       opt.value = state.puzzleId;
-      opt.textContent = state.puzzleTitle[state.lang];
+      const doneMark = solvedSet.has(state.puzzleId) ? " ✓" : "";
+      opt.textContent = `${state.puzzleTitle[state.lang]}${doneMark}`;
       sel.appendChild(opt);
     }
 
@@ -2520,6 +2532,10 @@ main {
       }
     }
 
+    if (!Array.isArray(state.solvedPuzzleIds)) state.solvedPuzzleIds = [];
+    if (state.puzzleId && !state.solvedPuzzleIds.includes(state.puzzleId)) {
+      state.solvedPuzzleIds.push(state.puzzleId);
+    }
     state.stats.solvedCount++;
     if (N === 20) state.stats.solved20++;
     showWinBanner();
@@ -2893,6 +2909,7 @@ main {
     document.getElementById("lblAxisLock").textContent = t.lblAxisLock;
     document.getElementById("lblProtectCross").textContent = t.lblProtectCross;
     document.getElementById("lblLoadCollection").textContent = t.lblLoadCollection;
+    document.getElementById("lblClearStorage").textContent = t.lblClearStorage;
     document.getElementById("lblShowErrors").textContent = t.lblShowErrors;
     document.getElementById("lblRevealName").textContent = t.lblRevealName;
     document.getElementById("lblSound").textContent = t.lblSound;
@@ -3230,6 +3247,22 @@ main {
 
     document.getElementById("resetBtn").addEventListener("click", () => {
       startPuzzleFromData(state.puzzleId, state.puzzleTitle, state.solution);
+    });
+
+    document.getElementById("clearStorageBtn").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(EXTERNAL_STORAGE_KEY);
+      } catch (e) {}
+      EXTERNAL_PUZZLES = [];
+      state.solvedPuzzleIds = [];
+      state.stats = { solvedCount: 0, solved20: 0, hintsUsed: 0 };
+      state.errors = 0;
+      state.elapsedSec = 0;
+      state.solved = false;
+      populatePuzzleDropdown();
+      updateStatusUI();
+      document.getElementById("storageMsg").textContent = I18N[state.lang].storageCleared;
     });
 
     // Eigenes Bild / Symbol Studio
