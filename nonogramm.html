@@ -842,6 +842,11 @@ main {
       </label>
 
       <label class="toggle-row">
+        <span id="lblProtectCross">Beim Ziehen bestehende Kreuze (×) schützen</span>
+        <input type="checkbox" id="protectCrossChk" checked />
+      </label>
+
+      <label class="toggle-row">
         <span id="lblShowErrors">Fehler sofort rot markieren</span>
         <input type="checkbox" id="showErrorsChk" checked />
       </label>
@@ -889,6 +894,14 @@ main {
       </div>
 
       <div class="studio-msg" id="studioMsg"></div>
+
+      <div style="border-top:1px solid var(--border); padding-top:0.75rem; margin-top:0.15rem; display:flex; flex-direction:column; gap:0.45rem;">
+        <label class="file-label" for="mdCollectionInput">
+          📂 <span id="lblLoadCollection">Sammlung (.md) laden</span>
+        </label>
+        <input type="file" id="mdCollectionInput" accept=".md,.txt,.json" style="display:none;" />
+        <div class="studio-msg" id="collectionMsg"></div>
+      </div>
     </div>
 
     <!-- Statistik -->
@@ -992,6 +1005,10 @@ main {
       studioAdjusted: "Motiv erstellt (automatisch geglättet für ratenfreie Lösbarkeit).",
       rowLabel: (i) => `Zeile ${i + 1}`,
       colLabel: (i) => `Spalte ${i + 1}`,
+      lblProtectCross: "Beim Ziehen bestehende Kreuze (×) schützen",
+      lblLoadCollection: "Sammlung (.md) laden",
+      collectionLoaded: (count) => `${count} zusätzliche Motive aus Sammlung geladen!`,
+      collectionInvalid: "Keine gültigen Nonogramme in der Datei gefunden.",
       patterns: {
         emptyLine: {
           title: "Leere Linie (Hinweis 0)",
@@ -1081,6 +1098,10 @@ main {
       studioAdjusted: "Picture created (auto-smoothed for guess-free solvability).",
       rowLabel: (i) => `Row ${i + 1}`,
       colLabel: (i) => `Column ${i + 1}`,
+      lblProtectCross: "Protect existing crosses (×) while dragging",
+      lblLoadCollection: "Load Collection (.md)",
+      collectionLoaded: (count) => `Loaded ${count} additional puzzles from collection!`,
+      collectionInvalid: "No valid nonograms found in file.",
       patterns: {
         emptyLine: {
           title: "Empty Line (Clue 0)",
@@ -2034,7 +2055,7 @@ main {
     }
 
     // Fallback auf kuratiertes Motiv derselben Größe
-    const fallback = CURATED_PUZZLES.find(p => p.size === N) || CURATED_PUZZLES[0];
+    const fallback = getAllCuratedPuzzles().find(p => p.size === N) || CURATED_PUZZLES[0];
     return fallback.grid.map(row => row.split("").map(Number));
   }
 
@@ -2106,6 +2127,100 @@ main {
      6. APP-ZUSTAND & LOCALSTORAGE
      ========================================================================== */
   const STORAGE_KEY = "twk_nonogram_state_v1";
+  const EXTERNAL_STORAGE_KEY = "twk_nonogram_ext_puzzles_v1";
+  let EXTERNAL_PUZZLES = [];
+
+  function getAllCuratedPuzzles() {
+    return [...CURATED_PUZZLES, ...EXTERNAL_PUZZLES];
+  }
+
+  function parseMarkdownNonograms(mdText) {
+    const parsed = [];
+    // Unterstützt Blöcke mit Metadaten (id, size, title_de, title_en) + Zeilen aus 0/1 oder ./#
+    const sections = mdText.split(/^##\s+/m);
+    for (let sIdx = 0; sIdx < sections.length; sIdx++) {
+      const sec = sections[sIdx].trim();
+      if (!sec) continue;
+      const lines = sec.split(/\r?\n/).map(l => l.trim());
+      const heading = lines[0] || `Motiv ${sIdx}`;
+      let id = "";
+      let titleDe = heading.replace(/\(\d+x\d+\)/i, "").trim();
+      let titleEn = titleDe;
+      const gridLines = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const line = lines[i];
+        if (!line || line.startsWith("```") || line.startsWith("<!--")) continue;
+        const metaMatch = line.match(/^-?\s*(id|size|title_de|title_en|titel|title)\s*:\s*(.+)$/i);
+        if (metaMatch) {
+          const key = metaMatch[1].toLowerCase();
+          const val = metaMatch[2].trim();
+          if (key === "id") id = val;
+          else if (key === "title_de" || key === "titel") titleDe = val;
+          else if (key === "title_en" || key === "title") titleEn = val;
+          continue;
+        }
+        // Grid-Zeile erkennen (nur 0/1 oder ./# oder X/.)
+        const cleanGrid = line.replace(/\s+/g, "");
+        if (/^[01.#xX]{5,25}$/.test(cleanGrid)) {
+          const binary = cleanGrid.replace(/[#xX1]/g, "1").replace(/[.0]/g, "0");
+          gridLines.push(binary);
+        }
+      }
+
+      if (gridLines.length >= 5) {
+        const N = gridLines.length;
+        if (gridLines.every(r => r.length === N)) {
+          const finalId = id || `ext_${N}_${parsed.length + 1}_${titleDe.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+          parsed.push({
+            id: finalId,
+            size: N,
+            isExternal: true,
+            title: { de: titleDe || `Sammlung #${parsed.length + 1}`, en: titleEn || titleDe || `Collection #${parsed.length + 1}` },
+            grid: gridLines
+          });
+        }
+      }
+    }
+    return parsed;
+  }
+
+  function loadStoredExternalPuzzles() {
+    try {
+      const raw = localStorage.getItem(EXTERNAL_STORAGE_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) EXTERNAL_PUZZLES = arr;
+      }
+    } catch (e) {}
+  }
+
+  function saveExternalPuzzles() {
+    try {
+      localStorage.setItem(EXTERNAL_STORAGE_KEY, JSON.stringify(EXTERNAL_PUZZLES));
+    } catch (e) {}
+  }
+
+  async function tryAutoFetchMarkdownCollection() {
+    try {
+      const resp = await fetch("./nonogramme_sammlung.md", { cache: "no-store" });
+      if (!resp.ok) return;
+      const text = await resp.text();
+      const loaded = parseMarkdownNonograms(text);
+      if (loaded.length > 0) {
+        const existingIds = new Set(CURATED_PUZZLES.map(p => p.id));
+        const map = new Map(EXTERNAL_PUZZLES.map(p => [p.id, p]));
+        for (const item of loaded) {
+          if (!existingIds.has(item.id)) map.set(item.id, item);
+        }
+        EXTERNAL_PUZZLES = Array.from(map.values());
+        saveExternalPuzzles();
+        populatePuzzleDropdown();
+      }
+    } catch (e) {
+      // Bei file:// ohne Server still überspringen – manueller Datei-Import steht bereit
+    }
+  }
 
   const state = {
     lang: "de",
@@ -2122,6 +2237,7 @@ main {
     soundEnabled: true,
     autoCross: true,
     axisLock: true,
+    protectCross: true,
     showErrors: true,
     revealName: false,
     undoStack: [],
@@ -2193,14 +2309,15 @@ main {
   function populatePuzzleDropdown() {
     const sel = document.getElementById("puzzleSelect");
     sel.innerHTML = "";
-    const matching = CURATED_PUZZLES.filter(p => p.size === state.size);
+    const matching = getAllCuratedPuzzles().filter(p => p.size === state.size);
 
     matching.forEach((p, idx) => {
       const opt = document.createElement("option");
       opt.value = p.id;
+      const extTag = p.isExternal ? " ★" : "";
       opt.textContent = state.revealName
-        ? `#${idx + 1} – ${p.title[state.lang]}`
-        : `${state.lang === "de" ? "Motiv" : "Picture"} #${idx + 1} (${state.size}×${state.size})`;
+        ? `#${idx + 1} – ${p.title[state.lang]}${extTag}`
+        : `${state.lang === "de" ? "Motiv" : "Picture"} #${idx + 1} (${state.size}×${state.size})${extTag}`;
       sel.appendChild(opt);
     });
 
@@ -2240,7 +2357,7 @@ main {
   }
 
   function loadCuratedById(id) {
-    const found = CURATED_PUZZLES.find(p => p.id === id);
+    const found = getAllCuratedPuzzles().find(p => p.id === id);
     if (!found) return;
     const grid = found.grid.map(row => row.split("").map(Number));
     startPuzzleFromData(found.id, found.title, grid);
@@ -2249,7 +2366,7 @@ main {
   function triggerNewPuzzle() {
     const N = state.size;
     if (state.sourceMode === "curated") {
-      const list = CURATED_PUZZLES.filter(p => p.size === N);
+      const list = getAllCuratedPuzzles().filter(p => p.size === N);
       const currentIdx = list.findIndex(p => p.id === state.puzzleId);
       const next = list[(currentIdx + 1) % list.length];
       loadCuratedById(next.id);
@@ -2264,7 +2381,7 @@ main {
     } else {
       // Mix
       if (Math.random() < 0.5) {
-        const list = CURATED_PUZZLES.filter(p => p.size === N);
+        const list = getAllCuratedPuzzles().filter(p => p.size === N);
         const pick = list[Math.floor(Math.random() * list.length)];
         loadCuratedById(pick.id);
       } else {
@@ -2774,6 +2891,8 @@ main {
     document.getElementById("lblHint").textContent = state.activeHint ? t.lblHint2 : t.lblHint1;
     document.getElementById("lblAutoCross").textContent = t.lblAutoCross;
     document.getElementById("lblAxisLock").textContent = t.lblAxisLock;
+    document.getElementById("lblProtectCross").textContent = t.lblProtectCross;
+    document.getElementById("lblLoadCollection").textContent = t.lblLoadCollection;
     document.getElementById("lblShowErrors").textContent = t.lblShowErrors;
     document.getElementById("lblRevealName").textContent = t.lblRevealName;
     document.getElementById("lblSound").textContent = t.lblSound;
@@ -2836,6 +2955,16 @@ main {
       setCell(r, c, dragTargetVal, true);
     });
 
+    function canDragOverwrite(rr, cc) {
+      const cur = state.board[rr][cc];
+      if (cur === dragTargetVal) return false;
+      // Wenn Schutz aktiv ist: bestehende Kreuze (-1) beim Ziehen von Blöcken (1) oder weiteren Kreuzen (-1) niemals überschreiben
+      if (state.protectCross && dragTargetVal !== 0 && cur === -1) {
+        return false;
+      }
+      return true;
+    }
+
     table.addEventListener("pointermove", (e) => {
       if (!isPointerDown || state.solved || !dragStartCell) return;
 
@@ -2866,7 +2995,7 @@ main {
           r = dragStartCell.r;
           const step = c >= dragStartCell.c ? 1 : -1;
           for (let cc = dragStartCell.c; cc !== c + step; cc += step) {
-            if (state.board[r][cc] !== dragTargetVal) {
+            if (canDragOverwrite(r, cc)) {
               setCell(r, cc, dragTargetVal, false);
             }
           }
@@ -2874,7 +3003,7 @@ main {
           c = dragStartCell.c;
           const step = r >= dragStartCell.r ? 1 : -1;
           for (let rr = dragStartCell.r; rr !== r + step; rr += step) {
-            if (state.board[rr][c] !== dragTargetVal) {
+            if (canDragOverwrite(rr, c)) {
               setCell(rr, c, dragTargetVal, false);
             }
           }
@@ -2882,7 +3011,7 @@ main {
         state.cursor = { r, c };
       } else {
         state.cursor = { r, c };
-        if (state.board[r][c] !== dragTargetVal) {
+        if (canDragOverwrite(r, c)) {
           setCell(r, c, dragTargetVal, false);
         }
       }
@@ -2978,7 +3107,7 @@ main {
 
     document.getElementById("puzzleSelect").addEventListener("change", (e) => {
       const val = e.target.value;
-      if (CURATED_PUZZLES.some(p => p.id === val)) {
+      if (getAllCuratedPuzzles().some(p => p.id === val)) {
         loadCuratedById(val);
       }
     });
@@ -3051,6 +3180,39 @@ main {
     document.getElementById("axisLockChk").addEventListener("change", (e) => {
       state.axisLock = e.target.checked;
       saveState();
+    });
+
+    document.getElementById("protectCrossChk").addEventListener("change", (e) => {
+      state.protectCross = e.target.checked;
+      saveState();
+    });
+
+    document.getElementById("mdCollectionInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const text = String(ev.target.result || "");
+        const loaded = parseMarkdownNonograms(text);
+        const msgEl = document.getElementById("collectionMsg");
+        const t = I18N[state.lang];
+        if (loaded.length === 0) {
+          msgEl.textContent = t.collectionInvalid;
+          return;
+        }
+        const existingIds = new Set(CURATED_PUZZLES.map(p => p.id));
+        const map = new Map(EXTERNAL_PUZZLES.map(p => [p.id, p]));
+        for (const item of loaded) {
+          if (!existingIds.has(item.id)) map.set(item.id, item);
+        }
+        EXTERNAL_PUZZLES = Array.from(map.values());
+        saveExternalPuzzles();
+        populatePuzzleDropdown();
+        msgEl.textContent = t.collectionLoaded(loaded.length);
+        // Erstes neu geladene Rätsel direkt laden
+        loadCuratedById(loaded[0].id);
+      };
+      reader.readAsText(file, "utf-8");
     });
 
     document.getElementById("showErrorsChk").addEventListener("change", (e) => {
@@ -3134,12 +3296,14 @@ main {
      12. INITIALISIERUNG
      ========================================================================== */
   function init() {
+    loadStoredExternalPuzzles();
     const restored = loadState();
     document.body.classList.toggle("dark-mode", state.darkMode);
     document.getElementById("sizeSelect").value = String(state.size);
     document.getElementById("sourceSelect").value = state.sourceMode;
     document.getElementById("autoCrossChk").checked = state.autoCross;
     document.getElementById("axisLockChk").checked = state.axisLock !== false;
+    document.getElementById("protectCrossChk").checked = state.protectCross !== false;
     document.getElementById("showErrorsChk").checked = state.showErrors;
     document.getElementById("revealNameChk").checked = state.revealName;
     document.getElementById("soundChk").checked = state.soundEnabled;
@@ -3156,6 +3320,7 @@ main {
       applyLanguage();
       loadCuratedById("cat_10");
     }
+    tryAutoFetchMarkdownCollection();
   }
 
   init();
