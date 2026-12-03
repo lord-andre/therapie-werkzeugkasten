@@ -824,15 +824,6 @@
       text-overflow: ellipsis;
     }
 
-    .chord-pill-slot-chord {
-      display: inline-block;
-      width: 215px;
-      text-align: left;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      color: var(--text-primary);
-      white-space: nowrap;
-    }
-
     .chord-pill-slot-note {
       display: inline-block;
       width: 90px;
@@ -840,6 +831,15 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       color: var(--warm-gold);
       white-space: pre;
+    }
+
+    .chord-pill-slot-note {
+      display: inline-block;
+      min-width: 92px;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--warm-gold);
+      white-space: nowrap;
     }
 
     .reset-bpm-btn {
@@ -1166,6 +1166,90 @@
       color: #090d16;
       box-shadow: 0 0 18px rgba(167, 139, 250, 0.4);
     }
+
+    /* Natur-Tab Styling (Waldwind, Bach & Vogelstimmen) */
+    .nature-hero-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(15, 23, 34, 0.88));
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .nature-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      color: #6ee7b7;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nature-toggle-btn.active {
+      background: #34d399;
+      color: #061812;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.38);
+    }
+
+    .birds-section {
+      margin-top: 6px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .birds-hero-card {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.13), rgba(15, 23, 34, 0.88));
+      border: 1px solid rgba(251, 191, 36, 0.26);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .birds-hero-card.chirp-glow {
+      border-color: rgba(251, 191, 36, 0.72);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.22);
+    }
+
+    .birds-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fde68a;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .birds-toggle-btn.active {
+      background: #fbbf24;
+      color: #181204;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.38);
+    }
   </style>
 </head>
 <body>
@@ -1242,6 +1326,12 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 19v2m4-2v3m4-3v2" />
         </svg>
         <span>Regen <span id="rainTabBadge" class="hidden" style="color:#34d399;">●</span></span>
+      </button>
+      <button id="tabNatureBtn" type="button" class="tab-btn" data-tab="nature">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 21c.5-4.5 2.5-8 7-10M12 11c4.5-2 7-5.5 7-10-4.5 0-8 2.5-10 7-1.5 3.3-1.5 7 3 3z" />
+        </svg>
+        <span>Natur <span id="natureTabBadge" class="hidden" style="color:#34d399;">●</span></span>
       </button>
       <button id="tabEditorBtn" type="button" class="tab-btn" data-tab="editor">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1478,7 +1568,137 @@
     </div>
 
     <!-- ======================================================================
-         TAB 3: LIVE-EDITOR-ANSICHT (Melodie, Akkorde, Instrument & Storage)
+         TAB 3: NATUR-STUDIO (Waldwind, Waldbach & Vogelstimmen)
+         ====================================================================== -->
+    <div id="natureTabPanel" class="tab-panel hidden">
+      <!-- Hauptschalter Waldwind & Bach -->
+      <div class="nature-hero-card">
+        <div>
+          <div style="font-weight: 600; font-size: 1.02rem; color: #ffffff;">Waldwind &amp; Bachlauf</div>
+          <div id="natureStatusDesc" style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 2px;">
+            Sanftes Blätterrauschen und plätschernder Waldbach
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button id="natureResetBtn" type="button" class="btn-secondary" title="Natur-Einstellungen auf Standard zurücksetzen">
+            Standard
+          </button>
+          <button id="natureToggleBtn" type="button" class="nature-toggle-btn">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 21c.5-4.5 2.5-8 7-10M12 11c4.5-2 7-5.5 7-10-4.5 0-8 2.5-10 7-1.5 3.3-1.5 7 3 3z" />
+            </svg>
+            <span id="natureToggleLabel">Wald &amp; Bach starten</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Natur-Presets -->
+      <div class="control-group">
+        <div class="control-label">
+          <span>Natur-Vorlagen (Presets)</span>
+          <span id="natureStorageStatus" class="storage-status">● Natur-Setup gespeichert</span>
+        </div>
+        <div id="naturePresetsContainer" class="rain-presets-row">
+          <button type="button" class="rain-preset-chip active" data-nature-preset="waldbach">Waldbach &amp; leichte Brise</button>
+          <button type="button" class="rain-preset-chip" data-nature-preset="fruehlingsmorgen">Frühlingsmorgen im Wald</button>
+          <button type="button" class="rain-preset-chip" data-nature-preset="baumkronen">Wind in den Baumkronen</button>
+          <button type="button" class="rain-preset-chip" data-nature-preset="gebirgsbach">Lebhafter Gebirgsbach</button>
+        </div>
+      </div>
+
+      <!-- 4 Parameter für Waldwind & Bach -->
+      <div class="rain-params-grid">
+        <!-- 1. Wind-Lautstärke -->
+        <div class="rain-param-card">
+          <div class="rain-param-header">
+            <span>Waldwind-Lautstärke</span>
+            <span id="natureWindVolVal" class="rain-param-val">40%</span>
+          </div>
+          <input id="natureWindVolSlider" type="range" min="0" max="100" value="40" />
+          <div class="rain-param-hint">Sanftes Rauschen durch Kiefern &amp; Laub</div>
+        </div>
+
+        <!-- 2. Böen & Blätter-Helligkeit -->
+        <div class="rain-param-card">
+          <div class="rain-param-header">
+            <span>Böen &amp; Blätterrauschen</span>
+            <span id="natureGustVal" class="rain-param-val">45%</span>
+          </div>
+          <input id="natureGustSlider" type="range" min="0" max="100" value="45" />
+          <div class="rain-param-hint">Niedrig = ruhige Brise · Hoch = lebendige Böen</div>
+        </div>
+
+        <!-- 3. Bach-Lautstärke -->
+        <div class="rain-param-card">
+          <div class="rain-param-header">
+            <span>Waldbach-Lautstärke</span>
+            <span id="natureStreamVolVal" class="rain-param-val">50%</span>
+          </div>
+          <input id="natureStreamVolSlider" type="range" min="0" max="100" value="50" />
+          <div class="rain-param-hint">Fließendes Wasser im Hintergrund (0 = aus)</div>
+        </div>
+
+        <!-- 4. Bach-Charakter / Plätschern -->
+        <div class="rain-param-card">
+          <div class="rain-param-header">
+            <span>Bach-Strömung (Plätschern)</span>
+            <span id="natureStreamFlowVal" class="rain-param-val">Sanftes Plätschern</span>
+          </div>
+          <input id="natureStreamFlowSlider" type="range" min="0" max="100" value="45" />
+          <div class="rain-param-hint">Links = breiter ruhiger Fluss · Rechts = sprudelnder Bach</div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           ABGETRENNTER BEREICH: VOGELSTIMMEN
+           ==================================================================== -->
+      <section class="birds-section" aria-label="Vogelstimmen">
+        <div id="birdsHeroCard" class="birds-hero-card">
+          <div>
+            <div style="font-weight: 600; font-size: 0.98rem; color: #ffffff; display:flex; align-items:center; gap:8px;">
+              <span>Vogelstimmen</span>
+              <span id="birdsStatusBadge" style="font-size:11px; color:#fde68a; background:rgba(251,191,36,0.14); padding:2px 8px; border-radius:999px;">Aus</span>
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 2px;">
+              Entferntes, melodisches Waldzwitschern im Stereoraum
+            </div>
+          </div>
+          <div class="thunder-actions">
+            <button id="birdsTestBtn" type="button" class="btn-secondary" title="Sofort einen Vogelruf abspielen">
+              🐦 Ruf testen
+            </button>
+            <button id="birdsToggleBtn" type="button" class="birds-toggle-btn">
+              <span id="birdsToggleLabel">Vögel einschalten</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="rain-params-grid">
+          <!-- Vogel-Lautstärke -->
+          <div class="rain-param-card">
+            <div class="rain-param-header">
+              <span>Vogel-Lautstärke</span>
+              <span id="birdsVolVal" class="rain-param-val">40%</span>
+            </div>
+            <input id="birdsVolSlider" type="range" min="0" max="100" value="40" />
+            <div class="rain-param-hint">Dezent in der Ferne oder näher im Geäst</div>
+          </div>
+
+          <!-- Aktivität / Häufigkeit -->
+          <div class="rain-param-card">
+            <div class="rain-param-header">
+              <span>Vogel-Aktivität</span>
+              <span id="birdsRateVal" class="rain-param-val">Mittel</span>
+            </div>
+            <input id="birdsRateSlider" type="range" min="10" max="100" value="45" />
+            <div class="rain-param-hint">Links = einzelne Abendrufe · Rechts = Morgenkonzert</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================================
+         TAB 4: LIVE-EDITOR-ANSICHT (Melodie, Akkorde, Instrument & Storage)
          ====================================================================== -->
     <div id="editorTabPanel" class="tab-panel hidden">
       <!-- Werkzeugleiste: Stück verwalten & Storage -->
@@ -1823,6 +2043,58 @@
       return { ...DEFAULT_THUNDER_CONFIG };
     }
 
+    const NATURE_STORAGE_KEY = "easy_listening_studio_nature_v1";
+    const NATURE_PRESETS = {
+      waldbach: {
+        windVol: 40,
+        gusts: 45,
+        streamVol: 50,
+        streamFlow: 45,
+        birdsVol: 40,
+        birdsRate: 45
+      },
+      fruehlingsmorgen: {
+        windVol: 32,
+        gusts: 35,
+        streamVol: 38,
+        streamFlow: 55,
+        birdsVol: 58,
+        birdsRate: 78
+      },
+      baumkronen: {
+        windVol: 68,
+        gusts: 80,
+        streamVol: 0,
+        streamFlow: 30,
+        birdsVol: 28,
+        birdsRate: 25
+      },
+      gebirgsbach: {
+        windVol: 28,
+        gusts: 30,
+        streamVol: 72,
+        streamFlow: 78,
+        birdsVol: 35,
+        birdsRate: 40
+      }
+    };
+    const DEFAULT_NATURE_CONFIG = {
+      ...NATURE_PRESETS.waldbach,
+      birdsEnabled: false
+    };
+
+    function loadNatureConfigFromStorage() {
+      try {
+        const raw = localStorage.getItem(NATURE_STORAGE_KEY);
+        if (raw) {
+          return { ...DEFAULT_NATURE_CONFIG, ...JSON.parse(raw) };
+        }
+      } catch (err) {
+        console.warn("Konnte Natur-Einstellungen nicht laden:", err);
+      }
+      return { ...DEFAULT_NATURE_CONFIG };
+    }
+
     function loadRainConfigFromStorage() {
       try {
         const raw = localStorage.getItem(RAIN_STORAGE_KEY);
@@ -1968,6 +2240,7 @@
       }
     };
 
+
     // ==========================================================================
     // 3. WEB AUDIO SYNTHESIZER & REGEN-ENGINE
     // ==========================================================================
@@ -2004,6 +2277,25 @@
         this.thunderTimer = null;
         this.noiseBuffers = null;
         this.onThunderStrike = null;
+
+        // Natur-Engine-Zustand (Waldwind, Bach & Vogelstimmen)
+        this.isNaturePlaying = false;
+        this.natureConfig = loadNatureConfigFromStorage();
+        this.isBirdsActive = Boolean(this.natureConfig.birdsEnabled);
+        this.natureMasterGain = null;
+        this.natureWindGain = null;
+        this.natureWindFilter = null;
+        this.natureWindLfo1 = null;
+        this.natureWindLfo2 = null;
+        this.natureWindLfoGain = null;
+        this.natureStreamGain = null;
+        this.natureStreamFilter1 = null;
+        this.natureStreamFilter2 = null;
+        this.natureStreamLfo = null;
+        this.natureStreamLfoGain = null;
+        this.natureSources = [];
+        this.birdsTimer = null;
+        this.onBirdChirp = null;
 
         this.currentSong = MELODIEN[0];
         this.currentBpm = MELODIEN[0].bpm;
@@ -2092,6 +2384,10 @@
         return { whiteBuffer, pinkBuffer, brownBuffer };
       }
 
+      // ==========================================================================
+      // REGEN-ENGINE
+      // ==========================================================================
+
       setupRainGraph() {
         if (this.rainMasterGain) return;
         if (!this.noiseBuffers) {
@@ -2103,19 +2399,24 @@
         this.rainMasterGain = this.audioCtx.createGain();
         this.rainMasterGain.gain.setValueAtTime(0.0001, now);
 
+        // Weicher Grundklang: gleichmäßiges Regenrauschen ohne scharfe Resonanz
         this.rainFilterNode = this.audioCtx.createBiquadFilter();
         this.rainFilterNode.type = "lowpass";
-        this.rainFilterNode.Q.setValueAtTime(0.7, now);
+        this.rainFilterNode.Q.setValueAtTime(0.45, now);
 
-        // Wind-LFO moduliert sanft die Filterfrequenz
+        // Sehr langsame Windbewegung statt eines hörbaren rhythmischen Pulsierens
         this.rainWindLfo = this.audioCtx.createOscillator();
         this.rainWindLfo.type = "sine";
-        this.rainWindLfo.frequency.setValueAtTime(0.14, now);
+        this.rainWindLfo.frequency.setValueAtTime(0.055, now);
+
         this.rainWindGain = this.audioCtx.createGain();
+        this.rainWindGain.gain.setValueAtTime(0, now);
+
         this.rainWindLfo.connect(this.rainWindGain);
         this.rainWindGain.connect(this.rainFilterNode.frequency);
         this.rainWindLfo.start(now);
 
+        // Drei Rauschfarben bilden zusammen eine breite, natürliche Regenfläche
         this.rainBrownGain = this.audioCtx.createGain();
         this.rainPinkGain = this.audioCtx.createGain();
         this.rainWhiteGain = this.audioCtx.createGain();
@@ -2135,6 +2436,7 @@
         attachNoise(buffers.whiteBuffer, this.rainWhiteGain);
 
         this.rainFilterNode.connect(this.rainMasterGain);
+
         // Direkt in den Analyser verbinden, damit Regen auch ohne Musik hörbar & sichtbar ist
         this.rainMasterGain.connect(this.analyser);
 
@@ -2145,21 +2447,21 @@
         if (!this.audioCtx || !this.rainMasterGain) return;
         const cfg = this.rainConfig;
         const now = this.audioCtx.currentTime;
-        const ramp = immediate ? 0.01 : 0.12;
+        const ramp = immediate ? 0.01 : 0.35;
 
-        // Klangfarbe 0..100 zwischen Brown, Pink und White überblenden
+        // Klangfarbe 0..100 zwischen tiefem Regen, ausgewogenem Rauschen und feinem Sprühregen
         const c = cfg.color / 100;
         const brownWeight = Math.max(0, 1 - c * 1.6);
-        const whiteWeight = Math.max(0, (c - 0.35) * 1.54);
-        const pinkWeight = Math.max(0.15, 1 - Math.abs(c - 0.45) * 1.5);
+        const whiteWeight = Math.max(0, (c - 0.35) * 1.25);
+        const pinkWeight = Math.max(0.2, 1 - Math.abs(c - 0.45) * 1.35);
 
-        this.rainBrownGain.gain.setTargetAtTime(brownWeight, now, ramp);
-        this.rainPinkGain.gain.setTargetAtTime(pinkWeight, now, ramp);
-        this.rainWhiteGain.gain.setTargetAtTime(whiteWeight, now, ramp);
+        this.rainBrownGain.gain.setTargetAtTime(brownWeight * 0.8, now, ramp);
+        this.rainPinkGain.gain.setTargetAtTime(pinkWeight * 0.85, now, ramp);
+        this.rainWhiteGain.gain.setTargetAtTime(whiteWeight * 0.55, now, ramp);
 
-        // Filterfrequenz & Wind-Modulation
+        // Filterfrequenz und Wind: nur leichte, langsame Veränderungen
         this.rainFilterNode.frequency.setTargetAtTime(cfg.filterFreq, now, ramp);
-        const windDepth = (cfg.wind / 100) * (cfg.filterFreq * 0.48);
+        const windDepth = (cfg.wind / 100) * (cfg.filterFreq * 0.12);
         this.rainWindGain.gain.setTargetAtTime(windDepth, now, ramp);
 
         // Regen-Gesamtlautstärke (berücksichtigt Stummschaltung)
@@ -2236,42 +2538,77 @@
 
       triggerRaindrop() {
         if (!this.audioCtx || !this.isRaining || this.isMuted) return;
+
         const now = this.audioCtx.currentTime;
-        const pitchNorm = this.rainConfig.dropPitch / 100; // 0 = tief, 1 = hoch
+        const pitchNorm = this.rainConfig.dropPitch / 100;
+        const volumeNorm = this.rainConfig.volume / 100;
 
-        // Kurzer gefilterter Impuls + resonanter Plink für einen natürlichen Tropfen
-        const osc = this.audioCtx.createOscillator();
+        // Jeder Tropfen erhält eine leicht andere Klangfarbe und Position
+        const baseFreq = 900 + pitchNorm * 2600 + (Math.random() - 0.5) * 900;
+        const panPos = (Math.random() * 1.6) - 0.8;
+        const panner = this.audioCtx.createStereoPanner
+          ? this.audioCtx.createStereoPanner()
+          : null;
+
+        // Kurzer, gefilterter Rauschimpuls für den eigentlichen Wasseraufprall
+        const dropSrc = this.audioCtx.createBufferSource();
+        dropSrc.buffer = this.noiseBuffers.whiteBuffer;
+
+        const dropFilter = this.audioCtx.createBiquadFilter();
+        dropFilter.type = "bandpass";
+        dropFilter.frequency.setValueAtTime(baseFreq, now);
+        dropFilter.Q.setValueAtTime(0.65 + Math.random() * 0.65, now);
+
         const dropGain = this.audioCtx.createGain();
-        const panner = this.audioCtx.createStereoPanner ? this.audioCtx.createStereoPanner() : null;
+        const noiseDur = 0.018 + Math.random() * 0.035;
+        const noiseAmp = (0.004 + Math.random() * 0.008) * volumeNorm;
 
-        const baseFreq = 750 + pitchNorm * 2200 + (Math.random() - 0.5) * 450;
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(baseFreq, now);
-        // Tropfen-Typischer leichter Tonhöhen-Anstieg beim Aufprall
-        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.38, now + 0.045);
-
-        const dropAmp = (0.012 + Math.random() * 0.022) * (this.rainConfig.volume / 100);
         dropGain.gain.setValueAtTime(0.0001, now);
-        dropGain.gain.linearRampToValueAtTime(Math.max(0.0002, dropAmp), now + 0.006);
-        dropGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+        dropGain.gain.linearRampToValueAtTime(Math.max(0.0002, noiseAmp), now + 0.003);
+        dropGain.gain.exponentialRampToValueAtTime(0.0001, now + noiseDur);
+
+        // Sehr leiser, kurzer Resonanzanteil gibt einzelnen Tropfen etwas Körper
+        const osc = this.audioCtx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(baseFreq * (1.12 + Math.random() * 0.12), now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq, now + 0.035);
+
+        const toneGain = this.audioCtx.createGain();
+        const toneAmp = (0.0015 + Math.random() * 0.003) * volumeNorm;
+        toneGain.gain.setValueAtTime(0.0001, now);
+        toneGain.gain.linearRampToValueAtTime(Math.max(0.0002, toneAmp), now + 0.004);
+        toneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
 
         if (panner) {
-          panner.pan.setValueAtTime((Math.random() * 1.6) - 0.8, now);
-          osc.connect(dropGain);
+          panner.pan.setValueAtTime(panPos, now);
+
+          dropSrc.connect(dropFilter);
+          dropFilter.connect(dropGain);
           dropGain.connect(panner);
+
+          osc.connect(toneGain);
+          toneGain.connect(panner);
+
           panner.connect(this.analyser);
         } else {
-          osc.connect(dropGain);
+          dropSrc.connect(dropFilter);
+          dropFilter.connect(dropGain);
           dropGain.connect(this.analyser);
+
+          osc.connect(toneGain);
+          toneGain.connect(this.analyser);
         }
 
+        // Zufälliger Ausschnitt verhindert, dass jeder Tropfen gleich klingt
+        const bufferOffset = Math.random() * 2.8;
+        dropSrc.start(now, bufferOffset, noiseDur);
         osc.start(now);
-        osc.stop(now + 0.075);
+        osc.stop(now + 0.085);
       }
 
-      // ======================================================================
+      // ==========================================================================
       // GEWITTER & DONNER SYNTHESE (MIT VERSCHACHTELTEN BLITZEN & VARIANZ)
-      // ======================================================================
+      // ==========================================================================
       updateThunderConfig(partialConfig) {
         this.thunderConfig = { ...this.thunderConfig, ...partialConfig };
         if (this.isThundering && partialConfig.intervalSec !== undefined) {
@@ -2297,6 +2634,7 @@
         this.isThundering = true;
         this.thunderConfig.enabled = true;
         if (this.thunderTimer) clearTimeout(this.thunderTimer);
+
         // Direkt beim Start einen ersten Donner auslösen, danach im Intervall
         this.triggerThunder();
         this.scheduleNextThunder();
@@ -2314,6 +2652,7 @@
       scheduleNextThunder() {
         if (!this.isThundering) return;
         const avgMs = Math.max(4000, this.thunderConfig.intervalSec * 1000);
+
         // Natürliche Streuung zwischen 50 % und 150 % des gewählten Intervalls
         const nextDelay = avgMs * (0.5 + Math.random());
         this.thunderTimer = setTimeout(() => {
@@ -2336,15 +2675,15 @@
 
         const cfg = this.thunderConfig;
         const baseNow = this.audioCtx.currentTime;
-        const baseDur = Math.max(1.5, cfg.durationSec);
-        const basePeakGain = Math.max(0.001, (cfg.volume / 100) * 0.85);
+        const baseDur = Math.max(1.8, cfg.durationSec);
+        const basePeakGain = Math.max(0.001, (cfg.volume / 100) * 0.78);
 
-        // Zufällige Entfernungs- und Stereo-Varianz für diesen Blitzkomplex
+        // Zufällige Entfernung und Position des Gewitters
         const distanceJitter = 0.72 + Math.random() * 0.58;
         const effectiveFreq = Math.max(65, Math.min(750, cfg.distanceFreq * distanceJitter));
         const basePan = (Math.random() * 1.4) - 0.7;
 
-        // 1 bis 4 verschachtelte Teilentladungen (Multi-Stroke-Blitze)
+        // Unterschiedliche Teilentladungen erzeugen ein unregelmäßiges Donnergrollen
         const strokeRoll = Math.random();
         const strokeCount = strokeRoll < 0.25 ? 1 : strokeRoll < 0.62 ? 2 : strokeRoll < 0.88 ? 3 : 4;
 
@@ -2352,57 +2691,105 @@
         for (let s = 0; s < strokeCount; s++) {
           const strokeStart = baseNow + offsetSec;
           const isMainStroke = s === 0 || (s === 1 && Math.random() > 0.45);
+
           const strokeScale = isMainStroke
-            ? (0.85 + Math.random() * 0.25)
-            : (0.35 + Math.random() * 0.42);
-          const strokeDur = baseDur * (isMainStroke ? (0.85 + Math.random() * 0.35) : (0.5 + Math.random() * 0.35));
+            ? (0.82 + Math.random() * 0.25)
+            : (0.28 + Math.random() * 0.38);
+
+          const strokeDur = baseDur * (isMainStroke
+            ? (0.9 + Math.random() * 0.45)
+            : (0.55 + Math.random() * 0.5));
+
           const strokeGainVal = basePeakGain * strokeScale;
           const strokePan = Math.max(-0.9, Math.min(0.9, basePan + (Math.random() - 0.5) * 0.35));
 
-          // 1. Tiefer Groll-Teppich aus Brown Noise
+          // 1. Tiefer, lang ausklingender Donnerkörper aus Brown Noise
           const rumbleSrc = this.audioCtx.createBufferSource();
           rumbleSrc.buffer = this.noiseBuffers.brownBuffer;
           rumbleSrc.loop = true;
 
           const rumbleFilter = this.audioCtx.createBiquadFilter();
           rumbleFilter.type = "lowpass";
-          rumbleFilter.Q.setValueAtTime(1.1 + Math.random() * 0.9, strokeStart);
-          rumbleFilter.frequency.setValueAtTime(effectiveFreq * (1.3 + Math.random() * 0.4), strokeStart);
-          rumbleFilter.frequency.exponentialRampToValueAtTime(Math.max(48, effectiveFreq * 0.4), strokeStart + strokeDur);
+          rumbleFilter.Q.setValueAtTime(0.65 + Math.random() * 0.55, strokeStart);
+
+          const rumbleStartFreq = effectiveFreq * (1.25 + Math.random() * 0.45);
+          const rumbleMidFreq = Math.max(52, effectiveFreq * (0.65 + Math.random() * 0.2));
+          const rumbleEndFreq = Math.max(38, effectiveFreq * (0.3 + Math.random() * 0.12));
+
+          rumbleFilter.frequency.setValueAtTime(rumbleStartFreq, strokeStart);
+          rumbleFilter.frequency.exponentialRampToValueAtTime(
+            rumbleMidFreq, strokeStart + strokeDur * (0.28 + Math.random() * 0.12)
+          );
+          rumbleFilter.frequency.exponentialRampToValueAtTime(
+            rumbleEndFreq, strokeStart + strokeDur
+          );
 
           const rumbleGain = this.audioCtx.createGain();
-          rumbleGain.gain.setValueAtTime(0.0001, strokeStart);
-          rumbleGain.gain.linearRampToValueAtTime(Math.max(0.0002, strokeGainVal), strokeStart + 0.08 + Math.random() * 0.12);
-          rumbleGain.gain.exponentialRampToValueAtTime(Math.max(0.0002, strokeGainVal * 0.32), strokeStart + strokeDur * 0.42);
-          rumbleGain.gain.exponentialRampToValueAtTime(0.0001, strokeStart + strokeDur);
+          const rumbleAttack = 0.12 + Math.random() * 0.18;
 
-          // 2. Knacken / Peitschen bei näheren Einschlägen
+          rumbleGain.gain.setValueAtTime(0.0001, strokeStart);
+          rumbleGain.gain.linearRampToValueAtTime(
+            Math.max(0.0002, strokeGainVal * 0.82),
+            strokeStart + rumbleAttack
+          );
+          rumbleGain.gain.exponentialRampToValueAtTime(
+            Math.max(0.0002, strokeGainVal * 0.42),
+            strokeStart + strokeDur * 0.48
+          );
+          rumbleGain.gain.exponentialRampToValueAtTime(
+            0.0001, strokeStart + strokeDur
+          );
+
+          // 2. Kurzer, diffuser Knallanteil bei näheren Gewittern
           const crackSrc = this.audioCtx.createBufferSource();
           crackSrc.buffer = this.noiseBuffers.pinkBuffer;
+
           const crackFilter = this.audioCtx.createBiquadFilter();
           crackFilter.type = "bandpass";
-          crackFilter.frequency.setValueAtTime(effectiveFreq * (2.2 + Math.random() * 1.1), strokeStart);
-          crackFilter.Q.setValueAtTime(0.8 + Math.random() * 0.8, strokeStart);
+          crackFilter.frequency.setValueAtTime(
+            Math.max(650, Math.min(4200, effectiveFreq * (2.4 + Math.random() * 1.2))),
+            strokeStart
+          );
+          crackFilter.Q.setValueAtTime(0.55 + Math.random() * 0.55, strokeStart);
 
           const crackGain = this.audioCtx.createGain();
-          const crackLevel = strokeGainVal * Math.min(0.7, effectiveFreq / 600);
-          crackGain.gain.setValueAtTime(0.0001, strokeStart);
-          crackGain.gain.linearRampToValueAtTime(Math.max(0.0002, crackLevel), strokeStart + 0.02);
-          crackGain.gain.exponentialRampToValueAtTime(0.0001, strokeStart + Math.min(0.95, strokeDur * 0.3));
+          const crackLevel = strokeGainVal * Math.min(0.38, effectiveFreq / 950);
+          const crackDur = 0.12 + Math.random() * 0.22;
 
-          // 3. Sub-Bass-Druckwelle für spürbare Tiefe
+          crackGain.gain.setValueAtTime(0.0001, strokeStart);
+          crackGain.gain.linearRampToValueAtTime(
+            Math.max(0.0002, crackLevel),
+            strokeStart + 0.008
+          );
+          crackGain.gain.exponentialRampToValueAtTime(
+            0.0001, strokeStart + crackDur
+          );
+
+          // 3. Dezenter Sub-Bass-Anteil statt eines künstlichen Explosions-Tons
           const subOsc = this.audioCtx.createOscillator();
           subOsc.type = "sine";
-          subOsc.frequency.setValueAtTime(52 + Math.random() * 14, strokeStart);
-          subOsc.frequency.exponentialRampToValueAtTime(28, strokeStart + Math.min(1.4, strokeDur * 0.45));
+          subOsc.frequency.setValueAtTime(38 + Math.random() * 12, strokeStart);
+          subOsc.frequency.exponentialRampToValueAtTime(
+            29, strokeStart + Math.min(1.8, strokeDur * 0.55)
+          );
+
           const subGain = this.audioCtx.createGain();
           subGain.gain.setValueAtTime(0.0001, strokeStart);
-          subGain.gain.linearRampToValueAtTime(Math.max(0.0002, strokeGainVal * 0.35), strokeStart + 0.06);
-          subGain.gain.exponentialRampToValueAtTime(0.0001, strokeStart + Math.min(1.5, strokeDur * 0.5));
+          subGain.gain.linearRampToValueAtTime(
+            Math.max(0.0002, strokeGainVal * 0.14),
+            strokeStart + 0.14
+          );
+          subGain.gain.exponentialRampToValueAtTime(
+            0.0001, strokeStart + Math.min(2.0, strokeDur * 0.65)
+          );
 
-          const panner = this.audioCtx.createStereoPanner ? this.audioCtx.createStereoPanner() : null;
+          const panner = this.audioCtx.createStereoPanner
+            ? this.audioCtx.createStereoPanner()
+            : null;
+
           if (panner) {
             panner.pan.setValueAtTime(strokePan, strokeStart);
+
             rumbleSrc.connect(rumbleFilter);
             rumbleFilter.connect(rumbleGain);
             rumbleGain.connect(panner);
@@ -2430,10 +2817,12 @@
 
           rumbleSrc.start(strokeStart);
           rumbleSrc.stop(strokeStart + strokeDur + 0.1);
-          crackSrc.start(strokeStart);
-          crackSrc.stop(strokeStart + Math.min(1.1, strokeDur * 0.35));
+
+          const crackOffset = Math.random() * 2.5;
+          crackSrc.start(strokeStart, crackOffset, crackDur + 0.03);
+
           subOsc.start(strokeStart);
-          subOsc.stop(strokeStart + Math.min(1.6, strokeDur * 0.55));
+          subOsc.stop(strokeStart + Math.min(2.1, strokeDur * 0.7));
 
           // Optischer Blitzimpuls für jeden verschachtelten Teilblitz
           if (typeof this.onThunderStrike === "function") {
@@ -2445,8 +2834,308 @@
             }, delayMs);
           }
 
-          // Abstand zur nächsten Teilentladung (0.12s bis 0.85s)
-          offsetSec += 0.12 + Math.random() * 0.73;
+          // Unregelmäßiger Abstand zwischen den Teilentladungen
+          offsetSec += 0.16 + Math.random() * 0.78;
+        }
+      }
+
+
+      // ======================================================================
+      // NATUR-ENGINE: WALDWINDE, WALDBACH & VOGELSTIMMEN
+      // ======================================================================
+      setupNatureGraph() {
+        if (this.natureMasterGain) return;
+        if (!this.noiseBuffers) {
+          this.noiseBuffers = this.createNoiseBuffers();
+        }
+        const now = this.audioCtx.currentTime;
+
+        this.natureMasterGain = this.audioCtx.createGain();
+        this.natureMasterGain.gain.setValueAtTime(0.0001, now);
+        this.natureMasterGain.connect(this.analyser);
+
+        // --- 1. Waldwind & Blätterrauschen ---
+        this.natureWindGain = this.audioCtx.createGain();
+        this.natureWindFilter = this.audioCtx.createBiquadFilter();
+        this.natureWindFilter.type = "bandpass";
+        this.natureWindFilter.frequency.setValueAtTime(460, now);
+        this.natureWindFilter.Q.setValueAtTime(1.15, now);
+
+        const windPinkSrc = this.audioCtx.createBufferSource();
+        windPinkSrc.buffer = this.noiseBuffers.pinkBuffer;
+        windPinkSrc.loop = true;
+
+        const windBrownSrc = this.audioCtx.createBufferSource();
+        windBrownSrc.buffer = this.noiseBuffers.brownBuffer;
+        windBrownSrc.loop = true;
+
+        windPinkSrc.connect(this.natureWindFilter);
+        windBrownSrc.connect(this.natureWindFilter);
+        this.natureWindFilter.connect(this.natureWindGain);
+        this.natureWindGain.connect(this.natureMasterGain);
+
+        // Zwei langsame LFOs für organische Böen durch die Baumkronen
+        this.natureWindLfo1 = this.audioCtx.createOscillator();
+        this.natureWindLfo1.type = "sine";
+        this.natureWindLfo1.frequency.setValueAtTime(0.11, now);
+
+        this.natureWindLfo2 = this.audioCtx.createOscillator();
+        this.natureWindLfo2.type = "sine";
+        this.natureWindLfo2.frequency.setValueAtTime(0.27, now);
+
+        this.natureWindLfoGain = this.audioCtx.createGain();
+        this.natureWindLfoGain.gain.setValueAtTime(180, now);
+
+        this.natureWindLfo1.connect(this.natureWindLfoGain);
+        this.natureWindLfo2.connect(this.natureWindLfoGain);
+        this.natureWindLfoGain.connect(this.natureWindFilter.frequency);
+
+        windPinkSrc.start(now);
+        windBrownSrc.start(now);
+        this.natureWindLfo1.start(now);
+        this.natureWindLfo2.start(now);
+        this.natureSources.push(windPinkSrc, windBrownSrc);
+
+        // --- 2. Waldbach / natürliche Wasserströmung ---
+        this.natureStreamGain = this.audioCtx.createGain();
+
+        // Grundströmung: weiches, kontinuierliches Wasserrauschen
+        this.natureStreamFilter1 = this.audioCtx.createBiquadFilter();
+        this.natureStreamFilter1.type = "lowpass";
+        this.natureStreamFilter1.frequency.setValueAtTime(1050, now);
+        this.natureStreamFilter1.Q.setValueAtTime(0.45, now);
+
+        // Feine Wassergeräusche: Sprudeln und kleine Wasserplätscher
+        this.natureStreamFilter2 = this.audioCtx.createBiquadFilter();
+        this.natureStreamFilter2.type = "highpass";
+        this.natureStreamFilter2.frequency.setValueAtTime(1900, now);
+        this.natureStreamFilter2.Q.setValueAtTime(0.5, now);
+
+        // Kontinuierliche Rauschquellen
+        const streamPinkSrc = this.audioCtx.createBufferSource();
+        streamPinkSrc.buffer = this.noiseBuffers.pinkBuffer;
+        streamPinkSrc.loop = true;
+
+        const streamWhiteSrc = this.audioCtx.createBufferSource();
+        streamWhiteSrc.buffer = this.noiseBuffers.whiteBuffer;
+        streamWhiteSrc.loop = true;
+
+        // Helle Wasseranteile deutlich leiser halten
+        const streamWhiteTrim = this.audioCtx.createGain();
+        streamWhiteTrim.gain.setValueAtTime(0.09, now);
+
+        // Grundströmung und feine Wassergeräusche mischen
+        streamPinkSrc.connect(this.natureStreamFilter1);
+        streamWhiteSrc.connect(streamWhiteTrim);
+        streamWhiteTrim.connect(this.natureStreamFilter2);
+
+        this.natureStreamFilter1.connect(this.natureStreamGain);
+        this.natureStreamFilter2.connect(this.natureStreamGain);
+        this.natureStreamGain.connect(this.natureMasterGain);
+
+        // Sehr langsame und subtile natürliche Veränderungen
+        // Keine regelmäßigen Plätscher- oder Pumpgeräusche mehr
+        this.natureStreamLfo = this.audioCtx.createOscillator();
+        this.natureStreamLfo.type = "sine";
+        this.natureStreamLfo.frequency.setValueAtTime(0.17, now);
+
+        this.natureStreamLfoGain = this.audioCtx.createGain();
+        this.natureStreamLfoGain.gain.setValueAtTime(45, now);
+
+        this.natureStreamLfo.connect(this.natureStreamLfoGain);
+        this.natureStreamLfoGain.connect(this.natureStreamFilter2.frequency);
+
+        streamPinkSrc.start(now);
+        streamWhiteSrc.start(now);
+        this.natureStreamLfo.start(now);
+        this.natureSources.push(streamPinkSrc, streamWhiteSrc);
+
+        this.applyNatureParameters(true);
+      }
+
+      applyNatureParameters(immediate = false) {
+        if (!this.audioCtx || !this.natureMasterGain) return;
+        const cfg = this.natureConfig;
+        const now = this.audioCtx.currentTime;
+        const ramp = immediate ? 0.01 : 0.14;
+
+        // Wind-Pegel & Böen
+        const windAmp = (cfg.windVol / 100) * 0.55;
+        this.natureWindGain.gain.setTargetAtTime(windAmp, now, ramp);
+
+        const gustNorm = cfg.gusts / 100;
+        this.natureWindFilter.frequency.setTargetAtTime(320 + gustNorm * 340, now, ramp);
+        this.natureWindLfoGain.gain.setTargetAtTime(60 + gustNorm * 280, now, ramp);
+
+        // Bach-Pegel & natürliche Strömungsintensität
+        const streamAmp = (cfg.streamVol / 100) * 0.65;
+        this.natureStreamGain.gain.setTargetAtTime(streamAmp, now, ramp);
+
+        const flowNorm = cfg.streamFlow / 100;
+
+        // Mehr Strömung = etwas kräftigerer und hellerer Wasserklang
+        this.natureStreamFilter1.frequency.setTargetAtTime(
+          850 + flowNorm * 550, now, ramp
+        );
+
+        this.natureStreamFilter2.frequency.setTargetAtTime(
+          1700 + flowNorm * 1200, now, ramp
+        );
+
+        // Langsame, kaum wahrnehmbare Veränderungen
+        this.natureStreamLfo.frequency.setTargetAtTime(
+          0.12 + flowNorm * 0.12, now, ramp
+        );
+
+        this.natureStreamLfoGain.gain.setTargetAtTime(
+          25 + flowNorm * 45, now, ramp
+        );
+
+        if (this.isNaturePlaying) {
+          const masterTarget = this.isMuted ? 0.0001 : 0.75;
+          this.natureMasterGain.gain.setTargetAtTime(masterTarget, now, ramp);
+        }
+      }
+
+      updateNatureConfig(partialConfig) {
+        this.natureConfig = { ...this.natureConfig, ...partialConfig };
+        this.applyNatureParameters(false);
+      }
+
+      async toggleNature() {
+        if (!this.isNaturePlaying) {
+          await this.startNature();
+        } else {
+          this.stopNature();
+        }
+        return this.isNaturePlaying;
+      }
+
+      async startNature() {
+        this.ensureAudioContext();
+        if (this.audioCtx.state === "suspended") {
+          await this.audioCtx.resume();
+        }
+        this.setupNatureGraph();
+        if (this.isNaturePlaying) return;
+
+        this.isNaturePlaying = true;
+        const now = this.audioCtx.currentTime;
+        const target = this.isMuted ? 0.0001 : 0.75;
+
+        this.natureMasterGain.gain.cancelScheduledValues(now);
+        this.natureMasterGain.gain.setValueAtTime(Math.max(0.0001, this.natureMasterGain.gain.value), now);
+        this.natureMasterGain.gain.exponentialRampToValueAtTime(target, now + 0.9);
+      }
+
+      stopNature() {
+        if (!this.audioCtx || !this.isNaturePlaying) return;
+        this.isNaturePlaying = false;
+
+        const now = this.audioCtx.currentTime;
+        this.natureMasterGain.gain.cancelScheduledValues(now);
+        this.natureMasterGain.gain.setValueAtTime(Math.max(0.0001, this.natureMasterGain.gain.value), now);
+        this.natureMasterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+      }
+
+      // Vogelstimmen (unabhängig oder zusammen mit Wald & Bach)
+      async toggleBirds() {
+        if (!this.isBirdsActive) {
+          await this.startBirds();
+        } else {
+          this.stopBirds();
+        }
+        return this.isBirdsActive;
+      }
+
+      async startBirds() {
+        this.ensureAudioContext();
+        if (this.audioCtx.state === "suspended") {
+          await this.audioCtx.resume();
+        }
+        this.isBirdsActive = true;
+        this.natureConfig.birdsEnabled = true;
+        if (this.birdsTimer) clearTimeout(this.birdsTimer);
+        this.triggerBirdPhrase();
+        this.scheduleNextBirdPhrase();
+      }
+
+      stopBirds() {
+        this.isBirdsActive = false;
+        this.natureConfig.birdsEnabled = false;
+        if (this.birdsTimer) {
+          clearTimeout(this.birdsTimer);
+          this.birdsTimer = null;
+        }
+      }
+
+      scheduleNextBirdPhrase() {
+        if (!this.isBirdsActive) return;
+        const rate = this.natureConfig.birdsRate; // 10..100
+        const minMs = Math.max(1400, 9500 - rate * 75);
+        const jitterMs = Math.random() * (8500 - rate * 55);
+        this.birdsTimer = setTimeout(() => {
+          if (!this.isBirdsActive) return;
+          this.triggerBirdPhrase();
+          this.scheduleNextBirdPhrase();
+        }, minMs + Math.max(400, jitterMs));
+      }
+
+      async triggerBirdPhrase() {
+        this.ensureAudioContext();
+        if (this.audioCtx.state === "suspended") {
+          await this.audioCtx.resume();
+        }
+        if (this.isMuted) return;
+
+        const now = this.audioCtx.currentTime;
+        const volNorm = (this.natureConfig.birdsVol / 100);
+        if (volNorm <= 0.01) return;
+
+        // Ein Vogel im Stereobild (links oder rechts in den Bäumen)
+        const panPos = (Math.random() * 1.5) - 0.75;
+        const panner = this.audioCtx.createStereoPanner ? this.audioCtx.createStereoPanner() : null;
+        if (panner) {
+          panner.pan.setValueAtTime(panPos, now);
+          panner.connect(this.analyser);
+        }
+        const dest = panner || this.analyser;
+
+        // 2 bis 4 melodische Silben pro Vogelruf
+        const syllables = 2 + Math.floor(Math.random() * 3);
+        const birdBaseFreq = 2250 + Math.random() * 1650;
+        let t = now;
+
+        for (let i = 0; i < syllables; i++) {
+          const dur = 0.07 + Math.random() * 0.08;
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+
+          osc.type = "sine";
+          const startF = birdBaseFreq * (0.9 + Math.random() * 0.25);
+          const peakF = startF * (1.12 + Math.random() * 0.28);
+          const endF = startF * (0.85 + Math.random() * 0.2);
+
+          osc.frequency.setValueAtTime(startF, t);
+          osc.frequency.exponentialRampToValueAtTime(peakF, t + dur * 0.45);
+          osc.frequency.exponentialRampToValueAtTime(endF, t + dur);
+
+          const amp = (0.016 + Math.random() * 0.018) * volNorm;
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(Math.max(0.0002, amp), t + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+          osc.connect(gain);
+          gain.connect(dest);
+
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+
+          t += dur + 0.045 + Math.random() * 0.07;
+        }
+
+        if (typeof this.onBirdChirp === "function") {
+          this.onBirdChirp();
         }
       }
 
@@ -2499,6 +3188,11 @@
           const rainTarget = this.isMuted ? 0.0001 : Math.max(0.0001, (this.rainConfig.volume / 100) * 0.55);
           this.rainMasterGain.gain.cancelScheduledValues(now);
           this.rainMasterGain.gain.setTargetAtTime(rainTarget, now, 0.06);
+        }
+        if (this.isNaturePlaying && this.natureMasterGain) {
+          const natureTarget = this.isMuted ? 0.0001 : 0.75;
+          this.natureMasterGain.gain.cancelScheduledValues(now);
+          this.natureMasterGain.gain.setTargetAtTime(natureTarget, now, 0.06);
         }
       }
 
@@ -2690,6 +3384,7 @@
       }
     }
 
+
     // ==========================================================================
     // 4. UI-INITIALISIERUNG, PLAYER, REGEN & LIVE-EDITOR
     // ==========================================================================
@@ -2722,11 +3417,14 @@
 
     const tabPlayerBtn = document.getElementById("tabPlayerBtn");
     const tabRainBtn = document.getElementById("tabRainBtn");
+    const tabNatureBtn = document.getElementById("tabNatureBtn");
     const tabEditorBtn = document.getElementById("tabEditorBtn");
     const playerTabPanel = document.getElementById("playerTabPanel");
     const rainTabPanel = document.getElementById("rainTabPanel");
+    const natureTabPanel = document.getElementById("natureTabPanel");
     const editorTabPanel = document.getElementById("editorTabPanel");
     const rainTabBadge = document.getElementById("rainTabBadge");
+    const natureTabBadge = document.getElementById("natureTabBadge");
 
     // Editor DOM-Elemente
     const editorNewBtn = document.getElementById("editorNewBtn");
@@ -2914,6 +3612,209 @@
     });
 
     // ========================================================================
+    // NATUR-STUDIO LOGIK (WALDWIND, WALDBACH & VOGELSTIMMEN)
+    // ========================================================================
+    const natureToggleBtn = document.getElementById("natureToggleBtn");
+    const natureToggleLabel = document.getElementById("natureToggleLabel");
+    const natureResetBtn = document.getElementById("natureResetBtn");
+    const natureStatusDesc = document.getElementById("natureStatusDesc");
+    const natureStorageStatus = document.getElementById("natureStorageStatus");
+    const naturePresetsContainer = document.getElementById("naturePresetsContainer");
+
+    const natureWindVolSlider = document.getElementById("natureWindVolSlider");
+    const natureWindVolVal = document.getElementById("natureWindVolVal");
+    const natureGustSlider = document.getElementById("natureGustSlider");
+    const natureGustVal = document.getElementById("natureGustVal");
+    const natureStreamVolSlider = document.getElementById("natureStreamVolSlider");
+    const natureStreamVolVal = document.getElementById("natureStreamVolVal");
+    const natureStreamFlowSlider = document.getElementById("natureStreamFlowSlider");
+    const natureStreamFlowVal = document.getElementById("natureStreamFlowVal");
+
+    const birdsHeroCard = document.getElementById("birdsHeroCard");
+    const birdsStatusBadge = document.getElementById("birdsStatusBadge");
+    const birdsTestBtn = document.getElementById("birdsTestBtn");
+    const birdsToggleBtn = document.getElementById("birdsToggleBtn");
+    const birdsToggleLabel = document.getElementById("birdsToggleLabel");
+    const birdsVolSlider = document.getElementById("birdsVolSlider");
+    const birdsVolVal = document.getElementById("birdsVolVal");
+    const birdsRateSlider = document.getElementById("birdsRateSlider");
+    const birdsRateVal = document.getElementById("birdsRateVal");
+
+    function saveNatureConfigToStorage() {
+      try {
+        localStorage.setItem(NATURE_STORAGE_KEY, JSON.stringify({
+          ...engine.natureConfig,
+          birdsEnabled: engine.isBirdsActive
+        }));
+        natureStorageStatus.textContent = "✓ Natur-Setup gespeichert";
+      } catch (err) {
+        console.warn("Konnte Natur-Einstellungen nicht speichern:", err);
+      }
+    }
+
+    function clearActiveNaturePresetChips() {
+      naturePresetsContainer.querySelectorAll(".rain-preset-chip").forEach(c => c.classList.remove("active"));
+    }
+
+    function formatStreamFlowLabel(val) {
+      if (val < 32) return "Ruhiger Fluss";
+      if (val < 68) return "Sanftes Plätschern";
+      return "Sprudelnder Bach";
+    }
+
+    function formatBirdsRateLabel(val) {
+      if (val < 35) return "Selten (Abendruhe)";
+      if (val < 70) return "Mittel";
+      return "Lebhaft (Morgenkonzert)";
+    }
+
+    function syncNatureUIWithConfig() {
+      const cfg = engine.natureConfig;
+      natureWindVolSlider.value = cfg.windVol;
+      natureWindVolVal.textContent = `${cfg.windVol}%`;
+
+      natureGustSlider.value = cfg.gusts;
+      natureGustVal.textContent = `${cfg.gusts}%`;
+
+      natureStreamVolSlider.value = cfg.streamVol;
+      natureStreamVolVal.textContent = `${cfg.streamVol}%`;
+
+      natureStreamFlowSlider.value = cfg.streamFlow;
+      natureStreamFlowVal.textContent = formatStreamFlowLabel(cfg.streamFlow);
+
+      birdsVolSlider.value = cfg.birdsVol;
+      birdsVolVal.textContent = `${cfg.birdsVol}%`;
+
+      birdsRateSlider.value = cfg.birdsRate;
+      birdsRateVal.textContent = formatBirdsRateLabel(cfg.birdsRate);
+    }
+
+    function updateNatureButtonState() {
+      if (engine.isNaturePlaying) {
+        natureToggleBtn.classList.add("active");
+        natureToggleLabel.textContent = "Wald & Bach ausschalten";
+        natureStatusDesc.textContent = "Waldwind & Bachlauf sind aktiv";
+        natureTabBadge.classList.remove("hidden");
+      } else {
+        natureToggleBtn.classList.remove("active");
+        natureToggleLabel.textContent = "Wald & Bach starten";
+        natureStatusDesc.textContent = "Sanftes Blätterrauschen und plätschernder Waldbach";
+        if (!engine.isBirdsActive) {
+          natureTabBadge.classList.add("hidden");
+        }
+      }
+      updateGlobalStatusBadge();
+    }
+
+    function updateBirdsButtonState() {
+      if (engine.isBirdsActive) {
+        birdsToggleBtn.classList.add("active");
+        birdsToggleLabel.textContent = "Vögel ausschalten";
+        birdsStatusBadge.textContent = "Aktiv";
+        natureTabBadge.classList.remove("hidden");
+      } else {
+        birdsToggleBtn.classList.remove("active");
+        birdsToggleLabel.textContent = "Vögel einschalten";
+        birdsStatusBadge.textContent = "Aus";
+        if (!engine.isNaturePlaying) {
+          natureTabBadge.classList.add("hidden");
+        }
+      }
+      updateGlobalStatusBadge();
+    }
+
+    engine.onBirdChirp = () => {
+      birdsHeroCard.classList.add("chirp-glow");
+      setTimeout(() => birdsHeroCard.classList.remove("chirp-glow"), 350);
+    };
+
+    natureToggleBtn.addEventListener("click", async () => {
+      await engine.toggleNature();
+      updateNatureButtonState();
+    });
+
+    birdsToggleBtn.addEventListener("click", async () => {
+      await engine.toggleBirds();
+      updateBirdsButtonState();
+      saveNatureConfigToStorage();
+    });
+
+    birdsTestBtn.addEventListener("click", async () => {
+      await engine.triggerBirdPhrase();
+    });
+
+    natureResetBtn.addEventListener("click", () => {
+      const wasBirdsEnabled = engine.isBirdsActive;
+      engine.updateNatureConfig({ ...DEFAULT_NATURE_CONFIG, birdsEnabled: wasBirdsEnabled });
+      clearActiveNaturePresetChips();
+      const defaultChip = naturePresetsContainer.querySelector('[data-nature-preset="waldbach"]');
+      if (defaultChip) defaultChip.classList.add("active");
+      syncNatureUIWithConfig();
+      saveNatureConfigToStorage();
+      natureStorageStatus.textContent = "✓ Auf Standard zurückgesetzt";
+    });
+
+    naturePresetsContainer.addEventListener("click", (e) => {
+      const chip = e.target.closest(".rain-preset-chip");
+      if (!chip) return;
+      const preset = NATURE_PRESETS[chip.dataset.naturePreset];
+      if (!preset) return;
+      clearActiveNaturePresetChips();
+      chip.classList.add("active");
+      engine.updateNatureConfig({ ...preset });
+      syncNatureUIWithConfig();
+      saveNatureConfigToStorage();
+    });
+
+    natureWindVolSlider.addEventListener("input", (e) => {
+      const windVol = parseInt(e.target.value, 10);
+      natureWindVolVal.textContent = `${windVol}%`;
+      clearActiveNaturePresetChips();
+      engine.updateNatureConfig({ windVol });
+      saveNatureConfigToStorage();
+    });
+
+    natureGustSlider.addEventListener("input", (e) => {
+      const gusts = parseInt(e.target.value, 10);
+      natureGustVal.textContent = `${gusts}%`;
+      clearActiveNaturePresetChips();
+      engine.updateNatureConfig({ gusts });
+      saveNatureConfigToStorage();
+    });
+
+    natureStreamVolSlider.addEventListener("input", (e) => {
+      const streamVol = parseInt(e.target.value, 10);
+      natureStreamVolVal.textContent = `${streamVol}%`;
+      clearActiveNaturePresetChips();
+      engine.updateNatureConfig({ streamVol });
+      saveNatureConfigToStorage();
+    });
+
+    natureStreamFlowSlider.addEventListener("input", (e) => {
+      const streamFlow = parseInt(e.target.value, 10);
+      natureStreamFlowVal.textContent = formatStreamFlowLabel(streamFlow);
+      clearActiveNaturePresetChips();
+      engine.updateNatureConfig({ streamFlow });
+      saveNatureConfigToStorage();
+    });
+
+    birdsVolSlider.addEventListener("input", (e) => {
+      const birdsVol = parseInt(e.target.value, 10);
+      birdsVolVal.textContent = `${birdsVol}%`;
+      clearActiveNaturePresetChips();
+      engine.updateNatureConfig({ birdsVol });
+      saveNatureConfigToStorage();
+    });
+
+    birdsRateSlider.addEventListener("input", (e) => {
+      const birdsRate = parseInt(e.target.value, 10);
+      birdsRateVal.textContent = formatBirdsRateLabel(birdsRate);
+      clearActiveNaturePresetChips();
+      engine.updateNatureConfig({ birdsRate });
+      saveNatureConfigToStorage();
+    });
+
+    // ========================================================================
     // SLEEP-TIMER LOGIK (EINGEKLAPPT + PRESETS + EIGENE ZEIT)
     // ========================================================================
     const sleepTimerWrapper = document.getElementById("sleepTimerWrapper");
@@ -2974,6 +3875,14 @@
       if (engine.isThundering) {
         engine.stopThunder();
         updateThunderButtonState();
+      }
+      if (engine.isNaturePlaying) {
+        engine.stopNature();
+        updateNatureButtonState();
+      }
+      if (engine.isBirdsActive) {
+        engine.stopBirds();
+        updateBirdsButtonState();
       }
       updateGlobalStatusBadge();
     }
@@ -3255,27 +4164,29 @@
     });
 
     function updateGlobalStatusBadge() {
-      const hasWeather = engine.isRaining || engine.isThundering;
-      const weatherText = engine.isRaining && engine.isThundering
-        ? "Regen & Gewitter"
-        : engine.isRaining ? "Regen" : "Gewitter";
+      const activeLayers = [];
+      if (engine.isPlaying) activeLayers.push("Musik");
+      if (engine.isRaining) activeLayers.push("Regen");
+      if (engine.isThundering) activeLayers.push("Gewitter");
+      if (engine.isNaturePlaying) activeLayers.push("Natur");
+      if (engine.isBirdsActive) activeLayers.push("Vögel");
 
-      if (engine.isPlaying && hasWeather) {
+      if (activeLayers.length > 0) {
         statusDot.classList.add("active");
-        statusText.textContent = `Musik & ${weatherText}`;
-      } else if (engine.isPlaying) {
-        statusDot.classList.add("active");
-        statusText.textContent = "Musik läuft";
-      } else if (hasWeather) {
-        statusDot.classList.add("active");
-        statusText.textContent = `${weatherText} läuft`;
+        if (activeLayers.length === 1) {
+          statusText.textContent = `${activeLayers[0]} läuft`;
+        } else if (activeLayers.length === 2) {
+          statusText.textContent = `${activeLayers[0]} & ${activeLayers[1]}`;
+        } else {
+          statusText.textContent = `${activeLayers.length} Klänge aktiv`;
+        }
       } else {
         statusDot.classList.remove("active");
         statusText.textContent = "Bereit";
       }
 
       if ("mediaSession" in navigator) {
-        navigator.mediaSession.playbackState = (engine.isPlaying || hasWeather) ? "playing" : "paused";
+        navigator.mediaSession.playbackState = activeLayers.length > 0 ? "playing" : "paused";
       }
     }
 
@@ -3330,8 +4241,8 @@
     engine.onStep = ({ barIndex, totalBars, stepIndex, chord, note }) => {
       barCounter.textContent = `Takt ${barIndex + 1} / ${totalBars}`;
       const chordStr = chord.join(" · ");
+      const noteStr = note ? `Note: ${note}` : "Note: —-";
       const paddedNote = note ? note.padEnd(3, " ") : "--";
-      const noteStr = note ? `Note: ${note}` : "Note: —";
       chordDisplay.innerHTML = `<span class="chord-pill-slot-chord">Akkord: ${chordStr}</span><span class="chord-pill-slot-note">Note: ${paddedNote}</span>`;
 
       const leds = stepLedsContainer.querySelectorAll(".step-led");
@@ -3359,14 +4270,17 @@
     function switchTab(tabName) {
       const isPlayer = tabName === "player";
       const isRain = tabName === "rain";
+      const isNature = tabName === "nature";
       const isEditor = tabName === "editor";
 
       tabPlayerBtn.classList.toggle("active", isPlayer);
       tabRainBtn.classList.toggle("active", isRain);
+      tabNatureBtn.classList.toggle("active", isNature);
       tabEditorBtn.classList.toggle("active", isEditor);
 
       playerTabPanel.classList.toggle("hidden", !isPlayer);
       rainTabPanel.classList.toggle("hidden", !isRain);
+      natureTabPanel.classList.toggle("hidden", !isNature);
       editorTabPanel.classList.toggle("hidden", !isEditor);
 
       if (isEditor) {
@@ -3376,6 +4290,7 @@
 
     tabPlayerBtn.addEventListener("click", () => switchTab("player"));
     tabRainBtn.addEventListener("click", () => switchTab("rain"));
+    tabNatureBtn.addEventListener("click", () => switchTab("nature"));
     tabEditorBtn.addEventListener("click", () => switchTab("editor"));
 
     function renderEditorForCurrentSong() {
@@ -3690,7 +4605,7 @@
       canvasCtx.lineTo(width, midY);
       canvasCtx.stroke();
 
-      const hasAudio = (engine.isPlaying || engine.isRaining) && engine.analyser;
+      const hasAudio = (engine.isPlaying || engine.isRaining || engine.isNaturePlaying) && engine.analyser;
       canvasCtx.beginPath();
       canvasCtx.lineWidth = 2.2;
       canvasCtx.strokeStyle = hasAudio ? "#38bdf8" : "rgba(56, 189, 248, 0.35)";
@@ -3730,14 +4645,16 @@
       syncRainUIWithConfig();
       syncThunderUIWithConfig();
       updateThunderButtonState();
+      syncNatureUIWithConfig();
+      updateBirdsButtonState();
       resizeCanvas();
       drawVisualizer();
 
       if ("mediaSession" in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: "Lounge & Regen Studio",
+          title: "Lounge, Regen & Natur Studio",
           artist: "Easy Listening Web Audio",
-          album: "Ambient & Wetter"
+          album: "Ambient, Wetter & Wald"
         });
       }
     });
