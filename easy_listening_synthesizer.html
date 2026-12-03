@@ -1,0 +1,2814 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lounge &amp; Easy Listening Studio</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN-TOKENS & BASIS-STYLING (Eigenständig, ohne externe CDNs)
+       ========================================================================== */
+    :root {
+      --bg-gradient-start: #18202c;
+      --bg-gradient-end: #0b0f17;
+      --card-bg: rgba(23, 31, 44, 0.88);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --surface-bg: rgba(15, 23, 34, 0.72);
+      --surface-border: rgba(148, 163, 184, 0.14);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --warm-gold: #fbbf24;
+      --danger: #fb7185;
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top left, var(--bg-gradient-start), var(--bg-gradient-end) 70%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    /* Hauptkarte */
+    .studio-card {
+      width: 100%;
+      max-width: 760px;
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .studio-card {
+        padding: 32px;
+        gap: 22px;
+      }
+    }
+
+    /* Tab-Navigation (Player / Editor) */
+    .tab-nav {
+      display: flex;
+      background: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.28);
+    }
+
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Editor-Layout & Steuerelemente */
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+    }
+
+    .editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(148, 163, 184, 0.24);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .btn-accent-outline {
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: var(--accent);
+    }
+
+    .btn-accent-outline:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    .btn-danger-outline {
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      color: var(--danger);
+    }
+
+    .btn-danger-outline:hover {
+      background: rgba(251, 113, 133, 0.22);
+    }
+
+    .editor-grid-meta {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 580px) {
+      .editor-grid-meta {
+        grid-template-columns: 1.3fr 1fr;
+      }
+    }
+
+    .text-input {
+      width: 100%;
+      background: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 10px 14px;
+      transition: border-color 0.2s ease;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Takt-Karten im Editor */
+    .bars-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 430px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .bar-card {
+      background: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bar-card.playing-bar {
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.15);
+    }
+
+    .bar-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bar-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chord-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chord-select-compact {
+      background: rgba(23, 31, 44, 0.9);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 12px;
+      padding: 5px 24px 5px 8px;
+      width: auto;
+    }
+
+    .chord-note-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--text-primary);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 7px;
+    }
+
+    .chord-note-chip button {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .chord-note-chip button:hover {
+      color: var(--danger);
+    }
+
+    /* 8-Schritte-Melodie-Matrix pro Takt */
+    .steps-matrix {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .steps-matrix {
+        grid-template-columns: repeat(8, 1fr);
+      }
+    }
+
+    .step-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 10px;
+      padding: 6px 5px;
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+
+    .step-cell.has-note {
+      border-color: rgba(251, 191, 36, 0.38);
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    .step-cell.active-step {
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    .step-cell-num {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .step-note-select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 0;
+      text-align: center;
+      text-align-last: center;
+      cursor: pointer;
+    }
+
+    .step-note-select:focus {
+      outline: none;
+    }
+
+    .step-note-select option {
+      background: #171f2c;
+      color: #f1f5f9;
+    }
+
+    /* Status-Banner / Toast im Studio */
+    .storage-status {
+      font-size: 12px;
+      color: #34d399;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .export-modal {
+      background: rgba(9, 13, 22, 0.94);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .export-textarea {
+      width: 100%;
+      height: 120px;
+      background: #070a11;
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      color: #7dd3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      padding: 10px;
+      resize: vertical;
+    }
+
+    /* Kopfbereich */
+    .studio-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .status-dot.active {
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    .studio-title {
+      font-size: clamp(1.4rem, 3vw, 1.85rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .studio-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Tempo-Box */
+    .bpm-box {
+      background: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      text-align: right;
+      min-width: 112px;
+    }
+
+    .bpm-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .bpm-value {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bpm-unit {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    /* Visualizer & LED-Step-Leiste */
+    .visualizer-wrapper {
+      background: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 105px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: rgba(9, 13, 22, 0.55);
+    }
+
+    #visualizerCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chord-pill {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: rgba(15, 23, 34, 0.82);
+      border: 1px solid var(--surface-border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      backdrop-filter: blur(6px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Step-LEDs (zeigt den aktuellen Schritt im Takt) */
+    .step-leds-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .step-leds {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .step-led {
+      height: 6px;
+      flex: 1;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      transition: background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .step-led.active {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .step-led.note-hit {
+      background: var(--warm-gold);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+    }
+
+    .bar-counter {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      margin-left: 8px;
+    }
+
+    /* Formular- & Auswahlbereich */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .select-wrapper {
+      position: relative;
+    }
+
+    select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 500;
+      padding: 14px 42px 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    select:hover, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(23, 33, 49, 0.95);
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-secondary);
+    }
+
+    .melody-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      padding-left: 4px;
+    }
+
+    /* Tempo-Feinjustierung */
+    .tempo-control-row {
+      background: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tempo-control-row span {
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .reset-bpm-btn {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: var(--text-primary);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .reset-bpm-btn:hover {
+      background: rgba(148, 163, 184, 0.25);
+    }
+
+    /* Haupt-Bedienelemente unten: Play/Pause & Lautstärke */
+    .transport-row {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 540px) {
+      .transport-row {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--accent);
+      color: #08121e;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-lg);
+      padding: 15px 24px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px var(--accent-glow);
+      transition: transform 0.12s ease, background-color 0.2s ease;
+      min-width: 175px;
+    }
+
+    .play-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .play-btn:active {
+      transform: scale(0.98);
+    }
+
+    .volume-box {
+      flex: 1;
+      background: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mute-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      border-radius: 8px;
+      transition: color 0.15s ease;
+    }
+
+    .mute-btn:hover {
+      color: var(--accent);
+    }
+
+    .mute-btn.muted {
+      color: var(--danger);
+    }
+
+    .volume-percent {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      min-width: 36px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Schieberegler Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.24);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: -6px;
+      box-shadow: 0 0 10px var(--accent-glow);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: var(--accent-hover);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.24);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      height: 18px;
+      width: 18px;
+      border: none;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* Fußzeile */
+    .studio-footer {
+      border-top: 1px solid var(--surface-border);
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Regen-Tab & Regler-Karten */
+    .rain-hero-card {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(15, 23, 34, 0.85));
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .rain-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .rain-toggle-btn.active {
+      background: var(--accent);
+      color: #08121e;
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .rain-presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .rain-preset-chip {
+      background: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .rain-preset-chip:hover {
+      color: var(--text-primary);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .rain-preset-chip.active {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+    }
+
+    .rain-params-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 580px) {
+      .rain-params-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .rain-param-card {
+      background: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rain-param-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .rain-param-val {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rain-param-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="studio-card">
+    <!-- Kopfbereich -->
+    <header class="studio-header">
+      <div>
+        <div class="status-badge">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusText">Bereit</span>
+        </div>
+        <h1 class="studio-title">Lounge &amp; Easy Listening Studio</h1>
+        <p class="studio-subtitle">Echtzeit-Synthesizer für entspannte Hintergrundmusik</p>
+      </div>
+      <div class="bpm-box">
+        <div class="bpm-label">Tempo</div>
+        <div class="bpm-value"><span id="bpmDisplay">72</span> <span class="bpm-unit">BPM</span></div>
+      </div>
+    </header>
+
+    <!-- Tab-Navigation: Player / Regen-Studio / Live-Editor -->
+    <nav class="tab-nav" aria-label="Ansicht wechseln">
+      <button id="tabPlayerBtn" type="button" class="tab-btn active" data-tab="player">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Player</span>
+      </button>
+      <button id="tabRainBtn" type="button" class="tab-btn" data-tab="rain">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 19v2m4-2v3m4-3v2" />
+        </svg>
+        <span>Regen <span id="rainTabBadge" class="hidden" style="color:#34d399;">●</span></span>
+      </button>
+      <button id="tabEditorBtn" type="button" class="tab-btn" data-tab="editor">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span>Melodie-Editor</span>
+      </button>
+    </nav>
+
+    <!-- ======================================================================
+         TAB 1: PLAYER-ANSICHT
+         ====================================================================== -->
+    <div id="playerTabPanel" class="tab-panel">
+      <!-- Visualizer & Takt-Schritt-Anzeige -->
+      <section class="visualizer-wrapper" aria-label="Klangvisualisierung">
+        <div class="canvas-container">
+          <canvas id="visualizerCanvas"></canvas>
+          <div id="chordDisplay" class="chord-pill">Pause – Klicke auf Start</div>
+        </div>
+        <div class="step-leds-row">
+          <div id="stepLedsContainer" class="step-leds">
+            <!-- LED-Balken werden per JS passend zur Schrittzahl erzeugt -->
+          </div>
+          <div id="barCounter" class="bar-counter">Takt 1 / 4</div>
+        </div>
+      </section>
+
+      <!-- Melodie-Auswahl -->
+      <section class="control-group">
+        <label for="melodySelect" class="control-label">
+          <span>Stimmung / Melodie auswählen</span>
+          <span id="soundBadge" style="color: var(--accent); font-weight: 500;">Klang: Warm Pad</span>
+        </label>
+        <div class="select-wrapper">
+          <select id="melodySelect">
+            <!-- Optionen werden automatisch aus MELODIEN befüllt -->
+          </select>
+          <svg class="select-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+        <p id="melodyDescription" class="melody-desc"></p>
+      </section>
+
+      <!-- Tempo-Feinjustierung -->
+      <section class="tempo-control-row" aria-label="Tempo anpassen">
+        <span>Tempo feinjustieren</span>
+        <input id="tempoSlider" type="range" min="50" max="120" value="72" aria-label="Tempo in BPM" />
+        <button id="resetTempoBtn" type="button" class="reset-bpm-btn" title="Auf Standard-Tempo des Stücks zurücksetzen">Standard</button>
+      </section>
+    </div>
+
+    <!-- ======================================================================
+         TAB 2: REGEN-STUDIO (Editierbarer Regen-Generator)
+         ====================================================================== -->
+    <div id="rainTabPanel" class="tab-panel hidden">
+      <!-- Regen Hauptschalter & Status -->
+      <div class="rain-hero-card">
+        <div>
+          <div style="font-weight: 600; font-size: 1.02rem; color: #ffffff;">Regen-Atmosphäre</div>
+          <div id="rainStatusDesc" style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 2px;">
+            Läuft unabhängig oder sanft unter deiner Musik
+          </div>
+        </div>
+        <button id="rainToggleBtn" type="button" class="rain-toggle-btn">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+          <span id="rainToggleLabel">Regen einschalten</span>
+        </button>
+      </div>
+
+      <!-- Schnell-Presets für verschiedene Regenstimmungen -->
+      <div class="control-group">
+        <div class="control-label">
+          <span>Regen-Vorlagen (Presets)</span>
+          <span id="rainStorageStatus" class="storage-status">● Regen-Setup gespeichert</span>
+        </div>
+        <div id="rainPresetsContainer" class="rain-presets-row">
+          <button type="button" class="rain-preset-chip active" data-preset="fenster">Fensterregen (Warm)</button>
+          <button type="button" class="rain-preset-chip" data-preset="wald">Sommerregen im Wald</button>
+          <button type="button" class="rain-preset-chip" data-preset="dach">Prasseln auf dem Dach</button>
+          <button type="button" class="rain-preset-chip" data-preset="nachtsturm">Tiefer Nachtregen &amp; Wind</button>
+        </div>
+      </div>
+
+      <!-- 6 Live-Parameter zum Selbstgestalten -->
+      <div class="rain-params-grid">
+        <!-- 1. Regen-Lautstärke -->
+        <div class="rain-param-card">
+          <div class="rain-param-header">
+            <span>Regen-Lautstärke</span>
+            <span id="rainVolVal" class="rain-param-val">45%</span>
+          </div>
+          <input id="rainVolSlider" type="range" min="0" max="100" value="45" />
+          <div class="rain-param-hint">Pegel im Verhältnis zur Musik</div>
+        </div>
+
+        <!-- 2. Rauschfarbe (Brown -> Pink -> White) -->
+        <div class="rain-param-card">
+          <div class="rain-param-header">
+            <span>Klangfarbe (Tiefe / Rauschen)</span>
+            <span id="rainColorVal" class="rain-param-val">Pink (Ausgewogen)</span>
+          </div>
+          <input id="rainColorSlider" type="range" min="0" max="100" value="45" />
+          <div class="rain-param-hint">0 = Dumpf (Brown) · 100 = Hell (White)</div>
+        </div>
+
+        <!-- 3. Filter-Öffnung (Fensterscheibe vs. Draußen) -->
+        <div class="rain-param-card">
+          <div class="rain-param-header">
+            <span>Dämpfung (Drinnen / Draußen)</span>
+            <span id="rainFilterVal" class="rain-param-val">750 Hz</span>
+          </div>
+          <input id="rainFilterSlider" type="range" min="250" max="2600" step="10" value="750" />
+          <div class="rain-param-hint">Niedrig = hinter geschlossenem Fenster</div>
+        </div>
+
+        <!-- 4. Tropfen-Dichte -->
+        <div class="rain-param-card">
+          <div class="rain-param-header">
+            <span>Einzeltropfen-Dichte</span>
+            <span id="rainDropRateVal" class="rain-param-val">35%</span>
+          </div>
+          <input id="rainDropRateSlider" type="range" min="0" max="100" value="35" />
+          <div class="rain-param-hint">Häufigkeit feiner Tropfen auf Blättern/Blech</div>
+        </div>
+
+        <!-- 5. Tropfen-Tonhöhe / Charakter -->
+        <div class="rain-param-card">
+          <div class="rain-param-header">
+            <span>Tropfen-Größe (Tonhöhe)</span>
+            <span id="rainDropPitchVal" class="rain-param-val">Mittel</span>
+          </div>
+          <input id="rainDropPitchSlider" type="range" min="0" max="100" value="50" />
+          <div class="rain-param-hint">Links = große schwere Tropfen · Rechts = feiner Niesel</div>
+        </div>
+
+        <!-- 6. Wind-Bewegung (LFO) -->
+        <div class="rain-param-card">
+          <div class="rain-param-header">
+            <span>Wind-Böen (Lebendigkeit)</span>
+            <span id="rainWindVal" class="rain-param-val">30%</span>
+          </div>
+          <input id="rainWindSlider" type="range" min="0" max="100" value="30" />
+          <div class="rain-param-hint">Sanftes An- und Abschwellen wie bei Wind</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         TAB 3: LIVE-EDITOR-ANSICHT (Melodie, Akkorde, Instrument & Storage)
+         ====================================================================== -->
+    <div id="editorTabPanel" class="tab-panel hidden">
+      <!-- Werkzeugleiste: Stück verwalten & Storage -->
+      <div class="editor-toolbar">
+        <div class="editor-actions">
+          <button id="editorNewBtn" type="button" class="btn-secondary btn-accent-outline" title="Neues leeres Stück anlegen">
+            + Neu
+          </button>
+          <button id="editorDuplicateBtn" type="button" class="btn-secondary" title="Aktuelles Stück als Kopie bearbeiten">
+            Duplizieren
+          </button>
+          <button id="editorDeleteBtn" type="button" class="btn-secondary btn-danger-outline" title="Aktuelles Stück löschen">
+            Löschen
+          </button>
+        </div>
+        <div class="editor-actions">
+          <span id="storageStatusText" class="storage-status">● Direkt Storage aktiv</span>
+          <button id="editorExportBtn" type="button" class="btn-secondary" title="JS-Code für MELODIEN-Array anzeigen & kopieren">
+            JS-Code
+          </button>
+          <button id="editorResetStorageBtn" type="button" class="btn-secondary" title="Alle Änderungen zurücksetzen und Standard-Melodien laden">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Optionales Export-Feld für den Quellcode -->
+      <div id="exportBox" class="export-modal hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:12px; font-weight:600; color:var(--text-primary);">Fertiges Objekt für dein <code>MELODIEN</code>-Array:</span>
+          <div style="display:flex; gap:8px;">
+            <button id="copyExportBtn" type="button" class="btn-secondary btn-accent-outline">In Zwischenablage kopieren</button>
+            <button id="closeExportBtn" type="button" class="btn-secondary">Schließen</button>
+          </div>
+        </div>
+        <textarea id="exportTextarea" class="export-textarea" readonly></textarea>
+      </div>
+
+      <!-- Metadaten: Name, Instrument/Klang, Beschreibung, BPM -->
+      <div class="editor-grid-meta">
+        <div class="control-group">
+          <label for="editorNameInput" class="control-label"><span>Name des Stücks</span></label>
+          <input id="editorNameInput" type="text" class="text-input" placeholder="z. B. Abendstimmung" />
+        </div>
+        <div class="control-group">
+          <label for="editorKlangSelect" class="control-label"><span>Instrument / Klangfarbe</span></label>
+          <div class="select-wrapper">
+            <select id="editorKlangSelect" style="padding: 10px 36px 10px 12px; font-size: 0.92rem;">
+              <option value="pad">Warm Pad (Ambient-Teppich)</option>
+              <option value="rhodes">E-Piano (Rhodes Lounge)</option>
+              <option value="marimba">Sanfte Marimba</option>
+              <option value="celesta">Kristall-Celesta (Music Box)</option>
+              <option value="softFlute">Soft Flute (Weiche Flöte)</option>
+            </select>
+            <svg class="select-arrow" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="editor-grid-meta">
+        <div class="control-group">
+          <label for="editorDescInput" class="control-label"><span>Beschreibung</span></label>
+          <input id="editorDescInput" type="text" class="text-input" placeholder="Kurze Beschreibung der Stimmung..." />
+        </div>
+        <div class="control-group">
+          <label for="editorBpmInput" class="control-label">
+            <span>Standard-Tempo</span>
+            <span id="editorBpmVal" style="color:var(--accent);">72 BPM</span>
+          </label>
+          <div style="display:flex; align-items:center; height:42px; background:var(--surface-bg); border:1px solid var(--surface-border); border-radius:12px; padding:0 12px;">
+            <input id="editorBpmInput" type="range" min="50" max="120" value="72" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Takte & 8-Schritte-Notenmatrix -->
+      <div class="control-group">
+        <div class="control-label">
+          <span>Takte &amp; 8-Schritte-Melodie (Klick auf Note = Live-Vorschau)</span>
+          <button id="editorAddBarBtn" type="button" class="btn-secondary btn-accent-outline">+ Takt hinzufügen</button>
+        </div>
+        <div id="editorBarsContainer" class="bars-container">
+          <!-- Takt-Karten werden dynamisch erzeugt -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Haupt-Steuerung: Play/Pause & Lautstärke (in beiden Tabs sichtbar!) -->
+    <section class="transport-row">
+      <button id="playPauseBtn" type="button" class="play-btn">
+        <svg id="iconPlay" width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+        <svg id="iconPause" class="hidden" width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+        </svg>
+        <span id="playPauseLabel">Musik starten</span>
+      </button>
+
+      <div class="volume-box">
+        <button id="muteBtn" type="button" class="mute-btn" title="Stummschalten / Ton aktivieren" aria-label="Stummschalten">
+          <svg id="iconVolumeOn" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="iconVolumeMute" class="hidden" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+        <input id="volumeSlider" type="range" min="0" max="100" value="35" aria-label="Lautstärke" />
+        <span id="volumeValue" class="volume-percent">35%</span>
+      </div>
+    </section>
+
+    <!-- Fußzeile -->
+    <footer class="studio-footer">
+      <span>Web Audio API · 100 % eigenständig</span>
+      <span>Auto-Save im Browser (<code>localStorage</code>)</span>
+    </footer>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * SO FÜGST DU NEUE MELODIEN HINZU (IM CODE ODER DIREKT ÜBER DEN EDITOR-TAB):
+     * ============================================================================
+     *
+     * Du kannst Melodien entweder direkt über den Tab „Melodie-Editor“ live
+     * bearbeiten (wird automatisch im Browser gespeichert) oder hier im Array
+     * `STANDARD_MELODIEN` ergänzen.
+     *
+     * Verfügbare Klang-Presets (`klang`):
+     * - "pad"       : Weicher, schwebender Ambient-Teppich mit Glockentönen
+     * - "rhodes"    : Warmes E-Piano (Fender-Rhodes-Art) für Lounge & Bossa
+     * - "marimba"   : Holziger, sanft perkussiver Klang für entspannte Grooves
+     * - "celesta"   : Zarte, kristallklare Spieluhr-/Celesta-Klänge
+     * - "softFlute" : Warme, atmende Solo-Flöte über sanften Flächen
+     * ============================================================================
+     */
+    const STANDARD_MELODIEN = [
+      {
+        id: "abend-am-meer",
+        name: "Abend am Meer",
+        beschreibung: "Warme C-Dur-7-Flächen mit einer ruhigen, schwebenden Abendmelodie.",
+        bpm: 72,
+        klang: "pad",
+        takte: [
+          {
+            akkord: ["C3", "G3", "B3", "E4"], // Cmaj7
+            melodie: ["G4", null, "E4", "G4", "B4", null, "A4", null]
+          },
+          {
+            akkord: ["A2", "E3", "G3", "C4"], // Am7
+            melodie: ["G4", null, "E4", "D4", "E4", null, null, null]
+          },
+          {
+            akkord: ["F2", "C3", "E3", "A3"], // Fmaj7
+            melodie: ["A4", null, "G4", "E4", "D4", null, "C4", null]
+          },
+          {
+            akkord: ["G2", "D3", "F3", "B3"], // G7sus / G6
+            melodie: ["D4", null, "E4", "G4", "E4", null, null, null]
+          }
+        ]
+      },
+      {
+        id: "rhodes-lounge",
+        name: "Rhodes Lounge & Bossa",
+        beschreibung: "Sanftes E-Piano mit warmen Jazz-Septakkorden für entspannte Café-Stimmung.",
+        bpm: 82,
+        klang: "rhodes",
+        takte: [
+          {
+            akkord: ["F3", "A3", "C4", "E4"], // Fmaj7
+            melodie: ["A4", "C5", null, "A4", "G4", null, "F4", null]
+          },
+          {
+            akkord: ["E3", "G3", "Bb3", "D4"], // Gm7 / Em7b5 Farbe
+            melodie: ["G4", "Bb4", null, "A4", "G4", null, "E4", null]
+          },
+          {
+            akkord: ["D3", "F3", "A3", "C4"], // Dm7
+            melodie: ["F4", null, "A4", "C5", "D5", null, "C5", "A4"]
+          },
+          {
+            akkord: ["C3", "G3", "Bb3", "E4"], // C9
+            melodie: ["G4", null, "E4", "G4", "A4", null, "G4", null]
+          }
+        ]
+      },
+      {
+        id: "nachtfahrt",
+        name: "Nachtfahrt",
+        beschreibung: "Tiefe, atmosphärische Moll-Harmonien und weites Echo für späte Stunden.",
+        bpm: 65,
+        klang: "pad",
+        takte: [
+          {
+            akkord: ["D3", "A3", "C4", "F4"], // Dm7
+            melodie: ["A4", null, null, "G4", "F4", null, "E4", null]
+          },
+          {
+            akkord: ["Bb2", "F3", "A3", "D4"], // Bbmaj7
+            melodie: ["F4", null, "D4", null, "A4", null, null, null]
+          },
+          {
+            akkord: ["G2", "D3", "F3", "Bb3"], // Gm7
+            melodie: ["Bb4", null, "A4", "G4", "F4", null, "D4", null]
+          },
+          {
+            akkord: ["A2", "E3", "G3", "C#4"], // A7
+            melodie: ["E4", null, "G4", null, "F4", null, "E4", null]
+          }
+        ]
+      },
+      {
+        id: "morgentau-marimba",
+        name: "Morgentau (Marimba)",
+        beschreibung: "Sanft federnde Marimba-Töne über freundlichen G-Dur-Akkorden.",
+        bpm: 88,
+        klang: "marimba",
+        takte: [
+          {
+            akkord: ["G2", "D3", "G3", "B3"], // G
+            melodie: ["B4", "D5", "B4", "G4", "A4", null, "B4", null]
+          },
+          {
+            akkord: ["E2", "B2", "E3", "G3"], // Em
+            melodie: ["G4", "B4", "E5", "D5", "B4", null, "G4", null]
+          },
+          {
+            akkord: ["C3", "G3", "B3", "E4"], // Cmaj7
+            melodie: ["E4", "G4", "B4", "D5", "B4", "G4", "E4", null]
+          },
+          {
+            akkord: ["D3", "A3", "C4", "F#4"], // D7
+            melodie: ["F#4", "A4", "D5", "C5", "A4", null, "G4", null]
+          }
+        ]
+      },
+      {
+        id: "sternenlicht-celesta",
+        name: "Sternenlicht (Celesta)",
+        beschreibung: "Zarte, kristallklare Glockenklänge in ruhigem 16-Schritte-Fluss.",
+        bpm: 68,
+        klang: "celesta",
+        takte: [
+          {
+            akkord: ["Eb3", "G3", "Bb3", "D4"], // Ebmaj7
+            melodie: ["Bb4", null, "G4", null, "F4", null, "G4", null, "D5", null, "Bb4", null, "G4", null, null, null]
+          },
+          {
+            akkord: ["C3", "G3", "Bb3", "Eb4"], // Cm7
+            melodie: ["Eb5", null, "D5", null, "Bb4", null, "G4", null, "F4", null, "G4", null, "Bb4", null, null, null]
+          },
+          {
+            akkord: ["Ab2", "Eb3", "G3", "C4"], // Abmaj7
+            melodie: ["C5", null, "Bb4", null, "G4", null, "Eb4", null, "F4", null, "G4", null, "Ab4", null, null, null]
+          },
+          {
+            akkord: ["Bb2", "F3", "Ab3", "D4"], // Bb7
+            melodie: ["F4", null, "Ab4", null, "D5", null, "C5", null, "Bb4", null, "G4", null, "F4", null, null, null]
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "easy_listening_studio_melodien_v1";
+    const RAIN_STORAGE_KEY = "easy_listening_studio_rain_v1";
+
+    const RAIN_PRESETS = {
+      fenster: {
+        volume: 45,
+        color: 42,
+        filterFreq: 750,
+        dropRate: 35,
+        dropPitch: 48,
+        wind: 28
+      },
+      wald: {
+        volume: 55,
+        color: 58,
+        filterFreq: 1350,
+        dropRate: 62,
+        dropPitch: 65,
+        wind: 22
+      },
+      dach: {
+        volume: 50,
+        color: 65,
+        filterFreq: 1650,
+        dropRate: 85,
+        dropPitch: 74,
+        wind: 15
+      },
+      nachtsturm: {
+        volume: 60,
+        color: 22,
+        filterFreq: 520,
+        dropRate: 25,
+        dropPitch: 30,
+        wind: 78
+      }
+    };
+
+    function loadRainConfigFromStorage() {
+      try {
+        const raw = localStorage.getItem(RAIN_STORAGE_KEY);
+        if (raw) {
+          return { ...RAIN_PRESETS.fenster, ...JSON.parse(raw) };
+        }
+      } catch (err) {
+        console.warn("Konnte Regen-Einstellungen nicht laden:", err);
+      }
+      return { ...RAIN_PRESETS.fenster };
+    }
+
+    function loadMelodienFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.warn("Konnte Melodien nicht aus localStorage laden:", err);
+      }
+      return JSON.parse(JSON.stringify(STANDARD_MELODIEN));
+    }
+
+    function saveMelodienToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(MELODIEN));
+        if (typeof storageStatusText !== "undefined" && storageStatusText) {
+          storageStatusText.textContent = "✓ Gespeichert";
+          setTimeout(() => {
+            storageStatusText.textContent = "● Direkt Storage aktiv";
+          }, 1400);
+        }
+      } catch (err) {
+        console.warn("Konnte Melodien nicht speichern:", err);
+      }
+    }
+
+    let MELODIEN = loadMelodienFromStorage();
+
+    // ==========================================================================
+    // 2. NOTEN-FREQUENZEN & KLANG-PRESETS
+    // ==========================================================================
+    const NOTE_FREQS = {
+      "C2": 65.41, "C#2": 69.30, "Db2": 69.30, "D2": 73.42, "D#2": 77.78, "Eb2": 77.78,
+      "E2": 82.41, "F2": 87.31, "F#2": 92.50, "Gb2": 92.50, "G2": 98.00, "G#2": 103.83,
+      "Ab2": 103.83, "A2": 110.00, "A#2": 116.54, "Bb2": 116.54, "B2": 123.47,
+      "C3": 130.81, "C#3": 138.59, "Db3": 138.59, "D3": 146.83, "D#3": 155.56, "Eb3": 155.56,
+      "E3": 164.81, "F3": 174.61, "F#3": 185.00, "Gb3": 185.00, "G3": 196.00, "G#3": 207.65,
+      "Ab3": 207.65, "A3": 220.00, "A#3": 233.08, "Bb3": 233.08, "B3": 246.94,
+      "C4": 261.63, "C#4": 277.18, "Db4": 277.18, "D4": 293.66, "D#4": 311.13, "Eb4": 311.13,
+      "E4": 329.63, "F4": 349.23, "F#4": 369.99, "Gb4": 369.99, "G4": 392.00, "G#4": 415.30,
+      "Ab4": 415.30, "A4": 440.00, "A#4": 466.16, "Bb4": 466.16, "B4": 493.88,
+      "C5": 523.25, "C#5": 554.37, "Db5": 554.37, "D5": 587.33, "D#5": 622.25, "Eb5": 622.25,
+      "E5": 659.25, "F5": 698.46, "F#5": 739.99, "Gb5": 739.99, "G5": 783.99, "A5": 880.00
+    };
+
+    const ALL_NOTE_NAMES = Object.keys(NOTE_FREQS).filter(n => !n.includes("b"));
+
+    const KLANG_PRESETS = {
+      pad: {
+        anzeigeName: "Warm Pad",
+        padWave: "triangle",
+        padDetune: 7,
+        padAttack: 0.45,
+        padRelease: 1.4,
+        padGain: 0.085,
+        leadWave: "sine",
+        leadAttack: 0.06,
+        leadDecay: 0.55,
+        leadGain: 0.14,
+        filterCutoff: 1500,
+        delayTime: 0.38,
+        delayFeedback: 0.34,
+        delayWet: 0.24
+      },
+      rhodes: {
+        anzeigeName: "E-Piano (Rhodes)",
+        padWave: "sine",
+        padDetune: 4,
+        padAttack: 0.03,
+        padRelease: 1.6,
+        padGain: 0.105,
+        leadWave: "triangle",
+        leadAttack: 0.015,
+        leadDecay: 0.75,
+        leadGain: 0.16,
+        filterCutoff: 1950,
+        delayTime: 0.32,
+        delayFeedback: 0.28,
+        delayWet: 0.18
+      },
+      marimba: {
+        anzeigeName: "Sanfte Marimba",
+        padWave: "sine",
+        padDetune: 3,
+        padAttack: 0.12,
+        padRelease: 1.1,
+        padGain: 0.08,
+        leadWave: "sine",
+        leadAttack: 0.008,
+        leadDecay: 0.32,
+        leadGain: 0.21,
+        filterCutoff: 2200,
+        delayTime: 0.26,
+        delayFeedback: 0.25,
+        delayWet: 0.20
+      },
+      celesta: {
+        anzeigeName: "Kristall-Celesta",
+        padWave: "triangle",
+        padDetune: 5,
+        padAttack: 0.35,
+        padRelease: 1.5,
+        padGain: 0.075,
+        leadWave: "sine",
+        leadAttack: 0.01,
+        leadDecay: 0.95,
+        leadGain: 0.15,
+        filterCutoff: 2600,
+        delayTime: 0.42,
+        delayFeedback: 0.40,
+        delayWet: 0.28
+      },
+      softFlute: {
+        anzeigeName: "Soft Flute",
+        padWave: "sine",
+        padDetune: 6,
+        padAttack: 0.40,
+        padRelease: 1.3,
+        padGain: 0.08,
+        leadWave: "triangle",
+        leadAttack: 0.11,
+        leadDecay: 0.85,
+        leadGain: 0.145,
+        filterCutoff: 1350,
+        delayTime: 0.36,
+        delayFeedback: 0.32,
+        delayWet: 0.25
+      }
+    };
+
+    // ==========================================================================
+    // 3. WEB AUDIO SYNTHESIZER & REGEN-ENGINE
+    // ==========================================================================
+    class LoungeSynthesizerEngine {
+      constructor() {
+        this.audioCtx = null;
+        this.masterGain = null;
+        this.filterNode = null;
+        this.delayNode = null;
+        this.delayFeedback = null;
+        this.delayWet = null;
+        this.analyser = null;
+
+        this.isPlaying = false;
+        this.isMuted = false;
+        this.volume = 0.35;
+
+        // Regen-Engine-Zustand
+        this.isRaining = false;
+        this.rainConfig = loadRainConfigFromStorage();
+        this.rainMasterGain = null;
+        this.rainBrownGain = null;
+        this.rainPinkGain = null;
+        this.rainWhiteGain = null;
+        this.rainFilterNode = null;
+        this.rainWindLfo = null;
+        this.rainWindGain = null;
+        this.rainDropTimer = null;
+        this.rainSources = [];
+
+        this.currentSong = MELODIEN[0];
+        this.currentBpm = MELODIEN[0].bpm;
+
+        // Sequencer-Zustand
+        this.barIndex = 0;
+        this.stepIndex = 0;
+        this.schedulerTimer = null;
+        this.activeNodes = new Set(); // Verfolgt laufende Oszillatoren für sauberes Stoppen
+        this.onStep = null;
+      }
+
+      ensureAudioContext() {
+        if (!this.audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          this.audioCtx = new AudioContextClass();
+
+          // Master-Gain startet leise für weiches Fade-In
+          this.masterGain = this.audioCtx.createGain();
+          this.masterGain.gain.setValueAtTime(0.0001, this.audioCtx.currentTime);
+
+          // Tiefpassfilter für samtige Wärme
+          this.filterNode = this.audioCtx.createBiquadFilter();
+          this.filterNode.type = "lowpass";
+          this.filterNode.Q.setValueAtTime(0.85, this.audioCtx.currentTime);
+
+          // Stereo-/Raum-Delay
+          this.delayNode = this.audioCtx.createDelay(2.0);
+          this.delayFeedback = this.audioCtx.createGain();
+          this.delayWet = this.audioCtx.createGain();
+
+          // Analyser für die Wellenform
+          this.analyser = this.audioCtx.createAnalyser();
+          this.analyser.fftSize = 256;
+
+          // Signal-Routing
+          this.filterNode.connect(this.masterGain);
+          this.filterNode.connect(this.delayNode);
+          this.delayNode.connect(this.delayFeedback);
+          this.delayFeedback.connect(this.delayNode);
+          this.delayNode.connect(this.delayWet);
+          this.delayWet.connect(this.masterGain);
+
+          this.masterGain.connect(this.analyser);
+          this.analyser.connect(this.audioCtx.destination);
+
+          this.applySoundPreset(this.currentSong.klang, true);
+        }
+      }
+
+      // Erzeugt 3 Sekunden geloopte Rausch-Buffer (White, Pink, Brown)
+      createNoiseBuffers() {
+        const sampleRate = this.audioCtx.sampleRate;
+        const length = sampleRate * 3;
+
+        const whiteBuffer = this.audioCtx.createBuffer(1, length, sampleRate);
+        const pinkBuffer = this.audioCtx.createBuffer(1, length, sampleRate);
+        const brownBuffer = this.audioCtx.createBuffer(1, length, sampleRate);
+
+        const whiteData = whiteBuffer.getChannelData(0);
+        const pinkData = pinkBuffer.getChannelData(0);
+        const brownData = brownBuffer.getChannelData(0);
+
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        let lastOut = 0.0;
+
+        for (let i = 0; i < length; i++) {
+          const white = Math.random() * 2 - 1;
+          whiteData[i] = white * 0.45;
+
+          // Paul Kellet Pink-Noise-Filter
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          pinkData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.065;
+          b6 = white * 0.115926;
+
+          // Brownian Noise
+          lastOut = (lastOut + (0.02 * white)) / 1.02;
+          brownData[i] = lastOut * 2.4;
+        }
+
+        return { whiteBuffer, pinkBuffer, brownBuffer };
+      }
+
+      setupRainGraph() {
+        if (this.rainMasterGain) return;
+        const buffers = this.createNoiseBuffers();
+        const now = this.audioCtx.currentTime;
+
+        this.rainMasterGain = this.audioCtx.createGain();
+        this.rainMasterGain.gain.setValueAtTime(0.0001, now);
+
+        this.rainFilterNode = this.audioCtx.createBiquadFilter();
+        this.rainFilterNode.type = "lowpass";
+        this.rainFilterNode.Q.setValueAtTime(0.7, now);
+
+        // Wind-LFO moduliert sanft die Filterfrequenz
+        this.rainWindLfo = this.audioCtx.createOscillator();
+        this.rainWindLfo.type = "sine";
+        this.rainWindLfo.frequency.setValueAtTime(0.14, now);
+        this.rainWindGain = this.audioCtx.createGain();
+        this.rainWindLfo.connect(this.rainWindGain);
+        this.rainWindGain.connect(this.rainFilterNode.frequency);
+        this.rainWindLfo.start(now);
+
+        this.rainBrownGain = this.audioCtx.createGain();
+        this.rainPinkGain = this.audioCtx.createGain();
+        this.rainWhiteGain = this.audioCtx.createGain();
+
+        const attachNoise = (buffer, gainNode) => {
+          const src = this.audioCtx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+          src.connect(gainNode);
+          gainNode.connect(this.rainFilterNode);
+          src.start(now);
+          this.rainSources.push(src);
+        };
+
+        attachNoise(buffers.brownBuffer, this.rainBrownGain);
+        attachNoise(buffers.pinkBuffer, this.rainPinkGain);
+        attachNoise(buffers.whiteBuffer, this.rainWhiteGain);
+
+        this.rainFilterNode.connect(this.rainMasterGain);
+        // Direkt in den Analyser verbinden, damit Regen auch ohne Musik hörbar & sichtbar ist
+        this.rainMasterGain.connect(this.analyser);
+
+        this.applyRainParameters(true);
+      }
+
+      applyRainParameters(immediate = false) {
+        if (!this.audioCtx || !this.rainMasterGain) return;
+        const cfg = this.rainConfig;
+        const now = this.audioCtx.currentTime;
+        const ramp = immediate ? 0.01 : 0.12;
+
+        // Klangfarbe 0..100 zwischen Brown, Pink und White überblenden
+        const c = cfg.color / 100;
+        const brownWeight = Math.max(0, 1 - c * 1.6);
+        const whiteWeight = Math.max(0, (c - 0.35) * 1.54);
+        const pinkWeight = Math.max(0.15, 1 - Math.abs(c - 0.45) * 1.5);
+
+        this.rainBrownGain.gain.setTargetAtTime(brownWeight, now, ramp);
+        this.rainPinkGain.gain.setTargetAtTime(pinkWeight, now, ramp);
+        this.rainWhiteGain.gain.setTargetAtTime(whiteWeight, now, ramp);
+
+        // Filterfrequenz & Wind-Modulation
+        this.rainFilterNode.frequency.setTargetAtTime(cfg.filterFreq, now, ramp);
+        const windDepth = (cfg.wind / 100) * (cfg.filterFreq * 0.48);
+        this.rainWindGain.gain.setTargetAtTime(windDepth, now, ramp);
+
+        // Regen-Gesamtlautstärke (berücksichtigt Stummschaltung)
+        if (this.isRaining) {
+          const targetVol = this.isMuted ? 0.0001 : Math.max(0.0001, (cfg.volume / 100) * 0.55);
+          this.rainMasterGain.gain.setTargetAtTime(targetVol, now, ramp);
+        }
+      }
+
+      updateRainConfig(partialConfig) {
+        this.rainConfig = { ...this.rainConfig, ...partialConfig };
+        this.applyRainParameters(false);
+      }
+
+      async toggleRain() {
+        if (!this.isRaining) {
+          await this.startRain();
+        } else {
+          this.stopRain();
+        }
+        return this.isRaining;
+      }
+
+      async startRain() {
+        this.ensureAudioContext();
+        if (this.audioCtx.state === "suspended") {
+          await this.audioCtx.resume();
+        }
+        this.setupRainGraph();
+        if (this.isRaining) return;
+
+        this.isRaining = true;
+        const now = this.audioCtx.currentTime;
+        const targetVol = this.isMuted ? 0.0001 : Math.max(0.0001, (this.rainConfig.volume / 100) * 0.55);
+
+        this.rainMasterGain.gain.cancelScheduledValues(now);
+        this.rainMasterGain.gain.setValueAtTime(Math.max(0.0001, this.rainMasterGain.gain.value), now);
+        this.rainMasterGain.gain.exponentialRampToValueAtTime(targetVol, now + 0.8);
+
+        this.scheduleNextRaindrop();
+      }
+
+      stopRain() {
+        if (!this.audioCtx || !this.isRaining) return;
+        this.isRaining = false;
+
+        if (this.rainDropTimer) {
+          clearTimeout(this.rainDropTimer);
+          this.rainDropTimer = null;
+        }
+
+        const now = this.audioCtx.currentTime;
+        this.rainMasterGain.gain.cancelScheduledValues(now);
+        this.rainMasterGain.gain.setValueAtTime(Math.max(0.0001, this.rainMasterGain.gain.value), now);
+        this.rainMasterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+      }
+
+      scheduleNextRaindrop() {
+        if (!this.isRaining) return;
+        const rate = this.rainConfig.dropRate; // 0..100
+
+        if (rate <= 2) {
+          this.rainDropTimer = setTimeout(() => this.scheduleNextRaindrop(), 450);
+          return;
+        }
+
+        this.triggerRaindrop();
+
+        // Abstand zwischen Tropfen abhängig von der eingestellten Dichte
+        const minDelay = Math.max(25, 420 - rate * 3.8);
+        const jitter = Math.random() * (650 - rate * 5.2);
+        this.rainDropTimer = setTimeout(() => this.scheduleNextRaindrop(), minDelay + Math.max(15, jitter));
+      }
+
+      triggerRaindrop() {
+        if (!this.audioCtx || !this.isRaining || this.isMuted) return;
+        const now = this.audioCtx.currentTime;
+        const pitchNorm = this.rainConfig.dropPitch / 100; // 0 = tief, 1 = hoch
+
+        // Kurzer gefilterter Impuls + resonanter Plink für einen natürlichen Tropfen
+        const osc = this.audioCtx.createOscillator();
+        const dropGain = this.audioCtx.createGain();
+        const panner = this.audioCtx.createStereoPanner ? this.audioCtx.createStereoPanner() : null;
+
+        const baseFreq = 750 + pitchNorm * 2200 + (Math.random() - 0.5) * 450;
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(baseFreq, now);
+        // Tropfen-Typischer leichter Tonhöhen-Anstieg beim Aufprall
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.38, now + 0.045);
+
+        const dropAmp = (0.012 + Math.random() * 0.022) * (this.rainConfig.volume / 100);
+        dropGain.gain.setValueAtTime(0.0001, now);
+        dropGain.gain.linearRampToValueAtTime(Math.max(0.0002, dropAmp), now + 0.006);
+        dropGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+
+        if (panner) {
+          panner.pan.setValueAtTime((Math.random() * 1.6) - 0.8, now);
+          osc.connect(dropGain);
+          dropGain.connect(panner);
+          panner.connect(this.analyser);
+        } else {
+          osc.connect(dropGain);
+          dropGain.connect(this.analyser);
+        }
+
+        osc.start(now);
+        osc.stop(now + 0.075);
+      }
+
+      applySoundPreset(klangKey, immediate = false) {
+        if (!this.audioCtx) return;
+        const preset = KLANG_PRESETS[klangKey] || KLANG_PRESETS.pad;
+        const now = this.audioCtx.currentTime;
+
+        if (immediate) {
+          this.filterNode.frequency.setValueAtTime(preset.filterCutoff, now);
+          this.delayNode.delayTime.setValueAtTime(preset.delayTime, now);
+          this.delayFeedback.gain.setValueAtTime(preset.delayFeedback, now);
+          this.delayWet.gain.setValueAtTime(preset.delayWet, now);
+        } else {
+          this.filterNode.frequency.setTargetAtTime(preset.filterCutoff, now, 0.15);
+          this.delayNode.delayTime.setTargetAtTime(preset.delayTime, now, 0.15);
+          this.delayFeedback.gain.setTargetAtTime(preset.delayFeedback, now, 0.15);
+          this.delayWet.gain.setTargetAtTime(preset.delayWet, now, 0.15);
+        }
+      }
+
+      setSong(song, preservePosition = false) {
+        this.currentSong = song;
+        this.currentBpm = song.bpm;
+        if (!preservePosition) {
+          this.barIndex = 0;
+          this.stepIndex = 0;
+        } else if (this.barIndex >= song.takte.length) {
+          this.barIndex = 0;
+          this.stepIndex = 0;
+        }
+        this.applySoundPreset(song.klang, false);
+      }
+
+      setBpm(newBpm) {
+        this.currentBpm = Math.max(40, Math.min(160, newBpm));
+      }
+
+      setVolume(val) {
+        this.volume = Math.max(0, Math.min(1, val));
+        if (!this.audioCtx) return;
+        const now = this.audioCtx.currentTime;
+
+        if (this.isPlaying) {
+          const target = this.isMuted ? 0.0001 : Math.max(0.0001, this.volume);
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setTargetAtTime(target, now, 0.06);
+        }
+        if (this.isRaining && this.rainMasterGain) {
+          const rainTarget = this.isMuted ? 0.0001 : Math.max(0.0001, (this.rainConfig.volume / 100) * 0.55);
+          this.rainMasterGain.gain.cancelScheduledValues(now);
+          this.rainMasterGain.gain.setTargetAtTime(rainTarget, now, 0.06);
+        }
+      }
+
+      setMuted(muted) {
+        this.isMuted = muted;
+        this.setVolume(this.volume);
+      }
+
+      stopAllActiveVoices() {
+        if (!this.audioCtx) return;
+        const now = this.audioCtx.currentTime;
+        this.activeNodes.forEach(({ osc, gain }) => {
+          try {
+            gain.gain.cancelScheduledValues(now);
+            gain.gain.setTargetAtTime(0.0001, now, 0.04);
+            osc.stop(now + 0.18);
+          } catch (_) {
+            // Bereits gestoppt
+          }
+        });
+        this.activeNodes.clear();
+      }
+
+      playChord(noteList, durationSec, preset) {
+        if (!this.audioCtx || !Array.isArray(noteList)) return;
+        const now = this.audioCtx.currentTime;
+        const perNoteGain = preset.padGain / Math.max(1, Math.sqrt(noteList.length));
+
+        noteList.forEach((noteName, idx) => {
+          const freq = NOTE_FREQS[noteName];
+          if (!freq) return;
+
+          const osc = this.audioCtx.createOscillator();
+          const voiceGain = this.audioCtx.createGain();
+
+          osc.type = preset.padWave;
+          const detuneDir = idx % 2 === 0 ? 1 : -1;
+          osc.frequency.setValueAtTime(freq, now);
+          osc.detune.setValueAtTime(detuneDir * preset.padDetune, now);
+
+          voiceGain.gain.setValueAtTime(0.0001, now);
+          voiceGain.gain.linearRampToValueAtTime(perNoteGain, now + preset.padAttack);
+          voiceGain.gain.setValueAtTime(perNoteGain * 0.85, now + Math.max(preset.padAttack + 0.05, durationSec * 0.72));
+          voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec + preset.padRelease);
+
+          osc.connect(voiceGain);
+          voiceGain.connect(this.filterNode);
+
+          const voiceRef = { osc, gain: voiceGain };
+          this.activeNodes.add(voiceRef);
+          osc.onended = () => this.activeNodes.delete(voiceRef);
+
+          osc.start(now);
+          osc.stop(now + durationSec + preset.padRelease + 0.08);
+        });
+      }
+
+      playMelodyNote(noteName, stepDurationSec, preset) {
+        if (!this.audioCtx || !noteName) return;
+        const freq = NOTE_FREQS[noteName];
+        if (!freq) return;
+
+        const now = this.audioCtx.currentTime;
+        const osc = this.audioCtx.createOscillator();
+        const voiceGain = this.audioCtx.createGain();
+
+        osc.type = preset.leadWave;
+        osc.frequency.setValueAtTime(freq, now);
+
+        const releaseEnd = now + preset.leadAttack + preset.leadDecay + stepDurationSec * 0.6;
+        voiceGain.gain.setValueAtTime(0.0001, now);
+        voiceGain.gain.linearRampToValueAtTime(preset.leadGain, now + preset.leadAttack);
+        voiceGain.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+
+        osc.connect(voiceGain);
+        voiceGain.connect(this.filterNode);
+
+        const voiceRef = { osc, gain: voiceGain };
+        this.activeNodes.add(voiceRef);
+        osc.onended = () => this.activeNodes.delete(voiceRef);
+
+        osc.start(now);
+        osc.stop(releaseEnd + 0.08);
+      }
+
+      previewSingleNote(noteName, klangKey) {
+        this.ensureAudioContext();
+        if (this.audioCtx.state === "suspended") {
+          this.audioCtx.resume();
+        }
+        const preset = KLANG_PRESETS[klangKey] || KLANG_PRESETS.pad;
+        if (!this.isPlaying) {
+          const now = this.audioCtx.currentTime;
+          this.applySoundPreset(klangKey, true);
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setTargetAtTime(this.isMuted ? 0.0001 : Math.max(0.15, this.volume), now, 0.03);
+        }
+        this.playMelodyNote(noteName, 0.35, preset);
+      }
+
+      async start() {
+        this.ensureAudioContext();
+        if (this.audioCtx.state === "suspended") {
+          await this.audioCtx.resume();
+        }
+        if (this.isPlaying) return;
+
+        this.isPlaying = true;
+        const now = this.audioCtx.currentTime;
+        const target = this.isMuted ? 0.0001 : Math.max(0.0001, this.volume);
+
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setValueAtTime(0.0001, now);
+        this.masterGain.gain.exponentialRampToValueAtTime(target, now + 0.65);
+
+        this.tick();
+      }
+
+      stop() {
+        if (!this.audioCtx || !this.isPlaying) return;
+        this.isPlaying = false;
+
+        if (this.schedulerTimer) {
+          clearTimeout(this.schedulerTimer);
+          this.schedulerTimer = null;
+        }
+
+        const now = this.audioCtx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
+        this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+        this.stopAllActiveVoices();
+      }
+
+      tick() {
+        if (!this.isPlaying) return;
+
+        const song = this.currentSong;
+        const takte = song.takte || [];
+        if (takte.length === 0) return;
+
+        if (this.barIndex >= takte.length) {
+          this.barIndex = 0;
+        }
+        const currentBar = takte[this.barIndex];
+        const stepsInBar = Math.max(1, (currentBar.melodie || []).length);
+
+        if (this.stepIndex >= stepsInBar) {
+          this.stepIndex = 0;
+        }
+
+        // Ein 4/4-Takt dauert 4 Viertelnoten = (60 / BPM) * 4 Sekunden
+        const barDurationSec = (60 / this.currentBpm) * 4;
+        const stepDurationSec = barDurationSec / stepsInBar;
+        const preset = KLANG_PRESETS[song.klang] || KLANG_PRESETS.pad;
+
+        // Zu Taktbeginn (Schritt 0) den Akkord anspielen
+        if (this.stepIndex === 0) {
+          this.playChord(currentBar.akkord, barDurationSec, preset);
+        }
+
+        // Aktuelle Melodienote spielen (falls keine Pause / null)
+        const note = currentBar.melodie[this.stepIndex];
+        if (note) {
+          this.playMelodyNote(note, stepDurationSec, preset);
+        }
+
+        // UI über aktuellen Schritt informieren
+        if (typeof this.onStep === "function") {
+          this.onStep({
+            barIndex: this.barIndex,
+            totalBars: takte.length,
+            stepIndex: this.stepIndex,
+            stepsInBar,
+            chord: currentBar.akkord,
+            note
+          });
+        }
+
+        // Nächsten Schritt vorbereiten
+        this.stepIndex++;
+        if (this.stepIndex >= stepsInBar) {
+          this.stepIndex = 0;
+          this.barIndex = (this.barIndex + 1) % takte.length;
+        }
+
+        this.schedulerTimer = setTimeout(() => this.tick(), stepDurationSec * 1000);
+      }
+    }
+
+    // ==========================================================================
+    // 4. UI-INITIALISIERUNG, PLAYER, REGEN & LIVE-EDITOR
+    // ==========================================================================
+    const engine = new LoungeSynthesizerEngine();
+    let selectedSongIndex = 0;
+
+    // DOM-Elemente
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const bpmDisplay = document.getElementById("bpmDisplay");
+    const soundBadge = document.getElementById("soundBadge");
+    const melodySelect = document.getElementById("melodySelect");
+    const melodyDescription = document.getElementById("melodyDescription");
+    const tempoSlider = document.getElementById("tempoSlider");
+    const resetTempoBtn = document.getElementById("resetTempoBtn");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const playPauseLabel = document.getElementById("playPauseLabel");
+    const iconPlay = document.getElementById("iconPlay");
+    const iconPause = document.getElementById("iconPause");
+    const muteBtn = document.getElementById("muteBtn");
+    const iconVolumeOn = document.getElementById("iconVolumeOn");
+    const iconVolumeMute = document.getElementById("iconVolumeMute");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const volumeValue = document.getElementById("volumeValue");
+    const chordDisplay = document.getElementById("chordDisplay");
+    const stepLedsContainer = document.getElementById("stepLedsContainer");
+    const barCounter = document.getElementById("barCounter");
+    const canvas = document.getElementById("visualizerCanvas");
+    const canvasCtx = canvas.getContext("2d");
+
+    const tabPlayerBtn = document.getElementById("tabPlayerBtn");
+    const tabRainBtn = document.getElementById("tabRainBtn");
+    const tabEditorBtn = document.getElementById("tabEditorBtn");
+    const playerTabPanel = document.getElementById("playerTabPanel");
+    const rainTabPanel = document.getElementById("rainTabPanel");
+    const editorTabPanel = document.getElementById("editorTabPanel");
+    const rainTabBadge = document.getElementById("rainTabBadge");
+
+    // Editor DOM-Elemente
+    const editorNewBtn = document.getElementById("editorNewBtn");
+    const editorDuplicateBtn = document.getElementById("editorDuplicateBtn");
+    const editorDeleteBtn = document.getElementById("editorDeleteBtn");
+    const editorExportBtn = document.getElementById("editorExportBtn");
+    const editorResetStorageBtn = document.getElementById("editorResetStorageBtn");
+    const storageStatusText = document.getElementById("storageStatusText");
+    const exportBox = document.getElementById("exportBox");
+    const exportTextarea = document.getElementById("exportTextarea");
+    const copyExportBtn = document.getElementById("copyExportBtn");
+    const closeExportBtn = document.getElementById("closeExportBtn");
+    const editorNameInput = document.getElementById("editorNameInput");
+    const editorKlangSelect = document.getElementById("editorKlangSelect");
+    const editorDescInput = document.getElementById("editorDescInput");
+    const editorBpmInput = document.getElementById("editorBpmInput");
+    const editorBpmVal = document.getElementById("editorBpmVal");
+    const editorAddBarBtn = document.getElementById("editorAddBarBtn");
+    const editorBarsContainer = document.getElementById("editorBarsContainer");
+
+    // Regen DOM-Elemente
+    const rainToggleBtn = document.getElementById("rainToggleBtn");
+    const rainToggleLabel = document.getElementById("rainToggleLabel");
+    const rainStatusDesc = document.getElementById("rainStatusDesc");
+    const rainStorageStatus = document.getElementById("rainStorageStatus");
+    const rainPresetsContainer = document.getElementById("rainPresetsContainer");
+    const rainVolSlider = document.getElementById("rainVolSlider");
+    const rainVolVal = document.getElementById("rainVolVal");
+    const rainColorSlider = document.getElementById("rainColorSlider");
+    const rainColorVal = document.getElementById("rainColorVal");
+    const rainFilterSlider = document.getElementById("rainFilterSlider");
+    const rainFilterVal = document.getElementById("rainFilterVal");
+    const rainDropRateSlider = document.getElementById("rainDropRateSlider");
+    const rainDropRateVal = document.getElementById("rainDropRateVal");
+    const rainDropPitchSlider = document.getElementById("rainDropPitchSlider");
+    const rainDropPitchVal = document.getElementById("rainDropPitchVal");
+    const rainWindSlider = document.getElementById("rainWindSlider");
+    const rainWindVal = document.getElementById("rainWindVal");
+
+    function saveRainConfigToStorage() {
+      try {
+        localStorage.setItem(RAIN_STORAGE_KEY, JSON.stringify(engine.rainConfig));
+        rainStorageStatus.textContent = "✓ Regen-Setup gespeichert";
+      } catch (err) {
+        console.warn("Konnte Regen-Einstellungen nicht speichern:", err);
+      }
+    }
+
+    function formatRainColorLabel(val) {
+      if (val < 25) return "Brown (Tief & Dumpf)";
+      if (val < 65) return "Pink (Ausgewogen)";
+      return "White (Hell & Prasselnd)";
+    }
+
+    function formatDropPitchLabel(val) {
+      if (val < 33) return "Groß & Tief";
+      if (val < 68) return "Mittel";
+      return "Feiner Niesel";
+    }
+
+    function syncRainUIWithConfig() {
+      const cfg = engine.rainConfig;
+      rainVolSlider.value = cfg.volume;
+      rainVolVal.textContent = `${cfg.volume}%`;
+
+      rainColorSlider.value = cfg.color;
+      rainColorVal.textContent = formatRainColorLabel(cfg.color);
+
+      rainFilterSlider.value = cfg.filterFreq;
+      rainFilterVal.textContent = `${cfg.filterFreq} Hz`;
+
+      rainDropRateSlider.value = cfg.dropRate;
+      rainDropRateVal.textContent = `${cfg.dropRate}%`;
+
+      rainDropPitchSlider.value = cfg.dropPitch;
+      rainDropPitchVal.textContent = formatDropPitchLabel(cfg.dropPitch);
+
+      rainWindSlider.value = cfg.wind;
+      rainWindVal.textContent = `${cfg.wind}%`;
+    }
+
+    function clearActivePresetChips() {
+      rainPresetsContainer.querySelectorAll(".rain-preset-chip").forEach(chip => {
+        chip.classList.remove("active");
+      });
+    }
+
+    function updateRainButtonState() {
+      if (engine.isRaining) {
+        rainToggleBtn.classList.add("active");
+        rainToggleLabel.textContent = "Regen ausschalten";
+        rainStatusDesc.textContent = "Aktiv – Rauscht sanft im Hintergrund";
+        rainTabBadge.classList.remove("hidden");
+      } else {
+        rainToggleBtn.classList.remove("active");
+        rainToggleLabel.textContent = "Regen einschalten";
+        rainStatusDesc.textContent = "Läuft unabhängig oder sanft unter deiner Musik";
+        rainTabBadge.classList.add("hidden");
+      }
+      updateGlobalStatusBadge();
+    }
+
+    rainToggleBtn.addEventListener("click", async () => {
+      await engine.toggleRain();
+      updateRainButtonState();
+    });
+
+    rainPresetsContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest(".rain-preset-chip");
+      if (!btn) return;
+      const presetKey = btn.dataset.preset;
+      const preset = RAIN_PRESETS[presetKey];
+      if (!preset) return;
+
+      clearActivePresetChips();
+      btn.classList.add("active");
+      engine.updateRainConfig({ ...preset });
+      syncRainUIWithConfig();
+      saveRainConfigToStorage();
+    });
+
+    rainVolSlider.addEventListener("input", (e) => {
+      const volume = parseInt(e.target.value, 10);
+      rainVolVal.textContent = `${volume}%`;
+      clearActivePresetChips();
+      engine.updateRainConfig({ volume });
+      saveRainConfigToStorage();
+    });
+
+    rainColorSlider.addEventListener("input", (e) => {
+      const color = parseInt(e.target.value, 10);
+      rainColorVal.textContent = formatRainColorLabel(color);
+      clearActivePresetChips();
+      engine.updateRainConfig({ color });
+      saveRainConfigToStorage();
+    });
+
+    rainFilterSlider.addEventListener("input", (e) => {
+      const filterFreq = parseInt(e.target.value, 10);
+      rainFilterVal.textContent = `${filterFreq} Hz`;
+      clearActivePresetChips();
+      engine.updateRainConfig({ filterFreq });
+      saveRainConfigToStorage();
+    });
+
+    rainDropRateSlider.addEventListener("input", (e) => {
+      const dropRate = parseInt(e.target.value, 10);
+      rainDropRateVal.textContent = `${dropRate}%`;
+      clearActivePresetChips();
+      engine.updateRainConfig({ dropRate });
+      saveRainConfigToStorage();
+    });
+
+    rainDropPitchSlider.addEventListener("input", (e) => {
+      const dropPitch = parseInt(e.target.value, 10);
+      rainDropPitchVal.textContent = formatDropPitchLabel(dropPitch);
+      clearActivePresetChips();
+      engine.updateRainConfig({ dropPitch });
+      saveRainConfigToStorage();
+    });
+
+    rainWindSlider.addEventListener("input", (e) => {
+      const wind = parseInt(e.target.value, 10);
+      rainWindVal.textContent = `${wind}%`;
+      clearActivePresetChips();
+      engine.updateRainConfig({ wind });
+      saveRainConfigToStorage();
+    });
+
+    // Step-LEDs passend zur Schrittzahl erzeugen
+    function buildStepLeds(count) {
+      stepLedsContainer.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const led = document.createElement("div");
+        led.className = "step-led";
+        stepLedsContainer.appendChild(led);
+      }
+    }
+
+    function updateSongMetadataUI(song, customBpm = null) {
+      const activeBpm = customBpm !== null ? customBpm : song.bpm;
+      bpmDisplay.textContent = activeBpm;
+      tempoSlider.value = activeBpm;
+      melodyDescription.textContent = song.beschreibung || "";
+
+      const preset = KLANG_PRESETS[song.klang] || KLANG_PRESETS.pad;
+      soundBadge.textContent = `Klang: ${preset.anzeigeName}`;
+
+      const firstBar = song.takte && song.takte[0];
+      const stepCount = firstBar && Array.isArray(firstBar.melodie) ? firstBar.melodie.length : 8;
+      buildStepLeds(stepCount);
+      barCounter.textContent = `Takt 1 / ${song.takte.length}`;
+    }
+
+    // Dropdown aus MELODIEN-Array befüllen
+    function populateMelodyDropdown() {
+      melodySelect.innerHTML = "";
+      MELODIEN.forEach((song, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = `${song.name} (${song.bpm} BPM)`;
+        melodySelect.appendChild(option);
+      });
+      if (selectedSongIndex >= MELODIEN.length) {
+        selectedSongIndex = 0;
+      }
+      melodySelect.value = String(selectedSongIndex);
+      if (MELODIEN[selectedSongIndex]) {
+        updateSongMetadataUI(MELODIEN[selectedSongIndex]);
+      }
+    }
+
+    // Melodie im Dropdown wechseln
+    melodySelect.addEventListener("change", (e) => {
+      selectedSongIndex = parseInt(e.target.value, 10) || 0;
+      const song = MELODIEN[selectedSongIndex];
+      if (!song) return;
+
+      engine.setSong(song, false);
+      updateSongMetadataUI(song);
+      if (!editorTabPanel.classList.contains("hidden")) {
+        renderEditorForCurrentSong();
+      }
+    });
+
+    // Tempo-Slider
+    tempoSlider.addEventListener("input", (e) => {
+      const bpm = parseInt(e.target.value, 10);
+      bpmDisplay.textContent = bpm;
+      engine.setBpm(bpm);
+    });
+
+    resetTempoBtn.addEventListener("click", () => {
+      const song = MELODIEN[selectedSongIndex];
+      if (!song) return;
+      engine.setBpm(song.bpm);
+      bpmDisplay.textContent = song.bpm;
+      tempoSlider.value = song.bpm;
+    });
+
+    function updateGlobalStatusBadge() {
+      if (engine.isPlaying && engine.isRaining) {
+        statusDot.classList.add("active");
+        statusText.textContent = "Musik & Regen aktiv";
+      } else if (engine.isPlaying) {
+        statusDot.classList.add("active");
+        statusText.textContent = "Musik läuft";
+      } else if (engine.isRaining) {
+        statusDot.classList.add("active");
+        statusText.textContent = "Regen läuft";
+      } else {
+        statusDot.classList.remove("active");
+        statusText.textContent = "Bereit";
+      }
+    }
+
+    // Play / Pause Button
+    playPauseBtn.addEventListener("click", async () => {
+      if (!engine.isPlaying) {
+        await engine.start();
+        iconPlay.classList.add("hidden");
+        iconPause.classList.remove("hidden");
+        playPauseLabel.textContent = "Pause";
+      } else {
+        engine.stop();
+        iconPlay.classList.remove("hidden");
+        iconPause.classList.add("hidden");
+        playPauseLabel.textContent = "Musik starten";
+        chordDisplay.textContent = "Pause – Klicke auf Start";
+        stepLedsContainer.querySelectorAll(".step-led").forEach(led => {
+          led.classList.remove("active", "note-hit");
+        });
+      }
+      updateGlobalStatusBadge();
+    });
+
+    // Lautstärke & Stummschalten
+    volumeSlider.addEventListener("input", (e) => {
+      const val = parseInt(e.target.value, 10);
+      volumeValue.textContent = `${val}%`;
+      engine.setVolume(val / 100);
+      if (val > 0 && engine.isMuted) {
+        engine.setMuted(false);
+        muteBtn.classList.remove("muted");
+        iconVolumeOn.classList.remove("hidden");
+        iconVolumeMute.classList.add("hidden");
+      }
+    });
+
+    muteBtn.addEventListener("click", () => {
+      const nextMute = !engine.isMuted;
+      engine.setMuted(nextMute);
+      if (nextMute) {
+        muteBtn.classList.add("muted");
+        iconVolumeOn.classList.add("hidden");
+        iconVolumeMute.classList.remove("hidden");
+      } else {
+        muteBtn.classList.remove("muted");
+        iconVolumeOn.classList.remove("hidden");
+        iconVolumeMute.classList.add("hidden");
+      }
+    });
+
+    // Step-Callback für Visualizer, LEDs und Editor-Highlight
+    engine.onStep = ({ barIndex, totalBars, stepIndex, chord, note }) => {
+      barCounter.textContent = `Takt ${barIndex + 1} / ${totalBars}`;
+      chordDisplay.textContent = `Akkord: ${chord.join(" · ")}${note ? "  |  Note: " + note : ""}`;
+
+      const leds = stepLedsContainer.querySelectorAll(".step-led");
+      leds.forEach((led, idx) => {
+        led.classList.toggle("active", idx === stepIndex);
+        led.classList.toggle("note-hit", idx === stepIndex && Boolean(note));
+      });
+
+      // Im Editor aktuellen Takt & Schritt hervorheben
+      if (!editorTabPanel.classList.contains("hidden")) {
+        editorBarsContainer.querySelectorAll(".bar-card").forEach((card, idx) => {
+          card.classList.toggle("playing-bar", idx === barIndex);
+        });
+        editorBarsContainer.querySelectorAll(".step-cell").forEach(cell => {
+          const b = parseInt(cell.dataset.bar, 10);
+          const s = parseInt(cell.dataset.step, 10);
+          cell.classList.toggle("active-step", b === barIndex && s === stepIndex);
+        });
+      }
+    };
+
+    // ==========================================================================
+    // 5. TAB-STEUERUNG & LIVE-EDITOR LOGIK
+    // ==========================================================================
+    function switchTab(tabName) {
+      const isPlayer = tabName === "player";
+      const isRain = tabName === "rain";
+      const isEditor = tabName === "editor";
+
+      tabPlayerBtn.classList.toggle("active", isPlayer);
+      tabRainBtn.classList.toggle("active", isRain);
+      tabEditorBtn.classList.toggle("active", isEditor);
+
+      playerTabPanel.classList.toggle("hidden", !isPlayer);
+      rainTabPanel.classList.toggle("hidden", !isRain);
+      editorTabPanel.classList.toggle("hidden", !isEditor);
+
+      if (isEditor) {
+        renderEditorForCurrentSong();
+      }
+    }
+
+    tabPlayerBtn.addEventListener("click", () => switchTab("player"));
+    tabRainBtn.addEventListener("click", () => switchTab("rain"));
+    tabEditorBtn.addEventListener("click", () => switchTab("editor"));
+
+    function renderEditorForCurrentSong() {
+      const song = MELODIEN[selectedSongIndex];
+      if (!song) return;
+
+      editorNameInput.value = song.name || "";
+      editorKlangSelect.value = song.klang || "pad";
+      editorDescInput.value = song.beschreibung || "";
+      editorBpmInput.value = song.bpm || 72;
+      editorBpmVal.textContent = `${song.bpm || 72} BPM`;
+
+      editorBarsContainer.innerHTML = "";
+      song.takte.forEach((takt, barIdx) => {
+        const card = document.createElement("div");
+        card.className = "bar-card";
+
+        // Kopfzeile des Takts (Takt-Nr + Akkord-Noten)
+        const header = document.createElement("div");
+        header.className = "bar-card-header";
+
+        const title = document.createElement("div");
+        title.className = "bar-title";
+        title.textContent = `Takt ${barIdx + 1}`;
+
+        const chordControls = document.createElement("div");
+        chordControls.className = "chord-controls";
+
+        const chordLabel = document.createElement("span");
+        chordLabel.style.fontSize = "11.5px";
+        chordLabel.style.color = "var(--text-secondary)";
+        chordLabel.textContent = "Akkord:";
+        chordControls.appendChild(chordLabel);
+
+        takt.akkord.forEach((chordNote, noteIdx) => {
+          const chip = document.createElement("span");
+          chip.className = "chord-note-chip";
+          chip.textContent = chordNote;
+
+          if (takt.akkord.length > 1) {
+            const removeNoteBtn = document.createElement("button");
+            removeNoteBtn.type = "button";
+            removeNoteBtn.title = "Akkordton entfernen";
+            removeNoteBtn.textContent = "×";
+            removeNoteBtn.addEventListener("click", () => {
+              takt.akkord.splice(noteIdx, 1);
+              saveMelodienToStorage();
+              renderEditorForCurrentSong();
+            });
+            chip.appendChild(removeNoteBtn);
+          }
+          chordControls.appendChild(chip);
+        });
+
+        // Dropdown zum Hinzufügen eines Akkordtons
+        const addChordNoteSelect = document.createElement("select");
+        addChordNoteSelect.className = "chord-select-compact";
+        addChordNoteSelect.title = "Akkordton hinzufügen";
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.textContent = "+ Ton";
+        addChordNoteSelect.appendChild(defaultOpt);
+
+        ALL_NOTE_NAMES.forEach(n => {
+          const opt = document.createElement("option");
+          opt.value = n;
+          opt.textContent = n;
+          addChordNoteSelect.appendChild(opt);
+        });
+
+        addChordNoteSelect.addEventListener("change", (e) => {
+          const chosen = e.target.value;
+          if (!chosen) return;
+          takt.akkord.push(chosen);
+          engine.previewSingleNote(chosen, song.klang);
+          saveMelodienToStorage();
+          renderEditorForCurrentSong();
+        });
+        chordControls.appendChild(addChordNoteSelect);
+
+        // Takt löschen Button (falls mehr als 1 Takt vorhanden)
+        if (song.takte.length > 1) {
+          const delBarBtn = document.createElement("button");
+          delBarBtn.type = "button";
+          delBarBtn.className = "btn-secondary btn-danger-outline";
+          delBarBtn.style.padding = "3px 8px";
+          delBarBtn.style.fontSize = "11px";
+          delBarBtn.textContent = "Takt ×";
+          delBarBtn.addEventListener("click", () => {
+            song.takte.splice(barIdx, 1);
+            engine.setSong(song, true);
+            updateSongMetadataUI(song, engine.currentBpm);
+            saveMelodienToStorage();
+            renderEditorForCurrentSong();
+          });
+          chordControls.appendChild(delBarBtn);
+        }
+
+        header.appendChild(title);
+        header.appendChild(chordControls);
+        card.appendChild(header);
+
+        // Schritte-Matrix für diesen Takt
+        const stepsGrid = document.createElement("div");
+        stepsGrid.className = "steps-matrix";
+
+        takt.melodie.forEach((stepNote, stepIdx) => {
+          const cell = document.createElement("div");
+          cell.className = "step-cell" + (stepNote ? " has-note" : "");
+          cell.dataset.bar = String(barIdx);
+          cell.dataset.step = String(stepIdx);
+
+          const num = document.createElement("div");
+          num.className = "step-cell-num";
+          num.textContent = `Schritt ${stepIdx + 1}`;
+
+          const noteSel = document.createElement("select");
+          noteSel.className = "step-note-select";
+
+          const pauseOpt = document.createElement("option");
+          pauseOpt.value = "";
+          pauseOpt.textContent = "—";
+          noteSel.appendChild(pauseOpt);
+
+          ALL_NOTE_NAMES.forEach(n => {
+            const opt = document.createElement("option");
+            opt.value = n;
+            opt.textContent = n;
+            noteSel.appendChild(opt);
+          });
+
+          noteSel.value = stepNote || "";
+          noteSel.addEventListener("change", (e) => {
+            const val = e.target.value || null;
+            takt.melodie[stepIdx] = val;
+            cell.classList.toggle("has-note", Boolean(val));
+            if (val) {
+              engine.previewSingleNote(val, song.klang);
+            }
+            saveMelodienToStorage();
+          });
+
+          cell.appendChild(num);
+          cell.appendChild(noteSel);
+          stepsGrid.appendChild(cell);
+        });
+
+        card.appendChild(stepsGrid);
+        editorBarsContainer.appendChild(card);
+      });
+    }
+
+    // Metadaten-Eingaben im Editor live übernehmen
+    editorNameInput.addEventListener("input", (e) => {
+      const song = MELODIEN[selectedSongIndex];
+      if (!song) return;
+      song.name = e.target.value || "Unbenanntes Stück";
+      const opt = melodySelect.options[selectedSongIndex];
+      if (opt) opt.textContent = `${song.name} (${song.bpm} BPM)`;
+      saveMelodienToStorage();
+    });
+
+    editorKlangSelect.addEventListener("change", (e) => {
+      const song = MELODIEN[selectedSongIndex];
+      if (!song) return;
+      song.klang = e.target.value;
+      engine.setSong(song, true);
+      updateSongMetadataUI(song, engine.currentBpm);
+      saveMelodienToStorage();
+    });
+
+    editorDescInput.addEventListener("input", (e) => {
+      const song = MELODIEN[selectedSongIndex];
+      if (!song) return;
+      song.beschreibung = e.target.value;
+      melodyDescription.textContent = song.beschreibung;
+      saveMelodienToStorage();
+    });
+
+    editorBpmInput.addEventListener("input", (e) => {
+      const song = MELODIEN[selectedSongIndex];
+      if (!song) return;
+      const newBpm = parseInt(e.target.value, 10);
+      song.bpm = newBpm;
+      editorBpmVal.textContent = `${newBpm} BPM`;
+      engine.setBpm(newBpm);
+      bpmDisplay.textContent = newBpm;
+      tempoSlider.value = newBpm;
+      const opt = melodySelect.options[selectedSongIndex];
+      if (opt) opt.textContent = `${song.name} (${song.bpm} BPM)`;
+      saveMelodienToStorage();
+    });
+
+    editorAddBarBtn.addEventListener("click", () => {
+      const song = MELODIEN[selectedSongIndex];
+      if (!song) return;
+      const lastBar = song.takte[song.takte.length - 1];
+      const stepCount = lastBar ? lastBar.melodie.length : 8;
+      song.takte.push({
+        akkord: lastBar ? [...lastBar.akkord] : ["C3", "G3", "B3", "E4"],
+        melodie: new Array(stepCount).fill(null)
+      });
+      engine.setSong(song, true);
+      updateSongMetadataUI(song, engine.currentBpm);
+      saveMelodienToStorage();
+      renderEditorForCurrentSong();
+    });
+
+    editorNewBtn.addEventListener("click", () => {
+      const newSong = {
+        id: "custom-" + Date.now(),
+        name: `Eigenes Stück ${MELODIEN.length + 1}`,
+        beschreibung: "Selbst komponierte Easy-Listening-Melodie.",
+        bpm: 74,
+        klang: "rhodes",
+        takte: [
+          { akkord: ["C3", "G3", "B3", "E4"], melodie: ["E4", null, "G4", null, "B4", null, "G4", null] },
+          { akkord: ["A2", "E3", "G3", "C4"], melodie: ["E4", null, "D4", null, "C4", null, null, null] }
+        ]
+      };
+      MELODIEN.push(newSong);
+      selectedSongIndex = MELODIEN.length - 1;
+      engine.setSong(newSong, false);
+      populateMelodyDropdown();
+      saveMelodienToStorage();
+      renderEditorForCurrentSong();
+    });
+
+    editorDuplicateBtn.addEventListener("click", () => {
+      const current = MELODIEN[selectedSongIndex];
+      if (!current) return;
+      const copy = JSON.parse(JSON.stringify(current));
+      copy.id = "copy-" + Date.now();
+      copy.name = `${current.name} (Kopie)`;
+      MELODIEN.push(copy);
+      selectedSongIndex = MELODIEN.length - 1;
+      engine.setSong(copy, false);
+      populateMelodyDropdown();
+      saveMelodienToStorage();
+      renderEditorForCurrentSong();
+    });
+
+    editorDeleteBtn.addEventListener("click", () => {
+      if (MELODIEN.length <= 1) {
+        storageStatusText.textContent = "Mindestens 1 Stück nötig";
+        return;
+      }
+      MELODIEN.splice(selectedSongIndex, 1);
+      selectedSongIndex = Math.max(0, selectedSongIndex - 1);
+      const nextSong = MELODIEN[selectedSongIndex];
+      engine.setSong(nextSong, false);
+      populateMelodyDropdown();
+      saveMelodienToStorage();
+      renderEditorForCurrentSong();
+    });
+
+    editorExportBtn.addEventListener("click", () => {
+      const song = MELODIEN[selectedSongIndex];
+      if (!song) return;
+      exportTextarea.value = JSON.stringify(song, null, 2);
+      exportBox.classList.remove("hidden");
+    });
+
+    copyExportBtn.addEventListener("click", () => {
+      exportTextarea.select();
+      document.execCommand("copy");
+      copyExportBtn.textContent = "Kopiert!";
+      setTimeout(() => {
+        copyExportBtn.textContent = "In Zwischenablage kopieren";
+      }, 1500);
+    });
+
+    closeExportBtn.addEventListener("click", () => {
+      exportBox.classList.add("hidden");
+    });
+
+    editorResetStorageBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      MELODIEN = JSON.parse(JSON.stringify(STANDARD_MELODIEN));
+      selectedSongIndex = 0;
+      engine.setSong(MELODIEN[0], false);
+      populateMelodyDropdown();
+      renderEditorForCurrentSong();
+      storageStatusText.textContent = "✓ Auf Standard zurückgesetzt";
+    });
+
+    // ==========================================================================
+    // 6. SANFTER WELLENFORM-VISUALIZER (CANVAS)
+    // ==========================================================================
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      canvasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    let idlePhase = 0;
+    function drawVisualizer() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height;
+      const midY = height / 2;
+
+      canvasCtx.clearRect(0, 0, width, height);
+
+      // Dezente Mittellinie
+      canvasCtx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      canvasCtx.lineWidth = 1;
+      canvasCtx.beginPath();
+      canvasCtx.moveTo(0, midY);
+      canvasCtx.lineTo(width, midY);
+      canvasCtx.stroke();
+
+      const hasAudio = (engine.isPlaying || engine.isRaining) && engine.analyser;
+      canvasCtx.beginPath();
+      canvasCtx.lineWidth = 2.2;
+      canvasCtx.strokeStyle = hasAudio ? "#38bdf8" : "rgba(56, 189, 248, 0.35)";
+
+      if (hasAudio) {
+        const bufferLength = engine.analyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+        engine.analyser.getByteTimeDomainData(dataArray);
+
+        const sliceWidth = width / bufferLength;
+        let x = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          const v = dataArray[i] / 128.0;
+          const y = (v * height) / 2;
+          if (i === 0) canvasCtx.moveTo(x, y);
+          else canvasCtx.lineTo(x, y);
+          x += sliceWidth;
+        }
+      } else {
+        // Ruhige Atem-Welle im Standby
+        idlePhase += 0.02;
+        for (let x = 0; x <= width; x += 4) {
+          const y = midY + Math.sin(x * 0.018 + idlePhase) * 6;
+          if (x === 0) canvasCtx.moveTo(x, y);
+          else canvasCtx.lineTo(x, y);
+        }
+      }
+
+      canvasCtx.stroke();
+      requestAnimationFrame(drawVisualizer);
+    }
+
+    // Start-Initialisierung
+    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("load", () => {
+      populateMelodyDropdown();
+      syncRainUIWithConfig();
+      resizeCanvas();
+      drawVisualizer();
+    });
+  </script>
+</body>
+</html>
