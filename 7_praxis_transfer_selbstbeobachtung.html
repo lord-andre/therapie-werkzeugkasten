@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Praxis- & Transfer-Elemente – Therapie-Werkzeugkasten</title>
+<style>
+  :root {
+    --bg-app: #f8fafc;
+    --bg-panel: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #0d9488;
+    --accent-hover: #0f766e;
+    --accent-soft: rgba(13, 148, 136, 0.12);
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --alarm: #ef4444;
+    --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --radius: 14px;
+  }
+
+  body.dark-mode {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-subtle: #1e293b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #2dd4bf;
+    --accent-hover: #5eead4;
+    --accent-soft: rgba(45, 212, 191, 0.14);
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --alarm: #f87171;
+    --shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-app);
+    color: var(--text-main);
+    line-height: 1.5;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.7rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+  }
+  .back-link:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(13, 148, 136, 0.25);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  button.ctrl-btn {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.36rem 0.65rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  button.ctrl-btn:hover {
+    border-color: var(--accent);
+  }
+
+  /* Single-Column Centered Main */
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.35rem 1.25rem 2.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .card-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  .graphic-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .graphic-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  .two-col-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1.05fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .two-col-grid { grid-template-columns: 1fr; }
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    margin-bottom: 0.75rem;
+  }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-size: 0.79rem;
+    font-weight: 600;
+    padding: 0.34rem 0.68rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill-btn:hover { border-color: var(--accent); }
+  .pill-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  .controls-panel {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.83rem;
+    font-weight: 700;
+  }
+  .slider-badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.12rem 0.48rem;
+    border-radius: 6px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--accent);
+  }
+  .slider-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .decode-row {
+    background: var(--bg-panel);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+    border-left: 4px solid var(--alarm);
+    font-size: 0.84rem;
+  }
+  .decode-row.real { border-left-color: var(--ok); }
+  .decode-row.action { border-left-color: var(--accent); }
+  .decode-row.warn { border-left-color: var(--warn); }
+  .decode-row small {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    margin-bottom: 0.15rem;
+  }
+
+  /* Interactive Worksheet Form Elements */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem;
+  }
+  .field-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+  .field-box label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .field-box input[type="text"],
+  .field-box textarea {
+    width: 100%;
+    padding: 0.52rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.84rem;
+    resize: vertical;
+  }
+  .field-box input:focus,
+  .field-box textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .saved-entries {
+    margin-top: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .entry-item {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0.65rem 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.83rem;
+  }
+  .entry-del {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 6px;
+    padding: 0.18rem 0.45rem;
+    cursor: pointer;
+    font-size: 0.75rem;
+  }
+  .entry-del:hover {
+    border-color: var(--alarm);
+    color: var(--alarm);
+  }
+
+  /* Comparison Table / Cards for Setback vs Relapse */
+  .compare-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+    margin-top: 0.85rem;
+  }
+  @media (max-width: 720px) {
+    .compare-cards { grid-template-columns: 1fr; }
+  }
+  .cmp-box {
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 0.9rem 1.05rem;
+    border-top: 4px solid var(--warn);
+  }
+  .cmp-box.relapse { border-top-color: var(--alarm); }
+  .cmp-box h4 {
+    margin: 0 0 0.4rem;
+    font-size: 0.95rem;
+  }
+  .cmp-box ul {
+    margin: 0;
+    padding-left: 1.15rem;
+    font-size: 0.83rem;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background: var(--text-main);
+    color: var(--bg-panel);
+    padding: 0.55rem 0.95rem;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Print Only */
+  .print-only { display: none; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    header, main, .toast {
+      display: none !important;
+    }
+    .print-only {
+      display: block !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    .print-page-visual {
+      page-break-after: always;
+      text-align: center;
+    }
+    .print-page-visual h1 {
+      font-size: 16pt;
+      margin: 0 0 2mm;
+    }
+    .print-page-visual p.subtitle {
+      font-size: 9pt;
+      color: #475569;
+      margin: 0 0 4.5mm;
+    }
+    .print-graphic-slot {
+      width: 168mm;
+      margin: 0 auto;
+    }
+    .print-graphic-slot svg {
+      width: 100%;
+      height: auto;
+    }
+    .print-footer {
+      margin-top: 5mm;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+    .print-page-details h2 {
+      font-size: 13pt;
+      margin: 0 0 4mm;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 2mm;
+    }
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.3pt;
+      margin-bottom: 5mm;
+    }
+    .print-table th, .print-table td {
+      border: 1px solid #94a3b8;
+      padding: 2.5mm 3mm;
+      text-align: left;
+      vertical-align: top;
+    }
+    .print-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+    .print-note-box {
+      margin-top: 4mm;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      padding: 3mm 4mm;
+      border-radius: 6px;
+      font-size: 8.5pt;
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+    <h1 data-i18n="appTitle">Praxis- und Transfer-Elemente (Arbeitsblätter / Selbstbeobachtung)</h1>
+    <span class="badge" data-i18n="badgeText">Modul 7 · Protokollvorlagen · Rückschritt vs. Rückfall</span>
+  </div>
+
+  <div class="controls">
+    <button id="resetZoomBtn" class="ctrl-btn" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+    <button id="printBtn" class="ctrl-btn" data-i18n="printBtn">🖨️ Drucken</button>
+    <button id="langToggle" class="ctrl-btn">EN</button>
+    <button id="themeToggle" class="ctrl-btn" aria-label="Theme">🌙</button>
+  </div>
+</header>
+
+<main>
+  <!-- SEKTION 1: INTERAKTIVES PROTOKOLL-LABOR (ANGSTTAGEBUCH, GEDANKENPROTOKOLL, EXPOSITIONSHIERARCHIE) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="tplTitle">📋 Interaktive Protokollvorlagen: Selbstbeobachtung im Alltag verankern</h2>
+        <p class="card-sub" data-i18n="tplSub">Wechsle zwischen Angsttagebuch, Gedankenprotokoll und Expositionshierarchie – klicke auf eine Station im Flussdiagramm und trage deine eigenen Beobachtungen direkt ein.</p>
+      </div>
+    </div>
+
+    <div class="pill-row" id="templatePills"></div>
+
+    <div class="two-col-grid">
+      <div class="graphic-box">
+        <svg id="protocolFlowGraphic" viewBox="0 0 540 245" role="img" aria-label="Interaktiver Protokoll-Ablauf">
+          <!-- Connector lines -->
+          <line x1="90" y1="115" x2="210" y2="115" stroke="var(--border)" stroke-width="3" />
+          <line x1="210" y1="115" x2="330" y2="115" stroke="var(--border)" stroke-width="3" />
+          <line x1="330" y1="115" x2="450" y2="115" stroke="var(--border)" stroke-width="3" />
+          <g id="protoFlowNodes"></g>
+          <text x="270" y="218" text-anchor="middle" font-size="9.8" font-weight="700" fill="var(--text-muted)" id="gfxFlowHint">Klicke auf einen Baustein für Leitfragen & Formulierungshilfen</text>
+        </svg>
+      </div>
+
+      <div class="controls-panel" id="protocolStepInspector"></div>
+    </div>
+
+    <!-- Live-Arbeitsblatt zum Ausfüllen & lokalen Speichern -->
+    <div class="controls-panel" style="margin-top: 1rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <strong style="font-size:0.92rem;" id="worksheetHeading">✍️ Direkt-Eintrag ins Arbeitsblatt (lokal im Browser gespeichert)</strong>
+        <div style="display:flex; gap:0.45rem;">
+          <button type="button" class="pill-btn active" id="saveEntryBtn" data-i18n="saveEntryBtn">+ Eintrag sichern</button>
+          <button type="button" class="pill-btn" id="clearEntriesBtn" data-i18n="clearEntriesBtn">Alle löschen</button>
+        </div>
+      </div>
+
+      <div class="form-grid" id="worksheetFields"></div>
+      <div class="saved-entries" id="savedEntriesList"></div>
+    </div>
+  </section>
+
+  <!-- SEKTION 2: INTERAKTIVE EXPOSITIONSHIERARCHIE (ANGST-LEITER MIT SUD-REGLERN) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="hierTitle">🪜 Interaktive Expositionshierarchie: Deine persönliche Übungsleiter (0–100 SUD)</h2>
+        <p class="card-sub" data-i18n="hierSub">Klicke eine Stufe in der Grafik an und passe die geschätzte Anspannung (SUD) vor und nach dem Üben an, um deinen Fortschritt sichtbar zu machen.</p>
+      </div>
+    </div>
+
+    <div class="two-col-grid">
+      <div class="graphic-box">
+        <svg id="hierarchyGraphic" viewBox="0 0 540 275" role="img" aria-label="Interaktive Expositionshierarchie">
+          <!-- Baseline -->
+          <line x1="42" y1="236" x2="504" y2="236" stroke="currentColor" stroke-opacity="0.3" stroke-width="2" />
+          <g id="hierarchyBarsGroup"></g>
+          <text x="46" y="256" font-size="9.5" font-weight="700" fill="var(--text-muted)" id="gfxHierLow">Leichter Einstieg</text>
+          <text x="500" y="256" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--text-muted)" id="gfxHierHigh">Herausforderndes Ziel</text>
+        </svg>
+      </div>
+
+      <div class="controls-panel">
+        <div id="hierSelectedHeader" style="font-weight:800; font-size:0.93rem;"></div>
+
+        <div class="slider-row">
+          <div class="slider-label-row">
+            <span data-i18n="lblSudBefore">📈 Erwartete Anspannung (SUD vor Übung)</span>
+            <span class="slider-badge" id="valSudBefore">65</span>
+          </div>
+          <input type="range" id="rangeSudBefore" min="5" max="100" value="65" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label-row">
+            <span data-i18n="lblSudAfter">📉 Erlebte Anspannung (SUD nach Übung)</span>
+            <span class="slider-badge" id="valSudAfter">30</span>
+          </div>
+          <input type="range" id="rangeSudAfter" min="0" max="100" value="30" />
+        </div>
+
+        <div class="decode-row real" id="hierFeedbackBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEKTION 3: UMGANG MIT „SCHLECHTEN TAGEN“ – RÜCKSCHRITT VS. RÜCKFALL -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="setbackTitle">🌦️ Umgang mit „schlechten Tagen“: Einzelner Rückschritt vs. echter Rückfall</h2>
+        <p class="card-sub" data-i18n="setbackSub">Veränderung verläuft nie als glatte Gerade. Verschiebe den Tagesform-Regler oder wähle ein Szenario, um die Kurve realistisch einzuordnen.</p>
+      </div>
+      <div class="pill-row" style="margin-bottom:0;">
+        <button type="button" class="pill-btn active" id="modeRealisticBtn" data-i18n="modeRealistic">Realistischer Heilungsverlauf</button>
+        <button type="button" class="pill-btn" id="modeTrapBtn" data-i18n="modeTrap">Katastrophen-Falle („Alles umsonst“)</button>
+      </div>
+    </div>
+
+    <div class="two-col-grid">
+      <div class="graphic-box">
+        <svg id="setbackGraphic" viewBox="0 0 560 275" role="img" aria-label="Verlaufskurve Rückschritt vs Rückfall">
+          <!-- Axes -->
+          <line x1="54" y1="228" x2="532" y2="228" stroke="currentColor" stroke-opacity="0.3" stroke-width="2" />
+          <line x1="54" y1="24" x2="54" y2="228" stroke="currentColor" stroke-opacity="0.3" stroke-width="2" />
+
+          <!-- Ideal Linear Illusion (faint dashed) -->
+          <line x1="64" y1="196" x2="516" y2="54" stroke="currentColor" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="5 5" />
+          <text x="514" y="45" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--text-muted)" id="gfxIdealLbl">Wunschdenken: Glatte Linie</text>
+
+          <!-- Realistic Zigzag Upward Trend -->
+          <path d="M 64 196 L 135 152 L 175 174 L 255 118 L 298 148 L 385 88 L 424 114 L 516 56"
+                fill="none" stroke="var(--ok)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+
+          <!-- Interactive Dip Marker (Setback Point) -->
+          <g id="grpDipMarker">
+            <circle cx="298" cy="148" r="14" fill="var(--warn)" fill-opacity="0.22" stroke="var(--warn)" stroke-width="2.2" />
+            <circle cx="298" cy="148" r="5" fill="var(--warn)" />
+            <rect x="206" y="164" width="184" height="34" rx="8" fill="var(--bg-panel)" stroke="var(--warn)" stroke-width="1.8" />
+            <text x="298" y="185" text-anchor="middle" font-size="9.8" font-weight="800" fill="var(--warn)" id="gfxDipLbl">⚡ Schlechter Tag = Rückschritt</text>
+          </g>
+
+          <!-- Catastrophic Relapse Spiral Overlay (shown in trap mode) -->
+          <g id="grpTrapSpiral" style="display:none;">
+            <path d="M 298 148 Q 375 182, 514 214" fill="none" stroke="var(--alarm)" stroke-width="3.2" stroke-dasharray="6 4" stroke-linecap="round" />
+            <text x="514" y="205" text-anchor="end" font-size="9.8" font-weight="800" fill="var(--alarm)" id="gfxTrapLbl">Abwärtsspirale durch Aufgeben</text>
+          </g>
+
+          <text x="64" y="248" font-size="9.8" font-weight="700" fill="currentColor" id="gfxTimeStart">Woche 1</text>
+          <text x="298" y="248" text-anchor="middle" font-size="9.8" font-weight="700" fill="currentColor" id="gfxTimeMid">Belastungs-Tag</text>
+          <text x="516" y="248" text-anchor="end" font-size="9.8" font-weight="700" fill="currentColor" id="gfxTimeEnd">Langfristiger Trend</text>
+        </svg>
+      </div>
+
+      <div class="controls-panel">
+        <div class="slider-row">
+          <div class="slider-label-row">
+            <span data-i18n="lblDayLoad">🔋 Aktuelle Tagesbelastung (Schlafmangel, Stress, Infekt)</span>
+            <span class="slider-badge" id="valDayLoad">70 %</span>
+          </div>
+          <input type="range" id="rangeDayLoad" min="10" max="100" value="70" />
+        </div>
+
+        <div id="setbackDynamicAdvice" style="display:flex; flex-direction:column; gap:0.6rem;"></div>
+      </div>
+    </div>
+
+    <!-- Direktvergleich Rückschritt vs. Rückfall + Notfall-Checkliste -->
+    <div class="compare-cards" id="setbackCompareGrid"></div>
+  </section>
+</main>
+
+<!-- A4 PRINT CONTAINER -->
+<div class="print-only" id="printContainer"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+  const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+  const ENTRIES_STORAGE_KEY = 'werkzeugkasten_modul7_entries';
+
+  let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+  let activeTemplateId = 'diary'; // 'diary' | 'thought' | 'hierarchy'
+  let activeFlowStep = 0;
+  let activeHierIdx = 2;
+  let setbackViewMode = 'realistic'; // 'realistic' | 'trap'
+
+  let hierSteps = [
+    { id: 1, titleDe: 'Stufe 1: Kurzer Einkauf zu ruhiger Zeit', titleEn: 'Step 1: Short Grocery Trip at Quiet Hours', before: 35, after: 15 },
+    { id: 2, titleDe: 'Stufe 2: 10 Min. Warteschlange ohne Handy', titleEn: 'Step 2: 10 Min Queue Without Phone', before: 50, after: 20 },
+    { id: 3, titleDe: 'Stufe 3: 3 Stationen Bus fahren (allein)', titleEn: 'Step 3: 3 Stops by Bus (Alone)', before: 65, after: 30 },
+    { id: 4, titleDe: 'Stufe 4: Voller Supermarkt zur Stoßzeit', titleEn: 'Step 4: Crowded Supermarket at Rush Hour', before: 80, after: 35 },
+    { id: 5, titleDe: 'Stufe 5: Längere Zugfahrt / Innenstadt', titleEn: 'Step 5: Longer Train Ride / City Center', before: 92, after: 40 }
+  ];
+
+  let savedEntries = [];
+  try {
+    savedEntries = JSON.parse(localStorage.getItem(ENTRIES_STORAGE_KEY) || '[]');
+  } catch (e) {
+    savedEntries = [];
+  }
+
+  const UI_TEXT = {
+    de: {
+      backLink: '← Übersicht',
+      appTitle: 'Praxis- und Transfer-Elemente (Arbeitsblätter / Selbstbeobachtung)',
+      badgeText: 'Modul 7 · Protokollvorlagen · Rückschritt vs. Rückfall',
+      resetBtn: '⟲ Gesamtansicht',
+      printBtn: '🖨️ Drucken',
+      tplTitle: '📋 Interaktive Protokollvorlagen: Selbstbeobachtung im Alltag verankern',
+      tplSub: 'Wechsle zwischen Angsttagebuch, Gedankenprotokoll und Expositionshierarchie – klicke auf eine Station im Flussdiagramm und trage deine eigenen Beobachtungen direkt ein.',
+      saveEntryBtn: '+ Eintrag sichern',
+      clearEntriesBtn: 'Alle löschen',
+      hierTitle: '🪜 Interaktive Expositionshierarchie: Deine persönliche Übungsleiter (0–100 SUD)',
+      hierSub: 'SUD steht in der Verhaltenstherapie und insbesondere bei Expositionsübungen für Subjective Units of Distress (subjektive Belastungs- oder Anspannungseinheiten). Damit wird die eigene Anspannung, Angst oder Belastung in einem bestimmten Moment auf einer Skala von 0 bis 100 eingeschätzt. Klicke eine Stufe in der Grafik an und passe die geschätzte Anspannung (SUD) vor und nach dem Üben an, um deinen Fortschritt sichtbar zu machen.',
+      lblSudBefore: '📈 Erwartete Anspannung (SUD vor Übung)',
+      lblSudAfter: '📉 Erlebte Anspannung (SUD nach Übung)',
+      setbackTitle: '🌦️ Umgang mit „schlechten Tagen“: Einzelner Rückschritt vs. echter Rückfall',
+      setbackSub: 'Veränderung verläuft nie als glatte Gerade. Verschiebe den Tagesform-Regler oder wähle ein Szenario, um die Kurve realistisch einzuordnen.',
+      modeRealistic: 'Realistischer Heilungsverlauf',
+      modeTrap: 'Katastrophen-Falle („Alles umsonst“)',
+      lblDayLoad: '🔋 Aktuelle Tagesbelastung (Schlafmangel, Stress, Infekt)',
+      toastReset: 'Ansicht & Regler zurückgesetzt.',
+      toastSaved: 'Eintrag lokal im Arbeitsblatt gespeichert.',
+      toastEmpty: 'Bitte mindestens das erste Feld ausfüllen.',
+      printSubtitle: 'Therapie-Werkzeugkasten · Modul 7: Arbeitsblätter, Selbstbeobachtung & Rückfallprophylaxe',
+      printFooter: 'Merksatz: Ein schlechter Tag ist wie Gegenwind beim Wandern – er verlangsamt dich kurz, löscht aber keinen einzigen bereits gegangenen Kilometer.',
+      printSheetHeader: 'Kopiervorlage: Selbstbeobachtungs- & Protokollbogen',
+      printSetbackHeader: 'Checkliste: Rückschritt einordnen statt aufgeben'
+    },
+    en: {
+      backLink: '← Overview',
+      appTitle: 'Practice & Transfer Elements (Worksheets / Self-Monitoring)',
+      badgeText: 'Module 7 · Protocol Templates · Setback vs. Relapse',
+      resetBtn: '⟲ Reset View',
+      printBtn: '🖨️ Print',
+      tplTitle: '📋 Interactive Protocol Templates: Anchoring Self-Monitoring in Daily Life',
+      tplSub: 'Switch between Anxiety Diary, Thought Record, and Exposure Hierarchy – click any node in the flowchart and log your own observations directly.',
+      saveEntryBtn: '+ Save Entry',
+      clearEntriesBtn: 'Clear All',
+      hierTitle: '🪜 Interactive Exposure Hierarchy: Your Personal Practice Ladder (0–100 SUD)',
+      hierSub: 'In behavioral therapy—particularly during exposure exercises—SUD stands for "Subjective Units of Distress." It is a way to rate one’s own level of tension, anxiety, or distress at a given moment on a scale from 0 to 100. Click on a level in the chart and adjust your estimated tension (SUD) both before and after the exercise to visualize your progress.',
+      lblSudBefore: '📈 Expected Tension (SUD Before)',
+      lblSudAfter: '📉 Experienced Tension (SUD After)',
+      setbackTitle: '🌦️ Handling "Bad Days": Single Setback vs. True Relapse',
+      setbackSub: 'Recovery never moves in a straight line. Adjust the daily load slider or switch scenarios to put difficult days into realistic perspective.',
+      modeRealistic: 'Realistic Recovery Curve',
+      modeTrap: 'Catastrophe Trap ("All for Nothing")',
+      lblDayLoad: '🔋 Current Daily Strain (Poor sleep, stress, fatigue)',
+      toastReset: 'View & sliders reset.',
+      toastSaved: 'Entry saved locally to worksheet.',
+      toastEmpty: 'Please fill in at least the first field.',
+      printSubtitle: 'Therapy Toolbox · Module 7: Worksheets, Self-Monitoring & Relapse Prevention',
+      printFooter: 'Key takeaway: A bad day is like headwind on a hike – it slows your pace briefly, yet erases none of the miles you have already walked.',
+      printSheetHeader: 'Printable Worksheet: Self-Monitoring & Protocol Log',
+      printSetbackHeader: 'Checklist: Reframing a Setback Instead of Giving Up'
+    }
+  };
+
+  const TEMPLATES = {
+    diary: {
+      pillDe: '📓 Angsttagebuch (4 Spalten)',
+      pillEn: '📓 Anxiety Diary (4 Columns)',
+      steps: [
+        {
+          shortDe: '1. Auslöser',
+          shortEn: '1. Trigger',
+          qDe: 'Wann & wo trat die Angst auf? Was genau ist passiert (äußere Situation oder inneres Körpergefühl)?',
+          qEn: 'When & where did anxiety appear? What exactly happened (external situation or bodily sensation)?',
+          exDe: 'Beispiel: „Dienstag 16:30 Uhr, an der Supermarktkasse; plötzlich Wärmegefühl und schneller Puls.“',
+          exEn: 'Example: "Tuesday 4:30 PM at checkout; sudden warmth and fast pulse."'
+        },
+        {
+          shortDe: '2. Stärke 0–100',
+          shortEn: '2. Intensity 0–100',
+          qDe: 'Wie hoch war die Anspannung auf dem Höhepunkt (0 = völlig ruhig, 100 = maximale Panik)?',
+          qEn: 'How high was tension at its peak (0 = completely calm, 100 = maximum panic)?',
+          exDe: 'Beispiel: „Start bei 35, Spitze bei 70 für ca. 3 Minuten, danach Abklingen auf 30.“',
+          exEn: 'Example: "Started at 35, peaked at 70 for ~3 minutes, then settled to 30."'
+        },
+        {
+          shortDe: '3. Reaktion',
+          shortEn: '3. Response',
+          qDe: 'Bin ich geblieben oder geflüchtet? Welche subtilen Sicherheitsverhalten habe ich genutzt?',
+          qEn: 'Did I stay or flee? What subtle safety behaviors did I use?',
+          exDe: 'Beispiel: „Einkaufswagen nicht stehen gelassen, tief ausgeatmet, an der Kasse geblieben.“',
+          exEn: 'Example: "Did not abandon cart, exhaled slowly, stayed in the checkout line."'
+        },
+        {
+          shortDe: '4. Erkenntnis',
+          shortEn: '4. Takeaway',
+          qDe: 'Was habe ich aus der Situation gelernt? Was davon nehme ich in die nächste Übung mit?',
+          qEn: 'What did I learn from this situation? What will I carry into the next exercise?',
+          exDe: 'Beispiel: „Auch mit starkem Herzklopfen kann ich ruhig bezahlen – das Gefühl vergeht von selbst.“',
+          exEn: 'Example: "Even with a racing heart I can pay calmly – the wave passes on its own."'
+        }
+      ],
+      fields: [
+        { key: 'f1', labelDe: 'Situation / Auslöser', labelEn: 'Situation / Trigger', phDe: 'z. B. Busfahrt morgens...', phEn: 'e.g. Morning bus ride...' },
+        { key: 'f2', labelDe: 'Angst-Stärke (0–100) & Dauer', labelEn: 'Anxiety Level (0–100) & Duration', phDe: 'z. B. 65 / 4 Min.', phEn: 'e.g. 65 / 4 min' },
+        { key: 'f3', labelDe: 'Mein Verhalten (Bleiben / Flucht)', labelEn: 'My Action (Stayed / Fled)', phDe: 'z. B. Geblieben, ohne Handy...', phEn: 'e.g. Stayed, no phone...' },
+        { key: 'f4', labelDe: 'Wichtigste Erkenntnis', labelEn: 'Key Insight', phDe: 'z. B. Welle flachte ab...', phEn: 'e.g. Wave subsided...' }
+      ]
+    },
+    thought: {
+      pillDe: '💭 Gedankenprotokoll (ABCD)',
+      pillEn: '💭 Thought Record (ABCD)',
+      steps: [
+        {
+          shortDe: 'A · Situation',
+          shortEn: 'A · Situation',
+          qDe: 'Beschreibe die Situation so nüchtern wie eine Kamera – nur beobachtbare Fakten ohne Bewertung.',
+          qEn: 'Describe the situation as objectively as a camera – observable facts only, no interpretation.',
+          exDe: 'Beispiel: „Ich stehe im vollen Aufzug im 4. Stock, die Tür schließt sich.“',
+          exEn: 'Example: "Standing in a crowded elevator on the 4th floor as the doors close."'
+        },
+        {
+          shortDe: 'B · Automatischer Gedanke',
+          shortEn: 'B · Automatic Thought',
+          qDe: 'Welcher Blitz-Gedanke schoss dir durch den Kopf? Wie stark (0–100 %) hast du ihn geglaubt?',
+          qEn: 'What flash thought crossed your mind? How strongly (0–100%) did you believe it?',
+          exDe: 'Beispiel: „Ich sitze in der Falle und bekomme gleich keine Luft mehr (85 %).“',
+          exEn: 'Example: "I am trapped and will run out of air any second (85%)."'
+        },
+        {
+          shortDe: 'C · Gefühl & Körper',
+          shortEn: 'C · Emotion & Body',
+          qDe: 'Welche Gefühle und körperlichen Empfindungen löste dieser Gedanke unmittelbar aus?',
+          qEn: 'What emotions and physical sensations did that thought immediately trigger?',
+          exDe: 'Beispiel: „Beklemmung, Enge in der Brust, Impuls sofort auf den Stopp-Knopf zu drücken.“',
+          exEn: 'Example: "Dread, chest tightness, urge to hit the stop button immediately."'
+        },
+        {
+          shortDe: 'D · Hilfreiche Alternative',
+          shortEn: 'D · Balanced Alternative',
+          qDe: 'Wie lautet ein realistischer, hilfreicher Gegengedanke auf Basis deiner bisherigen Erfahrungen?',
+          qEn: 'What is a realistic, helpful alternative thought grounded in your actual experience?',
+          exDe: 'Beispiel: „Die Fahrt dauert 20 Sekunden. Engegefühl ist unangenehm, aber der Aufzug hat Luftzufuhr (75 %).“',
+          exEn: 'Example: "The ride takes 20 seconds. Tightness feels unpleasant, yet the elevator is ventilated (75%)."'
+        }
+      ],
+      fields: [
+        { key: 'f1', labelDe: 'A · Fakten der Situation', labelEn: 'A · Objective Facts', phDe: 'Was genau geschah?', phEn: 'What happened?' },
+        { key: 'f2', labelDe: 'B · Automatischer Gedanke (%)', labelEn: 'B · Automatic Thought (%)', phDe: 'z. B. „Ich blamiere mich“ (80%)', phEn: 'e.g. "I will embarrass myself" (80%)' },
+        { key: 'f3', labelDe: 'C · Gefühl & Körpersignal', labelEn: 'C · Emotion & Body Signal', phDe: 'z. B. Unruhe, Zittern', phEn: 'e.g. Restlessness, trembling' },
+        { key: 'f4', labelDe: 'D · Realistischer Alternativgedanke', labelEn: 'D · Balanced Alternative Thought', phDe: 'Nüchterne Einordnung...', phEn: 'Grounded reappraisal...' }
+      ]
+    },
+    hierarchy: {
+      pillDe: '🪜 Expositionshierarchie',
+      pillEn: '🪜 Exposure Hierarchy',
+      steps: [
+        {
+          shortDe: '1. Ziel klären',
+          shortEn: '1. Clarify Goal',
+          qDe: 'Welche alltägliche Freiheit möchtest du dir durch das Training Schritt für Schritt zurückerobern?',
+          qEn: 'Which everyday freedom do you want to reclaim step by step through practice?',
+          exDe: 'Beispiel: „Wieder entspannt allein mit öffentlichen Verkehrsmitteln in die Stadt fahren.“',
+          exEn: 'Example: "Riding public transit into town alone again without avoidance."'
+        },
+        {
+          shortDe: '2. Stufen sammeln',
+          shortEn: '2. List Steps',
+          qDe: 'Zerlege das Gesamtziel in 5–8 konkrete, machbare Zwischenschritte von leicht (30) bis schwer (90).',
+          qEn: 'Break the main goal into 5–8 concrete, doable steps from mild (30) to challenging (90).',
+          exDe: 'Beispiel: „1 Station mit Begleitung → 1 Station allein → 3 Stationen zur Hauptverkehrszeit.“',
+          exEn: 'Example: "1 stop with a friend → 1 stop alone → 3 stops during rush hour."'
+        },
+        {
+          shortDe: '3. Ohne Krücken',
+          shortEn: '3. Drop Crutches',
+          qDe: 'Lege vor jeder Stufe fest, auf welches Sicherheitsverhalten du bewusst verzichtest.',
+          qEn: 'Decide before each step which safety behavior you will deliberately leave out.',
+          exDe: 'Beispiel: „Kein permanenter Blick auf die Uhr, nicht direkt an der Tür stehen.“',
+          exEn: 'Example: "No constant watch-checking, not standing right next to the exit door."'
+        },
+        {
+          shortDe: '4. Wiederholen',
+          shortEn: '4. Repeat Step',
+          qDe: 'Wiederhole eine Stufe so oft, bis deine Erwartung deutlich verletzt wurde, bevor du weitersteigst.',
+          qEn: 'Repeat a step until your prediction has been clearly violated before moving up.',
+          exDe: 'Beispiel: „3× hintereinander geübt; Anfangsangst sank von 65 auf 25.“',
+          exEn: 'Example: "Practiced 3x in a row; initial anxiety dropped from 65 to 25."'
+        }
+      ],
+      fields: [
+        { key: 'f1', labelDe: 'Konkrete Übungsstufe', labelEn: 'Specific Practice Step', phDe: 'z. B. Allein im Café sitzen', phEn: 'e.g. Sitting alone in a café' },
+        { key: 'f2', labelDe: 'SUD Vorher → Nachher', labelEn: 'SUD Before → After', phDe: 'z. B. 70 → 30', phEn: 'e.g. 70 → 30' },
+        { key: 'f3', labelDe: 'Weggelassenes Sicherheitsverhalten', labelEn: 'Dropped Safety Behavior', phDe: 'z. B. Nicht mit dem Rücken zur Wand', phEn: 'e.g. Not sitting with back to wall' },
+        { key: 'f4', labelDe: 'Nächster Schritt', labelEn: 'Next Step', phDe: 'z. B. Wiederholen oder +10 Min.', phEn: 'e.g. Repeat or add 10 min' }
+      ]
+    }
+  };
+
+  function tr(key) {
+    return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // 1. Interactive Protocol Templates & Flow Graphic
+  function renderProtocolSection() {
+    const pillsEl = document.getElementById('templatePills');
+    pillsEl.innerHTML = '';
+
+    Object.keys(TEMPLATES).forEach((key) => {
+      const tpl = TEMPLATES[key];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill-btn' + (key === activeTemplateId ? ' active' : '');
+      btn.textContent = currentLang === 'de' ? tpl.pillDe : tpl.pillEn;
+      btn.addEventListener('click', () => {
+        activeTemplateId = key;
+        activeFlowStep = 0;
+        renderProtocolSection();
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    const curTpl = TEMPLATES[activeTemplateId];
+    const nodesG = document.getElementById('protoFlowNodes');
+    nodesG.innerHTML = '';
+
+    const xPositions = [90, 210, 330, 450];
+    curTpl.steps.forEach((st, idx) => {
+      const isActive = idx === activeFlowStep;
+      const cx = xPositions[idx];
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.style.cursor = 'pointer';
+
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', (cx - 52).toString());
+      rect.setAttribute('y', '74');
+      rect.setAttribute('width', '104');
+      rect.setAttribute('height', '82');
+      rect.setAttribute('rx', '12');
+      rect.setAttribute('fill', isActive ? 'var(--accent)' : 'var(--bg-panel)');
+      rect.setAttribute('stroke', 'var(--accent)');
+      rect.setAttribute('stroke-width', '2.5');
+      g.appendChild(rect);
+
+      const numTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      numTxt.setAttribute('x', cx.toString());
+      numTxt.setAttribute('y', '105');
+      numTxt.setAttribute('text-anchor', 'middle');
+      numTxt.setAttribute('font-size', '11');
+      numTxt.setAttribute('font-weight', '800');
+      numTxt.setAttribute('fill', isActive ? '#ffffff' : 'var(--accent)');
+      numTxt.textContent = `0${idx + 1}`;
+      g.appendChild(numTxt);
+
+      const lblTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      lblTxt.setAttribute('x', cx.toString());
+      lblTxt.setAttribute('y', '127');
+      lblTxt.setAttribute('text-anchor', 'middle');
+      lblTxt.setAttribute('font-size', '9.3');
+      lblTxt.setAttribute('font-weight', '700');
+      lblTxt.setAttribute('fill', isActive ? '#ffffff' : 'currentColor');
+      lblTxt.textContent = currentLang === 'de' ? st.shortDe : st.shortEn;
+      g.appendChild(lblTxt);
+
+      g.addEventListener('click', () => {
+        activeFlowStep = idx;
+        renderProtocolSection();
+      });
+      nodesG.appendChild(g);
+    });
+
+    const curStep = curTpl.steps[activeFlowStep] || curTpl.steps[0];
+    document.getElementById('protocolStepInspector').innerHTML = `
+      <div class="decode-row real">
+        <small>${currentLang === 'de' ? '🔍 Leitfrage für diese Spalte' : '🔍 Guiding Question for This Column'}</small>
+        <div>${currentLang === 'de' ? curStep.qDe : curStep.qEn}</div>
+      </div>
+      <div class="decode-row action">
+        <small>${currentLang === 'de' ? '📝 Ausgefülltes Beispiel' : '📝 Sample Entry'}</small>
+        <div><strong>${currentLang === 'de' ? curStep.exDe : curStep.exEn}</strong></div>
+      </div>
+    `;
+
+    // Render Worksheet Input Fields
+    const fieldsContainer = document.getElementById('worksheetFields');
+    fieldsContainer.innerHTML = '';
+    curTpl.fields.forEach((f) => {
+      const box = document.createElement('div');
+      box.className = 'field-box';
+      box.innerHTML = `
+        <label for="ws_${f.key}">${currentLang === 'de' ? f.labelDe : f.labelEn}</label>
+        <input type="text" id="ws_${f.key}" placeholder="${currentLang === 'de' ? f.phDe : f.phEn}" />
+      `;
+      fieldsContainer.appendChild(box);
+    });
+
+    renderSavedEntries();
+  }
+
+  function renderSavedEntries() {
+    const listEl = document.getElementById('savedEntriesList');
+    const filtered = savedEntries.filter((e) => e.tpl === activeTemplateId);
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted);">${
+        currentLang === 'de'
+          ? 'Noch keine eigenen Einträge in dieser Vorlage – nutze die Felder oben für deine Selbstbeobachtung.'
+          : 'No entries logged in this template yet – use the fields above for your self-monitoring.'
+      }</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map((item) => `
+      <div class="entry-item">
+        <div>
+          <strong>${escapeHtml(item.f1)}</strong>
+          ${item.f2 ? ` · <span style="color:var(--accent); font-weight:700;">${escapeHtml(item.f2)}</span>` : ''}
+          <div style="color:var(--text-muted); margin-top:0.2rem;">
+            ${[item.f3, item.f4].filter(Boolean).map(escapeHtml).join(' — ')}
+          </div>
+        </div>
+        <button type="button" class="entry-del" data-id="${item.id}">✕</button>
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('.entry-del').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        savedEntries = savedEntries.filter((e) => e.id !== id);
+        localStorage.setItem(ENTRIES_STORAGE_KEY, JSON.stringify(savedEntries));
+        renderSavedEntries();
+      });
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // 2. Interactive Exposure Hierarchy Ladder
+  function renderHierarchySection() {
+    const barsG = document.getElementById('hierarchyBarsGroup');
+    barsG.innerHTML = '';
+
+    const barWidth = 68;
+    const gap = 22;
+    const startX = 62;
+    const baseY = 236;
+    const maxH = 195;
+
+    hierSteps.forEach((step, idx) => {
+      const isSelected = idx === activeHierIdx;
+      const x = startX + idx * (barWidth + gap);
+      const hBefore = Math.max(18, (step.before / 100) * maxH);
+      const hAfter = Math.max(12, (step.after / 100) * maxH);
+
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.style.cursor = 'pointer';
+
+      // Before SUD Bar (Outer)
+      const rectBefore = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rectBefore.setAttribute('x', x.toString());
+      rectBefore.setAttribute('y', (baseY - hBefore).toString());
+      rectBefore.setAttribute('width', barWidth.toString());
+      rectBefore.setAttribute('height', hBefore.toString());
+      rectBefore.setAttribute('rx', '8');
+      rectBefore.setAttribute('fill', isSelected ? 'var(--accent)' : 'var(--bg-panel)');
+      rectBefore.setAttribute('fill-opacity', isSelected ? '0.24' : '1');
+      rectBefore.setAttribute('stroke', isSelected ? 'var(--accent)' : 'var(--border)');
+      rectBefore.setAttribute('stroke-width', isSelected ? '2.5' : '1.8');
+      g.appendChild(rectBefore);
+
+      // After SUD Bar (Inner green bar)
+      const rectAfter = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rectAfter.setAttribute('x', (x + 12).toString());
+      rectAfter.setAttribute('y', (baseY - hAfter).toString());
+      rectAfter.setAttribute('width', (barWidth - 24).toString());
+      rectAfter.setAttribute('height', hAfter.toString());
+      rectAfter.setAttribute('rx', '6');
+      rectAfter.setAttribute('fill', 'var(--ok)');
+      g.appendChild(rectAfter);
+
+      // Top label (Before -> After)
+      const valTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      valTxt.setAttribute('x', (x + barWidth / 2).toString());
+      valTxt.setAttribute('y', (baseY - hBefore - 7).toString());
+      valTxt.setAttribute('text-anchor', 'middle');
+      valTxt.setAttribute('font-size', '9.5');
+      valTxt.setAttribute('font-weight', '800');
+      valTxt.setAttribute('fill', isSelected ? 'var(--accent)' : 'currentColor');
+      valTxt.textContent = `${step.before}→${step.after}`;
+      g.appendChild(valTxt);
+
+      // Step badge at bottom inside bar
+      const stepTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      stepTxt.setAttribute('x', (x + barWidth / 2).toString());
+      stepTxt.setAttribute('y', (baseY - 6).toString());
+      stepTxt.setAttribute('text-anchor', 'middle');
+      stepTxt.setAttribute('font-size', '9.5');
+      stepTxt.setAttribute('font-weight', '800');
+      stepTxt.setAttribute('fill', '#ffffff');
+      stepTxt.textContent = `S${step.id}`;
+      g.appendChild(stepTxt);
+
+      g.addEventListener('click', () => {
+        activeHierIdx = idx;
+        renderHierarchySection();
+      });
+      barsG.appendChild(g);
+    });
+
+    const cur = hierSteps[activeHierIdx] || hierSteps[0];
+    document.getElementById('hierSelectedHeader').textContent = currentLang === 'de' ? cur.titleDe : cur.titleEn;
+
+    const rBefore = document.getElementById('rangeSudBefore');
+    const rAfter = document.getElementById('rangeSudAfter');
+    rBefore.value = cur.before;
+    rAfter.value = cur.after;
+    document.getElementById('valSudBefore').textContent = `${cur.before}`;
+    document.getElementById('valSudAfter').textContent = `${cur.after}`;
+
+    const drop = cur.before - cur.after;
+    document.getElementById('hierFeedbackBox').innerHTML = drop > 0
+      ? (currentLang === 'de'
+          ? `<small>✅ Habituation & Lernerfolg: −${drop} SUD-Punkte</small><div>Die grüne Innensäule zeigt deine erlebte Rest-Anspannung nach dem Dranbleiben. Sobald diese Stufe mehrfach deutlich unter deinen Erwartungswert fällt, bist du bereit für Stufe ${Math.min(5, cur.id + 1)}.</div>`
+          : `<small>✅ Habituation & Learning Gain: −${drop} SUD Points</small><div>The inner green bar shows your residual tension after staying in the situation. Once this step consistently drops well below your prediction, you are ready for Step ${Math.min(5, cur.id + 1)}.</div>`)
+      : (currentLang === 'de'
+          ? `<small>🧭 Beobachtungs-Hinweis</small><div>Wenn die Anspannung hoch bleibt, prüfe: War die Übung lang genug, oder hilft ein kleiner Zwischenschritt vor dieser Stufe?</div>`
+          : `<small>🧭 Observation Tip</small><div>If tension stays high, check: Was the practice duration long enough, or would an intermediate step help before this level?</div>`);
+  }
+
+  // 3. Setback vs Relapse Section
+  function renderSetbackSection() {
+    const load = parseInt(document.getElementById('rangeDayLoad').value, 10);
+    document.getElementById('valDayLoad').textContent = `${load} %`;
+
+    const trapSpiral = document.getElementById('grpTrapSpiral');
+    trapSpiral.style.display = setbackViewMode === 'trap' ? 'inline' : 'none';
+
+    const adviceEl = document.getElementById('setbackDynamicAdvice');
+    if (setbackViewMode === 'trap') {
+      adviceEl.innerHTML = currentLang === 'de'
+        ? `<div class="decode-row"><small>⚠️ Warum der „Alles-oder-Nichts“-Gedanke gefährlich ist</small><div>Nach einem schwierigen Tag zu denken „Ich bin wieder ganz am Anfang, alles war umsonst“ führt oft zu kompletter Vermeidung. Erst dieses dauerhafte Aufgeben macht aus einem harmlosen Rückschritt einen echten Rückfall.</div></div>
+           <div class="decode-row action"><small>🔄 Gegenmittel: 24-Stunden-Regel</small><div>Behandle einen schlechten Tag wie Muskelkater nach dem Sport: Gönn dir Regeneration, aber kehre am nächsten Tag zu einer kleinen, machbaren Basis-Übung zurück.</div></div>`
+        : `<div class="decode-row"><small>⚠️ Why All-or-Nothing Thinking Is Risky</small><div>Thinking "I am back at square one, everything was pointless" after a rough day often triggers total avoidance. Only prolonged giving up turns a harmless setback into a true relapse.</div></div>
+           <div class="decode-row action"><small>🔄 Antidote: 24-Hour Rule</small><div>Treat a rough day like muscle soreness after training: allow brief recovery, then return to a small, doable baseline exercise the next day.</div></div>`;
+    } else {
+      const contextMsgDe = load >= 65
+        ? `Bei einer Tagesbelastung von <strong>${load} %</strong> (z. B. wenig Schlaf, Zeitdruck oder Erschöpfung) hat dein Nervensystem schlicht eine niedrigere Reizschwelle. Dass alte Alarmsignale heute lauter sind, ist normale Biologie – kein Verlust deiner bisherigen Fortschritte.`
+        : `Bei moderater Tagesbelastung (<strong>${load} %</strong>) zeigen kleine Schwankungen, dass dein Gehirn alte und neue Reaktionsmuster noch abgleicht. Bleib freundlich neugierig statt streng mit dir zu sein.`;
+
+      const contextMsgEn = load >= 65
+        ? `At a daily strain of <strong>${load}%</strong> (e.g., poor sleep, time pressure, or fatigue), your nervous system simply has a lower threshold. Louder alarm signals today reflect normal biology—not lost progress.`
+        : `At moderate daily strain (<strong>${load}%</strong>), minor fluctuations show your brain is still calibrating new safety pathways. Stay curious rather than harsh with yourself.`;
+
+      adviceEl.innerHTML = currentLang === 'de'
+        ? `<div class="decode-row warn"><small>🌦️ Einordnung deiner aktuellen Tagesform (${load} %)</small><div>${contextMsgDe}</div></div>
+           <div class="decode-row real"><small>🛠️ 3-Schritte-Plan für schlechte Tage</small><div>1. <strong>Normalisieren:</strong> „Heute ist ein Gegenwind-Tag, kein Rückfall.“<br/>2. <strong>Dosis anpassen:</strong> Eine leichtere Übung (Stufe 1–2) wählen statt komplett auszuweichen.<br/>3. <strong>Fortschritt bilanzieren:</strong> Was habe ich in den letzten 4 Wochen bereits geschafft?</div></div>`
+        : `<div class="decode-row warn"><small>🌦️ Framing Your Current Daily Load (${load}%)</small><div>${contextMsgEn}</div></div>
+           <div class="decode-row real"><small>🛠️ 3-Step Plan for Bad Days</small><div>1. <strong>Normalize:</strong> "Today is a headwind day, not a relapse."<br/>2. <strong>Adjust dose:</strong> Pick an easier step (Level 1–2) instead of total avoidance.<br/>3. <strong>Review progress:</strong> What have I already accomplished over the past 4 weeks?</div></div>`;
+    }
+
+    const cmpGrid = document.getElementById('setbackCompareGrid');
+    cmpGrid.innerHTML = currentLang === 'de'
+      ? `<div class="cmp-box">
+          <h4>🌦️ Einzelner Rückschritt (Normaler Teil des Lernens)</h4>
+          <ul>
+            <li><strong>Dauer:</strong> Kurzfristiges Tief (Stunden bis wenige Tage), oft ausgelöst durch Stress, Schlafmangel oder ungewohnte Situationen.</li>
+            <li><strong>Bedeutung:</strong> Alte Angst-Bahnen melden sich kurz wieder – deine neu gelernten Erfahrungen bleiben trotzdem gespeichert.</li>
+            <li><strong>Hilfreiche Reaktion:</strong> Kurz durchatmen, Anspruch für heute senken und am nächsten Tag mit einer kleinen Übung weitermachen.</li>
+          </ul>
+        </div>
+        <div class="cmp-box relapse">
+          <h4>⛔ Echter Rückfall (Längerfristige Rückkehr zur Vermeidung)</h4>
+          <ul>
+            <li><strong>Dauer:</strong> Anhaltendes Muster über Wochen, in dem alte Vermeidungs- und Sicherheitsstrategien wieder komplett übernommen werden.</li>
+            <li><strong>Auslöser:</strong> Meist nicht der schlechte Tag selbst, sondern die Resignation danach („Ich schaffe das sowieso nie“).</li>
+            <li><strong>Gegenstrategie:</strong> Frühzeitig Gegensteuern, Expositionshierarchie wieder bei Stufe 1 starten und Unterstützung einholen.</li>
+          </ul>
+        </div>`
+      : `<div class="cmp-box">
+          <h4>🌦️ Single Setback (Normal Part of Learning)</h4>
+          <ul>
+            <li><strong>Duration:</strong> Short-term dip (hours to a few days), often triggered by stress, poor sleep, or unfamiliar contexts.</li>
+            <li><strong>Meaning:</strong> Old fear circuits fire briefly—yet your newly learned safety experiences remain intact.</li>
+            <li><strong>Helpful Response:</strong> Pause, lower today's bar slightly, and resume with a small step tomorrow.</li>
+          </ul>
+        </div>
+        <div class="cmp-box relapse">
+          <h4>⛔ True Relapse (Prolonged Return to Avoidance)</h4>
+          <ul>
+            <li><strong>Duration:</strong> Sustained pattern over weeks where old avoidance and safety rituals fully take over again.</li>
+            <li><strong>Trigger:</strong> Rarely the bad day itself, but the resignation afterward ("I will never beat this anyway").</li>
+            <li><strong>Counter-Strategy:</strong> Intervene early, restart your exposure ladder at Step 1, and seek support.</li>
+          </ul>
+        </div>`;
+  }
+
+  // A4 Print View
+  function preparePrintView() {
+    const container = document.getElementById('printContainer');
+    const curTpl = TEMPLATES[activeTemplateId];
+
+    const headersHtml = curTpl.fields.map((f) => `<th>${currentLang === 'de' ? f.labelDe : f.labelEn}</th>`).join('');
+    const emptyRowsHtml = Array.from({ length: 5 }).map(() =>
+      `<tr>${curTpl.fields.map(() => '<td style="height:12mm;"></td>').join('')}</tr>`
+    ).join('');
+
+    container.innerHTML = `
+      <div class="print-page-visual">
+        <h1>${tr('appTitle')}</h1>
+        <p class="subtitle">${tr('printSubtitle')}</p>
+        <div class="print-graphic-slot" id="printSetbackSlot"></div>
+        <div style="margin-top:5mm; text-align:left; font-size:8.7pt; border:1px solid #cbd5e1; border-radius:6px; padding:3.2mm 4.2mm;">
+          <strong>${currentLang === 'de' ? 'Rückschritt vs. Rückfall auf einen Blick:' : 'Setback vs. Relapse at a Glance:'}</strong>
+          ${currentLang === 'de'
+            ? 'Ein einzelner schwieriger Tag (Rückschritt) gehört zu jedem Lernprozess dazu. Ein Rückfall entsteht erst, wenn aus Frust dauerhaft wieder vermieden wird.'
+            : 'A single difficult day (setback) is a normal part of every learning curve. A relapse only happens when frustration leads to prolonged avoidance.'}
+        </div>
+        <div class="print-footer">${tr('printFooter')}</div>
+      </div>
+      <div class="print-page-details">
+        <h2>${tr('printSheetHeader')} (${currentLang === 'de' ? curTpl.pillDe : curTpl.pillEn})</h2>
+        <table class="print-table">
+          <thead><tr>${headersHtml}</tr></thead>
+          <tbody>${emptyRowsHtml}</tbody>
+        </table>
+        <div class="print-note-box">
+          <strong>🌦️ ${tr('printSetbackHeader')}</strong><br/>
+          ${currentLang === 'de'
+            ? '1. Tagesform prüfen (Schlaf, Stress, Erschöpfung?) · 2. Kein „Alles-oder-Nichts“-Urteil fällen · 3. Nächsten Tag mit Stufe 1–2 der Expositionshierarchie wieder einsteigen.'
+            : '1. Check daily load (sleep, stress, fatigue?) · 2. Reject all-or-nothing judgments · 3. Re-enter the next day with Step 1–2 of your exposure ladder.'}
+        </div>
+      </div>
+    `;
+
+    const gfxClone = document.getElementById('setbackGraphic').cloneNode(true);
+    gfxClone.removeAttribute('id');
+    document.getElementById('printSetbackSlot').appendChild(gfxClone);
+  }
+
+  window.addEventListener('beforeprint', preparePrintView);
+
+  // Language Sync
+  function applyLanguageUI() {
+    document.documentElement.lang = currentLang;
+    document.title = `${tr('appTitle')} – Therapie-Werkzeugkasten`;
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = tr(el.getAttribute('data-i18n'));
+    });
+
+    document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+    document.getElementById('worksheetHeading').textContent = currentLang === 'de'
+      ? '✍️ Direkt-Eintrag ins Arbeitsblatt (lokal im Browser gespeichert)'
+      : '✍️ Direct Worksheet Entry (Saved Locally in Browser)';
+
+    document.getElementById('gfxFlowHint').textContent = currentLang === 'de'
+      ? 'Klicke auf einen Baustein für Leitfragen & Formulierungshilfen'
+      : 'Click any block for guiding questions & sample phrasing';
+
+    document.getElementById('gfxHierLow').textContent = currentLang === 'de' ? 'Leichter Einstieg' : 'Gentle Starting Point';
+    document.getElementById('gfxHierHigh').textContent = currentLang === 'de' ? 'Herausforderndes Ziel' : 'Challenging Target';
+
+    document.getElementById('gfxIdealLbl').textContent = currentLang === 'de' ? 'Wunschdenken: Glatte Linie' : 'Wishful Thinking: Straight Line';
+    document.getElementById('gfxDipLbl').textContent = currentLang === 'de' ? '⚡ Schlechter Tag = Rückschritt' : '⚡ Bad Day = Setback';
+    document.getElementById('gfxTrapLbl').textContent = currentLang === 'de' ? 'Abwärtsspirale durch Aufgeben' : 'Downward Spiral from Giving Up';
+    document.getElementById('gfxTimeStart').textContent = currentLang === 'de' ? 'Woche 1' : 'Week 1';
+    document.getElementById('gfxTimeMid').textContent = currentLang === 'de' ? 'Belastungs-Tag' : 'High-Strain Day';
+    document.getElementById('gfxTimeEnd').textContent = currentLang === 'de' ? 'Langfristiger Trend' : 'Long-Term Trend';
+
+    renderProtocolSection();
+    renderHierarchySection();
+    renderSetbackSection();
+  }
+
+  // Event Listeners
+  document.getElementById('saveEntryBtn').addEventListener('click', () => {
+    const f1 = (document.getElementById('ws_f1')?.value || '').trim();
+    const f2 = (document.getElementById('ws_f2')?.value || '').trim();
+    const f3 = (document.getElementById('ws_f3')?.value || '').trim();
+    const f4 = (document.getElementById('ws_f4')?.value || '').trim();
+
+    if (!f1) {
+      showToast(tr('toastEmpty'));
+      return;
+    }
+
+    savedEntries.unshift({
+      id: String(Date.now()),
+      tpl: activeTemplateId,
+      f1, f2, f3, f4
+    });
+    localStorage.setItem(ENTRIES_STORAGE_KEY, JSON.stringify(savedEntries));
+
+    ['ws_f1', 'ws_f2', 'ws_f3', 'ws_f4'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    renderSavedEntries();
+    showToast(tr('toastSaved'));
+  });
+
+  document.getElementById('clearEntriesBtn').addEventListener('click', () => {
+    savedEntries = savedEntries.filter((e) => e.tpl !== activeTemplateId);
+    localStorage.setItem(ENTRIES_STORAGE_KEY, JSON.stringify(savedEntries));
+    renderSavedEntries();
+  });
+
+  document.getElementById('rangeSudBefore').addEventListener('input', (e) => {
+    hierSteps[activeHierIdx].before = parseInt(e.target.value, 10);
+    renderHierarchySection();
+  });
+
+  document.getElementById('rangeSudAfter').addEventListener('input', (e) => {
+    hierSteps[activeHierIdx].after = parseInt(e.target.value, 10);
+    renderHierarchySection();
+  });
+
+  document.getElementById('rangeDayLoad').addEventListener('input', renderSetbackSection);
+
+  document.getElementById('modeRealisticBtn').addEventListener('click', (e) => {
+    setbackViewMode = 'realistic';
+    document.getElementById('modeRealisticBtn').classList.add('active');
+    document.getElementById('modeTrapBtn').classList.remove('active');
+    renderSetbackSection();
+  });
+
+  document.getElementById('modeTrapBtn').addEventListener('click', (e) => {
+    setbackViewMode = 'trap';
+    document.getElementById('modeTrapBtn').classList.add('active');
+    document.getElementById('modeRealisticBtn').classList.remove('active');
+    renderSetbackSection();
+  });
+
+  document.getElementById('resetZoomBtn').addEventListener('click', () => {
+    activeTemplateId = 'diary';
+    activeFlowStep = 0;
+    activeHierIdx = 2;
+    setbackViewMode = 'realistic';
+    document.getElementById('rangeDayLoad').value = 70;
+    document.getElementById('modeRealisticBtn').classList.add('active');
+    document.getElementById('modeTrapBtn').classList.remove('active');
+    applyLanguageUI();
+    showToast(tr('toastReset'));
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => {
+    preparePrintView();
+    window.print();
+  });
+
+  document.getElementById('langToggle').addEventListener('click', () => {
+    currentLang = currentLang === 'de' ? 'en' : 'de';
+    localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    applyLanguageUI();
+  });
+
+  const themeToggleBtn = document.getElementById('themeToggle');
+  function applyTheme(dark) {
+    document.body.classList.toggle('dark-mode', dark);
+    themeToggleBtn.textContent = dark ? '☀️' : '🌙';
+  }
+  applyTheme(localStorage.getItem(THEME_STORAGE_KEY) === 'dark');
+
+  themeToggleBtn.addEventListener('click', () => {
+    const nextDark = !document.body.classList.contains('dark-mode');
+    applyTheme(nextDark);
+    localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light');
+  });
+
+  // Init
+  applyLanguageUI();
+})();
+</script>
+</body>
+</html>

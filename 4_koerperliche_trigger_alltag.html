@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Körperliche Trigger im Alltag – Therapie-Werkzeugkasten</title>
+<style>
+  :root {
+    --bg-app: #f8fafc;
+    --bg-panel: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #0ea5e9;
+    --accent-hover: #0284c7;
+    --accent-soft: rgba(14, 165, 233, 0.12);
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --alarm: #ef4444;
+    --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --wedge-stroke: #ffffff;
+    --radius: 14px;
+  }
+
+  body.dark-mode {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-subtle: #1e293b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #38bdf8;
+    --accent-hover: #7dd3fc;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --alarm: #f87171;
+    --shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.45);
+    --wedge-stroke: #0b1120;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-app);
+    color: var(--text-main);
+    line-height: 1.5;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.7rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+  }
+  .back-link:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(14, 165, 233, 0.25);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-box input {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 0.38rem 1.7rem 0.38rem 0.65rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    width: 195px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-clear {
+    position: absolute;
+    right: 6px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+    display: none;
+    padding: 2px 4px;
+  }
+  .search-clear.visible { display: inline-block; }
+
+  button.ctrl-btn {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.36rem 0.65rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  button.ctrl-btn:hover {
+    border-color: var(--accent);
+  }
+
+  /* Single-Column Centered Main (no right sidebar, no focus bar) */
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.35rem 1.25rem 2.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .card-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  .svg-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .svg-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  /* SECTION 1: Reizschwellen-Fass & Basis-Faktoren */
+  .barrel-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1.1fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .barrel-grid { grid-template-columns: 1fr; }
+  }
+
+  .sliders-panel {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .factor-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .factor-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.83rem;
+    font-weight: 700;
+  }
+  .factor-badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.12rem 0.48rem;
+    border-radius: 6px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--accent);
+  }
+  .factor-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .threshold-status {
+    background: var(--bg-panel);
+    border-left: 4px solid var(--ok);
+    padding: 0.65rem 0.85rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.84rem;
+    transition: border-color 0.2s;
+  }
+  .threshold-status.warn { border-left-color: var(--warn); }
+  .threshold-status.alarm { border-left-color: var(--alarm); }
+
+  /* SECTION 2: Interaktiver Körper-Scan & Fehl-Deutungs-Weiche */
+  .body-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.3fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .body-grid { grid-template-columns: 1fr; }
+  }
+
+  .hotspot-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    margin-bottom: 0.75rem;
+  }
+  .hotspot-pill {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-size: 0.79rem;
+    font-weight: 600;
+    padding: 0.34rem 0.68rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .hotspot-pill:hover { border-color: var(--accent); }
+  .hotspot-pill.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  .decode-card {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .decode-row {
+    background: var(--bg-panel);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+    border-left: 4px solid var(--alarm);
+    font-size: 0.84rem;
+  }
+  .decode-row.real { border-left-color: var(--ok); }
+  .decode-row.check { border-left-color: var(--accent); }
+  .decode-row small {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    margin-bottom: 0.15rem;
+  }
+
+  /* SECTION 3: Tagesverlauf Energie & Reizfilter (SVG Kurve) */
+  .day-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .day-grid { grid-template-columns: 1fr; }
+  }
+
+  .day-toggles {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .day-toggle-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-size: 0.79rem;
+    font-weight: 700;
+    padding: 0.34rem 0.72rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .day-toggle-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  /* SECTION 4: 60-Sekunden Basis-Check (Interaktive Checkliste + SVG Radar/Kompass) */
+  .check-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.25fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .check-grid { grid-template-columns: 1fr; }
+  }
+
+  .check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.85rem;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text-main);
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .check-item:hover { border-color: var(--accent); }
+  .check-item.checked {
+    border-color: var(--ok);
+    background: var(--bg-panel);
+  }
+  .check-icon {
+    font-size: 1.05rem;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-soft);
+  }
+  .check-item.checked .check-icon {
+    background: rgba(16, 185, 129, 0.18);
+  }
+
+  /* SECTION 5: Kompakte Übersichts-Karten (durchsuchbar) */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 0.75rem;
+  }
+  .factor-card {
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    transition: opacity 0.2s, border-color 0.15s;
+  }
+  .factor-card:hover { border-color: var(--accent); }
+  .factor-card.dimmed { opacity: 0.25; }
+  .factor-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .factor-card-top h4 { margin: 0; font-size: 0.92rem; }
+  .factor-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 5px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .factor-card p { margin: 0; font-size: 0.81rem; color: var(--text-muted); }
+  .factor-reframe {
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+    background: var(--bg-panel);
+    border-left: 3px solid var(--accent);
+    padding: 0.35rem 0.55rem;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background: var(--text-main);
+    color: var(--bg-panel);
+    padding: 0.55rem 0.95rem;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Print Only */
+  .print-only { display: none; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    header, main, .toast {
+      display: none !important;
+    }
+    .print-only {
+      display: block !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    .print-page-visual {
+      page-break-after: always;
+      text-align: center;
+    }
+    .print-page-visual h1 {
+      font-size: 16.5pt;
+      margin: 0 0 2mm;
+    }
+    .print-page-visual p.subtitle {
+      font-size: 9.2pt;
+      color: #475569;
+      margin: 0 0 4.5mm;
+    }
+    .print-svg-slot {
+      width: 170mm;
+      margin: 0 auto;
+    }
+    .print-svg-slot svg {
+      width: 100%;
+      height: auto;
+    }
+    .print-footer {
+      margin-top: 5mm;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+    .print-page-details h2 {
+      font-size: 13pt;
+      margin: 0 0 4mm;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 2mm;
+    }
+    .print-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.8mm;
+    }
+    .print-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 2.6mm 3.2mm;
+      break-inside: avoid;
+      font-size: 8.3pt;
+    }
+    .print-card strong {
+      display: block;
+      font-size: 9pt;
+      margin-bottom: 1mm;
+    }
+    .print-note-box {
+      margin-top: 5mm;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      padding: 3mm 4mm;
+      border-radius: 6px;
+      font-size: 8.7pt;
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+    <h1 data-i18n="appTitle">Körperliche Trigger im Alltag: Schlaf, Stress, Koffein & Reizüberflutung</h1>
+    <span class="badge" data-i18n="badgeText">Modul 4 · Reizschwelle · Basis-Faktoren</span>
+  </div>
+
+  <div class="controls">
+    <div class="search-box">
+      <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Trigger oder Symptom suchen..." />
+      <button class="search-clear" id="searchClear" title="Löschen">✕</button>
+    </div>
+
+    <button id="resetZoomBtn" class="ctrl-btn" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+    <button id="printBtn" class="ctrl-btn" data-i18n="printBtn">🖨️ Drucken</button>
+    <button id="langToggle" class="ctrl-btn">EN</button>
+    <button id="themeToggle" class="ctrl-btn" aria-label="Theme">🌙</button>
+  </div>
+</header>
+
+<main>
+  <!-- INTERAKTIVES SVG 1: REIZSCHWELLEN-FASS (STRESS-BECHER MODELL) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="barrelTitle">🪣 Interaktives Reizschwellen-Fass: Warum sich dein Fass füllt, bevor überhaupt „Angst“ passiert</h2>
+        <p class="card-sub" data-i18n="barrelSub">Verschiebe die vier Alltags-Regler und beobachte im SVG, wie schnell der Pegel an die Überlauf-Linie steigt.</p>
+      </div>
+      <button class="ctrl-btn" id="presetCalmBtn" data-i18n="presetCalmBtn">🌿 Erholter Tag</button>
+    </div>
+
+    <div class="barrel-grid">
+      <div class="svg-box">
+        <svg id="barrelSvg" viewBox="0 0 460 320" role="img" aria-label="Reizschwellen-Fass">
+          <defs>
+            <clipPath id="barrelClip">
+              <rect x="135" y="45" width="190" height="225" rx="16" />
+            </clipPath>
+          </defs>
+
+
+          <!-- Barrel Background -->
+          <rect x="135" y="45" width="190" height="225" rx="16" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="3" />
+
+          <!-- Stacked Liquid Layers inside ClipPath -->
+          <g clip-path="url(#barrelClip)">
+            <rect id="layerSleep" x="135" y="230" width="190" height="40" fill="#6366f1" fill-opacity="0.82" />
+            <rect id="layerStress" x="135" y="190" width="190" height="40" fill="#0ea5e9" fill-opacity="0.82" />
+            <rect id="layerCaffeine" x="135" y="160" width="190" height="30" fill="#f59e0b" fill-opacity="0.85" />
+            <rect id="layerSensory" x="135" y="130" width="190" height="30" fill="#ec4899" fill-opacity="0.80" />
+          </g>
+
+          <!-- Barrel Outline Overlay -->
+          <rect x="135" y="45" width="190" height="225" rx="16" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="3" />
+
+          <!-- Total Percentage Readout in Center -->
+          <rect x="180" y="132" width="100" height="48" rx="10" fill="var(--bg-panel)" fill-opacity="0.92" stroke="var(--border)" stroke-width="1.5" />
+          <text x="230" y="154" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor" id="svgBarrelPct">45 %</text>
+          <text x="230" y="170" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-muted)" id="svgBarrelState">Puffer vorhanden</text>
+
+          <!-- Overflow Threshold Line -->
+          <line x1="95" y1="75" x2="365" y2="75" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6 4" />
+          <text x="368" y="69" text-anchor="end" font-size="10.5" font-weight="800" fill="#ef4444" id="svgOverflowLbl">⚠ Reizschwelle / Alarm-Grenze</text>
+
+          <!-- Legend Swatches Left -->
+          <g font-size="10.5" font-weight="700">
+            <rect x="16" y="88" width="12" height="12" rx="3" fill="#ec4899" />
+            <text x="33" y="98" fill="currentColor" id="legSensory">Reizflut</text>
+
+            <rect x="16" y="128" width="12" height="12" rx="3" fill="#f59e0b" />
+            <text x="33" y="138" fill="currentColor" id="legCaffeine">Koffein / Zucker</text>
+
+            <rect x="16" y="168" width="12" height="12" rx="3" fill="#0ea5e9" />
+            <text x="33" y="178" fill="currentColor" id="legStress">Dauerstress</text>
+
+            <rect x="16" y="208" width="12" height="12" rx="3" fill="#6366f1" />
+            <text x="33" y="218" fill="currentColor" id="legSleep">Schlafmangel</text>
+          </g>
+
+          <!-- Bottom Caption -->
+          <text x="230" y="295" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-muted)" id="svgBarrelFoot">
+            Schon ein kleiner Alltagsreiz reicht bei 85 % zum Überlaufen
+          </text>
+        </svg>
+      </div>
+
+      <div class="sliders-panel">
+        <div class="factor-row">
+          <div class="factor-label-row">
+            <span data-i18n="lblSleep">😴 Schlafmangel / unruhige Nacht</span>
+            <span class="factor-badge" id="valSleep">30 %</span>
+          </div>
+          <input type="range" id="rangeSleep" min="0" max="100" value="30" />
+        </div>
+
+        <div class="factor-row">
+          <div class="factor-label-row">
+            <span data-i18n="lblStress">⚡ Anhaltende Überlastung / Zeitdruck</span>
+            <span class="factor-badge" id="valStress">35 %</span>
+          </div>
+          <input type="range" id="rangeStress" min="0" max="100" value="35" />
+        </div>
+
+        <div class="factor-row">
+          <div class="factor-label-row">
+            <span data-i18n="lblCaffeine">☕ Koffein, Energy-Drinks oder wenig gegessen</span>
+            <span class="factor-badge" id="valCaffeine">25 %</span>
+          </div>
+          <input type="range" id="rangeCaffeine" min="0" max="100" value="25" />
+        </div>
+
+        <div class="factor-row">
+          <div class="factor-label-row">
+            <span data-i18n="lblSensory">🔊 Reizüberflutung (Lärm, Bildschirme, Enge)</span>
+            <span class="factor-badge" id="valSensory">25 %</span>
+          </div>
+          <input type="range" id="rangeSensory" min="0" max="100" value="25" />
+        </div>
+
+        <div class="threshold-status" id="thresholdStatusBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVES SVG 2: KÖRPER-SIGNAL-DECODER (SCHWANKUNG VS. PANIK-FEHLDEUTUNG) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="bodyTitle">🫀 Interaktiver Körper-Signal-Decoder: Harmlose Schwankung statt Panik-Alarm</h2>
+        <p class="card-sub" data-i18n="bodySub">Klicke auf einen Hotspot im SVG-Körper oder wähle ein Signal aus: Was passiert biologisch wirklich?</p>
+      </div>
+    </div>
+
+    <div class="hotspot-pills" id="hotspotPills"></div>
+
+    <div class="body-grid">
+      <div class="svg-box">
+        <svg id="bodySvg" viewBox="0 0 280 340" role="img" aria-label="Körpersignale Übersicht">
+          <!-- Stylized Calm Silhouette -->
+          <!-- Head -->
+          <circle cx="140" cy="54" r="28" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="2.5" />
+          <!-- Neck -->
+          <rect x="131" y="81" width="18" height="16" rx="6" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="2" />
+          <!-- Torso -->
+          <path d="M 94 102 Q 140 92 186 102 L 178 215 Q 140 223 102 215 Z" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="2.5" />
+          <!-- Arms -->
+          <path d="M 94 106 L 66 196 Q 63 205 72 207 Q 80 209 84 200 L 104 134" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="2" />
+          <path d="M 186 106 L 214 196 Q 217 205 208 207 Q 200 209 196 200 L 176 134" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="2" />
+          <!-- Legs -->
+          <path d="M 106 215 L 102 315 Q 102 323 112 323 Q 121 323 122 315 L 136 220" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="2" />
+          <path d="M 174 215 L 178 315 Q 178 323 168 323 Q 159 323 158 315 L 144 220" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="2" />
+
+          <!-- Interactive Hotspot Markers -->
+          <g id="bodyHotspotsGroup"></g>
+        </svg>
+      </div>
+
+      <div class="decode-card" id="decodeInspector"></div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVES SVG 3: REIZSCHWELLE IM TAGESVERLAUF (ERHOLT VS. ÜBERLASTET) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="dayTitle">📉 Interaktiver Tagesverlauf: Wie Schlaf, Koffein & Stress deine Reizschwelle verschieben</h2>
+        <p class="card-sub" data-i18n="daySub">Schalte zwischen einem stabilen Tag und einem Tag mit Schlafdefizit + viel Koffein um und klicke auf die Tageszeiten.</p>
+      </div>
+      <div class="day-toggles">
+        <button class="day-toggle-btn active" id="dayCompareBtn" data-i18n="dayCompare">Vergleich (Beide)</button>
+        <button class="day-toggle-btn" id="dayRestedBtn" data-i18n="dayRested">Nur Erholt</button>
+        <button class="day-toggle-btn" id="dayTiredBtn" data-i18n="dayTired">Nur Schlafmangel + Koffein</button>
+      </div>
+    </div>
+
+    <div class="day-grid">
+      <div class="svg-box">
+        <svg id="daySvg" viewBox="0 0 600 275" role="img" aria-label="Tagesverlauf Reizschwelle">
+          <!-- Axes -->
+          <line x1="55" y1="225" x2="580" y2="225" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+          <line x1="55" y1="22" x2="55" y2="225" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+
+          <!-- Everyday Stimulus Wave (small normal bumps) -->
+          <path d="M 58 202 Q 120 198, 175 176 Q 230 195, 290 172 Q 360 192, 430 165 Q 500 188, 572 198"
+                fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 4" />
+          <text x="572" y="186" text-anchor="end" font-size="10" font-weight="700" fill="var(--text-muted)" id="svgStimulusLbl">Normale Alltagsreize</text>
+
+          <!-- Curve A: High Threshold (Rested) -->
+          <g id="groupDayRested">
+            <path d="M 58 62 Q 200 68, 330 82 T 572 108" fill="none" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" />
+            <text x="70" y="50" font-size="11" font-weight="800" fill="#10b981" id="svgRestedLbl">Hohe Reizschwelle (erholt & genährt)</text>
+          </g>
+
+          <!-- Curve B: Lowered Threshold (Sleep deficit + Caffeine + Stress) -->
+          <g id="groupDayTired">
+            <path d="M 58 135 Q 155 152, 240 168 Q 340 182, 435 158 Q 505 176, 572 184" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round" />
+            <text x="70" y="124" font-size="11" font-weight="800" fill="#ef4444" id="svgTiredLbl">Niedrige Reizschwelle (Schlafmangel + Koffein + Stress)</text>
+            <!-- Intersection Highlight at 15:00 -->
+            <circle cx="430" cy="164" r="7" fill="#ef4444" fill-opacity="0.25" stroke="#ef4444" stroke-width="2" />
+            <text x="430" y="146" text-anchor="middle" font-size="10" font-weight="800" fill="#ef4444" id="svgCollisionLbl">⚡ Fehlalarm-Zone</text>
+          </g>
+
+          <!-- X Labels -->
+          <text x="90" y="244" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">08:00</text>
+          <text x="230" y="244" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">12:00</text>
+          <text x="430" y="244" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">16:00</text>
+          <text x="555" y="244" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">20:00</text>
+        </svg>
+      </div>
+
+      <div class="decode-card">
+        <div class="decode-row real">
+          <small data-i18n="dayBox1Title">Warum das so wichtig ist</small>
+          <div data-i18n="dayBox1Body">
+            Wenn deine Reizschwelle durch Schlafmangel, Koffein oder Dauerstress abgesenkt ist, berührt schon ein völlig harmloser Alltagsreiz (z. B. warmes Geschäft, Treppensteigen, Hunger) die Alarmgrenze.
+          </div>
+        </div>
+        <div class="decode-row check">
+          <small data-i18n="dayBox2Title">Der entlastende Perspektivwechsel</small>
+          <div data-i18n="dayBox2Body">
+            Das Körpergefühl ist dann kein Beweis für eine „gefährliche Angststörung“, sondern ein ganz normales Erschöpfungs- oder Stoffwechselsignal deines Nervensystems.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVES SVG 4: 60-SEKUNDEN BASIS-CHECK RADAR -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="checkTitle">🧭 Interaktiver 60-Sekunden-Basis-Check: Erst prüfen, dann bewerten</h2>
+        <p class="card-sub" data-i18n="checkSub">Bevor du ein Körpergefühl als „Angst“ einordnest: Hake die 5 Basis-Faktoren links oder im SVG-Pentagon ab.</p>
+      </div>
+      <button class="ctrl-btn" id="resetCheckBtn" data-i18n="resetCheckBtn">↺ Check zurücksetzen</button>
+    </div>
+
+    <div class="check-grid">
+      <div class="svg-box">
+        <svg id="radarSvg" viewBox="0 0 320 300" role="img" aria-label="Basis-Check Pentagon">
+          <circle cx="160" cy="150" r="112" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="2.5" />
+          <polygon id="radarBgPoly" points="" fill="none" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <polygon id="radarActivePoly" points="" fill="var(--accent)" fill-opacity="0.22" stroke="var(--accent)" stroke-width="2.5" />
+          <g id="radarNodesGroup"></g>
+          <circle cx="160" cy="150" r="36" fill="var(--bg-subtle)" stroke="var(--border)" stroke-width="2" />
+          <text x="160" y="147" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor" id="radarScoreTxt">0 / 5</text>
+          <text x="160" y="163" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-muted)" id="radarSubTxt">Geprüft</text>
+        </svg>
+      </div>
+
+      <div class="check-list" id="basisCheckList"></div>
+    </div>
+  </section>
+
+  <!-- ÜBERSICHT DER BASIS-FAKTOREN (DURCHSUCHBAR) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="cardsTitle">📋 Kompakte Übersicht: Die 6 häufigsten körperlichen Verstärker im Alltag</h2>
+        <p class="card-sub" data-i18n="cardsSub">Nutze oben die Suchleiste, um gezielt nach Symptomen wie „Herzklopfen“, „Schwindel“ oder „Koffein“ zu filtern.</p>
+      </div>
+    </div>
+    <div class="cards-grid" id="cardsGrid"></div>
+  </section>
+</main>
+
+<!-- A4 PRINT CONTAINER -->
+<div class="print-only" id="printContainer"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+  const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+
+  let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+  let currentSearch = '';
+  let activeHotspotId = 'heart';
+  let dayMode = 'both'; // 'both' | 'rested' | 'tired'
+  let checkedBasis = new Set();
+
+  const UI_TEXT = {
+    de: {
+      backLink: '← Übersicht',
+      appTitle: 'Körperliche Trigger im Alltag: Schlaf, Stress, Koffein & Reizüberflutung',
+      badgeText: 'Modul 4 · Reizschwelle · Basis-Faktoren',
+      searchPlaceholder: 'Trigger oder Symptom suchen...',
+      resetBtn: '⟲ Gesamtansicht',
+      printBtn: '🖨️ Drucken',
+      barrelTitle: '🪣 Interaktives Reizschwellen-Fass: Warum sich dein Fass füllt, bevor überhaupt „Angst“ passiert',
+      barrelSub: 'Verschiebe die vier Alltags-Regler und beobachte im SVG, wie schnell der Pegel an die Überlauf-Linie steigt.',
+      presetCalmBtn: '🌿 Erholter Tag',
+      lblSleep: '😴 Schlafmangel / unruhige Nacht',
+      lblStress: '⚡ Anhaltende Überlastung / Zeitdruck',
+      lblCaffeine: '☕ Koffein, Energy-Drinks oder wenig gegessen',
+      lblSensory: '🔊 Reizüberflutung (Lärm, Bildschirme, Enge)',
+      bodyTitle: '🫀 Interaktiver Körper-Signal-Decoder: Harmlose Schwankung statt Panik-Alarm',
+      bodySub: 'Klicke auf einen Hotspot im SVG-Körper oder wähle ein Signal aus: Was passiert biologisch wirklich?',
+      dayTitle: '📉 Interaktiver Tagesverlauf: Wie Schlaf, Koffein & Stress deine Reizschwelle verschieben',
+      daySub: 'Schalte zwischen einem stabilen Tag und einem Tag mit Schlafdefizit + viel Koffein um.',
+      dayCompare: 'Vergleich (Beide)',
+      dayRested: 'Nur Erholt',
+      dayTired: 'Nur Schlafmangel + Koffein',
+      dayBox1Title: 'Warum das so wichtig ist',
+      dayBox1Body: 'Wenn deine Reizschwelle durch Schlafmangel, Koffein oder Dauerstress abgesenkt ist, berührt schon ein völlig harmloser Alltagsreiz (z. B. warmes Geschäft, Treppensteigen, Hunger) die Alarmgrenze.',
+      dayBox2Title: 'Der entlastende Perspektivwechsel',
+      dayBox2Body: 'Das Körpergefühl ist dann kein Beweis für eine „gefährliche Angststörung“, sondern ein ganz normales Erschöpfungs- oder Stoffwechselsignal deines Nervensystems.',
+      checkTitle: '🧭 Interaktiver 60-Sekunden-Basis-Check: Erst prüfen, dann bewerten',
+      checkSub: 'Bevor du ein Körpergefühl als „Angst“ einordnest: Hake die 5 Basis-Faktoren rechts oder im SVG-Pentagon ab.',
+      resetCheckBtn: '↺ Check zurücksetzen',
+      cardsTitle: '📋 Kompakte Übersicht: Die 6 häufigsten körperlichen Verstärker im Alltag',
+      cardsSub: 'Nutze oben die Suchleiste, um gezielt nach Symptomen wie „Herzklopfen“, „Schwindel“ oder „Koffein“ zu filtern.',
+      toastReset: 'Ansicht & Regler zurückgesetzt.',
+      printSubtitle: 'Therapie-Werkzeugkasten · Modul 4: Körperliche Trigger, Reizschwelle & Basis-Faktoren',
+      printFooter: 'Merksatz: Nicht jedes Herzklopfen oder Schwindelgefühl ist Angst – oft meldet der Körper schlicht Schlaf-, Wasser- oder Ruhebedarf.',
+      printDetailsHeader: 'Übersicht: Körperliche Alltags-Verstärker & nüchterne Einordnung',
+      printRuleTitle: '60-Sekunden-Regel bei körperlicher Unruhe',
+      printRuleBody: '1. Schlaf prüfen (unter 6–7 Std.?). 2. Koffein & Blutzucker prüfen (nüchtern Kaffee getrunken?). 3. Reizdichte senken (kurz raus aus Lärm/Licht). 4. Signal benennen: „Das ist Physiologie, keine Gefahr.“'
+    },
+    en: {
+      backLink: '← Overview',
+      appTitle: 'Everyday Physical Triggers: Sleep, Stress, Caffeine & Sensory Overload',
+      badgeText: 'Module 4 · Threshold · Baseline Factors',
+      searchPlaceholder: 'Search trigger or symptom...',
+      resetBtn: '⟲ Reset View',
+      printBtn: '🖨️ Print',
+      barrelTitle: '🪣 Interactive Stress-Bucket: How Your Threshold Fills Up Before Any "Anxiety" Happens',
+      barrelSub: 'Adjust the four everyday sliders and watch in the SVG how quickly the level approaches the overflow line.',
+      presetCalmBtn: '🌿 Well-Rested Day',
+      lblSleep: '😴 Sleep deprivation / restless night',
+      lblStress: '⚡ Ongoing overload / time pressure',
+      lblCaffeine: '☕ Caffeine, energy drinks, or skipped meals',
+      lblSensory: '🔊 Sensory overload (noise, screens, crowds)',
+      bodyTitle: '🫀 Interactive Body-Signal Decoder: Harmless Fluctuation vs. Panic Alarm',
+      bodySub: 'Click a hotspot on the SVG body or select a signal below: What is actually happening biologically?',
+      dayTitle: '📉 Interactive Daily Timeline: How Sleep, Caffeine & Stress Shift Your Threshold',
+      daySub: 'Toggle between a well-rested day and a day with sleep deficit + heavy caffeine.',
+      dayCompare: 'Compare (Both)',
+      dayRested: 'Rested Only',
+      dayTired: 'Sleep Deficit + Caffeine',
+      dayBox1Title: 'Why this matters',
+      dayBox1Body: 'When your threshold is lowered by sleep loss, caffeine, or chronic stress, even a completely harmless everyday stimulus (warm store, climbing stairs, hunger) touches the alarm line.',
+      dayBox2Title: 'The relieving perspective shift',
+      dayBox2Body: 'The physical sensation is not proof of a "dangerous anxiety disorder", but a normal fatigue or metabolic signal from your nervous system.',
+      checkTitle: '🧭 Interactive 60-Second Baseline Check: Inspect First, Interpret Second',
+      checkSub: 'Before labeling a body sensation as "anxiety", check off the 5 baseline factors on the right or in the SVG pentagon.',
+      resetCheckBtn: '↺ Reset Check',
+      cardsTitle: '📋 Compact Overview: The 6 Most Common Everyday Physical Amplifiers',
+      cardsSub: 'Use the search bar above to filter by symptoms like "palpitations", "dizziness", or "caffeine".',
+      toastReset: 'View & sliders reset.',
+      printSubtitle: 'Therapy Toolbox · Module 4: Physical Triggers, Stimulus Threshold & Baseline Factors',
+      printFooter: 'Key takeaway: Not every racing heart or wave of dizziness is anxiety – often your body simply signals a need for sleep, water, or rest.',
+      printDetailsHeader: 'Overview: Everyday Physical Amplifiers & Grounded Reappraisal',
+      printRuleTitle: '60-Second Rule for Physical Restlessness',
+      printRuleBody: '1. Check sleep (under 6–7 hrs?). 2. Check caffeine & blood sugar (coffee on an empty stomach?). 3. Lower sensory load (step away from noise/screens). 4. Label calmly: "This is physiology, not danger."'
+    }
+  };
+
+  const HOTSPOTS = [
+    {
+      id: 'head',
+      cx: 140, cy: 52,
+      pillDe: '🧠 Kopf: Schwindel & Benommenheit',
+      pillEn: '🧠 Head: Dizziness & Lightheadedness',
+      alarmDe: '„Ich verliere gleich die Kontrolle oder werde ohnmächtig!“',
+      alarmEn: '"I am losing control or about to faint!"',
+      realDe: 'Häufig Folge von Schlafmangel, zu wenig Flüssigkeit, langem Starren auf Bildschirme oder flacher Brustatmung (leichte CO₂-Verschiebung).',
+      realEn: 'Often caused by sleep loss, mild dehydration, prolonged screen staring, or shallow chest breathing (slight CO₂ shift).',
+      checkDe: 'Ein Glas Wasser trinken, Blick in die Ferne schweifen lassen und ruhig ausatmen.' ,
+      checkEn: 'Drink a glass of water, let your gaze rest in the distance, and exhale slowly.'
+    },
+    {
+      id: 'heart',
+      cx: 152, cy: 132,
+      pillDe: '💓 Brust: Herzklopfen & Druckgefühl',
+      pillEn: '💓 Chest: Racing Heart & Tightness',
+      alarmDe: '„Mein Herz rast – gleich kommt eine Panikattacke!“',
+      alarmEn: '"My heart is pounding – a panic attack is coming!"',
+      realDe: 'Koffein blockiert Müdigkeitsrezeptoren und schüttet Adrenalin aus. Auch Treppensteigen, Wärme oder Verdauung beschleunigen den Puls ganz regulär.',
+      realEn: 'Caffeine blocks fatigue receptors and releases adrenaline. Climbing stairs, warm rooms, or digestion also raise heart rate naturally.',
+      checkDe: 'Kurz prüfen: Wann war der letzte Kaffee/Energy-Drink? Puls darf bei Belastung schwanken.',
+      checkEn: 'Quick check: When was my last coffee/energy drink? Heart rate is meant to fluctuate.'
+    },
+    {
+      id: 'stomach',
+      cx: 140, cy: 178,
+      pillDe: '🫃 Bauch: Flaues Gefühl & Zittern',
+      pillEn: '🫃 Stomach: Queasiness & Shakiness',
+      alarmDe: '„Mir wird schlecht, irgendetwas stimmt nicht mit mir!“',
+      alarmEn: '"I feel nauseous, something is wrong with me!"',
+      realDe: 'Unterzuckerung nach langen Essenspausen oder Kaffee auf nüchternen Magen aktiviert das Stresssystem, um Energiereserven bereitzustellen.',
+      realEn: 'Low blood sugar after long gaps between meals or coffee on an empty stomach activates stress hormones to mobilize energy.',
+      checkDe: 'Einen kleinen Snack (Nüsse, Banane, Brot) essen – oft verschwindet das Zittern in 15 Minuten.',
+      checkEn: 'Eat a small snack (nuts, banana, bread) – shakiness often fades within 15 minutes.'
+    },
+    {
+      id: 'shoulders',
+      cx: 102, cy: 112,
+      pillDe: '💪 Nacken: Enge & Kurzatmigkeit',
+      pillEn: '💪 Neck/Shoulders: Tightness & Short Breath',
+      alarmDe: '„Ich bekomme nicht richtig Luft!“',
+      alarmEn: '"I cannot get enough air!"',
+      realDe: 'Verspannte Atemhilfsmuskulatur nach Stunden am Schreibtisch oder unter Zeitdruck engt den Brustkorb mechanisch ein – Sauerstoff ist aber reichlich vorhanden.',
+      realEn: 'Tense neck and shoulder muscles after hours at a desk or under time pressure restrict chest movement mechanically – oxygen is still plentiful.',
+      checkDe: 'Schultern bewusst fallen lassen, Kiefer lockern und einmal herzhaft gähnen.',
+      checkEn: 'Drop your shoulders deliberately, unclench your jaw, and take one big yawn.'
+    },
+    {
+      id: 'legs',
+      cx: 115, cy: 262,
+      pillDe: '🦵 Beine: Weiche Knie & Unruhe',
+      pillEn: '🦵 Legs: Wobbly Knees & Restlessness',
+      alarmDe: '„Meine Beine tragen mich nicht mehr!“',
+      alarmEn: '"My legs will not hold me up!"',
+      realDe: 'Bei Übermüdung oder Adrenalin-Ausschüttung wird Blut in die großen Muskeln umverteilt – das fühlt sich „weich“ oder kribbelig an, macht die Beine aber tatsächlich stärker.',
+      realEn: 'During fatigue or adrenaline release, blood shifts into large muscles – feeling "jelly-like" or tingly, even though muscles are actually primed.',
+      checkDe: 'Fersen fest in den Boden drücken und ein paar Schritte normal gehen.',
+      checkEn: 'Press heels firmly into the floor and walk a few normal steps.'
+    }
+  ];
+
+  const BASIS_CHECKS = [
+    { id: 'sleep', icon: '😴', de: 'Schlaf-Check: Habe ich letzte Nacht deutlich unter 7 Stunden geschlafen?', en: 'Sleep check: Did I get noticeably less than 7 hours of sleep last night?' },
+    { id: 'caffeine', icon: '☕', de: 'Koffein-Check: Hatte ich heute Kaffee, Cola, Mate oder Energy-Drinks?', en: 'Caffeine check: Have I had coffee, cola, mate, or energy drinks today?' },
+    { id: 'food', icon: '🥪', de: 'Blutzucker- & Wasser-Check: Liegt meine letzte Mahlzeit oder Wasserzufuhr lange zurück?', en: 'Blood sugar & hydration check: Has it been hours since I last ate or drank water?' },
+    { id: 'overload', icon: '🔊', de: 'Reiz-Check: War ich gerade viel Lärm, grellem Licht, Hitze oder Bildschirmzeit ausgesetzt?', en: 'Sensory check: Have I been exposed to heavy noise, bright light, heat, or screen time?' },
+    { id: 'stress', icon: '⚡', de: 'Belastungs-Check: Stehe ich seit Tagen unter Termindruck oder emotionaler Anspannung?', en: 'Load check: Have I been under deadlines or emotional strain for several days?' }
+  ];
+
+  const CARDS_DATA = [
+    {
+      id: 'card-sleep',
+      de: 'Schlafmangel & unregelmäßiger Rhythmus',
+      en: 'Sleep Deprivation & Irregular Rhythm',
+      tagDe: 'Basis-Faktor',
+      tagEn: 'Baseline',
+      descDe: 'Schon eine Nacht mit wenig Tiefschlaf macht die Amygdala (das Alarmzentrum im Gehirn) um bis zu 60 % reaktiver auf harmlose Reize.',
+      descEn: 'Even a single night of poor deep sleep makes the amygdala (brain alarm center) up to 60% more reactive to neutral cues.',
+      refDe: 'Einordnung: „Mein Filter ist heute dünner, weil ich müde bin – nicht weil Gefahr droht.“',
+      refEn: 'Reframe: "My filter is thinner today because I am tired – not because danger is near."'
+    },
+    {
+      id: 'card-caffeine',
+      de: 'Koffein & versteckte Stimulanzien',
+      en: 'Caffeine & Hidden Stimulants',
+      tagDe: 'Stoffwechsel',
+      tagEn: 'Metabolism',
+      descDe: 'Koffein imitiert körperlich exakt die ersten Sekunden einer Stressreaktion: höherer Puls, leichtes Zittern, innere Getriebenheit.',
+      descEn: 'Physically, caffeine mimics the opening seconds of a stress response: faster pulse, slight tremor, inner restlessness.',
+      refDe: 'Einordnung: „Das ist der Espresso in meinem Blutkreislauf, keine beginnende Panik.“',
+      refEn: 'Reframe: "That is the espresso in my bloodstream, not oncoming panic."'
+    },
+    {
+      id: 'card-sensory',
+      de: 'Reizüberflutung (Supermarkt, Lärm, Screens)',
+      en: 'Sensory Overload (Stores, Noise, Screens)',
+      tagDe: 'Umgebung',
+      tagEn: 'Environment',
+      descDe: 'Neonlicht, viele Stimmen, schnelle Schnittfolgen und Hitze überfordern die Reizverarbeitung – das Gehirn meldet „Zu viel Input!“ durch Unruhe.',
+      descEn: 'Fluorescent lights, overlapping voices, rapid screen cuts, and heat overload sensory filtering – triggering restlessness.',
+      refDe: 'Einordnung: „Mein Nervensystem braucht eine kurze Reizpause, keinen Fluchtalarm.“',
+      refEn: 'Reframe: "My nervous system needs a brief sensory break, not an emergency exit."'
+    },
+    {
+      id: 'card-circulation',
+      de: 'Kreislauf, Hitze & Flüssigkeitsmangel',
+      en: 'Circulation, Heat & Dehydration',
+      tagDe: 'Kreislauf',
+      tagEn: 'Circulation',
+      descDe: 'Bei warmem Wetter, schnellem Aufstehen oder wenig Trinken sinkt der Blutdruck kurz ab – das Herz schlägt zum Ausgleich schneller.',
+      descEn: 'In warm weather, standing up quickly, or low fluid intake, blood pressure dips briefly – the heart beats faster to compensate.',
+      refDe: 'Einordnung: „Eine clevere Kreislauf-Regulation meines Körpers, kein Kontrollverlust.“',
+      refEn: 'Reframe: "Smart circulatory regulation by my body, not loss of control."'
+    },
+    {
+      id: 'card-bloodsugar',
+      de: 'Unterzuckerung & lange Essenspausen',
+      en: 'Low Blood Sugar & Long Meal Gaps',
+      tagDe: 'Energie',
+      tagEn: 'Energy',
+      descDe: 'Sinkt der Blutzucker, schüttet der Körper Adrenalin und Cortisol aus – mit Zittern, Schwitzen und Unruhe, die leicht mit Angst verwechselt werden.',
+      descEn: 'When blood sugar drops, the body releases adrenaline and cortisol – causing shakiness, sweating, and unease easily mistaken for anxiety.',
+      refDe: 'Einordnung: „Mein Körper verlangt nach Treibstoff, nicht nach Beruhigung.“',
+      refEn: 'Reframe: "My body is asking for fuel, not reassurance."'
+    },
+    {
+      id: 'card-chronic',
+      de: 'Anhaltende Überlastung & „stiller“ Dauerstress',
+      en: 'Chronic Overload & "Silent" Stress',
+      tagDe: 'Belastung',
+      tagEn: 'Load',
+      descDe: 'Wer wochenlang funktioniert, ohne Pausen einzubauen, hält seinen Grundpegel dauerhaft nahe an der Überlauf-Grenze.',
+      descEn: 'Pushing through weeks without recovery keeps baseline arousal permanently close to the overflow threshold.',
+      refDe: 'Einordnung: „Das Fass ist voll von den letzten Wochen – ich darf heute bewusst Tempo rausnehmen.“',
+      refEn: 'Reframe: "The bucket is full from recent weeks – I am allowed to slow down today."'
+    }
+  ];
+
+  function tr(key) {
+    return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // 1. Interactive Stress Barrel SVG
+  function updateBarrel() {
+    const sVal = parseInt(document.getElementById('rangeSleep').value, 10);
+    const stVal = parseInt(document.getElementById('rangeStress').value, 10);
+    const cVal = parseInt(document.getElementById('rangeCaffeine').value, 10);
+    const seVal = parseInt(document.getElementById('rangeSensory').value, 10);
+
+    document.getElementById('valSleep').textContent = `${sVal} %`;
+    document.getElementById('valStress').textContent = `${stVal} %`;
+    document.getElementById('valCaffeine').textContent = `${cVal} %`;
+    document.getElementById('valSensory').textContent = `${seVal} %`;
+
+    // Weighted sum capped at 100%
+    const totalPct = Math.min(100, Math.round((sVal * 0.30) + (stVal * 0.30) + (cVal * 0.20) + (seVal * 0.20)));
+
+    // Barrel interior height is 225px (y=45 to y=270), overflow line is at y=75 (approx 87%)
+    const totalPx = (totalPct / 100) * 225;
+    const rawSum = Math.max(1, sVal * 0.30 + stVal * 0.30 + cVal * 0.20 + seVal * 0.20);
+
+    const hSleep = totalPx * ((sVal * 0.30) / rawSum);
+    const hStress = totalPx * ((stVal * 0.30) / rawSum);
+    const hCaff = totalPx * ((cVal * 0.20) / rawSum);
+    const hSens = totalPx * ((seVal * 0.20) / rawSum);
+
+    let yCursor = 270;
+    const setLayer = (id, h) => {
+      yCursor -= h;
+      const el = document.getElementById(id);
+      el.setAttribute('y', yCursor.toFixed(1));
+      el.setAttribute('height', Math.max(0, h).toFixed(1));
+    };
+
+    setLayer('layerSleep', hSleep);
+    setLayer('layerStress', hStress);
+    setLayer('layerCaffeine', hCaff);
+    setLayer('layerSensory', hSens);
+
+    document.getElementById('svgBarrelPct').textContent = `${totalPct} %`;
+
+    const statusBox = document.getElementById('thresholdStatusBox');
+    statusBox.classList.remove('warn', 'alarm');
+
+    if (totalPct >= 80) {
+      statusBox.classList.add('alarm');
+      document.getElementById('svgBarrelState').textContent = currentLang === 'de' ? 'Reizschwelle erreicht!' : 'Threshold reached!';
+      statusBox.innerHTML = currentLang === 'de'
+        ? `<strong>🔴 Pegel bei ${totalPct} % – Sehr niedrige Reizschwelle:</strong> Dein Nervensystem ist durch Basis-Faktoren bereits stark vorgespannt. Schon ein kleiner Zusatzreiz (Hitze, Lärm, schneller Puls) kann jetzt ein Alarmgefühl auslösen – ohne dass eine echte Gefahr besteht.`
+        : `<strong>🔴 Level at ${totalPct}% – Very Low Threshold:</strong> Your nervous system is heavily pre-loaded by baseline factors. Even a minor extra cue (heat, noise, faster pulse) can trigger an alarm sensation without any real danger.`;
+    } else if (totalPct >= 50) {
+      statusBox.classList.add('warn');
+      document.getElementById('svgBarrelState').textContent = currentLang === 'de' ? 'Reduzierter Puffer' : 'Reduced buffer';
+      statusBox.innerHTML = currentLang === 'de'
+        ? `<strong>🟡 Pegel bei ${totalPct} % – Mittlere Vorspannung:</strong> Du funktionierst im Alltag gut, merkst körperliche Schwankungen aber schneller. Ein kurzer Basis-Check (Wasser, Snack, 5 Min. Reizpause) schafft sofort wieder Spielraum.`
+        : `<strong>🟡 Level at ${totalPct}% – Moderate Pre-Load:</strong> You function well, yet notice physical fluctuations sooner. A brief baseline check (water, snack, 5-min sensory break) restores margin right away.`;
+    } else {
+      document.getElementById('svgBarrelState').textContent = currentLang === 'de' ? 'Guter Puffer' : 'Healthy buffer';
+      statusBox.innerHTML = currentLang === 'de'
+        ? `<strong>🟢 Pegel bei ${totalPct} % – Stabiler Puffer:</strong> Deine Basis-Faktoren sind gut ausbalanciert. Alltagsreize und normale Körperschwankungen werden zuverlässig abgefedert.`
+        : `<strong>🟢 Level at ${totalPct}% – Stable Buffer:</strong> Your baseline factors are well balanced. Everyday stimuli and normal bodily fluctuations are absorbed smoothly.`;
+    }
+  }
+
+  // 2. Interactive Body-Signal Decoder SVG
+  function renderBodySection() {
+    const pillsEl = document.getElementById('hotspotPills');
+    pillsEl.innerHTML = '';
+
+    const spotsG = document.getElementById('bodyHotspotsGroup');
+    spotsG.innerHTML = '';
+
+    HOTSPOTS.forEach((hs) => {
+      const isActive = hs.id === activeHotspotId;
+
+      // Pill
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hotspot-pill' + (isActive ? ' active' : '');
+      btn.textContent = currentLang === 'de' ? hs.pillDe : hs.pillEn;
+      btn.addEventListener('click', () => {
+        activeHotspotId = hs.id;
+        renderBodySection();
+      });
+      pillsEl.appendChild(btn);
+
+      // SVG Marker
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.style.cursor = 'pointer';
+
+      if (isActive) {
+        const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        halo.setAttribute('cx', hs.cx);
+        halo.setAttribute('cy', hs.cy);
+        halo.setAttribute('r', '18');
+        halo.setAttribute('fill', 'var(--accent)');
+        halo.setAttribute('fill-opacity', '0.24');
+        g.appendChild(halo);
+      }
+
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', hs.cx);
+      c.setAttribute('cy', hs.cy);
+      c.setAttribute('r', isActive ? '10' : '8');
+      c.setAttribute('fill', isActive ? 'var(--accent)' : 'var(--bg-panel)');
+      c.setAttribute('stroke', 'var(--accent)');
+      c.setAttribute('stroke-width', '2.5');
+      g.appendChild(c);
+
+      g.addEventListener('click', () => {
+        activeHotspotId = hs.id;
+        renderBodySection();
+      });
+      spotsG.appendChild(g);
+    });
+
+    const cur = HOTSPOTS.find((h) => h.id === activeHotspotId) || HOTSPOTS[0];
+    const insp = document.getElementById('decodeInspector');
+    insp.innerHTML = `
+      <div class="decode-row">
+        <small>${currentLang === 'de' ? '⚠️ Reflexartige Katastrophen-Deutung' : '⚠️ Automatic Catastrophic Interpretation'}</small>
+        <div>${currentLang === 'de' ? cur.alarmDe : cur.alarmEn}</div>
+      </div>
+      <div class="decode-row real">
+        <small>${currentLang === 'de' ? '🔬 Nüchterne biologische Erklärung' : '🔬 Grounded Biological Explanation'}</small>
+        <div>${currentLang === 'de' ? cur.realDe : cur.realEn}</div>
+      </div>
+      <div class="decode-row check">
+        <small>${currentLang === 'de' ? '🧭 Kurzer Basis-Check im Alltag' : '🧭 Quick Everyday Baseline Check'}</small>
+        <div>${currentLang === 'de' ? cur.checkDe : cur.checkEn}</div>
+      </div>
+    `;
+  }
+
+  // 3. Daily Timeline Toggle
+  function renderDaySection() {
+    document.getElementById('groupDayRested').style.display = (dayMode === 'both' || dayMode === 'rested') ? 'inline' : 'none';
+    document.getElementById('groupDayTired').style.display = (dayMode === 'both' || dayMode === 'tired') ? 'inline' : 'none';
+  }
+
+  // 4. 60-Second Baseline Check Radar SVG
+  function polarToCart(cx, cy, r, deg) {
+    const rad = (deg - 90) * Math.PI / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+
+  function renderBasisCheckSection() {
+    const nodesG = document.getElementById('radarNodesGroup');
+    nodesG.innerHTML = '';
+    const listEl = document.getElementById('basisCheckList');
+    listEl.innerHTML = '';
+
+    const bgPts = [];
+    const activePts = [];
+
+    BASIS_CHECKS.forEach((item, idx) => {
+      const isChecked = checkedBasis.has(item.id);
+      const ang = idx * 72;
+      const outerPos = polarToCart(160, 150, 94, ang);
+      const valPos = polarToCart(160, 150, isChecked ? 94 : 44, ang);
+
+      bgPts.push(`${outerPos.x.toFixed(1)},${outerPos.y.toFixed(1)}`);
+      activePts.push(`${valPos.x.toFixed(1)},${valPos.y.toFixed(1)}`);
+
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.style.cursor = 'pointer';
+
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', outerPos.x.toFixed(1));
+      c.setAttribute('cy', outerPos.y.toFixed(1));
+      c.setAttribute('r', '18');
+      c.setAttribute('fill', isChecked ? '#10b981' : 'var(--bg-panel)');
+      c.setAttribute('stroke', isChecked ? '#10b981' : 'var(--accent)');
+      c.setAttribute('stroke-width', '2.5');
+      g.appendChild(c);
+
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.setAttribute('x', outerPos.x.toFixed(1));
+      t.setAttribute('y', (outerPos.y + 4.5).toFixed(1));
+      t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('font-size', '12');
+      t.setAttribute('font-weight', '800');
+      t.setAttribute('fill', isChecked ? '#ffffff' : 'currentColor');
+      t.textContent = isChecked ? '✓' : item.icon;
+      g.appendChild(t);
+
+      g.addEventListener('click', () => toggleBasisCheck(item.id));
+      nodesG.appendChild(g);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'check-item' + (isChecked ? ' checked' : '');
+      const label = currentLang === 'de' ? item.de : item.en;
+      const statusTxt = isChecked ? (currentLang === 'de' ? '✓ Geprüft' : '✓ Checked') : (currentLang === 'de' ? 'Prüfen' : 'Check');
+      btn.innerHTML = `
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span class="check-icon">${item.icon}</span>
+          <span style="font-size:0.84rem; font-weight:600;">${label}</span>
+        </div>
+        <span style="font-size:0.75rem; font-weight:700; color:${isChecked ? 'var(--ok)' : 'var(--text-muted)'}; white-space:nowrap;">${statusTxt}</span>
+      `;
+      btn.addEventListener('click', () => toggleBasisCheck(item.id));
+      listEl.appendChild(btn);
+    });
+
+    document.getElementById('radarBgPoly').setAttribute('points', bgPts.join(' '));
+    document.getElementById('radarActivePoly').setAttribute('points', activePts.join(' '));
+    document.getElementById('radarScoreTxt').textContent = `${checkedBasis.size} / 5`;
+    document.getElementById('radarSubTxt').textContent = currentLang === 'de'
+      ? (checkedBasis.size === 5 ? 'Komplett!' : 'Geprüft')
+      : (checkedBasis.size === 5 ? 'Complete!' : 'Checked');
+  }
+
+  function toggleBasisCheck(id) {
+    if (checkedBasis.has(id)) checkedBasis.delete(id);
+    else checkedBasis.add(id);
+    renderBasisCheckSection();
+  }
+
+  // 5. Searchable Cards Grid
+  function renderCardsGrid() {
+    const grid = document.getElementById('cardsGrid');
+    grid.innerHTML = '';
+
+    CARDS_DATA.forEach((item) => {
+      let match = true;
+      if (currentSearch) {
+        const q = currentSearch.toLowerCase();
+        const hay = `${item.de} ${item.en} ${item.descDe} ${item.descEn} ${item.refDe} ${item.refEn}`.toLowerCase();
+        match = hay.includes(q);
+      }
+
+      const card = document.createElement('div');
+      card.className = 'factor-card' + (!match ? ' dimmed' : '');
+      card.innerHTML = `
+        <div class="factor-card-top">
+          <h4>${currentLang === 'de' ? item.de : item.en}</h4>
+          <span class="factor-tag">${currentLang === 'de' ? item.tagDe : item.tagEn}</span>
+        </div>
+        <p>${currentLang === 'de' ? item.descDe : item.descEn}</p>
+        <div class="factor-reframe">${currentLang === 'de' ? item.refDe : item.refEn}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  // A4 Print Preparation
+  function preparePrintView() {
+    const container = document.getElementById('printContainer');
+
+    const cardsHtml = CARDS_DATA.map((item) => `
+      <div class="print-card">
+        <strong>${currentLang === 'de' ? item.de : item.en} <span style="font-weight:500; color:#64748b;">(${currentLang === 'de' ? item.tagDe : item.tagEn})</span></strong>
+        <div>${currentLang === 'de' ? item.descDe : item.descEn}</div>
+        <div style="margin-top:1.2mm; color:#0369a1;">${currentLang === 'de' ? item.refDe : item.refEn}</div>
+      </div>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="print-page-visual">
+        <h1>${tr('appTitle')}</h1>
+        <p class="subtitle">${tr('printSubtitle')}</p>
+        <div class="print-svg-slot" id="printBarrelSlot"></div>
+        <div style="margin-top:5mm; text-align:left; font-size:8.8pt; border:1px solid #cbd5e1; border-radius:6px; padding:3.2mm 4.2mm;">
+          <strong>${tr('dayBox1Title')}:</strong> ${tr('dayBox1Body')}<br/><br/>
+          <strong>${tr('dayBox2Title')}:</strong> ${tr('dayBox2Body')}
+        </div>
+        <div class="print-footer">${tr('printFooter')}</div>
+      </div>
+      <div class="print-page-details">
+        <h2>${tr('printDetailsHeader')}</h2>
+        <div class="print-cards-grid">${cardsHtml}</div>
+        <div class="print-note-box">
+          <strong>🧭 ${tr('printRuleTitle')}</strong><br/>
+          ${tr('printRuleBody')}
+        </div>
+      </div>
+    `;
+
+    const barrelClone = document.getElementById('barrelSvg').cloneNode(true);
+    barrelClone.removeAttribute('id');
+    document.getElementById('printBarrelSlot').appendChild(barrelClone);
+  }
+
+  window.addEventListener('beforeprint', preparePrintView);
+
+  // Language Sync
+  function applyLanguageUI() {
+    document.documentElement.lang = currentLang;
+    document.title = `${tr('appTitle')} – Therapie-Werkzeugkasten`;
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = tr(el.getAttribute('data-i18n'));
+    });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      el.setAttribute('placeholder', tr(el.getAttribute('data-i18n-placeholder')));
+    });
+
+    document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+    // Update SVG static text nodes
+    document.getElementById('svgOverflowLbl').textContent = currentLang === 'de' ? '⚠ Reizschwelle / Alarm-Grenze' : '⚠ Stimulus / Alarm Threshold';
+    document.getElementById('legSensory').textContent = currentLang === 'de' ? 'Reizflut' : 'Sensory Load';
+    document.getElementById('legCaffeine').textContent = currentLang === 'de' ? 'Koffein / Zucker' : 'Caffeine / Sugar';
+    document.getElementById('legStress').textContent = currentLang === 'de' ? 'Dauerstress' : 'Chronic Stress';
+    document.getElementById('legSleep').textContent = currentLang === 'de' ? 'Schlafmangel' : 'Sleep Loss';
+    document.getElementById('svgBarrelFoot').textContent = currentLang === 'de'
+      ? 'Schon ein kleiner Alltagsreiz reicht bei 85 % zum Überlaufen'
+      : 'At 85%, even a small everyday stimulus causes overflow';
+
+    document.getElementById('svgStimulusLbl').textContent = currentLang === 'de' ? 'Normale Alltagsreize' : 'Normal everyday stimuli';
+    document.getElementById('svgRestedLbl').textContent = currentLang === 'de' ? 'Hohe Reizschwelle (erholt & genährt)' : 'High threshold (rested & nourished)';
+    document.getElementById('svgTiredLbl').textContent = currentLang === 'de' ? 'Niedrige Reizschwelle (Schlafmangel + Koffein + Stress)' : 'Low threshold (sleep loss + caffeine + stress)';
+    document.getElementById('svgCollisionLbl').textContent = currentLang === 'de' ? '⚡ Fehlalarm-Zone' : '⚡ False-Alarm Zone';
+
+    updateBarrel();
+    renderBodySection();
+    renderDaySection();
+    renderBasisCheckSection();
+    renderCardsGrid();
+  }
+
+  // Event Listeners
+  ['rangeSleep', 'rangeStress', 'rangeCaffeine', 'rangeSensory'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', updateBarrel);
+  });
+
+  document.getElementById('presetCalmBtn').addEventListener('click', () => {
+    document.getElementById('rangeSleep').value = 15;
+    document.getElementById('rangeStress').value = 20;
+    document.getElementById('rangeCaffeine').value = 10;
+    document.getElementById('rangeSensory').value = 15;
+    updateBarrel();
+  });
+
+  function setDayMode(mode, btn) {
+    dayMode = mode;
+    document.querySelectorAll('.day-toggle-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderDaySection();
+  }
+  document.getElementById('dayCompareBtn').addEventListener('click', (e) => setDayMode('both', e.target));
+  document.getElementById('dayRestedBtn').addEventListener('click', (e) => setDayMode('rested', e.target));
+  document.getElementById('dayTiredBtn').addEventListener('click', (e) => setDayMode('tired', e.target));
+
+  document.getElementById('resetCheckBtn').addEventListener('click', () => {
+    checkedBasis.clear();
+    renderBasisCheckSection();
+  });
+
+  document.getElementById('resetZoomBtn').addEventListener('click', () => {
+    currentSearch = '';
+    activeHotspotId = 'heart';
+    dayMode = 'both';
+    checkedBasis.clear();
+    document.getElementById('rangeSleep').value = 30;
+    document.getElementById('rangeStress').value = 35;
+    document.getElementById('rangeCaffeine').value = 25;
+    document.getElementById('rangeSensory').value = 25;
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchClear').classList.remove('visible');
+    document.querySelectorAll('.day-toggle-btn').forEach((b) => b.classList.remove('active'));
+    document.getElementById('dayCompareBtn').classList.add('active');
+    applyLanguageUI();
+    showToast(tr('toastReset'));
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => {
+    preparePrintView();
+    window.print();
+  });
+
+  document.getElementById('langToggle').addEventListener('click', () => {
+    currentLang = currentLang === 'de' ? 'en' : 'de';
+    localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    applyLanguageUI();
+  });
+
+  const themeToggleBtn = document.getElementById('themeToggle');
+  function applyTheme(dark) {
+    document.body.classList.toggle('dark-mode', dark);
+    themeToggleBtn.textContent = dark ? '☀️' : '🌙';
+  }
+  applyTheme(localStorage.getItem(THEME_STORAGE_KEY) === 'dark');
+
+  themeToggleBtn.addEventListener('click', () => {
+    const nextDark = !document.body.classList.contains('dark-mode');
+    applyTheme(nextDark);
+    localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light');
+  });
+
+  const searchInput = document.getElementById('searchInput');
+  const searchClear = document.getElementById('searchClear');
+  searchInput.addEventListener('input', () => {
+    currentSearch = searchInput.value.trim();
+    searchClear.classList.toggle('visible', currentSearch.length > 0);
+    renderCardsGrid();
+  });
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    currentSearch = '';
+    searchClear.classList.remove('visible');
+    renderCardsGrid();
+  });
+
+  // Init
+  applyLanguageUI();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sinn & Funktion von Angst – Therapie-Werkzeugkasten</title>
+<style>
+  :root {
+    --bg-app: #f8fafc;
+    --bg-panel: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #0ea5e9;
+    --accent-hover: #0284c7;
+    --accent-soft: rgba(14, 165, 233, 0.12);
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --alarm: #ef4444;
+    --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --wedge-stroke: #ffffff;
+    --radius: 14px;
+  }
+
+  body.dark-mode {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-subtle: #1e293b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #38bdf8;
+    --accent-hover: #7dd3fc;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --alarm: #f87171;
+    --shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.45);
+    --wedge-stroke: #0b1120;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-app);
+    color: var(--text-main);
+    line-height: 1.5;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.7rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+  }
+  .back-link:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(14, 165, 233, 0.25);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-box input {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 0.38rem 1.7rem 0.38rem 0.65rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    width: 185px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-clear {
+    position: absolute;
+    right: 6px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+    display: none;
+    padding: 2px 4px;
+  }
+  .search-clear.visible { display: inline-block; }
+
+  .view-switcher {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+  }
+  .view-switcher button {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.28rem 0.6rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .view-switcher button.active {
+    background: var(--bg-panel);
+    color: var(--text-main);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  select.ctrl-select, button.ctrl-btn {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.36rem 0.65rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  select.ctrl-select:hover, button.ctrl-btn:hover {
+    border-color: var(--accent);
+  }
+  button.ctrl-btn.primary {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  button.ctrl-btn.primary:hover {
+    background: var(--accent-hover);
+  }
+
+  /* Focus Bar */
+  .focus-bar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .focus-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: 0.25rem;
+  }
+  .focus-pill {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.26rem 0.7rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .focus-pill:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+  }
+  .focus-pill.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  /* Main Single-Column Centered Stage (Right Sidebar Removed) */
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.35rem 1.25rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .card-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  /* Interactive SVG 1: Smoke Detector Lab */
+  .detector-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 820px) {
+    .detector-grid { grid-template-columns: 1fr; }
+  }
+
+  .svg-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .svg-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  .slider-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .control-group {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem 0.95rem;
+  }
+  .control-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.83rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+  .control-row span.val {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .preset-row {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .mini-pill {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.28rem 0.62rem;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mini-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+  .status-banner {
+    padding: 0.8rem 0.95rem;
+    border-radius: 10px;
+    border-left: 4px solid var(--ok);
+    background: var(--bg-subtle);
+    font-size: 0.85rem;
+  }
+  .status-banner.warn { border-left-color: var(--warn); }
+  .status-banner.alarm { border-left-color: var(--alarm); }
+  .status-banner strong { display: block; margin-bottom: 0.2rem; }
+
+  /* Interactive SVG 2: Wheel + Integrated Detail Card */
+  .wheel-stage-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 1.35rem;
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .wheel-stage-grid { grid-template-columns: 1fr; }
+  }
+
+  .wheel-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #wheelSvg {
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    touch-action: none;
+    cursor: grab;
+    display: block;
+  }
+  #wheelSvg:active { cursor: grabbing; }
+  .wheel-hint {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.45rem;
+    text-align: center;
+  }
+
+  .wedge-group {
+    cursor: pointer;
+  }
+  .wedge-path {
+    stroke: var(--wedge-stroke);
+    stroke-width: 2.2;
+    transition: opacity 0.2s, filter 0.2s;
+  }
+  .wedge-group:hover .wedge-path { filter: brightness(1.08); }
+  .wedge-path.selected {
+    stroke-width: 3.5;
+    filter: brightness(1.1);
+  }
+  .wedge-group.dimmed { opacity: 0.22; }
+  .wedge-label {
+    pointer-events: none;
+    font-weight: 700;
+    font-size: 12.5px;
+  }
+
+  /* Integrated Detail Box next to Wheel */
+  .inline-detail-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .detail-path {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .detail-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  .detail-tags {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .tag-chip {
+    font-size: 0.73rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .detail-split {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .detail-pill-block {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0.65rem 0.8rem;
+    font-size: 0.85rem;
+  }
+  .detail-pill-block.survival { border-left: 4px solid var(--ok); }
+  .detail-pill-block.false-alarm { border-left: 4px solid var(--warn); }
+  .detail-pill-block strong {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.2rem;
+  }
+  .detail-pill-block.survival strong { color: var(--ok); }
+  .detail-pill-block.false-alarm strong { color: var(--warn); }
+
+  .reflection-box {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 0.65rem 0.85rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.83rem;
+  }
+  .reflection-box strong {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--accent);
+    margin-bottom: 0.15rem;
+  }
+
+  /* List View */
+  #listStage {
+    display: none;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .category-row {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg-panel);
+  }
+  @media (max-width: 720px) {
+    .category-row { grid-template-columns: 1fr; }
+  }
+  .cat-header {
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .cat-header small {
+    font-weight: 500;
+    opacity: 0.9;
+    font-size: 0.78rem;
+    margin-top: 0.25rem;
+  }
+  .cat-cards {
+    padding: 0.8rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.7rem;
+    background: var(--bg-subtle);
+  }
+  .term-card {
+    background: var(--bg-panel);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .term-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .term-card.selected-term {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .term-card.dimmed-term { opacity: 0.3; }
+  .term-card h4 { margin: 0 0 0.35rem; font-size: 0.9rem; }
+  .term-card p { margin: 0 0 0.35rem; font-size: 0.79rem; color: var(--text-muted); }
+
+  /* Interactive SVG 3: Body Radar & Reframing Switch */
+  .reframe-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.25fr;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+  @media (max-width: 820px) {
+    .reframe-grid { grid-template-columns: 1fr; }
+  }
+
+  .body-node {
+    cursor: pointer;
+  }
+  .body-node:hover circle.pulse-ring {
+    opacity: 0.6;
+  }
+  .body-node.active circle.core {
+    stroke: var(--text-main);
+    stroke-width: 3;
+  }
+
+  .reframe-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem;
+  }
+  .thought-bubble {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem 0.95rem;
+    font-size: 0.86rem;
+  }
+  .thought-bubble.harsh { border-left: 4px solid var(--alarm); }
+  .thought-bubble.kind { border-left: 4px solid var(--ok); }
+  .thought-tag {
+    font-size: 0.71rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+  .thought-bubble.harsh .thought-tag { color: var(--alarm); }
+  .thought-bubble.kind .thought-tag { color: var(--ok); }
+
+  .thought-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background: var(--text-main);
+    color: var(--bg-panel);
+    padding: 0.55rem 0.95rem;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Print Only */
+  .print-only { display: none; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    header, .focus-bar, main, .toast {
+      display: none !important;
+    }
+    .print-only {
+      display: block !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    .print-page-wheel {
+      page-break-after: always;
+      text-align: center;
+    }
+    .print-page-wheel h1 {
+      font-size: 18pt;
+      margin: 0 0 3mm;
+    }
+    .print-page-wheel p.subtitle {
+      font-size: 10pt;
+      color: #475569;
+      margin: 0 0 6mm;
+    }
+    .print-svg-container {
+      width: 170mm;
+      height: 170mm;
+      margin: 0 auto;
+    }
+    .print-svg-container svg {
+      width: 100%;
+      height: 100%;
+    }
+    .print-footer {
+      margin-top: 6mm;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+    .print-page-details h2 {
+      font-size: 13pt;
+      margin: 0 0 4mm;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 2mm;
+    }
+    .print-section {
+      margin-bottom: 5mm;
+      break-inside: avoid;
+    }
+    .print-section h3 {
+      font-size: 10.5pt;
+      margin: 0 0 2mm;
+      padding: 1.5mm 3mm;
+      border-radius: 4px;
+    }
+    .print-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5mm;
+    }
+    .print-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 2.5mm 3mm;
+      break-inside: avoid;
+      font-size: 8.5pt;
+    }
+    .print-card strong {
+      display: block;
+      font-size: 9pt;
+      margin-bottom: 1mm;
+    }
+    .print-principle-box {
+      margin-top: 5mm;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      padding: 3mm 4mm;
+      border-radius: 6px;
+      font-size: 8.8pt;
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+    <h1 data-i18n="appTitle">Sinn & Funktion von Angst</h1>
+    <span class="badge" data-i18n="badgeText">Modul 1+ · 3 Kernfunktionen · 9 Aspekte · Rauchmelder-Labor</span>
+  </div>
+
+  <div class="controls">
+    <div class="search-box">
+      <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Aspekt suchen..." />
+      <button class="search-clear" id="searchClear" title="Löschen">✕</button>
+    </div>
+
+    <div class="view-switcher">
+      <button id="viewWheelBtn" class="active" data-i18n="viewWheel">◎ Rad</button>
+      <button id="viewListBtn" data-i18n="viewList">☰ Liste</button>
+    </div>
+
+    <select id="paletteSelect" class="ctrl-select" aria-label="Farbschema">
+      <option value="vibrant" data-i18n="palVibrant">Lebendig</option>
+      <option value="calm" data-i18n="palCalm">Sanft & Harmonisch</option>
+      <option value="mono" data-i18n="palMono">Druckfreundlich Grau</option>
+    </select>
+
+    <button id="spinBtn" class="ctrl-btn primary" data-i18n="spinBtn">🎡 Impuls drehen</button>
+    <button id="resetZoomBtn" class="ctrl-btn" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+    <button id="printBtn" class="ctrl-btn" data-i18n="printBtn">🖨️ Drucken</button>
+    <button id="langToggle" class="ctrl-btn">EN</button>
+    <button id="themeToggle" class="ctrl-btn" aria-label="Theme">🌙</button>
+  </div>
+</header>
+
+<div class="focus-bar">
+  <span class="focus-label" data-i18n="focusLabel">Klärungsfokus:</span>
+  <button class="focus-pill active" data-focus="ALL" data-i18n="focusAll">Alle Aspekte</button>
+  <button class="focus-pill" data-focus="schutz" data-i18n="focusSchutz">🛡️ Schutz & Energie</button>
+  <button class="focus-pill" data-focus="warnung" data-i18n="focusWarnung">🔔 Warnung & Rauchmelder</button>
+  <button class="focus-pill" data-focus="fokus" data-i18n="focusFokus">🎯 Fokus & Leistung</button>
+  <button class="focus-pill" data-focus="mitgefuehl" data-i18n="focusMitgefuehl">💛 Gegen Selbstabwertung</button>
+</div>
+
+<main>
+  <!-- INTERAKTIVES SVG 1: DAS RAUCHMELDER-PRINZIP -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="detectorTitle">🔥 Interaktives Labor: Das Rauchmelder-Prinzip</h2>
+        <p class="card-sub" data-i18n="detectorSub">Warum ein überempfindliches Alarmsystem evolutionär klug ist – und wie Fehlalarme entstehen.</p>
+      </div>
+      <div class="preset-row">
+        <button class="mini-pill" data-preset="toast" data-i18n="presetToast">🍞 Angebrannter Toast</button>
+        <button class="mini-pill" data-preset="stress" data-i18n="presetStress">⚡ Dauerstress + Herzklopfen</button>
+        <button class="mini-pill" data-preset="fire" data-i18n="presetFire">🔥 Echte Gefahr</button>
+      </div>
+    </div>
+
+    <div class="detector-grid">
+      <div class="svg-box">
+        <svg id="smokeDetectorSvg" viewBox="0 0 460 270" role="img" aria-label="Rauchmelder-Prinzip Diagramm">
+          <defs>
+            <radialGradient id="alarmGlow" cx="50%" cy="35%" r="55%">
+              <stop offset="0%" stop-color="#ef4444" stop-opacity="0.38" />
+              <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="meterGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#10b981" />
+              <stop offset="55%" stop-color="#f59e0b" />
+              <stop offset="100%" stop-color="#ef4444" />
+            </linearGradient>
+          </defs>
+
+          <circle id="svgAlarmHalo" cx="230" cy="82" r="110" fill="url(#alarmGlow)" opacity="0" />
+          <line x1="30" y1="24" x2="430" y2="24" stroke="currentColor" stroke-opacity="0.2" stroke-width="3" stroke-linecap="round" />
+
+          <!-- Smoke / Trigger Particles -->
+          <g id="svgSmokeGroup">
+            <circle cx="88" cy="155" r="14" fill="#94a3b8" opacity="0.28" />
+            <circle cx="106" cy="132" r="18" fill="#94a3b8" opacity="0.35" />
+            <circle cx="132" cy="112" r="15" fill="#94a3b8" opacity="0.32" />
+            <path d="M95,172 Q82,145 104,126 T135,98" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+            <text id="svgTriggerTag" x="95" y="196" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Reiz-Level: 30%</text>
+          </g>
+
+          <!-- Smoke Detector Housing -->
+          <g transform="translate(155, 24)">
+            <path d="M10,0 L140,0 L126,34 C123,40 118,43 111,43 L39,43 C32,43 27,40 24,34 Z" fill="var(--bg-panel)" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+            <rect x="42" y="12" width="66" height="8" rx="4" fill="currentColor" fill-opacity="0.14" />
+            <circle id="svgDetectorLed" cx="75" cy="30" r="6" fill="#10b981" />
+            <g id="svgSoundWaves" opacity="0" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linecap="round">
+              <path d="M-10,16 Q-24,28 -10,40" />
+              <path d="M-22,10 Q-42,28 -22,46" />
+              <path d="M160,16 Q174,28 160,40" />
+              <path d="M172,10 Q192,28 172,46" />
+            </g>
+          </g>
+
+          <!-- Brain / Amygdala Shield Icon -->
+          <g transform="translate(362, 128)">
+            <circle cx="0" cy="0" r="34" fill="var(--bg-panel)" stroke="currentColor" stroke-opacity="0.22" stroke-width="2" />
+            <text x="0" y="6" text-anchor="middle" font-size="24">🧠</text>
+            <text id="svgBrainCaption" x="0" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Amygdala: Wachsam</text>
+          </g>
+
+          <!-- Gauge Bar at Bottom -->
+          <g transform="translate(40, 215)">
+            <rect x="0" y="0" width="380" height="14" rx="7" fill="url(#meterGrad)" opacity="0.88" />
+            <g id="svgThresholdMarker" transform="translate(133, -6)">
+              <line x1="0" y1="0" x2="0" y2="26" stroke="currentColor" stroke-width="3" />
+              <polygon points="-5,-2 5,-2 0,5" fill="currentColor" />
+              <text id="svgThresholdLabel" x="0" y="38" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Alarmschwelle</text>
+            </g>
+            <g id="svgStimulusMarker" transform="translate(114, 7)">
+              <circle cx="0" cy="0" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="slider-panel">
+        <div class="control-group">
+          <div class="control-row">
+            <span data-i18n="lblStimulus">Aktueller Reiz (z. B. Herzrasen, Blick, Gedanke)</span>
+            <span class="val" id="valStimulus">30 %</span>
+          </div>
+          <input type="range" id="rangeStimulus" min="0" max="100" value="30" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <span data-i18n="lblSensitivity">Empfindlichkeit des Rauchmelders</span>
+            <span class="val" id="valSensitivity">65 %</span>
+          </div>
+          <input type="range" id="rangeSensitivity" min="15" max="90" value="65" />
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;" data-i18n="sensitivityHint">
+            Hohe Empfindlichkeit = niedrige Alarmschwelle (löst schon bei „Toast“ aus).
+          </div>
+        </div>
+
+        <div class="status-banner" id="detectorStatusBox">
+          <strong id="detectorStatusTitle">Kein Alarm – System im Ruhemodus</strong>
+          <span id="detectorStatusDesc">Der Reiz liegt unterhalb der aktuellen Alarmschwelle. Dein Körper bleibt entspannt.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVES SVG 2: DAS FUNKTIONS-RAD DER ANGST & INTEGRIERTE DETAILANSICHT -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="wheelTitle">🧭 Die 3 Kernfunktionen der Angst</h2>
+        <p class="card-sub" data-i18n="wheelSub">Klicke auf ein Segment oder drehe das Rad – daneben siehst du Überlebenswert vs. Fehlalarm.</p>
+      </div>
+    </div>
+
+    <div id="wheelStage" class="wheel-stage-grid">
+      <div class="wheel-wrap">
+        <svg id="wheelSvg" viewBox="-435 -420 885 840" role="img" aria-label="Interaktives Funktionsrad der Angst"></svg>
+        <div class="wheel-hint" data-i18n="wheelHint">Tipp: Rad mit Maus/Finger drehen oder direkt ein Segment anklicken.</div>
+      </div>
+
+      <div class="inline-detail-box" id="detailCard">
+        <div class="detail-path" id="detailPath">1. Schutzfunktion · Modul 1+</div>
+        <h3 class="detail-title" id="detailTitle">Kampf & Flucht</h3>
+        <div class="detail-tags" id="detailTags"></div>
+        <div class="detail-split">
+          <div class="detail-pill-block survival">
+            <strong data-i18n="lblSurvival">🧬 Überlebenswert (Sinn)</strong>
+            <span id="detailSurvival"></span>
+          </div>
+          <div class="detail-pill-block false-alarm">
+            <strong data-i18n="lblFalseAlarm">🔔 Möglicher Fehlalarm im Alltag</strong>
+            <span id="detailFalseAlarm"></span>
+          </div>
+        </div>
+        <div class="reflection-box">
+          <strong data-i18n="reflectionLabel">💡 Reflexionsimpuls</strong>
+          <span id="detailReflection"></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="listStage"></div>
+  </section>
+
+  <!-- INTERAKTIVES SVG 3: KÖRPER-RADAR & SELBSTABWERTUNGS-UMSCHALTER -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="reframeTitle">🛡️ Körper-Radar & Selbstabwertungs-Stopp</h2>
+        <p class="card-sub" data-i18n="reframeSub">Klicke auf eine Körperreaktion im SVG oder wähle einen typischen Selbstvorwurf, um die biologische Funktion dahinter zu sehen.</p>
+      </div>
+    </div>
+
+    <div class="reframe-grid">
+      <div class="svg-box">
+        <svg id="bodyRadarSvg" viewBox="0 0 320 340" role="img" aria-label="Interaktives Körper-Radar">
+          <g fill="none" stroke="currentColor" stroke-opacity="0.24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="160" cy="48" r="24" />
+            <path d="M122,94 C122,82 198,82 198,94 L212,185 L192,188 L184,122 L182,215 L192,315 L168,315 L160,225 L152,315 L128,315 L138,215 L136,122 L128,188 L108,185 Z" />
+          </g>
+
+          <g class="body-node active" data-body="brain" transform="translate(160, 46)">
+            <circle class="pulse-ring" r="20" fill="#8b5cf6" opacity="0.28" />
+            <circle class="core" r="11" fill="#8b5cf6" />
+            <text id="bodyLblBrain" x="26" y="4" font-size="11" font-weight="700" fill="currentColor">Tunnelblick / Grübeln</text>
+          </g>
+
+          <g class="body-node" data-body="heart" transform="translate(172, 125)">
+            <circle class="pulse-ring" r="20" fill="#ef4444" opacity="0.28" />
+            <circle class="core" r="11" fill="#ef4444" />
+            <text id="bodyLblHeart" x="24" y="4" font-size="11" font-weight="700" fill="currentColor">Herzklopfen</text>
+          </g>
+
+          <g class="body-node" data-body="lungs" transform="translate(142, 118)">
+            <circle class="pulse-ring" r="20" fill="#0ea5e9" opacity="0.28" />
+            <circle class="core" r="11" fill="#0ea5e9" />
+            <text id="bodyLblLungs" x="-24" y="4" text-anchor="end" font-size="11" font-weight="700" fill="currentColor">Flache Atmung</text>
+          </g>
+
+          <g class="body-node" data-body="stomach" transform="translate(160, 175)">
+            <circle class="pulse-ring" r="20" fill="#f59e0b" opacity="0.28" />
+            <circle class="core" r="11" fill="#f59e0b" />
+            <text id="bodyLblStomach" x="24" y="4" font-size="11" font-weight="700" fill="currentColor">Flaues Gefühl</text>
+          </g>
+
+          <g class="body-node" data-body="muscles" transform="translate(135, 252)">
+            <circle class="pulse-ring" r="20" fill="#10b981" opacity="0.28" />
+            <circle class="core" r="11" fill="#10b981" />
+            <text id="bodyLblMuscles" x="-22" y="4" text-anchor="end" font-size="11" font-weight="700" fill="currentColor">Anspannung / Zittern</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="reframe-box">
+        <div>
+          <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-bottom:0.45rem;" data-i18n="selectSelfTalk">
+            Wähle einen inneren Satz (Selbstabwertung):
+          </div>
+          <div class="thought-pills" id="thoughtPillsContainer"></div>
+        </div>
+
+        <div class="thought-bubble harsh">
+          <span class="thought-tag" data-i18n="tagHarsh">❌ Selbstabwertung („Ich darf keine Angst haben“)</span>
+          <div id="harshText"></div>
+        </div>
+
+        <div class="thought-bubble kind">
+          <span class="thought-tag" data-i18n="tagKind">✅ Biologische Einordnung (Rauchmelder-Sicht)</span>
+          <div id="kindText"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- A4 PRINT CONTAINER -->
+<div class="print-only" id="printContainer"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+  const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+
+  let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+  let currentPalette = 'vibrant';
+  let currentFocus = 'ALL';
+  let currentSearch = '';
+  let currentView = 'wheel';
+  let wheelRotation = 0;
+  let isDragging = false;
+  let dragStartAngle = 0;
+  let dragStartRot = 0;
+  let dragMoved = false;
+  let spinVelocity = 0;
+  let animFrameId = null;
+
+  const UI_TEXT = {
+    de: {
+      backLink: '← Übersicht',
+      appTitle: 'Sinn & Funktion von Angst',
+      badgeText: 'Modul 1+ · 3 Kernfunktionen · 9 Aspekte · Rauchmelder-Labor',
+      searchPlaceholder: 'Aspekt suchen...',
+      viewWheel: '◎ Rad',
+      viewList: '☰ Liste',
+      palVibrant: 'Lebendig',
+      palCalm: 'Sanft & Harmonisch',
+      palMono: 'Druckfreundlich Grau',
+      spinBtn: '🎡 Impuls drehen',
+      resetBtn: '⟲ Gesamtansicht',
+      printBtn: '🖨️ Drucken',
+      focusLabel: 'Klärungsfokus:',
+      focusAll: 'Alle Aspekte',
+      focusSchutz: '🛡️ Schutz & Energie',
+      focusWarnung: '🔔 Warnung & Rauchmelder',
+      focusFokus: '🎯 Fokus & Leistung',
+      focusMitgefuehl: '💛 Gegen Selbstabwertung',
+      detectorTitle: '🔥 Interaktives Labor: Das Rauchmelder-Prinzip',
+      detectorSub: 'Warum ein überempfindliches Alarmsystem evolutionär klug ist – und wie Fehlalarme entstehen.',
+      presetToast: '🍞 Angebrannter Toast',
+      presetStress: '⚡ Dauerstress + Herzklopfen',
+      presetFire: '🔥 Echte Gefahr',
+      lblStimulus: 'Aktueller Reiz (z. B. Herzrasen, Blick, Gedanke)',
+      lblSensitivity: 'Empfindlichkeit des Rauchmelders',
+      sensitivityHint: 'Hohe Empfindlichkeit = niedrige Alarmschwelle (löst schon bei „Toast“ aus).',
+      wheelTitle: '🧭 Die 3 Kernfunktionen der Angst',
+      wheelSub: 'Klicke auf ein Segment oder drehe das Rad – daneben siehst du Überlebenswert vs. Fehlalarm.',
+      wheelHint: 'Tipp: Rad mit Maus/Finger drehen oder direkt ein Segment anklicken.',
+      lblSurvival: '🧬 Überlebenswert (Sinn)',
+      lblFalseAlarm: '🔔 Möglicher Fehlalarm im Alltag',
+      reflectionLabel: '💡 Reflexionsimpuls',
+      reframeTitle: '🛡️ Körper-Radar & Selbstabwertungs-Stopp',
+      reframeSub: 'Klicke auf eine Körperreaktion im SVG oder wähle einen typischen Selbstvorwurf, um die biologische Funktion zu sehen.',
+      selectSelfTalk: 'Wähle einen inneren Satz (Selbstabwertung):',
+      tagHarsh: '❌ Selbstabwertung („Ich darf keine Angst haben“)',
+      tagKind: '✅ Biologische Einordnung (Rauchmelder-Sicht)',
+      toastReset: 'Ansicht & Filter zurückgesetzt.',
+      printSubtitle: 'Therapie-Werkzeugkasten · Psychoedukation: Überlebenswert vs. Fehlalarm',
+      printFooter: 'Hinweis: Angst ist ein überlebenswichtiges Frühwarnsystem. Ein Fehlalarm bedeutet nicht, dass du schwach bist – sondern dass dein Rauchmelder gerade sensibel eingestellt ist.',
+      printDetailsHeader: 'Übersicht: Kernfunktionen, Überlebenswert & Fehlalarm',
+      printPrincipleTitle: 'Das Rauchmelder-Prinzip im Alltag',
+      printPrincipleBody: 'Ein Rauchmelder schlägt lieber zehnmal bei angebranntem Toast Alarm, als einmal bei einem echten Brand zu schweigen. Genauso reagiert unser Gehirn (Amygdala): Nach Stress, Erschöpfung oder schlechten Erfahrungen sinkt die Alarmschwelle. Das Ziel ist nicht „nie wieder Angst“, sondern den Fehlalarm freundlich als solchen zu erkennen.'
+    },
+    en: {
+      backLink: '← Overview',
+      appTitle: 'Purpose & Function of Fear',
+      badgeText: 'Module 1+ · 3 Core Functions · 9 Aspects · Smoke Detector Lab',
+      searchPlaceholder: 'Search aspect...',
+      viewWheel: '◎ Wheel',
+      viewList: '☰ List',
+      palVibrant: 'Vibrant',
+      palCalm: 'Calm & Harmonic',
+      palMono: 'Print-Friendly Gray',
+      spinBtn: '🎡 Spin Impulse',
+      resetBtn: '⟲ Reset View',
+      printBtn: '🖨️ Print',
+      focusLabel: 'Clarification Focus:',
+      focusAll: 'All Aspects',
+      focusSchutz: '🛡️ Protection & Energy',
+      focusWarnung: '🔔 Warning & Smoke Detector',
+      focusFokus: '🎯 Focus & Performance',
+      focusMitgefuehl: '💛 Against Self-Judgment',
+      detectorTitle: '🔥 Interactive Lab: The Smoke Detector Principle',
+      detectorSub: 'Why a hypersensitive alarm system makes evolutionary sense – and how false alarms happen.',
+      presetToast: '🍞 Burnt Toast',
+      presetStress: '⚡ Chronic Stress + Racing Heart',
+      presetFire: '🔥 Real Danger',
+      lblStimulus: 'Current Stimulus (e.g., racing heart, glance, thought)',
+      lblSensitivity: 'Smoke Detector Sensitivity',
+      sensitivityHint: 'High sensitivity = low alarm threshold (triggers even on "burnt toast").',
+      wheelTitle: '🧭 The 3 Core Functions of Fear',
+      wheelSub: 'Click a wedge or spin the wheel – inspect survival value vs. false alarm right beside it.',
+      wheelHint: 'Tip: Drag/spin the wheel or click any wedge directly.',
+      lblSurvival: '🧬 Survival Value (Purpose)',
+      lblFalseAlarm: '🔔 Potential False Alarm in Daily Life',
+      reflectionLabel: '💡 Reflection Prompt',
+      reframeTitle: '🛡️ Body Radar & Self-Judgment Stop',
+      reframeSub: 'Click a bodily reaction in the SVG or choose a typical self-criticism to see its biological purpose.',
+      selectSelfTalk: 'Choose an inner thought (self-judgment):',
+      tagHarsh: '❌ Self-Judgment ("I must not feel afraid")',
+      tagKind: '✅ Biological Reframe (Smoke Detector View)',
+      toastReset: 'View & filters reset.',
+      printSubtitle: 'Therapy Toolbox · Psychoeducation: Survival Value vs. False Alarm',
+      printFooter: 'Note: Fear is an essential early-warning system. A false alarm does not mean you are weak – it means your smoke detector is currently set to high sensitivity.',
+      printDetailsHeader: 'Overview: Core Functions, Survival Value & False Alarms',
+      printPrincipleTitle: 'The Smoke Detector Principle in Everyday Life',
+      printPrincipleBody: 'A smoke detector prefers going off ten times for burnt toast rather than staying silent once during a real fire. Our brain (amygdala) works the same way: stress, fatigue, or past experiences lower the alarm threshold. The goal is not "never feeling fear again", but kindly recognizing a false alarm for what it is.'
+    }
+  };
+
+  const PALETTES = {
+    vibrant: ['#0ea5e9', '#8b5cf6', '#10b981'],
+    calm: ['#3b82f6', '#6366f1', '#14b8a6'],
+    mono: ['#475569', '#64748b', '#334155']
+  };
+
+  const CATEGORIES = [
+    {
+      id: 'schutz',
+      de: '1. Schutzfunktion',
+      en: '1. Protection Function',
+      subDe: 'Energie & Überleben sichern',
+      subEn: 'Securing energy & survival',
+      items: [
+        {
+          id: 'kampf_flucht',
+          de: 'Kampf & Flucht',
+          en: 'Fight or Flight',
+          tags: ['schutz'],
+          survival: {
+            de: 'Adrenalin und Noradrenalin leiten Blut in die großen Muskeln, erhöhen Puls und Atemfrequenz – der Körper ist in Millisekunden handlungsfähig.',
+            en: 'Adrenaline and noradrenaline send blood to major muscles and raise heart and breathing rates for instant action.'
+          },
+          falseAlarm: {
+            de: 'Im Supermarkt oder Meeting gibt es keinen Säbelzahntiger – die bereitgestellte Energie fühlt sich dann wie „innere Unruhe“ oder „Kontrollverlust“ an.',
+            en: 'In a supermarket or meeting there is no predator, so the unused energy feels like restlessness or losing control.'
+          },
+          reflection: {
+            de: 'Wofür stellt mein Körper gerade Energie bereit – und wie kann ich ihm signalisieren, dass kein Sprint nötig ist?',
+            en: 'What is my body preparing energy for right now – and how can I signal that no sprint is needed?'
+          }
+        },
+        {
+          id: 'erstarrung',
+          de: 'Innehalten & Prüfen',
+          en: 'Freeze & Assess',
+          tags: ['schutz', 'warnung'],
+          survival: {
+            de: 'Kurzes Erstarren („Orientierungsreaktion“) verhindert unüberlegtes Losstürmen und schärft die Wahrnehmung für unbekannte Geräusche oder Bewegungen.',
+            en: 'Brief freezing prevents reckless movement and sharpens perception for unfamiliar cues.'
+          },
+          falseAlarm: {
+            de: 'Bei Blackouts in Prüfungen oder Gesprächen blockiert genau dieser Schutzreflex kurzzeitig den Zugriff auf Worte.',
+            en: 'During exam or conversation blanks, this exact reflex temporarily pauses word recall.'
+          },
+          reflection: {
+            de: 'Kann ich ein kurzes Stocken als „Orientierungspause“ erlauben, statt mich sofort dafür zu verurteilen?',
+            en: 'Can I allow a brief pause as an "orientation moment" instead of judging myself immediately?'
+          }
+        },
+        {
+          id: 'schonung',
+          de: 'Grenzen & Selbstschutz',
+          en: 'Boundaries & Self-Care',
+          tags: ['schutz', 'mitgefuehl'],
+          survival: {
+            de: 'Angst vor Überforderung oder Verletzung erinnert uns daran, Pausen einzulegen, Nein zu sagen oder uns abzusichern.',
+            en: 'Fear of overload or harm reminds us to rest, say no, or stay safe.'
+          },
+          falseAlarm: {
+            de: 'Wenn wir Angst vor der Angst entwickeln, ziehen wir uns auch aus schönen, sicheren Situationen zurück.',
+            en: 'When we develop fear of fear itself, we also withdraw from safe, rewarding situations.'
+          },
+          reflection: {
+            de: 'Schützt mich mein Rückzug gerade vor einer echten Überlastung – oder halte ich mich unnötig klein?',
+            en: 'Is my withdrawal protecting me from real overload – or keeping me unnecessarily small?'
+          }
+        }
+      ]
+    },
+    {
+      id: 'warnung',
+      de: '2. Warnfunktion',
+      en: '2. Warning Function',
+      subDe: 'Das Rauchmelder-Prinzip',
+      subEn: 'The smoke detector principle',
+      items: [
+        {
+          id: 'fruehwarnung',
+          de: 'Frühwarnsystem',
+          en: 'Early Warning System',
+          tags: ['warnung'],
+          survival: {
+            de: 'Unser Gehirn scannt ununterbrochen nach Mustern, die früher einmal gefährlich waren – lange bevor der bewusste Verstand alles analysiert hat.',
+            en: 'Our brain continuously scans for patterns linked to past threats long before conscious analysis finishes.'
+          },
+          falseAlarm: {
+            de: 'Ein harmloser schneller Herzschlag nach Treppensteigen oder Kaffee wird vorsorglich als „Gefahr!“ gemeldet.',
+            en: 'A harmless fast heartbeat after stairs or coffee is preemptively flagged as "Danger!".'
+          },
+          reflection: {
+            de: 'Welcher harmlose Auslöser („Toast“) könnte meinen inneren Rauchmelder gerade ausgelöst haben?',
+            en: 'Which harmless trigger ("burnt toast") might have set off my inner smoke detector just now?'
+          }
+        },
+        {
+          id: 'fehlerkosten',
+          de: 'Lieber 10x Fehlalarm',
+          en: 'Better 10 False Alarms',
+          tags: ['warnung', 'mitgefuehl'],
+          survival: {
+            de: 'Evolutionär kostet ein Fehlalarm nur kurz unangenehme Gefühle; ein übersehener echter Angriff kostet das Leben. Deshalb ist das System auf „Übervorsicht“ programmiert.',
+            en: 'Evolutionarily, a false alarm only costs brief discomfort; missing a real threat costs life. Thus the system is built to err on the side of caution.'
+          },
+          falseAlarm: {
+            de: 'Wir verwechseln die Häufigkeit des Alarms mit der Wahrscheinlichkeit einer Katastrophe.',
+            en: 'We mistake alarm frequency for catastrophe probability.'
+          },
+          reflection: {
+            de: 'Kann ich meinem Alarm sagen: „Danke fürs Aufpassen – diesmal ist es nur Toast“?',
+            en: 'Can I tell my alarm: "Thanks for watching out – this time it is just toast"?'
+          }
+        },
+        {
+          id: 'vorsorge',
+          de: 'Vorausschau & Planung',
+          en: 'Foresight & Planning',
+          tags: ['warnung', 'fokus'],
+          survival: {
+            de: 'Ein gesundes Maß an Besorgnis lässt uns rechtzeitig losfahren, Verträge prüfen oder für Prüfungen lernen.',
+            en: 'Healthy concern helps us leave on time, check contracts, or study for exams.'
+          },
+          falseAlarm: {
+            de: 'Wenn daraus endloses „Was-wäre-wenn“-Grübeln wird, versucht der Verstand, Restrisiken auf 0 % zu drücken – was im Leben unmöglich ist.',
+            en: 'When it turns into endless "what-if" rumination, the mind tries to reduce residual risk to 0% – which is impossible.'
+          },
+          reflection: {
+            de: 'Habe ich schon alles Sinnvolle vorbereitet – und darf ich den Rest jetzt dem Moment überlassen?',
+            en: 'Have I already prepared what makes sense – and can I leave the rest to the moment?'
+          }
+        }
+      ]
+    },
+    {
+      id: 'fokus',
+      de: '3. Fokusfunktion',
+      en: '3. Focus Function',
+      subDe: 'Wachheit & Sinnorientierung',
+      subEn: 'Alertness & values compass',
+      items: [
+        {
+          id: 'tunnelblick',
+          de: 'Schärfung der Sinne',
+          en: 'Sharpening the Senses',
+          tags: ['fokus'],
+          survival: {
+            de: 'Geweitete Pupillen, schnelleres Denken und Ausblenden von Nebensächlichkeiten bündeln unsere gesamte Aufmerksamkeit auf das Wesentliche.',
+            en: 'Dilated pupils, faster processing, and filtering distractions focus all attention on what matters.'
+          },
+          falseAlarm: {
+            de: 'Im Alltag richten wir diesen Scheinwerfer oft nach innen auf unseren eigenen Herzschlag oder auf mögliche Fehler.',
+            en: 'In daily life we often aim this spotlight inward at our heartbeat or potential mistakes.'
+          },
+          reflection: {
+            de: 'Wohin richtet sich mein Scheinwerfer gerade – nach außen in die Situation oder nach innen auf Symptome?',
+            en: 'Where is my spotlight aimed right now – outward at the task or inward at symptoms?'
+          }
+        },
+        {
+          id: 'lampenfieber',
+          de: 'Positive Aktivierung',
+          en: 'Optimal Arousal',
+          tags: ['fokus', 'mitgefuehl'],
+          survival: {
+            de: 'Ein mittleres Erregungsniveau (Yerkes-Dodson-Gesetz) macht uns wach, präsent und leistungsfähig – Musiker, Sportler und Redner nutzen genau diesen Schub.',
+            en: 'Moderate arousal (Yerkes-Dodson law) makes us alert, present, and sharp – athletes and speakers rely on this boost.'
+          },
+          falseAlarm: {
+            de: 'Wenn wir Lampenfieber als Zeichen von Schwäche bewerten, kommt zur Grundspannung noch die Angst vor der Angst hinzu.',
+            en: 'Judging stage fright as weakness adds fear of fear on top of healthy activation.'
+          },
+          reflection: {
+            de: 'Was wäre, wenn dieses Kribbeln kein Hindernis ist, sondern mein Treibstoff für Präsenz?',
+            en: 'What if these butterflies are not an obstacle, but my fuel for being present?'
+          }
+        },
+        {
+          id: 'wertekompass',
+          de: 'Kompass für Wichtiges',
+          en: 'Values Compass',
+          tags: ['fokus', 'mitgefuehl'],
+          survival: {
+            de: 'Wir empfinden nur dort Angst oder Aufregung, wo uns etwas wirklich am Herzen liegt (Gesundheit, Beziehung, Integrität, Sinn).',
+            en: 'We only feel fear or nervousness where something truly matters to us (health, connection, integrity, purpose).'
+          },
+          falseAlarm: {
+            de: 'Selbstabwertung („Ich darf keine Angst haben“) bekämpft genau das Signal, das uns zeigt, was uns wichtig ist.',
+            en: 'Self-judgment ("I must not feel afraid") fights the very signal showing what we care about.'
+          },
+          reflection: {
+            de: 'Welcher persönliche Wert steckt hinter dieser Angst (z. B. Verbundenheit, Verantwortung, Gesundheit)?',
+            en: 'Which personal value sits behind this fear (e.g., connection, responsibility, health)?'
+          }
+        }
+      ]
+    }
+  ];
+
+  const SELF_TALK_ITEMS = [
+    {
+      id: 'weak',
+      labelDe: '„Ich bin schwach“',
+      labelEn: '"I am weak"',
+      harshDe: '„Andere schaffen das locker, nur ich bekomme wieder Herzklopfen. Ich bin einfach nicht belastbar.“',
+      harshEn: '"Others handle this easily, only I get a racing heart again. I am just not resilient."',
+      kindDe: '„Mein autonomes Nervensystem arbeitet zuverlässig und schnell. Angst ist kein Charakterfehler, sondern eine automatische Schutzreaktion, die jeder Mensch besitzt.“',
+      kindEn: '"My autonomic nervous system works reliably and fast. Fear is not a character flaw, but an automatic protective response every human has."'
+    },
+    {
+      id: 'forbidden',
+      labelDe: '„Ich darf keine Angst haben“',
+      labelEn: '"I must not feel afraid"',
+      harshDe: '„Ich muss diese Angst sofort wegbekommen, sonst blamiere ich mich oder verliere die Kontrolle.“',
+      harshEn: '"I must get rid of this fear immediately, or I will embarrass myself or lose control."',
+      kindDe: '„Angst lässt sich nicht per Knopfdruck verbieten – und sie ist auch nicht gefährlich. Wenn sie da sein darf wie ein Hintergrundgeräusch, sinkt der Druck von selbst.“',
+      kindEn: '"Fear cannot be forbidden at the push of a button – nor is it dangerous. When allowed to exist like background noise, pressure drops on its own."'
+    },
+    {
+      id: 'danger',
+      labelDe: '„Herzrasen = Gefahr“',
+      labelEn: '"Racing heart = danger"',
+      harshDe: '„Mein Puls rast und mir ist schwindelig – bestimmt stimmt körperlich etwas nicht mit mir!“',
+      harshEn: '"My pulse is racing and I feel dizzy – surely something is physically wrong with me!"',
+      kindDe: '„Ein starkes, gesundes Herz kann problemlos schneller schlagen, um Sauerstoff bereitzustellen. Das Symptom ist unangenehm, aber ein Zeichen von Kraft, nicht von Versagen.“',
+      kindEn: '"A strong, healthy heart can easily beat faster to deliver oxygen. The sensation is uncomfortable, yet a sign of strength, not failure."'
+    },
+    {
+      id: 'failure',
+      labelDe: '„Rückschritt = Versagen“',
+      labelEn: '"Setback = failure"',
+      harshDe: '„Gestern ging es schon gut und heute habe ich wieder Angst. Alles war umsonst.“',
+      harshEn: '"Yesterday went well and today I feel anxious again. Everything was for nothing."',
+      kindDe: '„Ein empfindlicher Rauchmelder reagiert an müden oder stressigen Tagen schneller. Das ist eine normale Schwankung der Reizschwelle – kein Rückfall auf null.“',
+      kindEn: '"A sensitive smoke detector reacts faster on tired or stressful days. That is a normal shift in threshold – not resetting back to zero."'
+    }
+  ];
+
+  const BODY_MAP_INFO = {
+    brain: {
+      lblDe: 'Tunnelblick / Grübeln',
+      lblEn: 'Tunnel Vision / Overthinking',
+      harshDe: '„Mein Kopf dreht durch, ich kann nicht mehr klar denken.“',
+      harshEn: '"My head is spinning, I cannot think straight anymore."',
+      kindDe: '„Das Gehirn blendet Nebensachen aus (Tunnelblick) und sucht blitzschnell nach Lösungen – ein evolutionärer Fokus-Turbo.“',
+      kindEn: '"The brain filters out distractions (tunnel vision) and scans rapidly for solutions – an evolutionary focus turbo."'
+    },
+    heart: {
+      lblDe: 'Herzklopfen',
+      lblEn: 'Racing Heart',
+      harshDe: '„Mein Herz hämmert viel zu stark – das hält es nicht aus.“',
+      harshEn: '"My heart is pounding way too hard – it cannot take this."',
+      kindDe: '„Dein Herz pumpt sauerstoffreiches Blut in die Muskulatur, damit du im Ernstfall sofort handlungsfähig wärst. Es arbeitet für dich.“',
+      kindEn: '"Your heart pumps oxygen-rich blood to your muscles so you could act immediately if needed. It is working for you."'
+    },
+    lungs: {
+      lblDe: 'Flache Atmung',
+      lblEn: 'Shallow Breathing',
+      harshDe: '„Ich bekomme nicht genug Luft, ich ersticke gleich.“',
+      harshEn: '"I am not getting enough air, I am going to suffocate."',
+      kindDe: '„Die Atmung wird schneller, um mehr Sauerstoff aufzunehmen. Tatsächlich ist meist sogar zu viel Sauerstoff im Blut – langsames Ausatmen beruhigt den Reflex.“',
+      kindEn: '"Breathing speeds up to take in more oxygen. Actually there is usually plenty of oxygen – slow exhaling calms the reflex."'
+    },
+    stomach: {
+      lblDe: 'Flaues Gefühl',
+      lblEn: 'Queasy Stomach',
+      harshDe: '„Mir ist flau und übel – ich werde gleich krank.“',
+      harshEn: '"My stomach feels queasy – I am going to get sick."',
+      kindDe: '„Bei Alarm spart der Körper Energie bei der Verdauung, um sie für Muskeln und Gehirn bereitzuhalten. Daher das berühmte ‚flaue Gefühl‘.“',
+      kindEn: '"During an alarm, the body pauses digestion to save energy for muscles and brain. That causes the classic \'butterflies\' feeling."'
+    },
+    muscles: {
+      lblDe: 'Anspannung / Zittern',
+      lblEn: 'Tension / Trembling',
+      harshDe: '„Meine Beine zittern, ich kippe gleich um.“',
+      harshEn: '"My legs are shaking, I am going to collapse."',
+      kindDe: '„Vorgespannte Muskeln sind wie eine gespannte Sprungfeder – bereit für Bewegung. Zittern baut überschüssiges Adrenalin ab, statt zum Umfallen zu führen.“',
+      kindEn: '"Tensed muscles are like a coiled spring – ready to move. Trembling burns off excess adrenaline rather than causing collapse."'
+    }
+  };
+
+  // Flatten items for easy lookup
+  const ALL_ITEMS = [];
+  CATEGORIES.forEach((cat, cIdx) => {
+    cat.items.forEach((item, iIdx) => {
+      ALL_ITEMS.push({ ...item, catId: cat.id, catIdx: cIdx, itemIdx: iIdx, cat });
+    });
+  });
+
+  let selectedItemId = ALL_ITEMS[0].id;
+  let activeSelfTalkId = SELF_TALK_ITEMS[0].id;
+
+  function tr(key) {
+    return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+  }
+
+  function getContrastColor(hex) {
+    const c = hex.replace('#', '');
+    const r = parseInt(c.substr(0, 2), 16);
+    const g = parseInt(c.substr(2, 2), 16);
+    const b = parseInt(c.substr(4, 2), 16);
+    const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+    return yiq >= 150 ? '#0f172a' : '#ffffff';
+  }
+
+  function normalizeDeg(deg) {
+    return ((deg % 360) + 360) % 360;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2300);
+  }
+
+  // 1. Smoke Detector Interactive SVG Logic
+  function updateSmokeDetector() {
+    const stim = parseInt(document.getElementById('rangeStimulus').value, 10);
+    const sens = parseInt(document.getElementById('rangeSensitivity').value, 10);
+    const threshold = 100 - sens;
+    const isAlarm = stim >= threshold;
+
+    document.getElementById('valStimulus').textContent = `${stim} %`;
+    document.getElementById('valSensitivity').textContent = `${sens} %`;
+
+    const threshX = (threshold / 100) * 380;
+    const stimX = (stim / 100) * 380;
+    document.getElementById('svgThresholdMarker').setAttribute('transform', `translate(${threshX}, -6)`);
+    document.getElementById('svgStimulusMarker').setAttribute('transform', `translate(${stimX}, 7)`);
+
+    const threshLbl = currentLang === 'de' ? `Schwelle (${threshold}%)` : `Threshold (${threshold}%)`;
+    const trigLbl = currentLang === 'de' ? `Reiz-Level: ${stim}%` : `Stimulus: ${stim}%`;
+    document.getElementById('svgThresholdLabel').textContent = threshLbl;
+    document.getElementById('svgTriggerTag').textContent = trigLbl;
+
+    const smokeGroup = document.getElementById('svgSmokeGroup');
+    smokeGroup.style.opacity = 0.35 + (stim / 100) * 0.65;
+
+    const led = document.getElementById('svgDetectorLed');
+    const waves = document.getElementById('svgSoundWaves');
+    const halo = document.getElementById('svgAlarmHalo');
+    const brainCap = document.getElementById('svgBrainCaption');
+    const statusBox = document.getElementById('detectorStatusBox');
+    const statusTitle = document.getElementById('detectorStatusTitle');
+    const statusDesc = document.getElementById('detectorStatusDesc');
+
+    if (isAlarm) {
+      led.setAttribute('fill', '#ef4444');
+      waves.setAttribute('opacity', '1');
+      halo.setAttribute('opacity', '1');
+
+      if (stim < 65) {
+        statusBox.className = 'status-banner warn';
+        brainCap.textContent = currentLang === 'de' ? 'Amygdala: Fehlalarm!' : 'Amygdala: False Alarm!';
+        statusTitle.textContent = currentLang === 'de'
+          ? '🔔 FEHLALARM („Angebrannter Toast“)'
+          : '🔔 FALSE ALARM ("Burnt Toast")';
+        statusDesc.textContent = currentLang === 'de'
+          ? `Der Reiz (${stim} %) ist eigentlich harmlos, überschreitet aber deine aktuell niedrige Alarmschwelle (${threshold} %). Dein Körper reagiert voll – obwohl kein echtes Feuer brennt.`
+          : `The stimulus (${stim}%) is actually harmless, yet crosses your currently low threshold (${threshold}%). Your body reacts fully – even though there is no real fire.`;
+      } else {
+        statusBox.className = 'status-banner alarm';
+        brainCap.textContent = currentLang === 'de' ? 'Amygdala: Vollschutz' : 'Amygdala: Full Protection';
+        statusTitle.textContent = currentLang === 'de'
+          ? '🚨 BERECHTIGTER SCHUTZALARM'
+          : '🚨 VALID PROTECTIVE ALARM';
+        statusDesc.textContent = currentLang === 'de'
+          ? `Bei einem starken Gefahrensignal (${stim} %) schützt dich genau dieser schnelle Alarm zuverlässig und mobilisiert alle Kräfte.`
+          : `At a strong danger signal (${stim}%), this exact rapid alarm reliably protects you and mobilizes your energy.`;
+      }
+    } else {
+      led.setAttribute('fill', '#10b981');
+      waves.setAttribute('opacity', '0');
+      halo.setAttribute('opacity', '0');
+      statusBox.className = 'status-banner';
+      brainCap.textContent = currentLang === 'de' ? 'Amygdala: Wachsam' : 'Amygdala: Watchful';
+      statusTitle.textContent = currentLang === 'de'
+        ? '✅ Kein Alarm – System im Ruhemodus'
+        : '✅ No Alarm – System at Rest';
+      statusDesc.textContent = currentLang === 'de'
+        ? `Der Reiz (${stim} %) liegt unterhalb der Alarmschwelle (${threshold} %). Das System beobachtet ruhig im Hintergrund.`
+        : `The stimulus (${stim}%) is below the threshold (${threshold}%). The system monitors calmly in the background.`;
+    }
+  }
+
+  // 2. Fixed & Clean SVG Wheel Builder
+  function polarToCartesian(cx, cy, r, angleDeg) {
+    const rad = (angleDeg * Math.PI) / 180;
+    return {
+      x: cx + r * Math.cos(rad),
+      y: cy + r * Math.sin(rad)
+    };
+  }
+
+  function createAnnularWedgePath(cx, cy, rIn, rOut, startDeg, endDeg) {
+    const p1 = polarToCartesian(cx, cy, rOut, startDeg);
+    const p2 = polarToCartesian(cx, cy, rOut, endDeg);
+    const p3 = polarToCartesian(cx, cy, rIn, endDeg);
+    const p4 = polarToCartesian(cx, cy, rIn, startDeg);
+    const largeArc = (endDeg - startDeg) > 180 ? 1 : 0;
+    return [
+      `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+      `A ${rOut} ${rOut} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+      `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
+      `A ${rIn} ${rIn} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+      'Z'
+    ].join(' ');
+  }
+
+  function matchesFilter(item) {
+    const focusMatch = currentFocus === 'ALL' || item.tags.includes(currentFocus);
+    if (!focusMatch) return false;
+    if (!currentSearch) return true;
+    const q = currentSearch.toLowerCase();
+    const hay = `${item.de} ${item.en} ${item.survival.de} ${item.survival.en} ${item.falseAlarm.de} ${item.falseAlarm.en} ${item.cat.de} ${item.cat.en}`.toLowerCase();
+    return hay.includes(q);
+  }
+
+  function buildWheelSvg(targetSvg, opts = {}) {
+    const forceLight = !!opts.forceLight;
+    const rot = forceLight ? 0 : wheelRotation;
+    const colors = PALETTES[currentPalette] || PALETTES.vibrant;
+    const svgNS = 'http://www.w3.org/2000/svg';
+    while (targetSvg.firstChild) {
+      targetSvg.removeChild(targetSvg.firstChild);
+    }
+
+    const rotGroup = document.createElementNS(svgNS, 'g');
+    rotGroup.setAttribute('id', forceLight ? 'printWheelRot' : 'wheelRotGroup');
+    rotGroup.setAttribute('transform', `rotate(${rot.toFixed(2)})`);
+    targetSvg.appendChild(rotGroup);
+
+    const catSweep = 360 / CATEGORIES.length;
+    const itemSweep = 360 / ALL_ITEMS.length;
+
+    // Inner Ring: 3 Core Functions
+    CATEGORIES.forEach((cat, cIdx) => {
+      const startDeg = cIdx * catSweep - 90;
+      const endDeg = startDeg + catSweep;
+      const midDeg = (startDeg + endDeg) / 2;
+      const fill = colors[cIdx % colors.length];
+      const textColor = getContrastColor(fill);
+
+      const g = document.createElementNS(svgNS, 'g');
+      g.setAttribute('class', 'wedge-group');
+
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', createAnnularWedgePath(0, 0, 92, 204, startDeg, endDeg));
+      path.setAttribute('fill', fill);
+      path.setAttribute('class', 'wedge-path');
+      if (forceLight) path.setAttribute('stroke', '#ffffff');
+      g.appendChild(path);
+
+      const pos = polarToCartesian(0, 0, 148, midDeg);
+      const worldMid = normalizeDeg(midDeg + rot);
+      const flip = worldMid > 90 && worldMid < 270;
+      const textAngle = flip ? midDeg + 180 : midDeg;
+
+      const txt = document.createElementNS(svgNS, 'text');
+      txt.setAttribute('x', pos.x.toFixed(1));
+      txt.setAttribute('y', pos.y.toFixed(1));
+      txt.setAttribute('fill', textColor);
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('dominant-baseline', 'middle');
+      txt.setAttribute('class', 'wedge-label');
+      txt.setAttribute('transform', `rotate(${textAngle.toFixed(1)}, ${pos.x.toFixed(1)}, ${pos.y.toFixed(1)})`);
+      txt.textContent = currentLang === 'de' ? cat.de : cat.en;
+      g.appendChild(txt);
+
+      if (!forceLight) {
+        g.addEventListener('click', (e) => {
+          if (dragMoved) return;
+          e.stopPropagation();
+          selectItem(cat.items[0].id);
+        });
+      }
+
+      rotGroup.appendChild(g);
+    });
+
+    // Outer Ring: 9 Specific Aspects
+    ALL_ITEMS.forEach((item, idx) => {
+      const startDeg = idx * itemSweep - 90;
+      const endDeg = startDeg + itemSweep;
+      const midDeg = (startDeg + endDeg) / 2;
+      const baseFill = colors[item.catIdx % colors.length];
+      const textColor = getContrastColor(baseFill);
+      const isSelected = item.id === selectedItemId && !forceLight;
+      const isDimmed = !forceLight && !matchesFilter(item);
+
+      const g = document.createElementNS(svgNS, 'g');
+      g.setAttribute('class', 'wedge-group' + (isDimmed ? ' dimmed' : ''));
+
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', createAnnularWedgePath(0, 0, 208, 385, startDeg, endDeg));
+      path.setAttribute('fill', baseFill);
+      path.setAttribute('fill-opacity', idx % 2 === 0 ? '0.84' : '0.95');
+      path.setAttribute('class', 'wedge-path' + (isSelected ? ' selected' : ''));
+      if (forceLight) path.setAttribute('stroke', '#ffffff');
+      g.appendChild(path);
+
+      const pos = polarToCartesian(0, 0, 297, midDeg);
+      const worldMid = normalizeDeg(midDeg + rot);
+      const flip = worldMid > 90 && worldMid < 270;
+      const textAngle = flip ? midDeg + 180 : midDeg;
+
+      const txt = document.createElementNS(svgNS, 'text');
+      txt.setAttribute('x', pos.x.toFixed(1));
+      txt.setAttribute('y', pos.y.toFixed(1));
+      txt.setAttribute('fill', textColor);
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('dominant-baseline', 'middle');
+      txt.setAttribute('class', 'wedge-label');
+      txt.setAttribute('transform', `rotate(${textAngle.toFixed(1)}, ${pos.x.toFixed(1)}, ${pos.y.toFixed(1)})`);
+      txt.textContent = currentLang === 'de' ? item.de : item.en;
+      g.appendChild(txt);
+
+      if (!forceLight) {
+        g.addEventListener('click', (e) => {
+          if (dragMoved) return;
+          e.stopPropagation();
+          selectItem(item.id);
+        });
+      }
+
+      rotGroup.appendChild(g);
+    });
+
+    // Center Hub (Non-rotating)
+    const hubCircle = document.createElementNS(svgNS, 'circle');
+    hubCircle.setAttribute('cx', '0');
+    hubCircle.setAttribute('cy', '0');
+    hubCircle.setAttribute('r', '88');
+    hubCircle.setAttribute('fill', forceLight ? '#ffffff' : 'var(--bg-panel)');
+    hubCircle.setAttribute('stroke', forceLight ? '#cbd5e1' : 'var(--border)');
+    hubCircle.setAttribute('stroke-width', '3');
+    targetSvg.appendChild(hubCircle);
+
+    const hubTitle = document.createElementNS(svgNS, 'text');
+    hubTitle.setAttribute('x', '0');
+    hubTitle.setAttribute('y', '-8');
+    hubTitle.setAttribute('text-anchor', 'middle');
+    hubTitle.setAttribute('font-size', '15');
+    hubTitle.setAttribute('font-weight', '800');
+    hubTitle.setAttribute('fill', forceLight ? '#0f172a' : 'currentColor');
+    hubTitle.textContent = currentLang === 'de' ? 'ANGST' : 'FEAR';
+    targetSvg.appendChild(hubTitle);
+
+    const hubSub = document.createElementNS(svgNS, 'text');
+    hubSub.setAttribute('x', '0');
+    hubSub.setAttribute('y', '13');
+    hubSub.setAttribute('text-anchor', 'middle');
+    hubSub.setAttribute('font-size', '11');
+    hubSub.setAttribute('font-weight', '600');
+    hubSub.setAttribute('fill', forceLight ? '#64748b' : 'var(--text-muted)');
+    hubSub.textContent = currentLang === 'de' ? 'Schutz · Warnung · Fokus' : 'Protect · Warn · Focus';
+    targetSvg.appendChild(hubSub);
+
+    // 3-o'clock Pointer
+    if (!forceLight) {
+      const pointer = document.createElementNS(svgNS, 'polygon');
+      pointer.setAttribute('points', '392,0 426,-16 426,16');
+      pointer.setAttribute('fill', 'var(--accent)');
+      pointer.setAttribute('stroke', 'var(--bg-panel)');
+      pointer.setAttribute('stroke-width', '2.5');
+      targetSvg.appendChild(pointer);
+    }
+  }
+
+  function updateWheelRotationOnly() {
+    const rotGroup = document.getElementById('wheelRotGroup');
+    if (rotGroup) {
+      rotGroup.setAttribute('transform', `rotate(${wheelRotation.toFixed(2)})`);
+    }
+  }
+
+  function snapItemUnderPointer() {
+    const itemSweep = 360 / ALL_ITEMS.length;
+    const localAngle = normalizeDeg(-wheelRotation);
+    const shifted = normalizeDeg(localAngle + 90);
+    const idx = Math.floor(shifted / itemSweep) % ALL_ITEMS.length;
+    selectItem(ALL_ITEMS[idx].id);
+  }
+
+  // Smooth Wheel Drag & Spin Interaction (works anywhere on wheel SVG without killing clicks)
+  const wheelSvgEl = document.getElementById('wheelSvg');
+  function getPointerAngle(e) {
+    const rect = wheelSvgEl.getBoundingClientRect();
+    const cx = rect.left + rect.width * (435 / 885);
+    const cy = rect.top + rect.height * 0.5;
+    return (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI;
+  }
+
+  wheelSvgEl.addEventListener('pointerdown', (e) => {
+    isDragging = true;
+    dragMoved = false;
+    spinVelocity = 0;
+    cancelAnimationFrame(animFrameId);
+    dragStartAngle = getPointerAngle(e);
+    dragStartRot = wheelRotation;
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const cur = getPointerAngle(e);
+    let delta = cur - dragStartAngle;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    if (Math.abs(delta) > 3) {
+      dragMoved = true;
+    }
+    if (dragMoved) {
+      spinVelocity = delta * 0.25;
+      wheelRotation = dragStartRot + delta;
+      updateWheelRotationOnly();
+    }
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    if (dragMoved) {
+      if (Math.abs(spinVelocity) > 0.8) {
+        runSpinLoop();
+      } else {
+        snapItemUnderPointer();
+      }
+      setTimeout(() => { dragMoved = false; }, 50);
+    }
+  });
+
+  function runSpinLoop() {
+    cancelAnimationFrame(animFrameId);
+    function step() {
+      wheelRotation += spinVelocity;
+      spinVelocity *= 0.965;
+      updateWheelRotationOnly();
+      if (Math.abs(spinVelocity) > 0.15) {
+        animFrameId = requestAnimationFrame(step);
+      } else {
+        spinVelocity = 0;
+        snapItemUnderPointer();
+      }
+    }
+    animFrameId = requestAnimationFrame(step);
+  }
+
+  // Render List View
+  function renderListStage() {
+    const listEl = document.getElementById('listStage');
+    const colors = PALETTES[currentPalette] || PALETTES.vibrant;
+    listEl.innerHTML = '';
+
+    CATEGORIES.forEach((cat, cIdx) => {
+      const fill = colors[cIdx % colors.length];
+      const fg = getContrastColor(fill);
+
+      const row = document.createElement('div');
+      row.className = 'category-row';
+
+      const head = document.createElement('div');
+      head.className = 'cat-header';
+      head.style.background = fill;
+      head.style.color = fg;
+      head.innerHTML = `<span>${currentLang === 'de' ? cat.de : cat.en}</span><small>${currentLang === 'de' ? cat.subDe : cat.subEn}</small>`;
+      row.appendChild(head);
+
+      const cards = document.createElement('div');
+      cards.className = 'cat-cards';
+
+      cat.items.forEach((item) => {
+        const card = document.createElement('div');
+        const dimmed = !matchesFilter(item);
+        card.className = 'term-card' + (item.id === selectedItemId ? ' selected-term' : '') + (dimmed ? ' dimmed-term' : '');
+        const title = currentLang === 'de' ? item.de : item.en;
+        const surv = currentLang === 'de' ? item.survival.de : item.survival.en;
+        const fal = currentLang === 'de' ? item.falseAlarm.de : item.falseAlarm.en;
+        card.innerHTML = `
+          <h4>${title}</h4>
+          <p><strong style="color:var(--ok);">${currentLang === 'de' ? 'Sinn:' : 'Value:'}</strong> ${surv}</p>
+          <p><strong style="color:var(--warn);">${currentLang === 'de' ? 'Fehlalarm:' : 'False alarm:'}</strong> ${fal}</p>
+        `;
+        card.addEventListener('click', () => selectItem(item.id));
+        cards.appendChild(card);
+      });
+
+      row.appendChild(cards);
+      listEl.appendChild(row);
+    });
+  }
+
+  // Select Item & Update Inline Detail Card
+  function selectItem(itemId) {
+    selectedItemId = itemId;
+    const item = ALL_ITEMS.find((x) => x.id === itemId) || ALL_ITEMS[0];
+
+    const catTitle = currentLang === 'de' ? item.cat.de : item.cat.en;
+    const itemTitle = currentLang === 'de' ? item.de : item.en;
+    document.getElementById('detailPath').textContent = `${catTitle} · ${currentLang === 'de' ? 'Modul 1+' : 'Module 1+'}`;
+    document.getElementById('detailTitle').textContent = itemTitle;
+    document.getElementById('detailSurvival').textContent = currentLang === 'de' ? item.survival.de : item.survival.en;
+    document.getElementById('detailFalseAlarm').textContent = currentLang === 'de' ? item.falseAlarm.de : item.falseAlarm.en;
+    document.getElementById('detailReflection').textContent = currentLang === 'de' ? item.reflection.de : item.reflection.en;
+
+    const tagsEl = document.getElementById('detailTags');
+    tagsEl.innerHTML = '';
+    const tagLabels = {
+      schutz: currentLang === 'de' ? '🛡️ Schutzfunktion' : '🛡️ Protection',
+      warnung: currentLang === 'de' ? '🔔 Warnfunktion' : '🔔 Warning',
+      fokus: currentLang === 'de' ? '🎯 Fokusfunktion' : '🎯 Focus',
+      mitgefuehl: currentLang === 'de' ? '💛 Gegen Selbstabwertung' : '💛 Self-Compassion'
+    };
+    item.tags.forEach((t) => {
+      const span = document.createElement('span');
+      span.className = 'tag-chip';
+      span.textContent = tagLabels[t] || t;
+      tagsEl.appendChild(span);
+    });
+
+    buildWheelSvg(document.getElementById('wheelSvg'));
+    renderListStage();
+  }
+
+  // 3. Reframing & Body Radar Logic
+  function renderSelfTalkPills() {
+    const box = document.getElementById('thoughtPillsContainer');
+    box.innerHTML = '';
+    SELF_TALK_ITEMS.forEach((st) => {
+      const btn = document.createElement('button');
+      btn.className = 'mini-pill';
+      if (st.id === activeSelfTalkId) {
+        btn.style.borderColor = 'var(--accent)';
+        btn.style.color = 'var(--accent)';
+      }
+      btn.textContent = currentLang === 'de' ? st.labelDe : st.labelEn;
+      btn.addEventListener('click', () => {
+        activeSelfTalkId = st.id;
+        renderSelfTalkPills();
+        document.getElementById('harshText').textContent = currentLang === 'de' ? st.harshDe : st.harshEn;
+        document.getElementById('kindText').textContent = currentLang === 'de' ? st.kindDe : st.kindEn;
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function updateReframeTexts() {
+    const st = SELF_TALK_ITEMS.find((x) => x.id === activeSelfTalkId) || SELF_TALK_ITEMS[0];
+    document.getElementById('harshText').textContent = currentLang === 'de' ? st.harshDe : st.harshEn;
+    document.getElementById('kindText').textContent = currentLang === 'de' ? st.kindDe : st.kindEn;
+
+    document.getElementById('bodyLblBrain').textContent = currentLang === 'de' ? BODY_MAP_INFO.brain.lblDe : BODY_MAP_INFO.brain.lblEn;
+    document.getElementById('bodyLblHeart').textContent = currentLang === 'de' ? BODY_MAP_INFO.heart.lblDe : BODY_MAP_INFO.heart.lblEn;
+    document.getElementById('bodyLblLungs').textContent = currentLang === 'de' ? BODY_MAP_INFO.lungs.lblDe : BODY_MAP_INFO.lungs.lblEn;
+    document.getElementById('bodyLblStomach').textContent = currentLang === 'de' ? BODY_MAP_INFO.stomach.lblDe : BODY_MAP_INFO.stomach.lblEn;
+    document.getElementById('bodyLblMuscles').textContent = currentLang === 'de' ? BODY_MAP_INFO.muscles.lblDe : BODY_MAP_INFO.muscles.lblEn;
+  }
+
+  document.querySelectorAll('.body-node').forEach((node) => {
+    node.addEventListener('click', () => {
+      document.querySelectorAll('.body-node').forEach((n) => n.classList.remove('active'));
+      node.classList.add('active');
+      const key = node.getAttribute('data-body');
+      const info = BODY_MAP_INFO[key];
+      if (info) {
+        document.getElementById('harshText').textContent = currentLang === 'de' ? info.harshDe : info.harshEn;
+        document.getElementById('kindText').textContent = currentLang === 'de' ? info.kindDe : info.kindEn;
+      }
+    });
+  });
+
+  // A4 Print Preparation
+  function preparePrintView() {
+    const container = document.getElementById('printContainer');
+    const colors = PALETTES[currentPalette] || PALETTES.vibrant;
+
+    let sectionsHtml = '';
+    CATEGORIES.forEach((cat, cIdx) => {
+      const bg = colors[cIdx % colors.length];
+      const fg = getContrastColor(bg);
+      const catName = currentLang === 'de' ? cat.de : cat.en;
+
+      const cardsHtml = cat.items.map((item) => {
+        const title = currentLang === 'de' ? item.de : item.en;
+        const surv = currentLang === 'de' ? item.survival.de : item.survival.en;
+        const fal = currentLang === 'de' ? item.falseAlarm.de : item.falseAlarm.en;
+        const refl = currentLang === 'de' ? item.reflection.de : item.reflection.en;
+        return `
+          <div class="print-card">
+            <strong>${title}</strong>
+            <div><b>${tr('lblSurvival')}:</b> ${surv}</div>
+            <div style="margin-top:1mm;"><b>${tr('lblFalseAlarm')}:</b> ${fal}</div>
+            <div style="margin-top:1.2mm; color:#334155;"><em>${tr('reflectionLabel')}: ${refl}</em></div>
+          </div>
+        `;
+      }).join('');
+
+      sectionsHtml += `
+        <div class="print-section">
+          <h3 style="background:${bg}; color:${fg};">${catName}</h3>
+          <div class="print-cards-grid">${cardsHtml}</div>
+        </div>
+      `;
+    });
+
+    container.innerHTML = `
+      <div class="print-page-wheel">
+        <h1>${tr('appTitle')}</h1>
+        <p class="subtitle">${tr('printSubtitle')}</p>
+        <div class="print-svg-container" id="printSvgSlot"></div>
+        <div class="print-footer">${tr('printFooter')}</div>
+      </div>
+      <div class="print-page-details">
+        <h2>${tr('printDetailsHeader')}</h2>
+        ${sectionsHtml}
+        <div class="print-principle-box">
+          <strong>🔥 ${tr('printPrincipleTitle')}</strong><br/>
+          ${tr('printPrincipleBody')}
+        </div>
+      </div>
+    `;
+
+    const printSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    printSvg.setAttribute('viewBox', '-435 -420 885 840');
+    buildWheelSvg(printSvg, { forceLight: true });
+    document.getElementById('printSvgSlot').appendChild(printSvg);
+  }
+
+  window.addEventListener('beforeprint', preparePrintView);
+
+  // Language UI Sync
+  function applyLanguageUI() {
+    document.documentElement.lang = currentLang;
+    document.title = `${tr('appTitle')} – Therapie-Werkzeugkasten`;
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      el.textContent = tr(key);
+    });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      el.setAttribute('placeholder', tr(key));
+    });
+
+    document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+    updateSmokeDetector();
+    renderSelfTalkPills();
+    updateReframeTexts();
+    selectItem(selectedItemId);
+  }
+
+  // Event Bindings
+  document.getElementById('rangeStimulus').addEventListener('input', updateSmokeDetector);
+  document.getElementById('rangeSensitivity').addEventListener('input', updateSmokeDetector);
+
+  document.querySelectorAll('[data-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = btn.getAttribute('data-preset');
+      if (p === 'toast') {
+        document.getElementById('rangeStimulus').value = 32;
+        document.getElementById('rangeSensitivity').value = 78;
+      } else if (p === 'stress') {
+        document.getElementById('rangeStimulus').value = 45;
+        document.getElementById('rangeSensitivity').value = 70;
+      } else if (p === 'fire') {
+        document.getElementById('rangeStimulus').value = 88;
+        document.getElementById('rangeSensitivity').value = 45;
+      }
+      updateSmokeDetector();
+    });
+  });
+
+  document.getElementById('viewWheelBtn').addEventListener('click', () => {
+    currentView = 'wheel';
+    document.getElementById('viewWheelBtn').classList.add('active');
+    document.getElementById('viewListBtn').classList.remove('active');
+    document.getElementById('wheelStage').style.display = 'grid';
+    document.getElementById('listStage').style.display = 'none';
+  });
+
+  document.getElementById('viewListBtn').addEventListener('click', () => {
+    currentView = 'list';
+    document.getElementById('viewListBtn').classList.add('active');
+    document.getElementById('viewWheelBtn').classList.remove('active');
+    document.getElementById('wheelStage').style.display = 'none';
+    document.getElementById('listStage').style.display = 'flex';
+  });
+
+  document.getElementById('paletteSelect').addEventListener('change', (e) => {
+    currentPalette = e.target.value;
+    buildWheelSvg(document.getElementById('wheelSvg'));
+    renderListStage();
+  });
+
+  document.getElementById('spinBtn').addEventListener('click', () => {
+    if (currentView !== 'wheel') {
+      document.getElementById('viewWheelBtn').click();
+    }
+    spinVelocity = 16 + Math.random() * 14;
+    runSpinLoop();
+  });
+
+  document.getElementById('resetZoomBtn').addEventListener('click', () => {
+    wheelRotation = 0;
+    currentFocus = 'ALL';
+    currentSearch = '';
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchClear').classList.remove('visible');
+    document.querySelectorAll('.focus-pill').forEach((p) => {
+      p.classList.toggle('active', p.getAttribute('data-focus') === 'ALL');
+    });
+    selectItem(ALL_ITEMS[0].id);
+    showToast(tr('toastReset'));
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => {
+    preparePrintView();
+    window.print();
+  });
+
+  document.getElementById('langToggle').addEventListener('click', () => {
+    currentLang = currentLang === 'de' ? 'en' : 'de';
+    localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    applyLanguageUI();
+  });
+
+  const themeToggleBtn = document.getElementById('themeToggle');
+  function applyTheme(dark) {
+    document.body.classList.toggle('dark-mode', dark);
+    themeToggleBtn.textContent = dark ? '☀️' : '🌙';
+  }
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  applyTheme(savedTheme === 'dark');
+
+  themeToggleBtn.addEventListener('click', () => {
+    const nextDark = !document.body.classList.contains('dark-mode');
+    applyTheme(nextDark);
+    localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light');
+  });
+
+  // Search & Focus Pills
+  const searchInput = document.getElementById('searchInput');
+  const searchClear = document.getElementById('searchClear');
+  searchInput.addEventListener('input', () => {
+    currentSearch = searchInput.value.trim();
+    searchClear.classList.toggle('visible', currentSearch.length > 0);
+    buildWheelSvg(document.getElementById('wheelSvg'));
+    renderListStage();
+  });
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    currentSearch = '';
+    searchClear.classList.remove('visible');
+    buildWheelSvg(document.getElementById('wheelSvg'));
+    renderListStage();
+  });
+
+  document.querySelectorAll('.focus-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.focus-pill').forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
+      currentFocus = pill.getAttribute('data-focus');
+      buildWheelSvg(document.getElementById('wheelSvg'));
+      renderListStage();
+    });
+  });
+
+  // Init
+  applyLanguageUI();
+})();
+</script>
+</body>
+</html>

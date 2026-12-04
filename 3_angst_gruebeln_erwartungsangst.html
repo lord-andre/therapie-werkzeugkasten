@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Grübeln, Erwartungsangst & „Was-wäre-wenn“-Schleifen – Therapie-Werkzeugkasten</title>
+<style>
+  :root {
+    --bg-app: #f8fafc;
+    --bg-panel: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #8b5cf6;
+    --accent-hover: #7c3aed;
+    --accent-soft: rgba(139, 92, 246, 0.12);
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --alarm: #ef4444;
+    --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --wedge-stroke: #ffffff;
+    --radius: 14px;
+  }
+
+  body.dark-mode {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-subtle: #1e293b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #a78bfa;
+    --accent-hover: #c4b5fd;
+    --accent-soft: rgba(167, 139, 250, 0.14);
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --alarm: #f87171;
+    --shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.45);
+    --wedge-stroke: #0b1120;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-app);
+    color: var(--text-main);
+    line-height: 1.5;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.7rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+  }
+  .back-link:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-box input {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 0.38rem 1.7rem 0.38rem 0.65rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    width: 195px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-clear {
+    position: absolute;
+    right: 6px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+    display: none;
+    padding: 2px 4px;
+  }
+  .search-clear.visible { display: inline-block; }
+
+  button.ctrl-btn {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.36rem 0.65rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  button.ctrl-btn:hover {
+    border-color: var(--accent);
+  }
+  button.ctrl-btn.primary {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  button.ctrl-btn.primary:hover {
+    background: var(--accent-hover);
+  }
+
+  /* Focus Bar */
+  .focus-bar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .focus-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: 0.25rem;
+  }
+  .focus-pill {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.26rem 0.7rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .focus-pill:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+  }
+  .focus-pill.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  /* Single-Column Centered Main (no right sidebar) */
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.35rem 1.25rem 2.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .card-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  .svg-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .svg-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  /* SECTION 1: Erwartungsangst vs. Akute Situationsangst */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 0.9fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .mode-switch button {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.36rem 0.72rem;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-switch button.active {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .curve-inspector {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .phase-pills {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .phase-pill {
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.28rem 0.62rem;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .phase-pill.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  .insight-strip {
+    background: var(--bg-panel);
+    border-left: 4px solid var(--accent);
+    padding: 0.65rem 0.8rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.84rem;
+  }
+  .insight-strip strong { display: block; margin-bottom: 0.2rem; }
+
+  /* SECTION 2: Was-wäre-wenn-Weiche (Kopfkino vs. Hypothese) */
+  .branch-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .branch-grid { grid-template-columns: 1fr; }
+  }
+
+  .scenario-select-row {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.65rem;
+  }
+  .scen-chip {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-size: 0.79rem;
+    font-weight: 600;
+    padding: 0.34rem 0.7rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .scen-chip:hover { border-color: var(--accent); }
+  .scen-chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .reframe-card {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 0.95rem 1.05rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .reframe-box {
+    background: var(--bg-panel);
+    border-radius: 8px;
+    padding: 0.65rem 0.8rem;
+    border-left: 4px solid var(--alarm);
+    font-size: 0.84rem;
+  }
+  .reframe-box.hypo {
+    border-left-color: var(--ok);
+  }
+  .reframe-box small {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    margin-bottom: 0.15rem;
+  }
+
+  /* SECTION 3: Interaktive Grübelzeit-Uhr (SVG Dial) */
+  .clock-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.25fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .clock-grid { grid-template-columns: 1fr; }
+  }
+
+  .clock-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .slot-buttons {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .slot-btn {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.38rem 0.75rem;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .slot-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  .protocol-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.55rem;
+  }
+  @media (max-width: 620px) {
+    .protocol-steps { grid-template-columns: 1fr; }
+  }
+  .proto-step {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0.65rem 0.75rem;
+    font-size: 0.8rem;
+  }
+  .proto-step strong {
+    display: block;
+    color: var(--accent);
+    margin-bottom: 0.2rem;
+  }
+
+  /* SECTION 4: Sensorische Orientierung (5-4-3-2-1 Interaktives SVG) */
+  .sense-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .sense-grid { grid-template-columns: 1fr; }
+  }
+
+  .sense-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .sense-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.85rem;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text-main);
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .sense-item:hover { border-color: var(--accent); }
+  .sense-item.done {
+    border-color: var(--ok);
+    background: var(--bg-panel);
+  }
+  .sense-count {
+    font-weight: 800;
+    font-size: 0.9rem;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .sense-item.done .sense-count {
+    background: rgba(16, 185, 129, 0.18);
+    color: var(--ok);
+  }
+
+  /* SECTION 5: Werkzeug-Karten mit Such- & Fokusfilter */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 0.75rem;
+  }
+  .tool-card {
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    transition: opacity 0.2s, border-color 0.15s;
+  }
+  .tool-card:hover { border-color: var(--accent); }
+  .tool-card.dimmed { opacity: 0.25; }
+  .tool-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .tool-top h4 { margin: 0; font-size: 0.92rem; }
+  .tool-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 5px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .tool-card p { margin: 0; font-size: 0.81rem; color: var(--text-muted); }
+  .tool-action {
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+    background: var(--bg-panel);
+    border-left: 3px solid var(--accent);
+    padding: 0.35rem 0.55rem;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background: var(--text-main);
+    color: var(--bg-panel);
+    padding: 0.55rem 0.95rem;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Print Only */
+  .print-only { display: none; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    header, .focus-bar, main, .toast {
+      display: none !important;
+    }
+    .print-only {
+      display: block !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    .print-page-visual {
+      page-break-after: always;
+      text-align: center;
+    }
+    .print-page-visual h1 {
+      font-size: 16.5pt;
+      margin: 0 0 2mm;
+    }
+    .print-page-visual p.subtitle {
+      font-size: 9.2pt;
+      color: #475569;
+      margin: 0 0 4.5mm;
+    }
+    .print-svg-slot {
+      width: 175mm;
+      margin: 0 auto;
+    }
+    .print-svg-slot svg {
+      width: 100%;
+      height: auto;
+    }
+    .print-footer {
+      margin-top: 5mm;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+    .print-page-details h2 {
+      font-size: 13pt;
+      margin: 0 0 4mm;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 2mm;
+    }
+    .print-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.8mm;
+    }
+    .print-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 2.6mm 3.2mm;
+      break-inside: avoid;
+      font-size: 8.3pt;
+    }
+    .print-card strong {
+      display: block;
+      font-size: 9pt;
+      margin-bottom: 1mm;
+    }
+    .print-note-box {
+      margin-top: 5mm;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      padding: 3mm 4mm;
+      border-radius: 6px;
+      font-size: 8.7pt;
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+    <h1 data-i18n="appTitle">Grübeln, Erwartungsangst & „Was-wäre-wenn“-Schleifen</h1>
+    <span class="badge" data-i18n="badgeText">Modul 3 · Kopfkino · Gegenwart</span>
+  </div>
+
+  <div class="controls">
+    <div class="search-box">
+      <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Werkzeug suchen..." />
+      <button class="search-clear" id="searchClear" title="Löschen">✕</button>
+    </div>
+
+    <button id="resetZoomBtn" class="ctrl-btn" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+    <button id="printBtn" class="ctrl-btn" data-i18n="printBtn">🖨️ Drucken</button>
+    <button id="langToggle" class="ctrl-btn">EN</button>
+    <button id="themeToggle" class="ctrl-btn" aria-label="Theme">🌙</button>
+  </div>
+</header>
+
+<div class="focus-bar">
+  <span class="focus-label" data-i18n="focusLabel">Klärungsfokus:</span>
+  <button class="focus-pill active" data-focus="ALL" data-i18n="focusAll">Alle Werkzeuge</button>
+  <button class="focus-pill" data-focus="gruebelzeit" data-i18n="focusGruebel">⏳ Grübelzeit & Aufschub</button>
+  <button class="focus-pill" data-focus="hypothese" data-i18n="focusHypo">🔬 Gedanken als Hypothesen</button>
+  <button class="focus-pill" data-focus="gegenwart" data-i18n="focusGegenwart">🧭 Sensorische Gegenwart</button>
+</div>
+
+<main>
+  <!-- INTERAKTIVES SVG 1: ZEITACHSE ERWARTUNGSANGST VS. SITUATIONSANGST -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="curveTitle">📈 Interaktiver Zeitverlauf: Erwartungsangst vs. akute Situationsangst</h2>
+        <p class="card-sub" data-i18n="curveSub">Klicke auf die Phasen im SVG oder schalte die Kurven um: Warum ist das „Vorher“ oft anstrengender als der Moment selbst?</p>
+      </div>
+      <div class="mode-switch">
+        <button id="curveBothBtn" class="active" data-i18n="curveBoth">Beide Kurven</button>
+        <button id="curveAnticipatoryBtn" data-i18n="curveAnt">Nur Erwartungsangst</button>
+        <button id="curveSituationalBtn" data-i18n="curveSit">Nur Situationsangst</button>
+      </div>
+    </div>
+
+    <div class="compare-grid">
+      <div class="svg-box">
+        <svg id="curveSvg" viewBox="0 0 600 285" role="img" aria-label="Vergleich Erwartungsangst und Situationsangst">
+          <defs>
+            <linearGradient id="antFill" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.02" />
+            </linearGradient>
+            <linearGradient id="sitFill" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.26" />
+              <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+
+          <!-- Phase Background Zones -->
+          <rect id="zonePhase0" x="55" y="25" width="315" height="205" rx="6" fill="var(--accent)" fill-opacity="0.08" style="cursor:pointer;" />
+          <rect id="zonePhase1" x="370" y="25" width="125" height="205" rx="6" fill="transparent" style="cursor:pointer;" />
+          <rect id="zonePhase2" x="495" y="25" width="85" height="205" rx="6" fill="transparent" style="cursor:pointer;" />
+
+          <!-- Axes -->
+          <line x1="55" y1="230" x2="582" y2="230" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+          <line x1="55" y1="24" x2="55" y2="230" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+
+          <!-- Event Start Marker -->
+          <line x1="370" y1="24" x2="370" y2="230" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4" />
+          <text x="370" y="17" text-anchor="middle" font-size="10.5" font-weight="800" fill="#f59e0b" id="svgEventMarker">▼ Ereignis beginnt</text>
+
+          <!-- Y Axis Label -->
+          <text x="20" y="130" transform="rotate(-90 20 130)" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-muted)" id="svgYAxis">Anspannung / Kopfkino</text>
+
+          <!-- X Phase Labels -->
+          <text x="212" y="248" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" id="svgPhase0Lbl">Tage / Stunden vorher („Was wäre wenn…“)</text>
+          <text x="432" y="248" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" id="svgPhase1Lbl">In der Situation</text>
+          <text x="538" y="248" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" id="svgPhase2Lbl">Danach</text>
+
+          <!-- Curve 1: Erwartungsangst (long rumination ramp-up before event, drops once reality starts) -->
+          <g id="groupCurveAnt">
+            <path d="M 58 195 Q 130 165, 200 115 T 355 52 L 370 68 Q 395 145, 435 178 L 570 205 L 570 230 L 58 230 Z" fill="url(#antFill)" />
+            <path d="M 58 195 Q 130 165, 200 115 T 355 52 L 370 68 Q 395 145, 435 178 L 570 205" fill="none" stroke="#8b5cf6" stroke-width="3.5" stroke-linecap="round" />
+            <circle cx="265" cy="82" r="5.5" fill="#8b5cf6" />
+            <text x="255" y="68" text-anchor="end" font-size="11" font-weight="800" fill="#8b5cf6" id="lblAntPeak">Erwartungsangst (Kopfkino)</text>
+          </g>
+
+          <!-- Curve 2: Akute Situationsangst (calm before, sharp short peak inside situation, fast habituation) -->
+          <g id="groupCurveSit">
+            <path d="M 58 214 L 352 210 Q 368 205, 385 92 Q 402 45, 422 98 Q 450 165, 495 198 L 570 212 L 570 230 L 58 230 Z" fill="url(#sitFill)" />
+            <path d="M 58 214 L 352 210 Q 368 205, 385 92 Q 402 45, 422 98 Q 450 165, 495 198 L 570 212" fill="none" stroke="#0ea5e9" stroke-width="3.5" stroke-linecap="round" />
+            <circle cx="403" cy="68" r="5.5" fill="#0ea5e9" />
+            <text x="415" y="62" text-anchor="start" font-size="11" font-weight="800" fill="#0ea5e9" id="lblSitPeak">Akute Situationsangst</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="curve-inspector">
+        <div class="phase-pills">
+          <button class="phase-pill active" data-phase="0" id="btnPhase0">1. Vorher (Grübelschleife)</button>
+          <button class="phase-pill" data-phase="1" id="btnPhase1">2. Währenddessen (Realität)</button>
+          <button class="phase-pill" data-phase="2" id="btnPhase2">3. Danach (Rückblick)</button>
+        </div>
+
+        <div class="insight-strip" id="phaseInsightBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVES SVG 2: „WAS-WÄRE-WENN“-WEICHE (KOPFKINO VS. HYPOTHESE) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="branchTitle">🔀 Interaktive Gedanken-Weiche: Katastrophen-Film vs. bloße Hypothese</h2>
+        <p class="card-sub" data-i18n="branchSub">Wähle einen typischen „Was-wäre-wenn“-Gedanken und klicke im SVG auf die beiden Weichen-Pfade.</p>
+      </div>
+    </div>
+
+    <div class="scenario-select-row" id="scenarioChips"></div>
+
+    <div class="branch-grid">
+      <div class="svg-box">
+        <svg id="branchSvg" viewBox="0 0 580 265" role="img" aria-label="Gedanken-Weiche">
+          <defs>
+            <marker id="arrAlarm" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#ef4444" />
+            </marker>
+            <marker id="arrOk2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#10b981" />
+            </marker>
+          </defs>
+
+          <!-- Trigger Thought Node -->
+          <rect x="14" y="92" width="166" height="80" rx="12" fill="var(--bg-panel)" stroke="var(--accent)" stroke-width="2.5" />
+          <text x="97" y="116" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--accent)" id="svgTriggerTag">AUSLÖSE-GEDANKE</text>
+          <text x="97" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor" id="svgTriggerLine1">„Was ist, wenn ich</text>
+          <text x="97" y="153" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor" id="svgTriggerLine2">mitten drin umkippe?“</text>
+
+          <!-- Switch Circle -->
+          <circle cx="215" cy="132" r="18" fill="var(--accent)" />
+          <text x="215" y="137" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">?</text>
+
+          <!-- Upper Path: Katastrophisieren (Fact Fusion) -->
+          <g id="pathUpperGroup" style="cursor:pointer;">
+            <path d="M 233 124 Q 275 62 322 62" fill="none" stroke="#ef4444" stroke-width="3.5" marker-end="url(#arrAlarm)" />
+            <rect id="boxUpper" x="328" y="20" width="236" height="84" rx="12" fill="var(--bg-panel)" stroke="#ef4444" stroke-width="2.5" />
+            <text x="446" y="42" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ef4444" id="svgUpperTag">PFAD A: ALS TATSACHE BEHANDELN</text>
+            <text x="446" y="61" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor" id="svgUpperL1">Endlos-Planung & Kopfkino</text>
+            <text x="446" y="79" text-anchor="middle" font-size="10.5" fill="var(--text-muted)" id="svgUpperL2">Körper reagiert sofort mit Stress</text>
+          </g>
+
+          <!-- Lower Path: Hypothesen-Modus (Defusion) -->
+          <g id="pathLowerGroup" style="cursor:pointer;">
+            <path d="M 233 140 Q 275 202 322 202" fill="none" stroke="#10b981" stroke-width="3.5" marker-end="url(#arrOk2)" />
+            <rect id="boxLower" x="328" y="160" width="236" height="84" rx="12" fill="var(--bg-panel)" stroke="#10b981" stroke-width="2.5" />
+            <text x="446" y="182" text-anchor="middle" font-size="10.5" font-weight="800" fill="#10b981" id="svgLowerTag">PFAD B: ALS HYPOTHESE MARKIEREN</text>
+            <text x="446" y="201" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor" id="svgLowerL1">„Ein Gedanke, kein Beweis.“</text>
+            <text x="446" y="219" text-anchor="middle" font-size="10.5" fill="var(--text-muted)" id="svgLowerL2">Parken & in den Moment zurückkehren</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="reframe-card" id="reframeInspector"></div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVES SVG 3: DIE GRÜBELZEIT-UHR (WORRY TIME CONTAINER) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="clockTitle">⏳ Interaktive Grübelzeit-Uhr: Sorgen eingrenzen statt 24/7 mittragen</h2>
+        <p class="card-sub" data-i18n="clockSub">Wähle ein festes Zeitfenster (z. B. 15 Min. am späten Nachmittag) und drehe am SVG-Zifferblatt: außerhalb des Fensters wird geparkt.</p>
+      </div>
+    </div>
+
+    <div class="clock-grid">
+      <div class="svg-box">
+        <svg id="clockSvg" viewBox="0 0 300 300" role="img" aria-label="Grübelzeit Zifferblatt">
+          <!-- Outer Dial -->
+          <circle cx="150" cy="150" r="118" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="3" />
+          <circle cx="150" cy="150" r="96" fill="none" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 4" />
+
+          <!-- Highlighted Worry Window Arc (default 17:00 - 17:15 -> angle slice) -->
+          <path id="worryArc" d="" fill="var(--accent)" fill-opacity="0.28" stroke="var(--accent)" stroke-width="3" />
+
+          <!-- Hour Ticks -->
+          <g id="clockTicks"></g>
+
+          <!-- Center Hub -->
+          <circle cx="150" cy="150" r="46" fill="var(--bg-subtle)" stroke="var(--border)" stroke-width="2" />
+          <text x="150" y="145" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent)" id="clockCenterTime">17:00</text>
+          <text x="150" y="162" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-muted)" id="clockCenterDur">15 Min. Slot</text>
+        </svg>
+      </div>
+
+      <div class="clock-controls">
+        <div>
+          <div style="font-size:0.79rem; font-weight:700; color:var(--text-muted); margin-bottom:0.4rem;" data-i18n="slotLabel">
+            Festes Grübel-Zeitfenster wählen (nicht direkt vor dem Schlafen):
+          </div>
+          <div class="slot-buttons" id="slotButtons">
+            <button class="slot-btn" data-hour="16" data-dur="15">16:00 (15 Min.)</button>
+            <button class="slot-btn active" data-hour="17" data-dur="15">17:00 (15 Min.)</button>
+            <button class="slot-btn" data-hour="18" data-dur="20">18:00 (20 Min.)</button>
+            <button class="slot-btn" data-hour="19" data-dur="10">19:00 (10 Min.)</button>
+          </div>
+        </div>
+
+        <div class="protocol-steps" id="protocolSteps"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVES SVG 4: SENSORISCHE ORIENTIERUNG (ANKER IN DER GEGENWART) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="senseTitle">🧭 Interaktiver Gegenwarts-Anker: Sensorische Orientierung (5-4-3-2-1)</h2>
+        <p class="card-sub" data-i18n="senseSub">Grübeln lebt in der Zukunft – deine Sinne sind immer im Jetzt. Hake die 5 Schritte ab, um den Kompass im SVG einzurasten.</p>
+      </div>
+      <button class="ctrl-btn" id="resetSenseBtn" data-i18n="resetSenseBtn">↺ Anker zurücksetzen</button>
+    </div>
+
+    <div class="sense-grid">
+      <div class="svg-box">
+        <svg id="senseSvg" viewBox="0 0 320 300" role="img" aria-label="Sensorischer Kompass">
+          <!-- Outer Compass Ring -->
+          <circle cx="160" cy="150" r="115" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="3" />
+          <circle cx="160" cy="150" r="82" fill="none" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="3 3" />
+
+          <!-- 5 Radial Nodes -->
+          <g id="senseNodesGroup"></g>
+
+          <!-- Center Grounding Core -->
+          <circle id="senseCoreCircle" cx="160" cy="150" r="42" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5" />
+          <text x="160" y="146" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor" id="senseCoreCount">0 / 5</text>
+          <text x="160" y="163" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-muted)" id="senseCoreLbl">Im Jetzt</text>
+        </svg>
+      </div>
+
+      <div class="sense-steps" id="senseStepsList"></div>
+    </div>
+  </section>
+
+  <!-- WERKZEUG-KARTEN (GEFILTERT DURCH SUCHE & FOKUS-BAR) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="cardsSectionTitle">🧰 Praxis-Werkzeuge gegen Grübel- & Erwartungsschleifen</h2>
+        <p class="card-sub" data-i18n="cardsSectionSub">Filtere oben nach Schwerpunkt oder durchsuche gezielt konkrete Übungen.</p>
+      </div>
+    </div>
+    <div class="tools-grid" id="toolsGrid"></div>
+  </section>
+</main>
+
+<!-- A4 PRINT CONTAINER -->
+<div class="print-only" id="printContainer"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+  const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+
+  let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+  let currentFocus = 'ALL';
+  let currentSearch = '';
+  let curveFilter = 'both'; // 'both' | 'ant' | 'sit'
+  let activePhase = 0;
+  let activeScenarioIdx = 0;
+  let selectedClockHour = 17;
+  let selectedClockDur = 15;
+  let completedSenses = new Set();
+
+  const UI_TEXT = {
+    de: {
+      backLink: '← Übersicht',
+      appTitle: 'Grübeln, Erwartungsangst & „Was-wäre-wenn“-Schleifen',
+      badgeText: 'Modul 3 · Kopfkino · Gegenwart',
+      searchPlaceholder: 'Werkzeug suchen...',
+      resetBtn: '⟲ Gesamtansicht',
+      printBtn: '🖨️ Drucken',
+      focusLabel: 'Klärungsfokus:',
+      focusAll: 'Alle Werkzeuge',
+      focusGruebel: '⏳ Grübelzeit & Aufschub',
+      focusHypo: '🔬 Gedanken als Hypothesen',
+      focusGegenwart: '🧭 Sensorische Gegenwart',
+      curveTitle: '📈 Interaktiver Zeitverlauf: Erwartungsangst vs. akute Situationsangst',
+      curveSub: 'Klicke auf die Phasen im SVG oder schalte die Kurven um: Warum ist das „Vorher“ oft anstrengender als der Moment selbst?',
+      curveBoth: 'Beide Kurven',
+      curveAnt: 'Nur Erwartungsangst',
+      curveSit: 'Nur Situationsangst',
+      branchTitle: '🔀 Interaktive Gedanken-Weiche: Katastrophen-Film vs. bloße Hypothese',
+      branchSub: 'Wähle einen typischen „Was-wäre-wenn“-Gedanken und klicke im SVG auf die beiden Weichen-Pfade.',
+      clockTitle: '⏳ Interaktive Grübelzeit-Uhr: Sorgen eingrenzen statt 24/7 mittragen',
+      clockSub: 'Wähle ein festes Zeitfenster (z. B. 15 Min. am späten Nachmittag) und begrenze das Grübeln auf diesen Rahmen.',
+      slotLabel: 'Festes Grübel-Zeitfenster wählen (nicht direkt vor dem Schlafen):',
+      senseTitle: '🧭 Interaktiver Gegenwarts-Anker: Sensorische Orientierung (5-4-3-2-1)',
+      senseSub: 'Grübeln lebt in der Zukunft – deine Sinne sind immer im Jetzt. Hake die 5 Schritte ab, um den Kompass im SVG einzurasten.',
+      resetSenseBtn: '↺ Anker zurücksetzen',
+      cardsSectionTitle: '🧰 Praxis-Werkzeuge gegen Grübel- & Erwartungsschleifen',
+      cardsSectionSub: 'Filtere oben nach Schwerpunkt oder durchsuche gezielt konkrete Übungen.',
+      toastReset: 'Ansicht & Filter zurückgesetzt.',
+      printSubtitle: 'Therapie-Werkzeugkasten · Modul 3: Erwartungsangst, Grübeln & „Was-wäre-wenn“-Schleifen',
+      printFooter: 'Merksatz: Ein „Was-wäre-wenn“-Gedanke ist ein mentaler Probealarm – keine Vorhersage der Wirklichkeit.',
+      printDetailsHeader: 'Übersicht: Praktische Strategien bei Erwartungsangst & Grübeln',
+      printRuleTitle: 'Drei Leitlinien für den Alltag',
+      printRuleBody: '1. Erwartungsangst ist Kopfkino über die Zukunft, keine akute Gefahr im Jetzt. 2. Gedanken sind Hypothesen, keine Tatsachen. 3. Sobald der Kopf vorauseilt, bringen dich deine 5 Sinne zuverlässig in die Gegenwart zurück.'
+    },
+    en: {
+      backLink: '← Overview',
+      appTitle: 'Rumination, Anticipatory Anxiety & "What-If" Loops',
+      badgeText: 'Module 3 · Mind Movies · Present Moment',
+      searchPlaceholder: 'Search tool...',
+      resetBtn: '⟲ Reset View',
+      printBtn: '🖨️ Print',
+      focusLabel: 'Clarification Focus:',
+      focusAll: 'All Tools',
+      focusGruebel: '⏳ Worry Time & Postponement',
+      focusHypo: '🔬 Thoughts as Hypotheses',
+      focusGegenwart: '🧭 Sensory Grounding',
+      curveTitle: '📈 Interactive Timeline: Anticipatory vs. Acute Situational Anxiety',
+      curveSub: 'Click the phases in the SVG or toggle curves: Why is the "before" often harder than the moment itself?',
+      curveBoth: 'Both Curves',
+      curveAnt: 'Anticipatory Only',
+      curveSit: 'Situational Only',
+      branchTitle: '🔀 Interactive Thought Switch: Catastrophe Movie vs. Mere Hypothesis',
+      branchSub: 'Pick a classic "what-if" thought and inspect both tracks in the SVG.',
+      clockTitle: '⏳ Interactive Worry-Time Clock: Contain Rumination Instead of Carrying It 24/7',
+      clockSub: 'Set a fixed daily slot (e.g., 15 min in late afternoon) and postpone worries outside that window.',
+      slotLabel: 'Choose a fixed worry slot (never right before bedtime):',
+      senseTitle: '🧭 Interactive Present-Moment Anchor: Sensory Orientation (5-4-3-2-1)',
+      senseSub: 'Rumination lives in the future – your senses are always in the now. Check off all 5 steps to lock the compass.',
+      resetSenseBtn: '↺ Reset Anchor',
+      cardsSectionTitle: '🧰 Practical Tools for Rumination & Anticipatory Loops',
+      cardsSectionSub: 'Filter by focus area above or search for specific exercises.',
+      toastReset: 'View & filters reset.',
+      printSubtitle: 'Therapy Toolbox · Module 3: Anticipatory Anxiety, Rumination & "What-If" Loops',
+      printFooter: 'Key takeaway: A "what-if" thought is a mental fire drill – not a prediction of reality.',
+      printDetailsHeader: 'Overview: Practical Strategies for Anticipatory Anxiety & Rumination',
+      printRuleTitle: 'Three Everyday Guidelines',
+      printRuleBody: '1. Anticipatory anxiety is mental simulation of the future, not acute danger right now. 2. Thoughts are hypotheses, not facts. 3. Whenever your mind races ahead, your 5 senses bring you back into the present.'
+    }
+  };
+
+  const PHASE_INSIGHTS = [
+    {
+      titleDe: 'Phase 1: Vorher – Die „Angst vor der Angst“',
+      titleEn: 'Phase 1: Before – "Fear of Fear"',
+      bodyDe: 'Schon Tage oder Stunden vor dem Termin spielt das Gehirn Katastrophen-Szenarien durch und versucht, jede Eventualität lückenlos vorab zu kontrollieren. Paradox: Obwohl real noch gar nichts passiert, läuft der Stresspegel auf Hochtouren.',
+      bodyEn: 'Days or hours before an event, the brain rehearses catastrophe scenarios and tries to pre-control every outcome. Paradoxically, stress runs high even though nothing is happening yet.',
+      tipDe: '💡 Gegenmittel: Grübelzeit begrenzen und „Was-wäre-wenn“-Filme als unbewiesene Hypothesen entlarven.',
+      tipEn: '💡 Antidote: Contain worry time and label "what-if" movies as unproven hypotheses.'
+    },
+    {
+      titleDe: 'Phase 2: In der Situation – Realität statt Kopfkino',
+      titleEn: 'Phase 2: During – Reality Instead of Mind Movies',
+      bodyDe: 'Sobald die Situation tatsächlich beginnt, ersetzt echte Wahrnehmung das unbegrenzte Kopfkino. Eine akute Angstwelle steigt zwar kurz an, flacht aber durch natürliche Gewöhnung (Habituation) meist deutlich schneller ab als vorher befürchtet.',
+      bodyEn: 'Once the situation actually begins, real-world perception replaces boundless imagination. An acute anxiety wave may rise briefly, yet habituates much faster than predicted.',
+      tipDe: '💡 Gegenmittel: Sensorische Orientierung nutzen und im Hier und Jetzt bleiben.',
+      tipEn: '💡 Antidote: Use sensory orientation and stay anchored in the present.'
+    },
+    {
+      titleDe: 'Phase 3: Danach – Der Realitäts-Abgleich',
+      titleEn: 'Phase 3: After – Reality Check',
+      bodyDe: 'Im Rückblick zeigt sich fast immer: 90 % der vorab durchgespielten „Was-wäre-wenn“-Katastrophen sind gar nicht eingetreten – und für reale Kleinigkeiten fand sich im Moment selbst eine pragmatische Lösung.',
+      bodyEn: 'Looking back, almost always 90% of rehearsed "what-if" catastrophes never happened – and minor real hiccups were handled pragmatically in the moment.',
+      tipDe: '💡 Gegenmittel: Kurz notieren: „Was hatte ich befürchtet – und was ist tatsächlich passiert?“',
+      tipEn: '💡 Antidote: Note briefly: "What did I fear – and what actually happened?"'
+    }
+  ];
+
+  const SCENARIOS = [
+    {
+      chipDe: '„Was ist, wenn ich umkippe?“',
+      chipEn: '"What if I faint?"',
+      l1De: '„Was ist, wenn ich',
+      l2De: 'mitten drin umkippe?“',
+      l1En: '"What if I faint',
+      l2En: 'right in the middle?"',
+      catastrophicDe: 'Du malst dir aus, wie alle starren, kein Ausgang frei ist und du hilflos liegst – dein Puls steigt schon auf dem Sofa.',
+      catastrophicEn: 'You picture everyone staring, no exit available, and lying helpless – your pulse spikes while still on the sofa.',
+      hypothesisDe: '„Mein Gehirn produziert gerade die Hypothese ‚Ohnmacht‘. Fakten-Check: Angst erhöht den Blutdruck, Ohnmacht braucht Blutdruckabfall. Ich setze den Gedanken auf die Parkliste.“',
+      hypothesisEn: '"My brain is generating the hypothesis \'fainting\'. Fact check: anxiety raises blood pressure, fainting requires a drop. I park this thought."'
+    },
+    {
+      chipDe: '„Was ist, wenn ich mich blamiere?“',
+      chipEn: '"What if I embarrass myself?"',
+      l1De: '„Was ist, wenn mir',
+      l2De: 'kein Wort einfällt?“',
+      l1En: '"What if I freeze',
+      l2En: 'and have nothing to say?"',
+      catastrophicDe: 'Du formulierst stundenlang Sätze vor, prüfst jeden möglichen Gesprächsverlauf und wirst immer verkrampfter.',
+      catastrophicEn: 'You rehearse sentences for hours, pre-check every conversation branch, and grow increasingly tense.',
+      hypothesisDe: '„Vorausplanen ersetzt keine echte Begegnung. Selbst eine kurze Sprechpause ist menschlich und kein Weltuntergang. Ich vertraue auf meine spontane Reaktion im Moment.“',
+      hypothesisEn: '"Over-rehearsing cannot replace real connection. Even a brief pause is human, not a disaster. I trust my spontaneous response in the moment."'
+    },
+    {
+      chipDe: '„Was ist, wenn die Angst nicht aufhört?“',
+      chipEn: '"What if the anxiety never stops?"',
+      l1De: '„Was ist, wenn die',
+      l2De: 'Panik ewig anhält?“',
+      l1En: '"What if the panic',
+      l2En: 'lasts forever?"',
+      catastrophicDe: 'Du beobachtest jede kleine Unruhe schon am Morgen und befürchtest, den ganzen Tag handlungsunfähig zu sein.',
+      catastrophicEn: 'You monitor every flicker of restlessness in the morning and fear being incapacitated all day.',
+      hypothesisDe: '„Das ist ein klassischer ‚Was-wäre-wenn‘-Gedanke. Biologisch kann keine Adrenalinwelle unendlich anhalten. Ich komme jetzt erst einmal mit den Füßen auf dem Boden an.“',
+      hypothesisEn: '"This is a classic \'what-if\' thought. Biologically, no adrenaline wave can last forever. Right now I simply feel my feet on the floor."'
+    }
+  ];
+
+  const SENSE_ITEMS = [
+    { count: 5, de: 'Dinge, die du jetzt gerade SEHEN kannst (Farben, Licht, Formen)', en: 'Things you can SEE right now (colors, light, shapes)' },
+    { count: 4, de: 'Dinge, die du körperlich SPÜREN kannst (Füße am Boden, Kleidung, Stuhl)', en: 'Things you can physically FEEL (feet on floor, clothes, chair)' },
+    { count: 3, de: 'Geräusche, die du aktiv HÖREN kannst (nah oder fern)', en: 'Sounds you can actively HEAR (near or far)' },
+    { count: 2, de: 'Gerüche, die du RIECHEN kannst (oder frisch wahrnimmst)', en: 'Scents you can SMELL (or freshly notice)' },
+    { count: 1, de: 'Bewusster Atemzug oder Geschmack im Hier und Jetzt', en: 'Conscious breath or taste right here and now' }
+  ];
+
+  const TOOLS_DATA = [
+    {
+      id: 'worry-window',
+      focus: 'gruebelzeit',
+      de: 'Feste Grübelzeit (15-Minuten-Container)',
+      en: 'Fixed Worry Time (15-Minute Container)',
+      tagDe: 'Grübelzeit',
+      tagEn: 'Worry Time',
+      descDe: 'Lege eine tägliche Uhrzeit (z. B. 17:00 Uhr, nie kurz vor dem Schlafen) fest. Taucht tagsüber ein Grübelgedanke auf, notierst du ihn kurz und verschiebst ihn freundlich auf diesen Termin.',
+      descEn: 'Set a daily time (e.g., 5:00 PM, never right before bed). When a worry pops up earlier, jot it down briefly and postpone it to that slot.',
+      actDe: 'Satz: „Wichtiger Punkt – ich kümmere mich um 17:00 Uhr 15 Minuten lang darum.“',
+      actEn: 'Phrase: "Noted – I will give this 15 minutes at 5:00 PM."'
+    },
+    {
+      id: 'hypothesis-label',
+      focus: 'hypothese',
+      de: 'Gedanken als bloße Hypothesen betrachten',
+      en: 'Treat Thoughts as Mere Hypotheses',
+      tagDe: 'Kognitive Distanz',
+      tagEn: 'Cognitive Distance',
+      descDe: 'Ersetze innere Absolutaussagen („Es wird schiefgehen“) durch die wissenschaftliche Formulierung: „Mein Kopf stellt gerade die unbewiesene Hypothese auf, dass…“',
+      descEn: 'Replace absolute internal statements ("It will go wrong") with: "My mind is currently proposing the unproven hypothesis that…"',
+      actDe: 'Unterscheide klar: Gedankeninhalt ≠ objektive Realität oder Vorhersage.',
+      actEn: 'Distinguish clearly: thought content ≠ objective reality or prophecy.'
+    },
+    {
+      id: 'sensory-anchor',
+      focus: 'gegenwart',
+      de: 'Sensorische Orientierung (5-4-3-2-1)',
+      en: 'Sensory Orientation (5-4-3-2-1)',
+      tagDe: 'Gegenwart',
+      tagEn: 'Present Moment',
+      descDe: 'Grübeln findet immer in einer gedachten Zukunft statt. Durch das gezielte Benennen von Sinneseindrücken schaltest du vom inneren Film auf reale Umgebungsdaten um.',
+      descEn: 'Rumination always happens in an imagined future. Naming real sensory inputs switches your brain from mind-movies to live environment data.',
+      actDe: 'Blick heben, Raum wahrnehmen, Füße fest auf den Boden stellen.',
+      actEn: 'Lift your gaze, scan the room, plant both feet firmly on the floor.'
+    },
+    {
+      id: 'stop-planning',
+      focus: 'gruebelzeit',
+      de: 'Vorausplanungs-Stopp bei „Was wäre wenn“',
+      en: 'Pre-Planning Stop for "What-If"',
+      tagDe: 'Grübelzeit',
+      tagEn: 'Worry Time',
+      descDe: 'Echtes Planen endet mit einem konkreten Schritt und fühlt sich klärend an. Grübeln kreist endlos um unkontrollierbare „Was-wäre-wenn“-Ketten ohne Ergebnis.',
+      descEn: 'True planning ends in a concrete action and brings clarity. Rumination loops endlessly around uncontrollable "what-if" chains without resolution.',
+      actDe: 'Prüffrage: „Löse ich gerade ein reales Problem – oder füttere ich nur ein Kopfkino?“',
+      actEn: 'Check question: "Am I solving a real problem right now – or just feeding a mind movie?"'
+    },
+    {
+      id: 'externalize-list',
+      focus: 'hypothese',
+      de: 'Gedanken-Parkplatz auf Papier',
+      en: 'Thought Parking Lot on Paper',
+      tagDe: 'Hypothesen',
+      tagEn: 'Hypotheses',
+      descDe: 'Was im Kopf kreist, wirkt riesig und dringend. Auf einem Zettel mit Datum („Hypothesen vom …“) verliert der Gedanke seine Endlosschleife und lässt sich später nüchtern prüfen.',
+      descEn: 'What circles in your head feels huge and urgent. Written on paper with a date ("Hypotheses from…"), the thought loses its loop and can be checked calmly later.',
+      actDe: 'Nach dem Ereignis abhaken: Welche Befürchtung ist wirklich eingetreten?',
+      actEn: 'Check off after the event: Which fear actually came true?'
+    },
+    {
+      id: 'body-grounding',
+      focus: 'gegenwart',
+      de: 'Körper- & Temperatur-Anker',
+      en: 'Body & Temperature Anchor',
+      tagDe: 'Gegenwart',
+      tagEn: 'Present Moment',
+      descDe: 'Ein Schluck kaltes Wasser, kühle Luft am Gesicht oder das bewusste Spüren der Sitzfläche unterbricht die Grübel-Trance unmittelbar über körperliche Reize.',
+      descEn: 'A sip of cold water, cool air on your face, or noticing the chair beneath you interrupts the rumination trance immediately via physical cues.',
+      actDe: 'Aufmerksamkeit vom Kopf in die Fußsohlen und Hände verlagern.',
+      actEn: 'Shift attention out of your head down into your soles and hands.'
+    }
+  ];
+
+  function tr(key) {
+    return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // 1. Curve & Phase Inspector
+  function renderCurveSection() {
+    document.getElementById('groupCurveAnt').style.display = (curveFilter === 'both' || curveFilter === 'ant') ? 'inline' : 'none';
+    document.getElementById('groupCurveSit').style.display = (curveFilter === 'both' || curveFilter === 'sit') ? 'inline' : 'none';
+
+    [0, 1, 2].forEach((idx) => {
+      const zone = document.getElementById(`zonePhase${idx}`);
+      zone.setAttribute('fill', idx === activePhase ? 'var(--accent)' : 'transparent');
+      zone.setAttribute('fill-opacity', idx === activePhase ? '0.09' : '0');
+      document.getElementById(`btnPhase${idx}`).classList.toggle('active', idx === activePhase);
+    });
+
+    const p = PHASE_INSIGHTS[activePhase];
+    const box = document.getElementById('phaseInsightBox');
+    box.innerHTML = `
+      <strong>${currentLang === 'de' ? p.titleDe : p.titleEn}</strong>
+      <div>${currentLang === 'de' ? p.bodyDe : p.bodyEn}</div>
+      <div style="margin-top:0.45rem; font-weight:600; color:var(--accent);">${currentLang === 'de' ? p.tipDe : p.tipEn}</div>
+    `;
+  }
+
+  // 2. Branch Switcher ("Was wäre wenn" vs. Hypothese)
+  function renderBranchSection() {
+    const chipsEl = document.getElementById('scenarioChips');
+    chipsEl.innerHTML = '';
+    SCENARIOS.forEach((sc, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'scen-chip' + (idx === activeScenarioIdx ? ' active' : '');
+      btn.textContent = currentLang === 'de' ? sc.chipDe : sc.chipEn;
+      btn.addEventListener('click', () => {
+        activeScenarioIdx = idx;
+        renderBranchSection();
+      });
+      chipsEl.appendChild(btn);
+    });
+
+    const activeSc = SCENARIOS[activeScenarioIdx];
+    document.getElementById('svgTriggerLine1').textContent = currentLang === 'de' ? activeSc.l1De : activeSc.l1En;
+    document.getElementById('svgTriggerLine2').textContent = currentLang === 'de' ? activeSc.l2De : activeSc.l2En;
+
+    const insp = document.getElementById('reframeInspector');
+    insp.innerHTML = `
+      <div class="reframe-box">
+        <small>${currentLang === 'de' ? '❌ Wenn du den Gedanken glaubst (Kopfkino)' : '❌ Treating thought as fact (Mind Movie)'}</small>
+        <div>${currentLang === 'de' ? activeSc.catastrophicDe : activeSc.catastrophicEn}</div>
+      </div>
+      <div class="reframe-box hypo">
+        <small>${currentLang === 'de' ? '✅ Wenn du ihn als bloße Hypothese behandelst' : '✅ Treating thought as a mere hypothesis'}</small>
+        <div>${currentLang === 'de' ? activeSc.hypothesisDe : activeSc.hypothesisEn}</div>
+      </div>
+    `;
+  }
+
+  // 3. Interactive Worry-Time Clock SVG
+  function polarToCart(cx, cy, r, deg) {
+    const rad = (deg - 90) * Math.PI / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+
+  function renderClockSection() {
+    const ticksG = document.getElementById('clockTicks');
+    ticksG.innerHTML = '';
+    for (let h = 0; h < 24; h++) {
+      const ang = (h / 24) * 360;
+      const p1 = polarToCart(150, 150, h % 6 === 0 ? 102 : 109, ang);
+      const p2 = polarToCart(150, 150, 116, ang);
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', p1.x.toFixed(1));
+      line.setAttribute('y1', p1.y.toFixed(1));
+      line.setAttribute('x2', p2.x.toFixed(1));
+      line.setAttribute('y2', p2.y.toFixed(1));
+      line.setAttribute('stroke', 'currentColor');
+      line.setAttribute('stroke-opacity', h % 6 === 0 ? '0.65' : '0.28');
+      line.setAttribute('stroke-width', h % 6 === 0 ? '2.2' : '1.2');
+      ticksG.appendChild(line);
+
+      if (h % 6 === 0) {
+        const lblPos = polarToCart(150, 150, 86, ang);
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', lblPos.x.toFixed(1));
+        txt.setAttribute('y', (lblPos.y + 3.5).toFixed(1));
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('font-size', '10');
+        txt.setAttribute('font-weight', '800');
+        txt.setAttribute('fill', 'var(--text-muted)');
+        txt.textContent = `${String(h).padStart(2, '0')}:00`;
+        ticksG.appendChild(txt);
+      }
+    }
+
+    // Wedge on 24h dial (exaggerated slightly visually so 10-20 min is clearly visible)
+    const startDeg = (selectedClockHour / 24) * 360;
+    const sweepDeg = Math.max(14, (selectedClockDur / 60 / 24) * 360 * 3.5);
+    const pStart = polarToCart(150, 150, 114, startDeg);
+    const pEnd = polarToCart(150, 150, 114, startDeg + sweepDeg);
+    const arcD = `M 150 150 L ${pStart.x.toFixed(1)} ${pStart.y.toFixed(1)} A 114 114 0 0 1 ${pEnd.x.toFixed(1)} ${pEnd.y.toFixed(1)} Z`;
+    document.getElementById('worryArc').setAttribute('d', arcD);
+
+    const timeStr = `${String(selectedClockHour).padStart(2, '0')}:00`;
+    document.getElementById('clockCenterTime').textContent = timeStr;
+    document.getElementById('clockCenterDur').textContent = currentLang === 'de'
+      ? `${selectedClockDur} Min. Slot`
+      : `${selectedClockDur} min slot`;
+
+    const protoEl = document.getElementById('protocolSteps');
+    const steps = currentLang === 'de'
+      ? [
+          { t: '1. Tagsüber: Parken', b: `Gedanke taucht auf? Kurz notieren und auf ${timeStr} vertagen.` },
+          { t: `2. ${timeStr}: Timer starten`, b: `Nur in diesen ${selectedClockDur} Min. darf bewusst gegrübelt werden.` },
+          { t: '3. Timer-Ende: Stopp', b: 'Zettel zuklappen und bewusst zu einer Alltagsaktivität wechseln.' }
+        ]
+      : [
+          { t: '1. Daytime: Park It', b: `Worry pops up? Jot it down briefly and postpone until ${timeStr}.` },
+          { t: `2. ${timeStr}: Start Timer`, b: `Deliberate worrying is allowed only during these ${selectedClockDur} min.` },
+          { t: '3. Timer Ends: Stop', b: 'Close the notepad and deliberately switch to an everyday activity.' }
+        ];
+    protoEl.innerHTML = steps.map((s) => `<div class="proto-step"><strong>${s.t}</strong><span>${s.b}</span></div>`).join('');
+  }
+
+  // 4. Sensory Orientation 5-4-3-2-1 SVG & List
+  function renderSenseSection() {
+    const nodesG = document.getElementById('senseNodesGroup');
+    nodesG.innerHTML = '';
+
+    const listEl = document.getElementById('senseStepsList');
+    listEl.innerHTML = '';
+
+    SENSE_ITEMS.forEach((item, idx) => {
+      const done = completedSenses.has(item.count);
+      const ang = idx * 72; // 5 evenly spaced points around compass
+      const pos = polarToCart(160, 150, 96, ang);
+
+      // Line from center to node
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', '160');
+      line.setAttribute('y1', '150');
+      line.setAttribute('x2', pos.x.toFixed(1));
+      line.setAttribute('y2', pos.y.toFixed(1));
+      line.setAttribute('stroke', done ? '#10b981' : 'var(--border)');
+      line.setAttribute('stroke-width', done ? '3' : '1.5');
+      nodesG.appendChild(line);
+
+      // Interactive Node Circle
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.style.cursor = 'pointer';
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', pos.x.toFixed(1));
+      c.setAttribute('cy', pos.y.toFixed(1));
+      c.setAttribute('r', '21');
+      c.setAttribute('fill', done ? '#10b981' : 'var(--bg-panel)');
+      c.setAttribute('stroke', done ? '#10b981' : 'var(--accent)');
+      c.setAttribute('stroke-width', '2.5');
+      g.appendChild(c);
+
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.setAttribute('x', pos.x.toFixed(1));
+      t.setAttribute('y', (pos.y + 5).toFixed(1));
+      t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('font-size', '13');
+      t.setAttribute('font-weight', '800');
+      t.setAttribute('fill', done ? '#ffffff' : 'currentColor');
+      t.textContent = done ? '✓' : String(item.count);
+      g.appendChild(t);
+
+      g.addEventListener('click', () => toggleSense(item.count));
+      nodesG.appendChild(g);
+
+      // List Button
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sense-item' + (done ? ' done' : '');
+      const label = currentLang === 'de' ? item.de : item.en;
+      const badge = done ? (currentLang === 'de' ? '✓ Geerdet' : '✓ Grounded') : `${item.count}×`;
+      btn.innerHTML = `
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span class="sense-count">${item.count}</span>
+          <span style="font-size:0.84rem; font-weight:600;">${label}</span>
+        </div>
+        <span style="font-size:0.75rem; font-weight:700; color:${done ? 'var(--ok)' : 'var(--text-muted)'}; white-space:nowrap;">${badge}</span>
+      `;
+      btn.addEventListener('click', () => toggleSense(item.count));
+      listEl.appendChild(btn);
+    });
+
+    const doneCount = completedSenses.size;
+    document.getElementById('senseCoreCount').textContent = `${doneCount} / 5`;
+    document.getElementById('senseCoreLbl').textContent = currentLang === 'de'
+      ? (doneCount === 5 ? 'Voll im Jetzt!' : 'Im Jetzt')
+      : (doneCount === 5 ? 'Fully Present!' : 'In the Now');
+
+    const core = document.getElementById('senseCoreCircle');
+    core.setAttribute('stroke', doneCount === 5 ? '#10b981' : 'var(--accent)');
+    core.setAttribute('fill', doneCount === 5 ? 'rgba(16, 185, 129, 0.16)' : 'var(--accent-soft)');
+  }
+
+  function toggleSense(num) {
+    if (completedSenses.has(num)) completedSenses.delete(num);
+    else completedSenses.add(num);
+    renderSenseSection();
+  }
+
+  // 5. Filtered Tool Cards
+  function renderToolCards() {
+    const grid = document.getElementById('toolsGrid');
+    grid.innerHTML = '';
+
+    TOOLS_DATA.forEach((item) => {
+      const focusMatch = currentFocus === 'ALL' || item.focus === currentFocus;
+      let searchMatch = true;
+      if (currentSearch) {
+        const q = currentSearch.toLowerCase();
+        const hay = `${item.de} ${item.en} ${item.descDe} ${item.descEn} ${item.actDe} ${item.actEn}`.toLowerCase();
+        searchMatch = hay.includes(q);
+      }
+      const dimmed = !(focusMatch && searchMatch);
+
+      const card = document.createElement('div');
+      card.className = 'tool-card' + (dimmed ? ' dimmed' : '');
+      card.innerHTML = `
+        <div class="tool-top">
+          <h4>${currentLang === 'de' ? item.de : item.en}</h4>
+          <span class="tool-tag">${currentLang === 'de' ? item.tagDe : item.tagEn}</span>
+        </div>
+        <p>${currentLang === 'de' ? item.descDe : item.descEn}</p>
+        <div class="tool-action">${currentLang === 'de' ? item.actDe : item.actEn}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  // A4 Print Preparation
+  function preparePrintView() {
+    const container = document.getElementById('printContainer');
+
+    const cardsHtml = TOOLS_DATA.map((item) => `
+      <div class="print-card">
+        <strong>${currentLang === 'de' ? item.de : item.en} <span style="font-weight:500; color:#64748b;">(${currentLang === 'de' ? item.tagDe : item.tagEn})</span></strong>
+        <div>${currentLang === 'de' ? item.descDe : item.descEn}</div>
+        <div style="margin-top:1.2mm; color:#4c1d95;">${currentLang === 'de' ? item.actDe : item.actEn}</div>
+      </div>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="print-page-visual">
+        <h1>${tr('appTitle')}</h1>
+        <p class="subtitle">${tr('printSubtitle')}</p>
+        <div class="print-svg-slot" id="printCurveSlot"></div>
+        <div style="margin-top:5mm; text-align:left; font-size:8.8pt; border:1px solid #cbd5e1; border-radius:6px; padding:3.2mm 4.2mm;">
+          <strong>${PHASE_INSIGHTS[0][currentLang === 'de' ? 'titleDe' : 'titleEn']}:</strong> ${PHASE_INSIGHTS[0][currentLang === 'de' ? 'bodyDe' : 'bodyEn']}<br/><br/>
+          <strong>${PHASE_INSIGHTS[1][currentLang === 'de' ? 'titleDe' : 'titleEn']}:</strong> ${PHASE_INSIGHTS[1][currentLang === 'de' ? 'bodyDe' : 'bodyEn']}
+        </div>
+        <div class="print-footer">${tr('printFooter')}</div>
+      </div>
+      <div class="print-page-details">
+        <h2>${tr('printDetailsHeader')}</h2>
+        <div class="print-cards-grid">${cardsHtml}</div>
+        <div class="print-note-box">
+          <strong>🧭 ${tr('printRuleTitle')}</strong><br/>
+          ${tr('printRuleBody')}
+        </div>
+      </div>
+    `;
+
+    const curveClone = document.getElementById('curveSvg').cloneNode(true);
+    curveClone.removeAttribute('id');
+    document.getElementById('printCurveSlot').appendChild(curveClone);
+  }
+
+  window.addEventListener('beforeprint', preparePrintView);
+
+  // Language UI Sync
+  function applyLanguageUI() {
+    document.documentElement.lang = currentLang;
+    document.title = `${tr('appTitle')} – Therapie-Werkzeugkasten`;
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = tr(el.getAttribute('data-i18n'));
+    });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      el.setAttribute('placeholder', tr(el.getAttribute('data-i18n-placeholder')));
+    });
+
+    document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+    // Update SVG static text nodes
+    document.getElementById('svgEventMarker').textContent = currentLang === 'de' ? '▼ Ereignis beginnt' : '▼ Event begins';
+    document.getElementById('svgYAxis').textContent = currentLang === 'de' ? 'Anspannung / Kopfkino' : 'Tension / Mind Movies';
+    document.getElementById('svgPhase0Lbl').textContent = currentLang === 'de' ? 'Tage / Stunden vorher („Was wäre wenn…“)' : 'Days / hours before ("What if…")';
+    document.getElementById('svgPhase1Lbl').textContent = currentLang === 'de' ? 'In der Situation' : 'During situation';
+    document.getElementById('svgPhase2Lbl').textContent = currentLang === 'de' ? 'Danach' : 'After';
+    document.getElementById('lblAntPeak').textContent = currentLang === 'de' ? 'Erwartungsangst (Kopfkino)' : 'Anticipatory Anxiety';
+    document.getElementById('lblSitPeak').textContent = currentLang === 'de' ? 'Akute Situationsangst' : 'Acute Situational Anxiety';
+
+    document.getElementById('btnPhase0').textContent = currentLang === 'de' ? '1. Vorher (Grübelschleife)' : '1. Before (Rumination)';
+    document.getElementById('btnPhase1').textContent = currentLang === 'de' ? '2. Währenddessen (Realität)' : '2. During (Reality)';
+    document.getElementById('btnPhase2').textContent = currentLang === 'de' ? '3. Danach (Rückblick)' : '3. After (Review)';
+
+    document.getElementById('svgTriggerTag').textContent = currentLang === 'de' ? 'AUSLÖSE-GEDANKE' : 'TRIGGER THOUGHT';
+    document.getElementById('svgUpperTag').textContent = currentLang === 'de' ? 'PFAD A: ALS TATSACHE BEHANDELN' : 'TRACK A: TREAT AS FACT';
+    document.getElementById('svgUpperL1').textContent = currentLang === 'de' ? 'Endlos-Planung & Kopfkino' : 'Endless Planning & Mind Movies';
+    document.getElementById('svgUpperL2').textContent = currentLang === 'de' ? 'Körper reagiert sofort mit Stress' : 'Body reacts immediately with stress';
+    document.getElementById('svgLowerTag').textContent = currentLang === 'de' ? 'PFAD B: ALS HYPOTHESE MARKIEREN' : 'TRACK B: LABEL AS HYPOTHESIS';
+    document.getElementById('svgLowerL1').textContent = currentLang === 'de' ? '„Ein Gedanke, kein Beweis.“' : '"A thought, not proof."';
+    document.getElementById('svgLowerL2').textContent = currentLang === 'de' ? 'Parken & in den Moment zurückkehren' : 'Park it & return to the present';
+
+    renderCurveSection();
+    renderBranchSection();
+    renderClockSection();
+    renderSenseSection();
+    renderToolCards();
+  }
+
+  // Event Listeners
+  document.getElementById('curveBothBtn').addEventListener('click', (e) => {
+    curveFilter = 'both';
+    setActiveCurveBtn(e.target);
+    renderCurveSection();
+  });
+  document.getElementById('curveAnticipatoryBtn').addEventListener('click', (e) => {
+    curveFilter = 'ant';
+    setActiveCurveBtn(e.target);
+    renderCurveSection();
+  });
+  document.getElementById('curveSituationalBtn').addEventListener('click', (e) => {
+    curveFilter = 'sit';
+    setActiveCurveBtn(e.target);
+    renderCurveSection();
+  });
+
+  function setActiveCurveBtn(btn) {
+    document.querySelectorAll('.mode-switch button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  [0, 1, 2].forEach((idx) => {
+    document.getElementById(`zonePhase${idx}`).addEventListener('click', () => {
+      activePhase = idx;
+      renderCurveSection();
+    });
+    document.getElementById(`btnPhase${idx}`).addEventListener('click', () => {
+      activePhase = idx;
+      renderCurveSection();
+    });
+  });
+
+  document.querySelectorAll('.slot-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.slot-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedClockHour = parseInt(btn.getAttribute('data-hour'), 10);
+      selectedClockDur = parseInt(btn.getAttribute('data-dur'), 10);
+      renderClockSection();
+    });
+  });
+
+  document.getElementById('resetSenseBtn').addEventListener('click', () => {
+    completedSenses.clear();
+    renderSenseSection();
+  });
+
+  document.getElementById('resetZoomBtn').addEventListener('click', () => {
+    currentFocus = 'ALL';
+    currentSearch = '';
+    curveFilter = 'both';
+    activePhase = 0;
+    activeScenarioIdx = 0;
+    completedSenses.clear();
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchClear').classList.remove('visible');
+    document.querySelectorAll('.focus-pill').forEach((p) => {
+      p.classList.toggle('active', p.getAttribute('data-focus') === 'ALL');
+    });
+    setActiveCurveBtn(document.getElementById('curveBothBtn'));
+    applyLanguageUI();
+    showToast(tr('toastReset'));
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => {
+    preparePrintView();
+    window.print();
+  });
+
+  document.getElementById('langToggle').addEventListener('click', () => {
+    currentLang = currentLang === 'de' ? 'en' : 'de';
+    localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    applyLanguageUI();
+  });
+
+  const themeToggleBtn = document.getElementById('themeToggle');
+  function applyTheme(dark) {
+    document.body.classList.toggle('dark-mode', dark);
+    themeToggleBtn.textContent = dark ? '☀️' : '🌙';
+  }
+  applyTheme(localStorage.getItem(THEME_STORAGE_KEY) === 'dark');
+
+  themeToggleBtn.addEventListener('click', () => {
+    const nextDark = !document.body.classList.contains('dark-mode');
+    applyTheme(nextDark);
+    localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light');
+  });
+
+  const searchInput = document.getElementById('searchInput');
+  const searchClear = document.getElementById('searchClear');
+  searchInput.addEventListener('input', () => {
+    currentSearch = searchInput.value.trim();
+    searchClear.classList.toggle('visible', currentSearch.length > 0);
+    renderToolCards();
+  });
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    currentSearch = '';
+    searchClear.classList.remove('visible');
+    renderToolCards();
+  });
+
+  document.querySelectorAll('.focus-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.focus-pill').forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
+      currentFocus = pill.getAttribute('data-focus');
+      renderToolCards();
+    });
+  });
+
+  // Init
+  applyLanguageUI();
+})();
+</script>
+</body>
+</html>

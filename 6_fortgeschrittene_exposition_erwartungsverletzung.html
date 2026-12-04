@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fortgeschrittene Expositions-Feinheiten – Therapie-Werkzeugkasten</title>
+<style>
+  :root {
+    --bg-app: #f8fafc;
+    --bg-panel: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #0d9488;
+    --accent-hover: #0f766e;
+    --accent-soft: rgba(13, 148, 136, 0.12);
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --alarm: #ef4444;
+    --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --wedge-stroke: #ffffff;
+    --radius: 14px;
+  }
+
+  body.dark-mode {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-subtle: #1e293b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #2dd4bf;
+    --accent-hover: #5eead4;
+    --accent-soft: rgba(45, 212, 191, 0.14);
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --alarm: #f87171;
+    --shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.45);
+    --wedge-stroke: #0b1120;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-app);
+    color: var(--text-main);
+    line-height: 1.5;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.7rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+  }
+  .back-link:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(13, 148, 136, 0.25);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  button.ctrl-btn {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.36rem 0.65rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  button.ctrl-btn:hover {
+    border-color: var(--accent);
+  }
+
+  /* Single-Column Centered Main (no right sidebar, no search, no focus bar) */
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.35rem 1.25rem 2.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .card-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  .graphic-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .graphic-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  /* SECTION 1: Interozeptive Entkopplungs-Weiche */
+  .decouple-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1.05fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .decouple-grid { grid-template-columns: 1fr; }
+  }
+
+  .signal-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    margin-bottom: 0.75rem;
+  }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-size: 0.79rem;
+    font-weight: 600;
+    padding: 0.34rem 0.68rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill-btn:hover { border-color: var(--accent); }
+  .pill-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  .controls-panel {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.83rem;
+    font-weight: 700;
+  }
+  .slider-badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.12rem 0.48rem;
+    border-radius: 6px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--accent);
+  }
+  .slider-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .decode-row {
+    background: var(--bg-panel);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+    border-left: 4px solid var(--alarm);
+    font-size: 0.84rem;
+  }
+  .decode-row.real { border-left-color: var(--ok); }
+  .decode-row.action { border-left-color: var(--accent); }
+  .decode-row small {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    margin-bottom: 0.15rem;
+  }
+
+  /* SECTION 2: Erwartungsverletzungs-Kurve */
+  .violation-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1.05fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .violation-grid { grid-template-columns: 1fr; }
+  }
+
+  .phase-toggles {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .phase-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-size: 0.79rem;
+    font-weight: 700;
+    padding: 0.34rem 0.72rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .phase-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  /* SECTION 3: Interozeptives Übungs-Labor (Timer & Mini-Körperkarte) */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.25fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .lab-grid { grid-template-columns: 1fr; }
+  }
+
+  /* SECTION 4: 4-Phasen-Protokoll der Erwartungsverletzung */
+  .proto-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .proto-grid { grid-template-columns: 1fr; }
+  }
+
+  /* SECTION 5: Katalog interozeptiver Übungen */
+  .exercise-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 0.75rem;
+  }
+  .ex-card {
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    transition: border-color 0.15s;
+  }
+  .ex-card:hover { border-color: var(--accent); }
+  .ex-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ex-card-top h4 { margin: 0; font-size: 0.92rem; }
+  .ex-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 5px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .ex-card p { margin: 0; font-size: 0.81rem; color: var(--text-muted); }
+  .ex-expect {
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: var(--bg-panel);
+    border-left: 3px solid var(--accent);
+    padding: 0.4rem 0.6rem;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background: var(--text-main);
+    color: var(--bg-panel);
+    padding: 0.55rem 0.95rem;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Print Only */
+  .print-only { display: none; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    header, main, .toast {
+      display: none !important;
+    }
+    .print-only {
+      display: block !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    .print-page-visual {
+      page-break-after: always;
+      text-align: center;
+    }
+    .print-page-visual h1 {
+      font-size: 16pt;
+      margin: 0 0 2mm;
+    }
+    .print-page-visual p.subtitle {
+      font-size: 9pt;
+      color: #475569;
+      margin: 0 0 4.5mm;
+    }
+    .print-graphic-slot {
+      width: 168mm;
+      margin: 0 auto;
+    }
+    .print-graphic-slot svg {
+      width: 100%;
+      height: auto;
+    }
+    .print-footer {
+      margin-top: 5mm;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+    .print-page-details h2 {
+      font-size: 13pt;
+      margin: 0 0 4mm;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 2mm;
+    }
+    .print-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.8mm;
+    }
+    .print-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 2.6mm 3.2mm;
+      break-inside: avoid;
+      font-size: 8.3pt;
+    }
+    .print-card strong {
+      display: block;
+      font-size: 9pt;
+      margin-bottom: 1mm;
+    }
+    .print-note-box {
+      margin-top: 5mm;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      padding: 3mm 4mm;
+      border-radius: 6px;
+      font-size: 8.7pt;
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+    <h1 data-i18n="appTitle">Fortgeschrittene Expositions-Feinheiten (Interozeptive Exposition / Erwartungsverletzung)</h1>
+    <span class="badge" data-i18n="badgeText">Modul 6 · Interozeptiv · Erwartungsverletzung</span>
+  </div>
+
+  <div class="controls">
+    <button id="resetZoomBtn" class="ctrl-btn" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+    <button id="printBtn" class="ctrl-btn" data-i18n="printBtn">🖨️ Drucken</button>
+    <button id="langToggle" class="ctrl-btn">EN</button>
+    <button id="themeToggle" class="ctrl-btn" aria-label="Theme">🌙</button>
+  </div>
+</header>
+
+<main>
+  <!-- INTERAKTIVE GRAFIK 1: ENTKOPPLUNG VON KÖRPEREMPFINUNG & KATASTROPHEN-BEWERTUNG -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="decoupleTitle">🔌 Interaktive Entkopplungs-Weiche: Körperempfindung vs. Alarm-Bewertung</h2>
+        <p class="card-sub" data-i18n="decoupleSub">Wähle eine Empfindung aus und verschiebe den Trainings-Regler: Je öfter du das Signal gezielt auslöst, ohne zu flüchten, desto schwächer wird die automatische Katastrophen-Kopplung.</p>
+      </div>
+    </div>
+
+    <div class="signal-pills" id="signalPills"></div>
+
+    <div class="decouple-grid">
+      <div class="graphic-box">
+        <svg id="decoupleGraphic" viewBox="0 0 500 255" role="img" aria-label="Entkopplung von Empfindung und Bewertung">
+          <!-- Left Node: Physical Sensation -->
+          <rect x="20" y="88" width="142" height="78" rx="12" fill="var(--bg-panel)" stroke="var(--accent)" stroke-width="2.5" />
+          <text x="91" y="121" text-anchor="middle" font-size="11.5" font-weight="800" fill="currentColor" id="gfxSigTitle">Schneller Herzschlag</text>
+          <text x="91" y="140" text-anchor="middle" font-size="9.2" font-weight="600" fill="var(--text-muted)" id="gfxSigSub">Gezielt ausgelöst</text>
+
+          <!-- Top Right Node: Old Alarm Link -->
+          <line id="gfxOldLine" x1="162" y1="112" x2="324" y2="56" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round" />
+          <rect x="328" y="22" width="152" height="66" rx="11" fill="#ef4444" fill-opacity="0.12" stroke="#ef4444" stroke-width="2" />
+          <text x="404" y="48" text-anchor="middle" font-size="10.2" font-weight="800" fill="#ef4444" id="gfxOldTop">Alte Kopplung</text>
+          <text x="404" y="66" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" id="gfxOldSub">„Gefahr / Ich kippe um!“</text>
+
+          <!-- Bottom Right Node: New Neutral Link -->
+          <line id="gfxNewLine" x1="162" y1="142" x2="324" y2="198" stroke="#10b981" stroke-width="2" stroke-linecap="round" />
+          <rect x="328" y="166" width="152" height="66" rx="11" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-width="2.2" />
+          <text x="404" y="192" text-anchor="middle" font-size="10.2" font-weight="800" fill="#10b981" id="gfxNewTop">Neue Erfahrung</text>
+          <text x="404" y="210" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" id="gfxNewSub">„Unangenehm, aber sicher“</text>
+
+          <!-- Center Decoupling Badge -->
+          <circle cx="242" cy="127" r="24" fill="var(--bg-panel)" stroke="var(--accent)" stroke-width="2" />
+          <text x="242" y="131" text-anchor="middle" font-size="11" font-weight="800" fill="var(--accent)" id="gfxDecouplePct">30 %</text>
+        </svg>
+      </div>
+
+      <div class="controls-panel">
+        <div class="slider-row">
+          <div class="slider-label-row">
+            <span data-i18n="lblReps">🔁 Wiederholungen ohne Sicherheitsverhalten</span>
+            <span class="slider-badge" id="valReps">30 %</span>
+          </div>
+          <input type="range" id="rangeReps" min="10" max="100" value="30" />
+        </div>
+
+        <div id="decoupleInspector" style="display:flex; flex-direction:column; gap:0.6rem;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVE GRAFIK 2: ERWARTUNGSVERLETZUNG (VORHERSAGE VS. REALITÄT) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="violationTitle">📉 Interaktive Erwartungsverletzung: Befürchtung vorab vs. tatsächlicher Verlauf</h2>
+        <p class="card-sub" data-i18n="violationSub">Nicht das bloße Absinken der Angst heilt am stärksten, sondern die gezielte Überraschung: Die befürchtete Katastrophe tritt nicht ein.</p>
+      </div>
+      <div class="phase-toggles">
+        <button class="phase-btn active" id="phaseBothBtn" data-i18n="phaseBoth">Vergleich (Beide Kurven)</button>
+        <button class="phase-btn" id="phaseBeforeBtn" data-i18n="phaseBefore">1. Nur Vorab-Erwartung</button>
+        <button class="phase-btn" id="phaseAfterBtn" data-i18n="phaseAfter">2. Nach der Übung</button>
+      </div>
+    </div>
+
+    <div class="violation-grid">
+      <div class="graphic-box">
+        <svg id="violationGraphic" viewBox="0 0 560 270" role="img" aria-label="Erwartungsverletzungs-Kurve">
+          <!-- Axes -->
+          <line x1="56" y1="222" x2="532" y2="222" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+          <line x1="56" y1="24" x2="56" y2="222" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+
+          <!-- Expected Catastrophe Curve (Red) -->
+          <g id="grpExpectedCurve">
+            <path d="M 60 165 Q 185 110, 310 52 T 520 34" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round" />
+            <text x="518" y="10" text-anchor="end" font-size="10.5" font-weight="800" fill="#ef4444" id="gfxExpCurveLbl">Befürchtung: „Es eskaliert & ich kollabiere (95 %)“</text>
+          </g>
+
+          <!-- Actual Reality Curve (Green) -->
+          <g id="grpActualCurve">
+            <path d="M 60 165 Q 160 112, 235 115 Q 345 128, 520 176" fill="none" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" />
+            <text x="518" y="195" text-anchor="end" font-size="10.5" font-weight="800" fill="#10b981" id="gfxActCurveLbl">Realität: Puls steigt, flacht ab, nichts Schlimmes passiert</text>
+          </g>
+
+          <!-- Expectation Violation Gap Highlight -->
+          <g id="grpGapZone">
+            <line x1="365" y1="44" x2="365" y2="136" stroke="var(--accent)" stroke-width="2.5" />
+            <circle cx="365" cy="44" r="5" fill="#ef4444" />
+            <circle cx="365" cy="136" r="5" fill="#10b981" />
+            <rect x="262" y="74" width="206" height="32" rx="8" fill="var(--bg-panel)" stroke="var(--accent)" stroke-width="1.8" />
+            <text x="365" y="94" text-anchor="middle" font-size="10" font-weight="800" fill="var(--accent)" id="gfxGapLbl">⚡ Lern-Aha: Erwartungsverletzung!</text>
+          </g>
+
+          <!-- X Labels -->
+          <text x="72" y="242" text-anchor="start" font-size="10" font-weight="700" fill="currentColor" id="gfxXStart">Start Übung</text>
+          <text x="235" y="242" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" id="gfxXPeak">Spitze (60 Sek.)</text>
+          <text x="515" y="242" text-anchor="end" font-size="10" font-weight="700" fill="currentColor" id="gfxXEnd">Danach & Auswertung</text>
+        </svg>
+      </div>
+
+      <div class="controls-panel">
+        <div class="slider-row">
+          <div class="slider-label-row">
+            <span data-i18n="lblBeforeBelief">🔮 Überzeugung VOR der Übung („Katastrophe tritt ein“)</span>
+            <span class="slider-badge" id="valBeforeBelief">85 %</span>
+          </div>
+          <input type="range" id="rangeBeforeBelief" min="10" max="100" value="85" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label-row">
+            <span data-i18n="lblAfterBelief">✅ Überzeugung NACH der Übung</span>
+            <span class="slider-badge" id="valAfterBelief">25 %</span>
+          </div>
+          <input type="range" id="rangeAfterBelief" min="0" max="100" value="25" />
+        </div>
+
+        <div class="decode-row real" id="violationDeltaBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVE GRAFIK 3: INTEROZEPTIVES ÜBUNGS-LABOR MIT 60-SEKUNDEN-RING -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="labTitle">⏱️ Interaktives Interozeptives Übungs-Labor: Gezieltes Auslösen & Beobachtungs-Timer</h2>
+        <p class="card-sub" data-i18n="labSub">Wähle eine sanfte Körperübung, formuliere vorab deine konkrete Befürchtung und starte den 60-Sekunden-Beobachtungsring.</p>
+      </div>
+      <div class="phase-toggles">
+        <button class="phase-btn active" id="timerStartBtn" data-i18n="timerStart">▶ 60 Sek. starten</button>
+        <button class="phase-btn" id="timerResetBtn" data-i18n="timerReset">↺ Reset</button>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <div class="graphic-box">
+        <svg id="timerGraphic" viewBox="0 0 280 260" role="img" aria-label="60-Sekunden-Beobachtungsring">
+          <!-- Background Track -->
+          <circle cx="140" cy="130" r="92" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="12" />
+          <!-- Progress Ring -->
+          <circle id="gfxTimerArc" cx="140" cy="130" r="92" fill="none" stroke="var(--accent)" stroke-width="12"
+                  stroke-linecap="round" stroke-dasharray="578" stroke-dashoffset="0"
+                  transform="rotate(-90 140 130)" />
+          <!-- Center Readout -->
+          <text x="140" y="124" text-anchor="middle" font-size="24" font-weight="800" fill="currentColor" id="gfxTimerSec">60s</text>
+          <text x="140" y="146" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)" id="gfxTimerHint">Bereit zum Beobachten</text>
+          <text x="140" y="246" text-anchor="middle" font-size="9.8" font-weight="700" fill="var(--accent)" id="gfxTimerRule">Kein Gegensteuern – nur neugierig registrieren</text>
+        </svg>
+      </div>
+
+      <div class="controls-panel" id="labControls">
+        <div class="signal-pills" id="labExercisePills" style="margin-bottom:0;"></div>
+        <div id="labExerciseDetails" style="display:flex; flex-direction:column; gap:0.6rem;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVE GRAFIK 4: 4-SCHRITTE-ABLAUF FÜR ERWARTUNGSVERLETZUNG -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="protoTitle">🧭 Interaktiver Ablauf-Kompass: So formulierst du Erwartungen vor einer Übung glasklar</h2>
+        <p class="card-sub" data-i18n="protoSub">Klicke auf einen der 4 Schritte im Diagramm, um zu sehen, worauf es bei professioneller Erwartungsverletzung ankommt.</p>
+      </div>
+    </div>
+
+    <div class="proto-grid">
+      <div class="graphic-box">
+        <svg id="protoGraphic" viewBox="0 0 360 280" role="img" aria-label="4-Schritte-Ablauf">
+          <line x1="180" y1="54" x2="294" y2="140" stroke="var(--border)" stroke-width="2.5" />
+          <line x1="294" y1="140" x2="180" y2="226" stroke="var(--border)" stroke-width="2.5" />
+          <line x1="180" y1="226" x2="66" y2="140" stroke="var(--border)" stroke-width="2.5" />
+          <line x1="66" y1="140" x2="180" y2="54" stroke="var(--border)" stroke-width="2.5" />
+
+          <circle cx="180" cy="140" r="46" fill="var(--bg-panel)" stroke="var(--accent)" stroke-width="2.5" />
+          <text x="180" y="136" text-anchor="middle" font-size="10.5" font-weight="800" fill="currentColor" id="gfxProtoHubTop">Gezieltes</text>
+          <text x="180" y="152" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--accent)" id="gfxProtoHubBot">Umlernen</text>
+
+          <g id="protoNodesGroup"></g>
+        </svg>
+      </div>
+
+      <div class="controls-panel" id="protoInspector"></div>
+    </div>
+  </section>
+
+  <!-- KATALOG: TYPISCHE INTEROZEPTIVE ÜBUNGEN & ERWARTUNGS-CHECK -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="catalogTitle">🧪 Übersicht: Typische interozeptive Übungen & konkrete Erwartungs-Formulierung</h2>
+        <p class="card-sub" data-i18n="catalogSub">Hinweis: Bei Herz-Kreislauf-, Atemwegs- oder Gleichgewichtserkrankungen Übungen vorab ärztlich abklären.</p>
+      </div>
+    </div>
+    <div class="exercise-cards" id="exerciseCatalogGrid"></div>
+  </section>
+</main>
+
+<!-- A4 PRINT CONTAINER -->
+<div class="print-only" id="printContainer"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+  const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+
+  let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+  let activeSignalId = 'heart';
+  let activePhaseMode = 'both'; // 'both' | 'before' | 'after'
+  let activeLabExId = 'stairs';
+  let activeProtoStep = 0;
+
+  let timerTotal = 60;
+  let timerLeft = 60;
+  let timerInterval = null;
+
+  const UI_TEXT = {
+    de: {
+      backLink: '← Übersicht',
+      appTitle: 'Fortgeschrittene Expositions-Feinheiten (Interozeptive Exposition / Erwartungsverletzung)',
+      badgeText: 'Modul 6 · Interozeptiv · Erwartungsverletzung',
+      resetBtn: '⟲ Gesamtansicht',
+      printBtn: '🖨️ Drucken',
+      decoupleTitle: '🔌 Interaktive Entkopplungs-Weiche: Körperempfindung vs. Alarm-Bewertung',
+      decoupleSub: 'Wähle eine Empfindung aus und verschiebe den Trainings-Regler: Je öfter du das Signal gezielt auslöst, ohne zu flüchten, desto schwächer wird die automatische Katastrophen-Kopplung.',
+      lblReps: '🔁 Wiederholungen ohne Sicherheitsverhalten',
+      violationTitle: '📉 Interaktive Erwartungsverletzung: Befürchtung vorab vs. tatsächlicher Verlauf',
+      violationSub: 'Nicht das bloße Absinken der Angst heilt am stärksten, sondern die gezielte Überraschung: Die befürchtete Katastrophe tritt nicht ein.',
+      phaseBoth: 'Vergleich (Beide Kurven)',
+      phaseBefore: '1. Nur Vorab-Erwartung',
+      phaseAfter: '2. Nach der Übung',
+      lblBeforeBelief: '🔮 Überzeugung VOR der Übung („Katastrophe tritt ein“)',
+      lblAfterBelief: '✅ Überzeugung NACH der Übung',
+      labTitle: '⏱️ Interaktives Interozeptives Übungs-Labor: Gezieltes Auslösen & Beobachtungs-Timer',
+      labSub: 'Wähle eine sanfte Körperübung, formuliere vorab deine konkrete Befürchtung und starte den 60-Sekunden-Beobachtungsring.',
+      timerStart: '▶ 60 Sek. starten',
+      timerPause: '⏸ Pause',
+      timerReset: '↺ Reset',
+      protoTitle: '🧭 Interaktiver Ablauf-Kompass: So formulierst du Erwartungen vor einer Übung glasklar',
+      protoSub: 'Klicke auf einen der 4 Schritte im Diagramm, um zu sehen, worauf es bei professioneller Erwartungsverletzung ankommt.',
+      catalogTitle: '🧪 Übersicht: Typische interozeptive Übungen & konkrete Erwartungs-Formulierung',
+      catalogSub: 'Hinweis: Bei Herz-Kreislauf-, Atemwegs- oder Gleichgewichtserkrankungen Übungen vorab ärztlich abklären.',
+      toastReset: 'Ansicht, Timer & Regler zurückgesetzt.',
+      printSubtitle: 'Therapie-Werkzeugkasten · Modul 6: Interozeptive Exposition & Erwartungsverletzung',
+      printFooter: 'Merksatz: Wenn du eine Körperempfindung absichtlich einlädst, verliert sie ihren Schrecken – dein Gehirn lernt: „Unangenehm, aber ungefährlich.“',
+      printDetailsHeader: 'Interozeptive Übungen & Protokoll zur Erwartungsverletzung',
+      printRuleTitle: 'Goldene Regel der Erwartungsverletzung',
+      printRuleBody: '1. Vor der Übung konkret aufschreiben, was genau Schlimmes befürchtet wird (mit Prozentzahl 0–100 %). 2. Sicherheitsverhalten weglassen (kein sofortiges Hinsetzen, Pulsmessen oder Ablenken). 3. Danach prüfen: Was ist tatsächlich passiert?'
+    },
+    en: {
+      backLink: '← Overview',
+      appTitle: 'Advanced Exposure Nuances (Interoceptive Exposure / Expectancy Violation)',
+      badgeText: 'Module 6 · Interoceptive · Expectancy Violation',
+      resetBtn: '⟲ Reset View',
+      printBtn: '🖨️ Print',
+      decoupleTitle: '🔌 Interactive Decoupling Switch: Bodily Sensation vs. Alarm Appraisal',
+      decoupleSub: 'Select a sensation and move the practice slider: the more often you deliberately trigger the signal without fleeing, the weaker the automatic catastrophic link becomes.',
+      lblReps: '🔁 Repetitions without safety behaviors',
+      violationTitle: '📉 Interactive Expectancy Violation: Pre-Exercise Prediction vs. Actual Outcome',
+      violationSub: 'The deepest learning comes not just from anxiety fading, but from surprise: the feared catastrophe fails to happen.',
+      phaseBoth: 'Compare (Both Curves)',
+      phaseBefore: '1. Pre-Exercise Expectation',
+      phaseAfter: '2. Post-Exercise Reality',
+      lblBeforeBelief: '🔮 Conviction BEFORE exercise ("Catastrophe will happen")',
+      lblAfterBelief: '✅ Conviction AFTER exercise',
+      labTitle: '⏱️ Interactive Interoceptive Lab: Deliberate Triggering & Observation Timer',
+      labSub: 'Choose a gentle physical exercise, state your specific prediction beforehand, and start the 60-second observation ring.',
+      timerStart: '▶ Start 60s',
+      timerPause: '⏸ Pause',
+      timerReset: '↺ Reset',
+      protoTitle: '🧭 Interactive Process Compass: How to Formulate Clear Predictions Before Exposure',
+      protoSub: 'Click any of the 4 steps in the diagram to see what makes expectancy violation truly effective.',
+      catalogTitle: '🧪 Overview: Common Interoceptive Exercises & Concrete Prediction Framing',
+      catalogSub: 'Note: Clear physical exercises with a physician beforehand if you have cardiovascular, respiratory, or balance conditions.',
+      toastReset: 'View, timer & sliders reset.',
+      printSubtitle: 'Therapy Toolbox · Module 6: Interoceptive Exposure & Expectancy Violation',
+      printFooter: 'Key takeaway: When you deliberately invite a bodily sensation, it loses its threat value – your brain learns: "Uncomfortable, yet safe."',
+      printDetailsHeader: 'Interoceptive Exercises & Expectancy Violation Protocol',
+      printRuleTitle: 'Golden Rule of Expectancy Violation',
+      printRuleBody: '1. Before the exercise, write down the exact feared outcome (rated 0–100%). 2. Drop safety behaviors (no immediate sitting down, pulse checking, or distraction). 3. Afterward, compare: What actually happened?'
+    }
+  };
+
+  const SIGNALS = [
+    {
+      id: 'heart',
+      pillDe: '💓 Schneller Herzschlag',
+      pillEn: '💓 Racing Heartbeat',
+      gfxTitleDe: 'Schneller Herzschlag',
+      gfxTitleEn: 'Racing Heartbeat',
+      oldDe: '„Mein Herz hält das nicht aus / Panik eskaliert!“',
+      oldEn: '"My heart cannot handle this / Panic will spiral!"',
+      newDe: '„Mein Herz ist ein kräftiger Muskel – schneller Puls ist reine Physik.“',
+      newEn: '"My heart is a strong muscle – a fast pulse is pure physiology."',
+      triggerDe: '60 Sek. zügig auf der Stelle laufen, Kniebeugen oder Treppensteigen – danach stehen bleiben und den Puls bewusst spüren, ohne ihn zu messen.',
+      triggerEn: 'Jog in place, do squats, or climb stairs for 60s – then stand still and notice the pulse without checking your watch.'
+    },
+    {
+      id: 'dizzy',
+      pillDe: '🌀 Schwindel & Benommenheit',
+      pillEn: '🌀 Dizziness & Lightheadedness',
+      gfxTitleDe: 'Schwindelgefühl',
+      gfxTitleEn: 'Dizziness',
+      oldDe: '„Ich werde ohnmächtig oder verliere die Kontrolle!“',
+      oldEn: '"I will faint or lose control!"',
+      newDe: '„Gleichgewichtsreizung ist harmlos und klingt von allein ab.“',
+      newEn: '"Vestibular stimulation is harmless and settles on its own."',
+      triggerDe: '30 Sek. im Drehstuhl drehen oder den Kopf sanft von Seite zu Seite bewegen – danach ruhig stehen bleiben und das Abklingen beobachten.',
+      triggerEn: 'Spin gently in a swivel chair or turn head side-to-side for 30s – then stand calmly and watch it subside.'
+    },
+    {
+      id: 'tightness',
+      pillDe: '🫁 Enge & Kurzatmigkeit',
+      pillEn: '🫁 Tightness & Short Breath',
+      gfxTitleDe: 'Atem-Enge',
+      gfxTitleEn: 'Breath Tightness',
+      oldDe: '„Ich ersticke oder bekomme nicht genug Sauerstoff!“',
+      oldEn: '"I am suffocating or not getting enough oxygen!"',
+      newDe: '„Ungewohntes Atemgefühl bedeutet nicht Sauerstoffmangel.“',
+      newEn: '"An unusual breathing sensation does not mean lack of oxygen."' ,
+      triggerDe: '45 Sek. durch einen dünnen Trinkhalm atmen (bei zugehaltener Nase) – danach normal weiteratmen, ohne nach Luft zu schnappen.',
+      triggerEn: 'Breathe through a thin straw for 45s (holding nose closed) – then resume normal breathing without gasping.'
+    },
+    {
+      id: 'heat',
+      pillDe: '🌡️ Hitzegefühl & Kribbeln',
+      pillEn: '🌡️ Warmth & Tingling',
+      gfxTitleDe: 'Hitze & Kribbeln',
+      gfxTitleEn: 'Heat & Tingling',
+      oldDe: '„Alle sehen es mir an / Ich drehe gleich durch!“',
+      oldEn: '"Everyone can see it / I am losing my mind!"',
+      newDe: '„Wärme und Kribbeln sind normale Durchblutungs-Reaktionen.“',
+      newEn: '"Warmth and tingling are normal blood-flow responses."',
+      triggerDe: 'Mit warmer Jacke in einem gut geheizten Raum 2 Minuten stehen bleiben und die Wärme neugierig wahrnehmen.',
+      triggerEn: 'Stand in a warm room wearing a jacket for 2 minutes and observe the warmth with curiosity.'
+    }
+  ];
+
+  const LAB_EXERCISES = [
+    {
+      id: 'stairs',
+      pillDe: '🏃 60 Sek. Kniebeugen / Laufen',
+      pillEn: '🏃 60s Squats / Jogging',
+      predDe: 'Konkrete Vorab-Erwartung: „Wenn mein Puls auf 140 steigt und ich mich nicht sofort hinsetze, kippe ich um oder bekomme eine unkontrollierbare Panikattacke.“',
+      predEn: 'Concrete pre-prediction: "If my heart rate hits 140 and I do not sit down immediately, I will collapse or have an uncontrollable panic attack."',
+      obsDe: 'Beobachtungs-Fokus: Spüre das Pochen in Brust und Hals. Bleib aufrecht stehen. Beobachte, wie dein Körper den Puls ganz ohne dein Eingreifen reguliert.',
+      obsEn: 'Observation focus: Notice the pounding in chest and throat. Stay standing upright. Watch your body regulate heart rate without intervention.'
+    },
+    {
+      id: 'straw',
+      pillDe: '🥤 45 Sek. Strohhalm-Atmung',
+      pillEn: '🥤 45s Straw Breathing',
+      predDe: 'Konkrete Vorab-Erwartung: „Wenn das Atmen schwerer fällt, bekomme ich keine Luft mehr und verliere die Fassung.“',
+      predEn: 'Concrete pre-prediction: "If breathing feels restricted, I will run out of air and lose composure."',
+      obsDe: 'Beobachtungs-Fokus: Registriere das Engegefühl im Brustkorb als reinen mechanischen Widerstand – du bleibst jederzeit handlungsfähig.',
+      obsEn: 'Observation focus: Register chest tightness as mere mechanical resistance – you remain fully capable the entire time.'
+    },
+    {
+      id: 'spin',
+      pillDe: '🔄 30 Sek. Sanftes Drehen',
+      pillEn: '🔄 30s Gentle Spinning',
+      predDe: 'Konkrete Vorab-Erwartung: „Wenn mir schwindelig wird, verliere ich das Gleichgewicht und stürze.“',
+      predEn: 'Concrete pre-prediction: "If I get dizzy, I will lose my balance and fall."',
+      obsDe: 'Beobachtungs-Fokus: Halte dich nicht fest. Spüre, wie deine Füße und dein Gleichgewichtssinn dich sicher stabilisieren.',
+      obsEn: 'Observation focus: Do not hold onto furniture. Feel how your feet and balance system stabilize you automatically.'
+    }
+  ];
+
+  const PROTO_STEPS = [
+    {
+      x: 180, y: 54,
+      shortDe: '1. Befürchtung benennen',
+      shortEn: '1. Name Fear',
+      titleDe: 'Schritt 1: Die exakte Katastrophen-Erwartung vorab festnageln',
+      titleEn: 'Step 1: Pin Down the Exact Catastrophic Expectation Beforehand',
+      bodyDe: 'Vage Sorgen („Es wird schlimm“) lassen sich schwer widerlegen. Formuliere deshalb vor der Übung einen konkreten, überprüfbaren Satz und schätze deine Überzeugung von 0 bis 100 %.',
+      bodyEn: 'Vague worries ("It will be awful") are hard to disprove. Write down a specific, testable statement before the exercise and rate your conviction from 0 to 100%.',
+      exDe: 'Beispiel: „Ich befürchte zu 85 %, dass ich bei starkem Schwindel innerhalb von 2 Minuten umkippe.“',
+      exEn: 'Example: "I predict at 85% certainty that strong dizziness will make me faint within 2 minutes."'
+    },
+    {
+      x: 294, y: 140,
+      shortDe: '2. Sicherheitsanker weg',
+      shortEn: '2. Drop Safety Crutches',
+      titleDe: 'Schritt 2: Subtile Sicherheitsverhalten bewusst weglassen',
+      titleEn: 'Step 2: Deliberately Drop Subtle Safety Behaviors',
+      bodyDe: 'Wenn du dich sofort hinsetzt, auf die Smartwatch schaust oder dich ablenkst, denkt dein Gehirn: „Nur deshalb ist nichts passiert!“ Lass das Signal pur wirken.',
+      bodyEn: 'If you sit down immediately, check your smartwatch, or distract yourself, your brain concludes: "That is the only reason I survived!" Let the signal stand unfiltered.',
+      exDe: 'Konkret: Uhr abnehmen, stehen bleiben, nicht nach Wasserflasche oder Türgriff greifen.',
+      exEn: 'Concretely: Take off smartwatch, remain standing, do not reach for water or the door handle.'
+    },
+    {
+      x: 180, y: 226,
+      shortDe: '3. Signal einladen',
+      shortEn: '3. Invite Sensation',
+      titleDe: 'Schritt 3: Körperempfindung intensiv und neugierig auslösen',
+      titleEn: 'Step 3: Trigger the Bodily Sensation Intentionally & Curiously',
+      bodyDe: 'Nicht nur „aushalten“, sondern innerlich einladen: „Zeig mir das Herzklopfen ruhig noch deutlicher.“ Dadurch wechselst du vom Opfer- in den Forscher-Modus.',
+      bodyEn: 'Do not merely "endure" it—invite it internally: "Show me that heartbeat even more clearly." This shifts you from victim mode into scientist mode.',
+      exDe: 'Forscher-Haltung: „Interessant, wie deutlich mein Puls gerade im Hals pocht.“',
+      exEn: 'Scientist stance: "Interesting how clearly my pulse is throbbing in my neck right now."'
+    },
+    {
+      x: 66, y: 140,
+      shortDe: '4. Überraschung sichern',
+      shortEn: '4. Lock In Surprise',
+      titleDe: 'Schritt 4: Nach der Übung die Erwartungsverletzung auswerten',
+      titleEn: 'Step 4: Consolidate Expectancy Violation Afterward',
+      bodyDe: 'Vergleiche deine Vorhersage aus Schritt 1 mit der Realität: Ist die Befürchtung eingetreten? Was hat dein Körper stattdessen geschafft? Bewerte deine Überzeugung neu (0–100 %).',
+      bodyEn: 'Compare your Step 1 prediction with reality: Did the feared catastrophe happen? What did your body accomplish instead? Re-rate your conviction (0–100%).',
+      exDe: 'Erkenntnis-Satz: „Obwohl mir stark schwindelig war, bin ich stabil stehen geblieben – meine Befürchtung lag daneben.“',
+      exEn: 'Takeaway statement: "Even though I felt very dizzy, I stayed standing steadily – my prediction was wrong."'
+    }
+  ];
+
+  const CATALOG_DATA = [
+    {
+      de: 'Treppensteigen / Kniebeugen (60 Sek.)',
+      en: 'Stair Climbing / Squats (60s)',
+      tagDe: 'Herz-Kreislauf',
+      tagEn: 'Cardio',
+      descDe: 'Löst gezielt Herzklopfen, tiefere Atmung und Wärmegefühl aus – identisch zu den körperlichen Startsignalen von Panik.',
+      descEn: 'Deliberately triggers pounding heart, deeper breathing, and warmth – identical to early physical panic cues.',
+      expDe: 'Vorab-Test: „Bleibe ich auch bei Puls 140+ sicher auf den Beinen, ohne sofort sitzen zu müssen?“',
+      expEn: 'Pre-test: "Do I stay steady on my feet even at 140+ bpm without needing to sit immediately?"'
+    },
+    {
+      de: 'Atmen durch einen dünnen Strohhalm (45 Sek.)',
+      en: 'Breathing Through a Thin Straw (45s)',
+      tagDe: 'Atem-Enge',
+      tagEn: 'Breath',
+      descDe: 'Erzeugt ein deutliches Gefühl von Luftwiderstand und Brustenge, während die Sauerstoffversorgung völlig stabil bleibt.',
+      descEn: 'Creates a clear sensation of airway resistance and chest tightness while oxygen supply remains completely safe.',
+      expDe: 'Vorab-Test: „Kann ich Enge im Brustkorb spüren, ohne dass ich ersticke oder die Kontrolle verliere?“',
+      expEn: 'Pre-test: "Can I feel chest tightness without suffocating or losing control?"'
+    },
+    {
+      de: 'Kopf-Bewegungen / Drehen (30 Sek.)',
+      en: 'Head Turns / Gentle Spinning (30s)',
+      tagDe: 'Gleichgewicht',
+      tagEn: 'Balance',
+      descDe: 'Reizt das Innenohr und erzeugt Schwindel oder Benommenheit, wie sie oft in Supermärkten oder Menschenmengen auftreten.',
+      descEn: 'Stimulates the inner ear and produces dizziness or lightheadedness similar to crowded stores.',
+      expDe: 'Vorab-Test: „Klingt der Schwindel im Stehen von allein ab, ohne dass ich ohnmächtig werde?“',
+      expEn: 'Pre-test: "Does dizziness subside on its own while standing without me fainting?"'
+    },
+    {
+      de: 'Ganzkörper-Anspannung & Halten (45 Sek.)',
+      en: 'Full-Body Muscle Tension Hold (45s)',
+      tagDe: 'Zittern & Druck',
+      tagEn: 'Tension',
+      descDe: 'Spannt Brust-, Schulter- und Beinmuskulatur kräftig an und erzeugt anschließend leichtes Muskelzittern und Schweregefühl.',
+      descEn: 'Tenses chest, shoulder, and leg muscles firmly, producing mild tremor and heaviness afterward.',
+      expDe: 'Vorab-Test: „Tragen mich meine Beine auch dann zuverlässig, wenn sie zittern oder sich weich anfühlen?“',
+      expEn: 'Pre-test: "Do my legs still support me reliably even when they tremble or feel jelly-like?"'
+    }
+  ];
+
+  function tr(key) {
+    return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // 1. Decoupling Switch Graphic
+  function renderDecoupleSection() {
+    const pillsEl = document.getElementById('signalPills');
+    pillsEl.innerHTML = '';
+
+    SIGNALS.forEach((sig) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill-btn' + (sig.id === activeSignalId ? ' active' : '');
+      btn.textContent = currentLang === 'de' ? sig.pillDe : sig.pillEn;
+      btn.addEventListener('click', () => {
+        activeSignalId = sig.id;
+        renderDecoupleSection();
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    const reps = parseInt(document.getElementById('rangeReps').value, 10);
+    document.getElementById('valReps').textContent = `${reps} %`;
+    document.getElementById('gfxDecouplePct').textContent = `${reps} %`;
+
+    const cur = SIGNALS.find((s) => s.id === activeSignalId) || SIGNALS[0];
+    document.getElementById('gfxSigTitle').textContent = currentLang === 'de' ? cur.gfxTitleDe : cur.gfxTitleEn;
+
+    // Old alarm line fades & thins as reps increase; new neutral line strengthens
+    const oldLine = document.getElementById('gfxOldLine');
+    const newLine = document.getElementById('gfxNewLine');
+    const oldWidth = Math.max(1.2, 5.5 - (reps / 100) * 4.3);
+    const newWidth = 1.5 + (reps / 100) * 4.5;
+
+    oldLine.setAttribute('stroke-width', oldWidth.toFixed(1));
+    oldLine.setAttribute('stroke-opacity', (1 - (reps / 100) * 0.72).toFixed(2));
+    oldLine.setAttribute('stroke-dasharray', reps > 55 ? '5 5' : 'none');
+
+    newLine.setAttribute('stroke-width', newWidth.toFixed(1));
+    newLine.setAttribute('stroke-opacity', (0.35 + (reps / 100) * 0.65).toFixed(2));
+
+    document.getElementById('decoupleInspector').innerHTML = `
+      <div class="decode-row">
+        <small>${currentLang === 'de' ? '⚠️ Bisherige automatische Bewertung' : '⚠️ Previous Automatic Appraisal'}</small>
+        <div>${currentLang === 'de' ? cur.oldDe : cur.oldEn}</div>
+      </div>
+      <div class="decode-row real">
+        <small>${currentLang === 'de' ? '✅ Entkoppelte Neubewertung' : '✅ Decoupled Reappraisal'}</small>
+        <div>${currentLang === 'de' ? cur.newDe : cur.newEn}</div>
+      </div>
+      <div class="decode-row action">
+        <small>${currentLang === 'de' ? '🎯 Gezielter Auslöser zum Üben' : '🎯 Deliberate Trigger Exercise'}</small>
+        <div>${currentLang === 'de' ? cur.triggerDe : cur.triggerEn}</div>
+      </div>
+    `;
+  }
+
+  // 2. Expectancy Violation Curve & Belief Delta
+  function renderViolationSection() {
+    document.getElementById('grpExpectedCurve').style.display = (activePhaseMode === 'both' || activePhaseMode === 'before') ? 'inline' : 'none';
+    document.getElementById('grpActualCurve').style.display = (activePhaseMode === 'both' || activePhaseMode === 'after') ? 'inline' : 'none';
+    document.getElementById('grpGapZone').style.display = (activePhaseMode === 'both') ? 'inline' : 'none';
+
+    const beforeVal = parseInt(document.getElementById('rangeBeforeBelief').value, 10);
+    const afterVal = parseInt(document.getElementById('rangeAfterBelief').value, 10);
+
+    document.getElementById('valBeforeBelief').textContent = `${beforeVal} %`;
+    document.getElementById('valAfterBelief').textContent = `${afterVal} %`;
+
+    const diff = beforeVal - afterVal;
+    const box = document.getElementById('violationDeltaBox');
+    if (diff > 0) {
+      box.innerHTML = currentLang === 'de'
+        ? `<small>⚡ Erwartungsverletzung: −${diff} Prozentpunkte</small><div>Deine Katastrophen-Überzeugung ist von <strong>${beforeVal} %</strong> auf <strong>${afterVal} %</strong> gesunken. Genau diese Differenz zwischen Befürchtung und erlebter Realität baut neue Sicherheits-Bahnen im Gehirn auf.</div>`
+        : `<small>⚡ Expectancy Violation: −${diff} Percentage Points</small><div>Your catastrophic conviction dropped from <strong>${beforeVal}%</strong> to <strong>${afterVal}%</strong>. This exact mismatch between prediction and lived reality builds new safety pathways in the brain.</div>`;
+    } else {
+      box.innerHTML = currentLang === 'de'
+        ? `<small>🔍 Auswertungs-Impuls</small><div>Prüfe nach der Übung: Hat sich noch ein unbemerktes Sicherheitsverhalten eingeschlichen (z. B. inneres Wegdrücken oder Festhalten), das die volle Überraschung verhindert hat?</div>`
+        : `<small>🔍 Reflection Prompt</small><div>Check after the exercise: Did a subtle safety behavior sneak in (such as mental distraction or holding on) that prevented full surprise?</div>`;
+    }
+  }
+
+  // 3. Interoceptive Observation Timer Lab
+  function updateTimerGraphic() {
+    const circ = 578;
+    const offset = circ * (1 - timerLeft / timerTotal);
+    document.getElementById('gfxTimerArc').setAttribute('stroke-dashoffset', offset.toFixed(1));
+    document.getElementById('gfxTimerSec').textContent = `${timerLeft}s`;
+
+    const hintEl = document.getElementById('gfxTimerHint');
+    if (timerLeft === 0) {
+      hintEl.textContent = currentLang === 'de' ? 'Geschafft! Jetzt auswerten' : 'Done! Evaluate now';
+    } else if (timerInterval) {
+      hintEl.textContent = currentLang === 'de' ? 'Signal neugierig beobachten…' : 'Observe signal curiously…';
+    } else {
+      hintEl.textContent = currentLang === 'de' ? 'Bereit zum Beobachten' : 'Ready to observe';
+    }
+  }
+
+  function renderLabSection() {
+    const pillsEl = document.getElementById('labExercisePills');
+    pillsEl.innerHTML = '';
+
+    LAB_EXERCISES.forEach((ex) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill-btn' + (ex.id === activeLabExId ? ' active' : '');
+      btn.textContent = currentLang === 'de' ? ex.pillDe : ex.pillEn;
+      btn.addEventListener('click', () => {
+        activeLabExId = ex.id;
+        renderLabSection();
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    const cur = LAB_EXERCISES.find((e) => e.id === activeLabExId) || LAB_EXERCISES[0];
+    document.getElementById('labExerciseDetails').innerHTML = `
+      <div class="decode-row">
+        <small>${currentLang === 'de' ? '1. Konkrete Erwartung vor der Übung' : '1. Concrete Pre-Exercise Prediction'}</small>
+        <div>${currentLang === 'de' ? cur.predDe : cur.predEn}</div>
+      </div>
+      <div class="decode-row real">
+        <small>${currentLang === 'de' ? '2. Fokus während der 60 Sekunden' : '2. Focus During the 60 Seconds'}</small>
+        <div>${currentLang === 'de' ? cur.obsDe : cur.obsEn}</div>
+      </div>
+    `;
+    updateTimerGraphic();
+  }
+
+  // 4. 4-Step Protocol Compass
+  function renderProtoSection() {
+    const nodesG = document.getElementById('protoNodesGroup');
+    nodesG.innerHTML = '';
+
+    PROTO_STEPS.forEach((st, idx) => {
+      const isActive = idx === activeProtoStep;
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.style.cursor = 'pointer';
+
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', (st.x - 62).toString());
+      rect.setAttribute('y', (st.y - 20).toString());
+      rect.setAttribute('width', '124');
+      rect.setAttribute('height', '40');
+      rect.setAttribute('rx', '10');
+      rect.setAttribute('fill', isActive ? 'var(--accent)' : 'var(--bg-panel)');
+      rect.setAttribute('stroke', 'var(--accent)');
+      rect.setAttribute('stroke-width', '2.5');
+      g.appendChild(rect);
+
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', st.x.toString());
+      txt.setAttribute('y', (st.y + 4).toString());
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-size', '9.8');
+      txt.setAttribute('font-weight', '800');
+      txt.setAttribute('fill', isActive ? '#ffffff' : 'currentColor');
+      txt.textContent = currentLang === 'de' ? st.shortDe : st.shortEn;
+      g.appendChild(txt);
+
+      g.addEventListener('click', () => {
+        activeProtoStep = idx;
+        renderProtoSection();
+      });
+      nodesG.appendChild(g);
+    });
+
+    const cur = PROTO_STEPS[activeProtoStep] || PROTO_STEPS[0];
+    document.getElementById('protoInspector').innerHTML = `
+      <div class="decode-row real">
+        <small>${currentLang === 'de' ? cur.titleDe : cur.titleEn}</small>
+        <div>${currentLang === 'de' ? cur.bodyDe : cur.bodyEn}</div>
+      </div>
+      <div class="decode-row action">
+        <small>${currentLang === 'de' ? '📝 Konkretes Beispiel' : '📝 Concrete Example'}</small>
+        <div><strong>${currentLang === 'de' ? cur.exDe : cur.exEn}</strong></div>
+      </div>
+    `;
+  }
+
+  // 5. Catalog Grid
+  function renderCatalogGrid() {
+    const grid = document.getElementById('exerciseCatalogGrid');
+    grid.innerHTML = '';
+
+    CATALOG_DATA.forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'ex-card';
+      card.innerHTML = `
+        <div class="ex-card-top">
+          <h4>${currentLang === 'de' ? item.de : item.en}</h4>
+          <span class="ex-tag">${currentLang === 'de' ? item.tagDe : item.tagEn}</span>
+        </div>
+        <p>${currentLang === 'de' ? item.descDe : item.descEn}</p>
+        <div class="ex-expect">${currentLang === 'de' ? item.expDe : item.expEn}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  // A4 Print Preparation
+  function preparePrintView() {
+    const container = document.getElementById('printContainer');
+
+    const cardsHtml = CATALOG_DATA.map((item) => `
+      <div class="print-card">
+        <strong>${currentLang === 'de' ? item.de : item.en} <span style="font-weight:500; color:#64748b;">(${currentLang === 'de' ? item.tagDe : item.tagEn})</span></strong>
+        <div>${currentLang === 'de' ? item.descDe : item.descEn}</div>
+        <div style="margin-top:1.2mm; color:#0f766e; font-weight:600;">${currentLang === 'de' ? item.expDe : item.expEn}</div>
+      </div>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="print-page-visual">
+        <h1>${tr('appTitle')}</h1>
+        <p class="subtitle">${tr('printSubtitle')}</p>
+        <div class="print-graphic-slot" id="printViolationSlot"></div>
+        <div style="margin-top:5mm; text-align:left; font-size:8.8pt; border:1px solid #cbd5e1; border-radius:6px; padding:3.2mm 4.2mm;">
+          <strong>${currentLang === 'de' ? 'Warum Erwartungsverletzung wirkt:' : 'Why Expectancy Violation Works:'}</strong>
+          ${currentLang === 'de'
+            ? 'Wenn du vorab eine konkrete Befürchtung festlegst und erlebst, dass sie trotz deutlicher Körperempfindung nicht eintritt, entkoppelt sich das Signal von der Panik-Bewertung.'
+            : 'When you state a concrete prediction beforehand and experience that it does not happen despite clear physical sensations, the signal decouples from panic.'}
+        </div>
+        <div class="print-footer">${tr('printFooter')}</div>
+      </div>
+      <div class="print-page-details">
+        <h2>${tr('printDetailsHeader')}</h2>
+        <div class="print-cards-grid">${cardsHtml}</div>
+        <div class="print-note-box">
+          <strong>🧭 ${tr('printRuleTitle')}</strong><br/>
+          ${tr('printRuleBody')}
+        </div>
+      </div>
+    `;
+
+    const gfxClone = document.getElementById('violationGraphic').cloneNode(true);
+    gfxClone.removeAttribute('id');
+    document.getElementById('printViolationSlot').appendChild(gfxClone);
+  }
+
+  window.addEventListener('beforeprint', preparePrintView);
+
+  // Language Sync
+  function applyLanguageUI() {
+    document.documentElement.lang = currentLang;
+    document.title = `${tr('appTitle')} – Therapie-Werkzeugkasten`;
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = tr(el.getAttribute('data-i18n'));
+    });
+
+    document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+    // Static graphic labels
+    document.getElementById('gfxSigSub').textContent = currentLang === 'de' ? 'Gezielt ausgelöst' : 'Deliberately triggered';
+    document.getElementById('gfxOldTop').textContent = currentLang === 'de' ? 'Alte Kopplung' : 'Old Coupling';
+    document.getElementById('gfxOldSub').textContent = currentLang === 'de' ? '„Gefahr / Ich kippe um!“' : '"Danger / I will collapse!"';
+    document.getElementById('gfxNewTop').textContent = currentLang === 'de' ? 'Neue Erfahrung' : 'New Experience';
+    document.getElementById('gfxNewSub').textContent = currentLang === 'de' ? '„Unangenehm, aber sicher“' : '"Uncomfortable, yet safe"';
+
+    document.getElementById('gfxExpCurveLbl').textContent = currentLang === 'de'
+      ? 'Befürchtung: „Es eskaliert & ich kollabiere (95 %)“'
+      : 'Prediction: "It will spiral & I will collapse (95%)"';
+    document.getElementById('gfxActCurveLbl').textContent = currentLang === 'de'
+      ? 'Realität: Puls steigt, flacht ab, nichts Schlimmes passiert'
+      : 'Reality: Pulse rises, settles down, nothing bad happens';
+    document.getElementById('gfxGapLbl').textContent = currentLang === 'de'
+      ? '⚡ Lern-Aha: Erwartungsverletzung!'
+      : '⚡ Key Insight: Expectancy Violation!';
+    document.getElementById('gfxXStart').textContent = currentLang === 'de' ? 'Start Übung' : 'Start Exercise';
+    document.getElementById('gfxXPeak').textContent = currentLang === 'de' ? 'Spitze (60 Sek.)' : 'Peak (60s)';
+    document.getElementById('gfxXEnd').textContent = currentLang === 'de' ? 'Danach & Auswertung' : 'Post & Review';
+
+    document.getElementById('gfxTimerRule').textContent = currentLang === 'de'
+      ? 'Kein Gegensteuern – nur neugierig registrieren'
+      : 'No fighting it – just register curiously';
+    document.getElementById('timerStartBtn').textContent = timerInterval ? tr('timerPause') : tr('timerStart');
+
+    document.getElementById('gfxProtoHubTop').textContent = currentLang === 'de' ? 'Gezieltes' : 'Targeted';
+    document.getElementById('gfxProtoHubBot').textContent = currentLang === 'de' ? 'Umlernen' : 'Relearning';
+
+    renderDecoupleSection();
+    renderViolationSection();
+    renderLabSection();
+    renderProtoSection();
+    renderCatalogGrid();
+  }
+
+  // Event Listeners
+  document.getElementById('rangeReps').addEventListener('input', renderDecoupleSection);
+  document.getElementById('rangeBeforeBelief').addEventListener('input', renderViolationSection);
+  document.getElementById('rangeAfterBelief').addEventListener('input', renderViolationSection);
+
+  function setPhaseMode(mode, btn) {
+    activePhaseMode = mode;
+    document.querySelectorAll('#phaseBothBtn, #phaseBeforeBtn, #phaseAfterBtn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderViolationSection();
+  }
+  document.getElementById('phaseBothBtn').addEventListener('click', (e) => setPhaseMode('both', e.target));
+  document.getElementById('phaseBeforeBtn').addEventListener('click', (e) => setPhaseMode('before', e.target));
+  document.getElementById('phaseAfterBtn').addEventListener('click', (e) => setPhaseMode('after', e.target));
+
+  document.getElementById('timerStartBtn').addEventListener('click', () => {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timerStartBtn').textContent = tr('timerStart');
+      updateTimerGraphic();
+      return;
+    }
+    if (timerLeft === 0) timerLeft = timerTotal;
+    document.getElementById('timerStartBtn').textContent = tr('timerPause');
+    timerInterval = setInterval(() => {
+      timerLeft -= 1;
+      if (timerLeft <= 0) {
+        timerLeft = 0;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('timerStartBtn').textContent = tr('timerStart');
+      }
+      updateTimerGraphic();
+    }, 1000);
+    updateTimerGraphic();
+  });
+
+  document.getElementById('timerResetBtn').addEventListener('click', () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerLeft = timerTotal;
+    document.getElementById('timerStartBtn').textContent = tr('timerStart');
+    updateTimerGraphic();
+  });
+
+  document.getElementById('resetZoomBtn').addEventListener('click', () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerLeft = timerTotal;
+    activeSignalId = 'heart';
+    activePhaseMode = 'both';
+    activeLabExId = 'stairs';
+    activeProtoStep = 0;
+    document.getElementById('rangeReps').value = 30;
+    document.getElementById('rangeBeforeBelief').value = 85;
+    document.getElementById('rangeAfterBelief').value = 25;
+    document.querySelectorAll('#phaseBothBtn, #phaseBeforeBtn, #phaseAfterBtn').forEach((b) => b.classList.remove('active'));
+    document.getElementById('phaseBothBtn').classList.add('active');
+    applyLanguageUI();
+    showToast(tr('toastReset'));
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => {
+    preparePrintView();
+    window.print();
+  });
+
+  document.getElementById('langToggle').addEventListener('click', () => {
+    currentLang = currentLang === 'de' ? 'en' : 'de';
+    localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    applyLanguageUI();
+  });
+
+  const themeToggleBtn = document.getElementById('themeToggle');
+  function applyTheme(dark) {
+    document.body.classList.toggle('dark-mode', dark);
+    themeToggleBtn.textContent = dark ? '☀️' : '🌙';
+  }
+  applyTheme(localStorage.getItem(THEME_STORAGE_KEY) === 'dark');
+
+  themeToggleBtn.addEventListener('click', () => {
+    const nextDark = !document.body.classList.contains('dark-mode');
+    applyTheme(nextDark);
+    localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light');
+  });
+
+  // Init
+  applyLanguageUI();
+})();
+</script>
+</body>
+</html>

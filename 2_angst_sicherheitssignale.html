@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sicherheitssignale & subtiles Vermeidungsverhalten – Therapie-Werkzeugkasten</title>
+<style>
+  :root {
+    --bg-app: #f8fafc;
+    --bg-panel: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #8b5cf6;
+    --accent-hover: #7c3aed;
+    --accent-soft: rgba(139, 92, 246, 0.12);
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --alarm: #ef4444;
+    --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --wedge-stroke: #ffffff;
+    --radius: 14px;
+  }
+
+  body.dark-mode {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-subtle: #1e293b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #a78bfa;
+    --accent-hover: #c4b5fd;
+    --accent-soft: rgba(167, 139, 250, 0.14);
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --alarm: #f87171;
+    --shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.45);
+    --wedge-stroke: #0b1120;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-app);
+    color: var(--text-main);
+    line-height: 1.5;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.7rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+  }
+  .back-link:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-box input {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 0.38rem 1.7rem 0.38rem 0.65rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    width: 190px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-clear {
+    position: absolute;
+    right: 6px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+    display: none;
+    padding: 2px 4px;
+  }
+  .search-clear.visible { display: inline-block; }
+
+  select.ctrl-select, button.ctrl-btn {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.36rem 0.65rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  select.ctrl-select:hover, button.ctrl-btn:hover {
+    border-color: var(--accent);
+  }
+  button.ctrl-btn.primary {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  button.ctrl-btn.primary:hover {
+    background: var(--accent-hover);
+  }
+
+  /* Focus Bar */
+  .focus-bar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .focus-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: 0.25rem;
+  }
+  .focus-pill {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.26rem 0.7rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .focus-pill:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+  }
+  .focus-pill.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  /* Single-Column Centered Main */
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.35rem 1.25rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .card-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  .svg-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .svg-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  /* SVG 1: Maintenance Loop Simulator */
+  .loop-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 860px) {
+    .loop-grid { grid-template-columns: 1fr; }
+  }
+
+  .path-toggle {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .path-toggle button {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.36rem 0.75rem;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .path-toggle button.active-safety {
+    background: var(--warn);
+    color: #0f172a;
+  }
+  .path-toggle button.active-corrective {
+    background: var(--ok);
+    color: #0f172a;
+  }
+
+  .step-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .step-pills {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .step-btn {
+    font-size: 0.77rem;
+    font-weight: 700;
+    padding: 0.32rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .step-btn:hover { border-color: var(--accent); }
+  .step-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  .loop-explain-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 0.95rem 1.05rem;
+    border-left: 4px solid var(--warn);
+  }
+  .loop-explain-box.corrective {
+    border-left-color: var(--ok);
+  }
+  .loop-explain-box h3 {
+    margin: 0 0 0.3rem;
+    font-size: 0.96rem;
+  }
+  .loop-explain-box p {
+    margin: 0 0 0.55rem;
+    font-size: 0.85rem;
+  }
+  .attribution-pill {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.3rem 0.65rem;
+    border-radius: 7px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+  }
+
+  /* SVG 2: Eisberg-Radar (Sichtbares vs. Subtiles Vermeiden) */
+  .iceberg-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.25fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .iceberg-grid { grid-template-columns: 1fr; }
+  }
+
+  .ice-zone {
+    cursor: pointer;
+    transition: opacity 0.2s, filter 0.2s;
+  }
+  .ice-zone:hover { filter: brightness(1.06); }
+  .ice-zone.active-zone rect.zone-frame {
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+
+  .strategy-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.7rem;
+  }
+  .strat-card {
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 0.85rem 0.95rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .strat-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .strat-card.selected {
+    background: var(--bg-panel);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .strat-card.dimmed {
+    opacity: 0.26;
+  }
+  .strat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .strat-top h4 {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+  .strat-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 5px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .strat-card p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .strat-trap {
+    font-size: 0.79rem;
+    background: var(--bg-panel);
+    border-left: 3px solid var(--warn);
+    padding: 0.35rem 0.55rem;
+    border-radius: 0 6px 6px 0;
+    margin-top: 0.2rem;
+  }
+
+  /* SVG 3: Korrigierende Erfahrungs-Waage (Interaktiver Experiment-Baukasten) */
+  .scale-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 860px) {
+    .scale-grid { grid-template-columns: 1fr; }
+  }
+
+  .prop-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .prop-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.85rem;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .prop-toggle:hover { border-color: var(--accent); }
+  .prop-toggle.dropped {
+    border-color: var(--ok);
+    background: var(--bg-panel);
+  }
+  .prop-state {
+    font-size: 0.73rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    background: rgba(245, 158, 11, 0.16);
+    color: var(--warn);
+    white-space: nowrap;
+  }
+  .prop-toggle.dropped .prop-state {
+    background: rgba(16, 185, 129, 0.16);
+    color: var(--ok);
+  }
+
+  .scale-verdict {
+    margin-top: 0.75rem;
+    padding: 0.8rem 0.95rem;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    font-size: 0.84rem;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background: var(--text-main);
+    color: var(--bg-panel);
+    padding: 0.55rem 0.95rem;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Print Only */
+  .print-only { display: none; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    header, .focus-bar, main, .toast {
+      display: none !important;
+    }
+    .print-only {
+      display: block !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    .print-page-visual {
+      page-break-after: always;
+      text-align: center;
+    }
+    .print-page-visual h1 {
+      font-size: 17pt;
+      margin: 0 0 2.5mm;
+    }
+    .print-page-visual p.subtitle {
+      font-size: 9.5pt;
+      color: #475569;
+      margin: 0 0 5mm;
+    }
+    .print-svg-slot {
+      width: 175mm;
+      margin: 0 auto;
+    }
+    .print-svg-slot svg {
+      width: 100%;
+      height: auto;
+    }
+    .print-footer {
+      margin-top: 6mm;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+    .print-page-details h2 {
+      font-size: 13pt;
+      margin: 0 0 4mm;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 2mm;
+    }
+    .print-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.8mm;
+    }
+    .print-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 2.6mm 3.2mm;
+      break-inside: avoid;
+      font-size: 8.4pt;
+    }
+    .print-card strong {
+      display: block;
+      font-size: 9pt;
+      margin-bottom: 1mm;
+    }
+    .print-note-box {
+      margin-top: 5mm;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      padding: 3mm 4mm;
+      border-radius: 6px;
+      font-size: 8.8pt;
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+    <h1 data-i18n="appTitle">Sicherheitssignale & subtiles Vermeidungsverhalten</h1>
+    <span class="badge" data-i18n="badgeText">Modul 6+ · Verdeckte Strategien · Korrigierende Erfahrung</span>
+  </div>
+
+  <div class="controls">
+    <div class="search-box">
+      <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Strategie suchen..." />
+      <button class="search-clear" id="searchClear" title="Löschen">✕</button>
+    </div>
+
+    <select id="paletteSelect" class="ctrl-select" aria-label="Farbschema">
+      <option value="vibrant" data-i18n="palVibrant">Lebendig</option>
+      <option value="calm" data-i18n="palCalm">Sanft & Harmonisch</option>
+      <option value="mono" data-i18n="palMono">Druckfreundlich Grau</option>
+    </select>
+
+    <button id="impulseBtn" class="ctrl-btn primary" data-i18n="impulseBtn">🎲 Beispiel-Impuls</button>
+    <button id="resetZoomBtn" class="ctrl-btn" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+    <button id="printBtn" class="ctrl-btn" data-i18n="printBtn">🖨️ Drucken</button>
+    <button id="langToggle" class="ctrl-btn">EN</button>
+    <button id="themeToggle" class="ctrl-btn" aria-label="Theme">🌙</button>
+  </div>
+</header>
+
+<div class="focus-bar">
+  <span class="focus-label" data-i18n="focusLabel">Klärungsfokus:</span>
+  <button class="focus-pill active" data-focus="ALL" data-i18n="focusAll">Alle Strategien</button>
+  <button class="focus-pill" data-focus="objekte" data-i18n="focusObjekte">🎒 Sicherheits-Objekte & Mittel</button>
+  <button class="focus-pill" data-focus="sozial" data-i18n="focusSozial">🗣️ Rückversicherung & Begleitung</button>
+  <button class="focus-pill" data-focus="mental" data-i18n="focusMental">🧠 Ablenkung & inneres Abschalten</button>
+  <button class="focus-pill" data-focus="kontrolle" data-i18n="focusKontrolle">🧭 Körper- & Fluchtkontrolle</button>
+</div>
+
+<main>
+  <!-- INTERAKTIVES SVG 1: DIE AUFRECHTERHALTUNGS-SCHLEIFE -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="loopTitle">🔄 Interaktives Schema: Warum Sicherheitssignale die Angst füttern</h2>
+        <p class="card-sub" data-i18n="loopSub">Vergleiche beide Pfade: Was passiert im Gehirn mit Sicherheitsverhalten – und was ohne?</p>
+      </div>
+      <div class="path-toggle">
+        <button id="btnPathSafety" class="active-safety" data-i18n="pathSafetyBtn">🛡️ Mit Sicherheitsverhalten</button>
+        <button id="btnPathCorrective" data-i18n="pathCorrectiveBtn">🌱 Ohne Sicherheitsverhalten</button>
+      </div>
+    </div>
+
+    <div class="loop-grid">
+      <div class="svg-box">
+        <svg id="loopSvg" viewBox="0 0 560 310" role="img" aria-label="Aufrechterhaltungsschleife Sicherheitsverhalten">
+          <defs>
+            <marker id="arrowWarn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#f59e0b" />
+            </marker>
+            <marker id="arrowOk" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#10b981" />
+            </marker>
+            <marker id="arrowMuted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#94a3b8" />
+            </marker>
+          </defs>
+
+          <!-- Connecting Arrows -->
+          <!-- 1 -> 2 -->
+          <path id="edge12" d="M 155 72 L 222 72" stroke="#f59e0b" stroke-width="3" fill="none" marker-end="url(#arrowWarn)" />
+          <!-- 2 -> 3 -->
+          <path id="edge23" d="M 358 72 L 415 72" stroke="#f59e0b" stroke-width="3" fill="none" marker-end="url(#arrowWarn)" />
+          <!-- 3 -> 4 -->
+          <path id="edge34" d="M 480 112 L 480 182" stroke="#f59e0b" stroke-width="3" fill="none" marker-end="url(#arrowWarn)" />
+          <!-- 4 -> 5 -->
+          <path id="edge45" d="M 412 222 L 295 222" stroke="#f59e0b" stroke-width="3" fill="none" marker-end="url(#arrowWarn)" />
+          <!-- 5 -> 1 (Feedback Loop) -->
+          <path id="edge51" d="M 140 222 Q 78 222 78 115" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4" fill="none" marker-end="url(#arrowWarn)" />
+
+          <!-- Node 1: Auslöser -->
+          <g class="loop-node" data-step="0" style="cursor:pointer;">
+            <rect id="boxNode0" x="15" y="34" width="136" height="74" rx="12" fill="var(--bg-panel)" stroke="var(--accent)" stroke-width="2.5" />
+            <text x="83" y="62" text-anchor="middle" font-size="11" font-weight="800" fill="var(--accent)">1. AUSLÖSER</text>
+            <text id="lblNode0" x="83" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Herzklopfen / Ort</text>
+          </g>
+
+          <!-- Node 2: Reaktion / Strategie -->
+          <g class="loop-node" data-step="1" style="cursor:pointer;">
+            <rect id="boxNode1" x="226" y="34" width="130" height="74" rx="12" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="2" />
+            <text x="291" y="62" text-anchor="middle" font-size="11" font-weight="800" fill="#f59e0b" id="tagNode1">2. SCHUTZ-TRICK</text>
+            <text id="lblNode1" x="291" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Notfall-Tablette</text>
+          </g>
+
+          <!-- Node 3: Kurzfristiger Effekt -->
+          <g class="loop-node" data-step="2" style="cursor:pointer;">
+            <rect id="boxNode2" x="418" y="34" width="128" height="74" rx="12" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="2" />
+            <text x="482" y="62" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text-muted)">3. KURZFRISTIG</text>
+            <text id="lblNode2" x="482" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Schnelle Erleichterung</text>
+          </g>
+
+          <!-- Node 4: Gehirn-Deutung -->
+          <g class="loop-node" data-step="3" style="cursor:pointer;">
+            <rect id="boxNode3" x="414" y="186" width="134" height="74" rx="12" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="2" />
+            <text x="481" y="214" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text-muted)">4. LERN-FAZIT</text>
+            <text id="lblNode3" x="481" y="234" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">„Nur wegen Trick ok!“</text>
+          </g>
+
+          <!-- Node 5: Langfristige Folge -->
+          <g class="loop-node" data-step="4" style="cursor:pointer;">
+            <rect id="boxNode4" x="142" y="186" width="150" height="74" rx="12" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="2" />
+            <text x="217" y="214" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text-muted)">5. LANGFRISTIG</text>
+            <text id="lblNode4" x="217" y="234" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Angst bleibt bestehen</text>
+          </g>
+
+          <!-- Center Badge -->
+          <g transform="translate(260, 145)">
+            <rect x="-85" y="-14" width="170" height="28" rx="14" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="1.5" />
+            <text id="centerLoopBadge" x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#f59e0b">⚠️ Korrektur blockiert</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="step-controls">
+        <div class="step-pills" id="stepPills">
+          <button class="step-btn active" data-step="0">1. Auslöser</button>
+          <button class="step-btn" data-step="1">2. Verhalten</button>
+          <button class="step-btn" data-step="2">3. Kurzfristig</button>
+          <button class="step-btn" data-step="3">4. Gehirn-Fazit</button>
+          <button class="step-btn" data-step="4">5. Langfristig</button>
+        </div>
+
+        <div class="loop-explain-box" id="loopExplainBox">
+          <h3 id="loopStepTitle">1. Auslöser: Unangenehmes Signal taucht auf</h3>
+          <p id="loopStepDesc">Eine Situation (z. B. volle Bahn) oder ein Körpergefühl (Herzklopfen) löst Alarm aus. Jetzt entscheidet sich, ob das Gehirn umlernen darf.</p>
+          <div class="attribution-pill" id="loopAttribution">
+            🧠 Innere Botschaft: „Achtung, hier droht Gefahr!“
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVES SVG 2: DER EISBERG DES VERMEIDENS (SICHTBAR VS. SUBTIL) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="icebergTitle">🧊 Der Eisberg der Vermeidung: Offensichtlich vs. Subtil</h2>
+        <p class="card-sub" data-i18n="icebergSub">Klicke im SVG auf die Spitze oder die Unterwasser-Zonen, um verdeckte Sicherheitsstrategien zu entlarven.</p>
+      </div>
+    </div>
+
+    <div class="iceberg-grid">
+      <div class="svg-box">
+        <svg id="icebergSvg" viewBox="0 0 360 390" role="img" aria-label="Eisberg der Vermeidung">
+          <defs>
+            <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#6366f1" stop-opacity="0.32" />
+            </linearGradient>
+          </defs>
+
+          <!-- Sky & Water -->
+          <rect x="0" y="135" width="360" height="255" rx="10" fill="url(#waterGrad)" />
+          <line x1="10" y1="135" x2="350" y2="135" stroke="#0ea5e9" stroke-width="2.5" stroke-dasharray="6 4" />
+          <text x="342" y="127" text-anchor="end" font-size="10" font-weight="700" fill="#0ea5e9" id="lblWaterline">Wasserlinie (Sichtbarkeit)</text>
+
+          <!-- Tip (Offensichtliches Vermeiden) -->
+          <g class="ice-zone" data-zone="offensichtlich">
+            <polygon points="180,26 238,132 122,132" fill="#bae6fd" stroke="#0284c7" stroke-width="2" />
+            <rect class="zone-frame" x="75" y="42" width="210" height="76" rx="10" fill="transparent" stroke="transparent" />
+            <text x="180" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a" id="iceTipTitle">OFFENSICHTLICH</text>
+            <text x="180" y="94" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0369a1" id="iceTipSub">Orte meiden · Absagen · Flüchten</text>
+          </g>
+
+          <!-- Underwater Zone 1: Objekte & Substanzen -->
+          <g class="ice-zone active-zone" data-zone="objekte">
+            <polygon points="120,138 240,138 272,212 88,212" fill="#8b5cf6" fill-opacity="0.28" stroke="#8b5cf6" stroke-width="2" />
+            <rect class="zone-frame" x="62" y="142" width="236" height="66" rx="10" fill="transparent" stroke="var(--accent)" stroke-width="2.5" />
+            <text x="180" y="172" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor" id="iceZone1Title">🎒 Objekte & Substanzen</text>
+            <text x="180" y="190" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-muted)" id="iceZone1Sub">Notfall-Tablette · Wasser · Koffein/Alkohol</text>
+          </g>
+
+          <!-- Underwater Zone 2: Sozial & Kontrolle -->
+          <g class="ice-zone" data-zone="sozial_kontrolle">
+            <polygon points="88,216 272,216 292,292 68,292" fill="#0ea5e9" fill-opacity="0.25" stroke="#0ea5e9" stroke-width="2" />
+            <rect class="zone-frame" x="52" y="220" width="256" height="68" rx="10" fill="transparent" stroke="transparent" />
+            <text x="180" y="250" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor" id="iceZone2Title">🗣️ Rückversicherung & Fluchtwege</text>
+            <text x="180" y="268" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-muted)" id="iceZone2Sub">Nachfragen · Begleitung · Sitzplatz am Ausgang</text>
+          </g>
+
+          <!-- Underwater Zone 3: Mental & Inneres Abschalten -->
+          <g class="ice-zone" data-zone="mental">
+            <polygon points="68,296 292,296 225,368 135,368" fill="#10b981" fill-opacity="0.24" stroke="#10b981" stroke-width="2" />
+            <rect class="zone-frame" x="58" y="300" width="244" height="66" rx="10" fill="transparent" stroke="transparent" />
+            <text x="180" y="328" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor" id="iceZone3Title">🧠 Ablenkung & Abschalten</text>
+            <text x="180" y="346" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-muted)" id="iceZone3Sub">Handy-Scrollen · Zählen · Inneres Wegdriften</text>
+          </g>
+        </svg>
+      </div>
+
+      <div>
+        <div class="strategy-cards" id="strategyCardsGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVES SVG 3: EXPERIMENT-WAAGE (BALLAST ABWERFEN) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="scaleTitle">⚖️ Interaktive Erfahrungs-Waage: Sicherheitssignale schrittweise loslassen</h2>
+        <p class="card-sub" data-i18n="scaleSub">Klicke auf einzelne Sicherheitskrücken, um sie in einer Übung wegzulassen – und beobachte, wie die korrigierende Erfahrung wächst.</p>
+      </div>
+    </div>
+
+    <div class="scale-grid">
+      <div class="svg-box">
+        <svg id="scaleSvg" viewBox="0 0 460 275" role="img" aria-label="Interaktive Erfahrungs-Waage">
+          <!-- Base Pillar -->
+          <rect x="218" y="88" width="24" height="145" rx="6" fill="currentColor" fill-opacity="0.18" />
+          <path d="M165,233 L295,233 L282,250 L178,250 Z" fill="currentColor" fill-opacity="0.28" />
+          <circle cx="230" cy="88" r="10" fill="var(--accent)" />
+
+          <!-- Tilting Beam Group -->
+          <g id="scaleBeamGroup" transform="rotate(-14, 230, 88)">
+            <rect x="65" y="83" width="330" height="10" rx="5" fill="currentColor" fill-opacity="0.65" />
+
+            <!-- Left Pan: Sicherheits-Krücken (Weight) -->
+            <g transform="translate(95, 88)">
+              <line x1="0" y1="0" x2="-28" y2="58" stroke="currentColor" stroke-opacity="0.4" stroke-width="2" />
+              <line x1="0" y1="0" x2="28" y2="58" stroke="currentColor" stroke-opacity="0.4" stroke-width="2" />
+              <path d="M-44,58 L44,58 L34,72 L-34,72 Z" fill="#f59e0b" />
+              <!-- Dynamic Weight Blocks -->
+              <g id="leftWeightBlocks"></g>
+              <text x="0" y="90" text-anchor="middle" font-size="10.5" font-weight="800" fill="currentColor" id="lblLeftPan">Sicherheitskrücken</text>
+            </g>
+
+            <!-- Right Pan: Korrigierende Erfahrung -->
+            <g transform="translate(365, 88)">
+              <line x1="0" y1="0" x2="-28" y2="58" stroke="currentColor" stroke-opacity="0.4" stroke-width="2" />
+              <line x1="0" y1="0" x2="28" y2="58" stroke="currentColor" stroke-opacity="0.4" stroke-width="2" />
+              <path d="M-44,58 L44,58 L34,72 L-34,72 Z" fill="#10b981" />
+              <!-- Dynamic Experience Orbs -->
+              <g id="rightExperienceOrbs"></g>
+              <text x="0" y="90" text-anchor="middle" font-size="10.5" font-weight="800" fill="currentColor" id="lblRightPan">Echte Lernerfahrung</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div>
+        <div style="font-size:0.79rem; font-weight:700; color:var(--text-muted); margin-bottom:0.5rem;" data-i18n="propsInstruction">
+          Tippe eine Sicherheitsstrategie an, um sie für das nächste Experiment wegzulassen:
+        </div>
+        <div class="prop-list" id="propList"></div>
+        <div class="scale-verdict" id="scaleVerdict"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- A4 PRINT CONTAINER -->
+<div class="print-only" id="printContainer"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+  const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+
+  let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+  let currentPalette = 'vibrant';
+  let currentFocus = 'ALL';
+  let currentSearch = '';
+  let currentPathMode = 'safety'; // 'safety' | 'corrective'
+  let currentStep = 0;
+  let selectedStrategyId = 'tablets';
+  let droppedProps = new Set(['coffee']); // 1 already dropped as example
+
+  const UI_TEXT = {
+    de: {
+      backLink: '← Übersicht',
+      appTitle: 'Sicherheitssignale & subtiles Vermeidungsverhalten',
+      badgeText: 'Modul 6+ · Verdeckte Strategien · Korrigierende Erfahrung',
+      searchPlaceholder: 'Strategie suchen...',
+      palVibrant: 'Lebendig',
+      palCalm: 'Sanft & Harmonisch',
+      palMono: 'Druckfreundlich Grau',
+      impulseBtn: '🎲 Beispiel-Impuls',
+      resetBtn: '⟲ Gesamtansicht',
+      printBtn: '🖨️ Drucken',
+      focusLabel: 'Klärungsfokus:',
+      focusAll: 'Alle Strategien',
+      focusObjekte: '🎒 Sicherheits-Objekte & Mittel',
+      focusSozial: '🗣️ Rückversicherung & Begleitung',
+      focusMental: '🧠 Ablenkung & inneres Abschalten',
+      focusKontrolle: '🧭 Körper- & Fluchtkontrolle',
+      loopTitle: '🔄 Interaktives Schema: Warum Sicherheitssignale die Angst füttern',
+      loopSub: 'Vergleiche beide Pfade: Was passiert im Gehirn mit Sicherheitsverhalten – und was ohne?',
+      pathSafetyBtn: '🛡️ Mit Sicherheitsverhalten',
+      pathCorrectiveBtn: '🌱 Ohne Sicherheitsverhalten',
+      icebergTitle: '🧊 Der Eisberg der Vermeidung: Offensichtlich vs. Subtil',
+      icebergSub: 'Klicke im SVG auf die Spitze oder die Unterwasser-Zonen, um verdeckte Sicherheitsstrategien zu entlarven.',
+      scaleTitle: '⚖️ Interaktive Erfahrungs-Waage: Sicherheitssignale schrittweise loslassen',
+      scaleSub: 'Klicke auf einzelne Sicherheitskrücken, um sie in einer Übung wegzulassen – und beobachte, wie die korrigierende Erfahrung wächst.',
+      propsInstruction: 'Tippe eine Sicherheitsstrategie an, um sie für das nächste Experiment wegzulassen:',
+      toastReset: 'Ansicht & Filter zurückgesetzt.',
+      printSubtitle: 'Therapie-Werkzeugkasten · Modul 6+: Verdeckte Sicherheitsstrategien erkennen & abbauen',
+      printFooter: 'Merksatz: Solange ein Sicherheitsnetz aufgespannt bleibt, schreibt das Gehirn das Überleben dem Netz zu – nicht der eigenen Stärke.',
+      printDetailsHeader: 'Übersicht: Subtile Sicherheitsstrategien & Warum sie Angst aufrechterhalten',
+      printRuleTitle: 'Warum die korrigierende Erfahrung entscheidend ist',
+      printRuleBody: 'Angst verlernt das Gehirn nicht durch bloßes Nachdenken, sondern durch neue Erfahrung: „Ich bin geblieben, habe meine Sicherheitskrücke weggelassen – und die befürchtete Katastrophe ist trotzdem ausgeblieben.“ Genau diese Erwartungsverletzung löscht den Fehlalarm nachhaltig.'
+    },
+    en: {
+      backLink: '← Overview',
+      appTitle: 'Safety Signals & Subtle Avoidance',
+      badgeText: 'Module 6+ · Covert Strategies · Corrective Experience',
+      searchPlaceholder: 'Search strategy...',
+      palVibrant: 'Vibrant',
+      palCalm: 'Calm & Harmonic',
+      palMono: 'Print-Friendly Gray',
+      impulseBtn: '🎲 Random Example',
+      resetBtn: '⟲ Reset View',
+      printBtn: '🖨️ Print',
+      focusLabel: 'Clarification Focus:',
+      focusAll: 'All Strategies',
+      focusObjekte: '🎒 Safety Objects & Substances',
+      focusSozial: '🗣️ Reassurance & Companions',
+      focusMental: '🧠 Distraction & Tuning Out',
+      focusKontrolle: '🧭 Body & Exit Control',
+      loopTitle: '🔄 Interactive Diagram: Why Safety Signals Feed Fear',
+      loopSub: 'Compare both paths: What happens in the brain with safety behaviors – and without them?',
+      pathSafetyBtn: '🛡️ With Safety Behavior',
+      pathCorrectiveBtn: '🌱 Without Safety Behavior',
+      icebergTitle: '🧊 The Avoidance Iceberg: Overt vs. Subtle',
+      icebergSub: 'Click the tip or underwater zones in the SVG to uncover hidden safety strategies.',
+      scaleTitle: '⚖️ Interactive Experience Scale: Letting Go of Safety Signals Step by Step',
+      scaleSub: 'Click individual safety crutches to drop them in an experiment – and watch corrective learning grow.',
+      propsInstruction: 'Tap a safety strategy to leave it behind in your next experiment:',
+      toastReset: 'View & filters reset.',
+      printSubtitle: 'Therapy Toolbox · Module 6+: Recognizing & Reducing Covert Safety Strategies',
+      printFooter: 'Key takeaway: As long as a safety net stays up, the brain credits survival to the net – not to your own resilience.',
+      printDetailsHeader: 'Overview: Subtle Safety Strategies & How They Maintain Fear',
+      printRuleTitle: 'Why Corrective Experience Is Essential',
+      printRuleBody: 'The brain does not unlearn fear through logic alone, but through lived experience: "I stayed, dropped my safety crutch – and the feared catastrophe still did not happen." This expectancy violation rewires the false alarm.'
+    }
+  };
+
+  const LOOP_DATA = {
+    safety: {
+      nodesDe: ['Herzklopfen / Ort', 'Notfall-Tablette / Trick', 'Schnelle Erleichterung', '„Nur wegen Trick ok!“', 'Angst bleibt bestehen'],
+      nodesEn: ['Racing heart / Place', 'Emergency pill / Trick', 'Quick relief', '"Only safe due to trick!"', 'Fear stays alive'],
+      badgeDe: '⚠️ Korrektur blockiert',
+      badgeEn: '⚠️ Correction blocked',
+      steps: [
+        {
+          titleDe: '1. Auslöser: Unangenehmes Signal taucht auf',
+          titleEn: '1. Trigger: Uncomfortable signal appears',
+          descDe: 'Eine Situation (z. B. Supermarktkasse, Gespräch) oder ein Körpergefühl löst Alarm aus. Der Impuls entsteht, sofort etwas zur Absicherung zu tun.',
+          descEn: 'A situation (e.g., checkout line, conversation) or bodily sensation triggers alarm, creating an urge to secure safety immediately.',
+          attrDe: '🧠 Gehirn-Hypothese: „Wenn ich nichts unternehme, passiert etwas Schlimmes!“',
+          attrEn: '🧠 Brain hypothesis: "If I do nothing, something bad will happen!"'
+        },
+        {
+          titleDe: '2. Sicherheitsverhalten: Subtile Absicherung greift',
+          titleEn: '2. Safety Behavior: Subtle protection kicks in',
+          descDe: 'Du bleibst zwar formal in der Situation, greifst aber zur Notfall-Tablette in der Tasche, fragst jemanden um Rückversicherung, scrollst am Handy oder schaltest innerlich ab.',
+          descEn: 'You stay physically in the situation, yet reach for a pill in your pocket, seek reassurance, scroll your phone, or mentally tune out.',
+          attrDe: '🛡️ Schutz-Trick aktiv: „Zum Glück habe ich meinen Rettungsanker dabei.“',
+          attrEn: '🛡️ Safety trick active: "Good thing I brought my safety anchor."'
+        },
+        {
+          titleDe: '3. Kurzfristige Wirkung: Anspannung sinkt',
+          titleEn: '3. Short-Term Effect: Tension drops',
+          descDe: 'Durch Ablenkung, Rückversicherung oder das Gefühl von Kontrolle beruhigt sich der Puls etwas. Das fühlt sich im Moment wie eine gute Lösung an.',
+          descEn: 'Through distraction, reassurance, or a sense of control, your pulse settles slightly. In the moment, this feels like a success.',
+          attrDe: '😌 Kurzzeit-Belohnung: „Puh, es wird gerade wieder etwas leichter.“',
+          attrEn: '😌 Short-term reward: "Phew, it is getting a bit easier."'
+        },
+        {
+          titleDe: '4. Verzerrtes Lern-Fazit: Die „Beinahe-Katastrophe“',
+          titleEn: '4. Biased Conclusion: The "Near-Miss"',
+          descDe: 'Entscheidend: Weil nichts Schlimmes passiert ist, verbucht dein Gehirn das nicht als Beweis dafür, dass die Situation harmlos war – sondern glaubt, nur dein Trick habe dich gerettet!',
+          descEn: 'Crucial point: Because nothing bad happened, your brain does not learn the situation was safe – it believes only your safety trick saved you!',
+          attrDe: '⚠️ Fehl-Attribution: „Ich habe es nur überstanden, weil ich die Tablette/Begleitung hatte!“',
+          attrEn: '⚠️ Misattribution: "I only survived because I had the pill/companion!"'
+        },
+        {
+          titleDe: '5. Langfristige Folge: Die Angst bleibt konserviert',
+          titleEn: '5. Long-Term Result: Fear remains preserved',
+          descDe: 'Beim nächsten Mal ist die Grundangst genauso hoch – und die Abhängigkeit vom Sicherheitsverhalten wächst. Die korrigierende Erfahrung („Es geht auch ohne!“) bleibt aus.',
+          descEn: 'Next time baseline fear is just as high – and reliance on safety behaviors grows. The corrective experience ("I am fine without it!") never happens.',
+          attrDe: '🔄 Teufelskreis geschlossen: Ohne Sicherheitskrücke fühlt sich die Situation weiter gefährlich an.',
+          attrEn: '🔄 Loop closed: Without the safety crutch, the situation still feels dangerous.'
+        }
+      ]
+    },
+    corrective: {
+      nodesDe: ['Herzklopfen / Ort', 'Krücke weglassen', 'Angst steigt kurz an', '„Es geht auch ohne!“', 'Alarm-System lernt um'],
+      nodesEn: ['Racing heart / Place', 'Drop safety crutch', 'Fear peaks briefly', '"I am safe without it!"', 'Alarm system rewires'],
+      badgeDe: '✅ Korrigierende Erfahrung',
+      badgeEn: '✅ Corrective experience',
+      steps: [
+        {
+          titleDe: '1. Auslöser: Gleiches Signal, bewusste Entscheidung',
+          titleEn: '1. Trigger: Same signal, conscious choice',
+          descDe: 'Die bekannte Unruhe oder das Herzklopfen taucht auf. Diesmal erkennst du den Impuls zur Absicherung als Teil des Angst-Programms.',
+          descEn: 'Familiar restlessness or racing heart appears. This time you recognize the urge to seek safety as part of the fear program.',
+          attrDe: '💡 Beobachter-Blick: „Mein Rauchmelder schlägt an – ich teste jetzt, ob wirklich Feuer brennt.“',
+          attrEn: '💡 Observer view: "My smoke detector is beeping – let me test if there is a real fire."'
+        },
+        {
+          titleDe: '2. Ohne Sicherheitsverhalten: In der Situation bleiben',
+          titleEn: '2. No Safety Behavior: Staying present',
+          descDe: 'Du lässt die Notfall-Tablette zu Hause, fragst nicht nach Rückversicherung und bleibst mit deiner Aufmerksamkeit im Hier und Jetzt, statt innerlich abzuschalten.',
+          descEn: 'You leave the emergency pill at home, skip reassurance seeking, and keep attention grounded in the present instead of tuning out.',
+          attrDe: '🌱 Mutiger Schritt: „Ich bleibe ohne doppelten Boden in dieser Situation.“',
+          attrEn: '🌱 Bold step: "I am staying in this situation without a safety net."'
+        },
+        {
+          titleDe: '3. Kurzfristig: Die Angstwelle darf ansteigen & abflachen',
+          titleEn: '3. Short-Term: The fear wave rises & subsides',
+          descDe: 'Ohne Ablenkung spürst du die Spannung zunächst deutlicher. Doch weil kein echter Notfall eintritt, baut der Körper Adrenalin nach einiger Zeit von selbst wieder ab.',
+          descEn: 'Without distraction you feel tension more clearly at first. Yet because no real emergency occurs, your body naturally clears adrenaline over time.',
+          attrDe: '🌊 Natürliche Kurve: „Es ist unangenehm, aber aushaltbar – und es flacht von allein ab.“',
+          attrEn: '🌊 Natural curve: "It is uncomfortable, yet bearable – and it subsides on its own."'
+        },
+        {
+          titleDe: '4. Korrigierende Erfahrung: Erwartungsverletzung!',
+          titleEn: '4. Corrective Experience: Expectancy violation!',
+          descDe: 'Jetzt erlebt dein Gehirn direkt und ungeschminkt: Die befürchtete Katastrophe bleibt aus, obwohl kein einziges Sicherheitsverhalten im Einsatz war.',
+          descEn: 'Now your brain experiences directly and unfiltered: the feared catastrophe did not happen, even though zero safety behaviors were used.',
+          attrDe: '🏆 Echte Neu-Bewertung: „Ich brauche keinen Trick – die Situation und mein Körper sind sicher!“',
+          attrEn: '🏆 True reappraisal: "I need no trick – the situation and my body are safe!"'
+        },
+        {
+          titleDe: '5. Langfristige Folge: Nachhaltige Beruhigung',
+          titleEn: '5. Long-Term Result: Lasting calm',
+          descDe: 'Mit jeder Wiederholung ohne Sicherheitsnetz sinkt die Alarmschwelle dauerhaft. Selbstvertrauen ersetzt die Abhängigkeit von Hilfsmitteln.',
+          descEn: 'With each repetition without a safety net, your alarm threshold drops permanently. Self-trust replaces reliance on props.',
+          attrDe: '✨ Freiheit gewonnen: Neue neuronale Spur „Ich kann mir selbst vertrauen“ ist angelegt.',
+          attrEn: '✨ Freedom gained: New neural pathway "I can trust myself" is established.'
+        }
+      ]
+    }
+  };
+
+  const STRATEGIES = [
+    {
+      id: 'tablets',
+      zone: 'objekte',
+      focus: 'objekte',
+      de: 'Tabletten „nur zur Sicherheit“',
+      en: 'Pills "Just in Case"',
+      typeDe: 'Sicherheits-Objekt',
+      typeEn: 'Safety Object',
+      descDe: 'Beruhigungsmittel, Schmerztabletten oder Tropfen immer in der Jackentasche tragen – auch wenn sie nie eingenommen werden.',
+      descEn: 'Always carrying sedatives, painkillers, or drops in your pocket – even if never taken.',
+      trapDe: 'Falle: Das Gehirn glaubt, nur die griffbereite Packung habe den Zusammenbruch verhindert.',
+      trapEn: 'Trap: The brain believes only having the pack within reach prevented collapse.'
+    },
+    {
+      id: 'substances',
+      zone: 'objekte',
+      focus: 'objekte',
+      de: 'Alkohol, Koffein & Zucker-Boosts',
+      en: 'Alcohol, Caffeine & Sugar Boosts',
+      typeDe: 'Substanz-Regulation',
+      typeEn: 'Substance Regulation',
+      descDe: 'Ein Glas Alkohol zum „Lockerwerden“ vor sozialen Terminen oder viel Koffein/Traubenzucker gegen vermeintliche Schwäche.',
+      descEn: 'A drink to "loosen up" before social events or heavy caffeine/glucose against perceived weakness.',
+      trapDe: 'Falle: Alkohol verhindert echte Habituation; Koffein verstärkt sogar Herzklopfen und innere Unruhe.',
+      trapEn: 'Trap: Alcohol blocks true habituation; caffeine actually amplifies heart palpitations and jitteriness.'
+    },
+    {
+      id: 'reassurance',
+      zone: 'sozial_kontrolle',
+      focus: 'sozial',
+      de: 'Ständiges Rückversichern',
+      en: 'Constant Reassurance Seeking',
+      typeDe: 'Soziale Absicherung',
+      typeEn: 'Social Reassurance',
+      descDe: 'Partner, Freunde oder Ärzte wiederholt fragen („Sieht man mir was an?“, „Ist mein Puls normal?“) oder Symptome googeln.',
+      descEn: 'Repeatedly asking partners, friends, or doctors ("Do I look pale?", "Is my pulse normal?") or Googling symptoms.',
+      trapDe: 'Falle: Beruhigt nur für Minuten, trainiert aber das Gehirn darauf, dass du dir selbst nicht trauen kannst.',
+      trapEn: 'Trap: Calms only for minutes while training the brain that you cannot trust your own judgment.'
+    },
+    {
+      id: 'escapes',
+      zone: 'sozial_kontrolle',
+      focus: 'kontrolle',
+      de: 'Fluchtwege & Begleitpersonen',
+      en: 'Exit Scanning & Safe Persons',
+      typeDe: 'Umfeld-Kontrolle',
+      typeEn: 'Environment Control',
+      descDe: 'Immer am Rand oder nahe der Tür sitzen, nur mit vertrauter Begleitperson fahren oder das Handy als „Notruf-Anker“ umklammern.',
+      descEn: 'Always sitting near exits, traveling only with a trusted companion, or gripping your phone as an emergency lifeline.',
+      trapDe: 'Falle: Signalisiert dem Nervensystem dauerhaft: „Wir befinden uns in einer Gefahrenzone.“',
+      trapEn: 'Trap: Continuously signals to the nervous system: "We are inside a danger zone."'
+    },
+    {
+      id: 'distraction',
+      zone: 'mental',
+      focus: 'mental',
+      de: 'Permanent-Ablenkung',
+      en: 'Compulsive Distraction',
+      typeDe: 'Mentale Flucht',
+      typeEn: 'Mental Escape',
+      descDe: 'Kopfhörer auf, hektisch aufs Smartphone starren, Nummernschilder zählen oder pausenlos reden, um nichts zu fühlen.',
+      descEn: 'Putting headphones on, staring frantically at your phone, counting plates, or talking nonstop to feel nothing.',
+      trapDe: 'Falle: Wer die Angst wegdrückt, erlebt nie, dass sie auch bei voller Wahrnehmung ungefährlich abklingt.',
+      trapEn: 'Trap: Suppressing fear prevents discovering that it subsides safely even when fully noticed.'
+    },
+    {
+      id: 'numbing',
+      zone: 'mental',
+      focus: 'mental',
+      de: 'Inneres Abschalten & Erstarren',
+      en: 'Emotional Numbing & Tuning Out',
+      typeDe: 'Innerer Rückzug',
+      typeEn: 'Inner Withdrawal',
+      descDe: 'Sich innerlich „wegbeamen“, Blickkontakt vermeiden, flach atmen oder Gefühle abspalten, um unangenehme Situationen abzusitzen.',
+      descEn: 'Mentally "zoning out", avoiding eye contact, breathing shallowly, or detaching emotionally to endure discomfort.',
+      trapDe: 'Falle: Man ist zwar körperlich anwesend, sammelt aber keine echte Präsenz- und Bewältigungserfahrung.',
+      trapEn: 'Trap: Physically present, yet no real mastery or presence experience is registered.'
+    },
+    {
+      id: 'bodycheck',
+      zone: 'sozial_kontrolle',
+      focus: 'kontrolle',
+      de: 'Körper-Scans & Überkontrolle',
+      en: 'Body Scanning & Overcontrol',
+      typeDe: 'Selbstbeobachtung',
+      typeEn: 'Hyper-Monitoring',
+      descDe: 'Puls fühlen, auf die Smartwatch schauen, extrem langsam gehen oder sich an Einkaufswagen/Geländern festhalten.',
+      descEn: 'Checking pulse, watching smartwatch heart rate, walking overly cautiously, or gripping shopping carts/railings.',
+      trapDe: 'Falle: Dauerbeobachtung verstärkt jede kleinste Körperschwankung wie ein Mikrofon vor dem Lautsprecher.',
+      trapEn: 'Trap: Constant monitoring amplifies tiny bodily shifts like a microphone held to a speaker.'
+    },
+    {
+      id: 'overt',
+      zone: 'offensichtlich',
+      focus: 'kontrolle',
+      de: 'Offensichtliches Ausweichen (Spitze)',
+      en: 'Overt Avoidance (Iceberg Tip)',
+      typeDe: 'Sichtbare Vermeidung',
+      typeEn: 'Visible Avoidance',
+      descDe: 'Einladungen absagen, Fahrstühle, Autobahnen oder Menschenmengen komplett meiden oder Situationen vorzeitig verlassen.',
+      descEn: 'Canceling invitations, completely avoiding elevators, highways, or crowds, or leaving situations early.',
+      trapDe: 'Falle: Leicht erkennbar – doch oft bleiben nach dem Abbau der offenen Vermeidung die subtileren Strategien übrig.',
+      trapEn: 'Trap: Easy to spot – yet once overt avoidance drops, subtler safety habits often stay behind.'
+    }
+  ];
+
+  const SCALE_PROPS = [
+    { id: 'pills', de: 'Notfall-Tablette in der Tasche', en: 'Emergency pill in pocket' },
+    { id: 'phone', de: 'Handy-Ablenkung / Symptom-Googeln', en: 'Phone distraction / Googling' },
+    { id: 'reassure', de: 'Rückversicherung („Ist alles okay?“)', en: 'Reassurance ("Is everything okay?")' },
+    { id: 'exit', de: 'Platz direkt am Ausgang wählen', en: 'Sitting right next to the exit' },
+    { id: 'coffee', de: 'Beruhigungs-Drink / Koffein-Ritual', en: 'Calming drink / caffeine ritual' }
+  ];
+
+  function tr(key) {
+    return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2300);
+  }
+
+  // 1. Maintenance Loop SVG Logic
+  function renderLoop() {
+    const data = LOOP_DATA[currentPathMode];
+    const isSafety = currentPathMode === 'safety';
+    const strokeCol = isSafety ? '#f59e0b' : '#10b981';
+    const markerUrl = isSafety ? 'url(#arrowWarn)' : 'url(#arrowOk)';
+
+    ['edge12', 'edge23', 'edge34', 'edge45', 'edge51'].forEach((id) => {
+      const el = document.getElementById(id);
+      el.setAttribute('stroke', strokeCol);
+      el.setAttribute('marker-end', markerUrl);
+    });
+
+    const labels = currentLang === 'de' ? data.nodesDe : data.nodesEn;
+    labels.forEach((txt, idx) => {
+      document.getElementById(`lblNode${idx}`).textContent = txt;
+      const box = document.getElementById(`boxNode${idx}`);
+      if (idx === currentStep) {
+        box.setAttribute('stroke', 'var(--accent)');
+        box.setAttribute('stroke-width', '3');
+      } else {
+        box.setAttribute('stroke', 'var(--border)');
+        box.setAttribute('stroke-width', '2');
+      }
+    });
+
+    document.getElementById('tagNode1').setAttribute('fill', strokeCol);
+    document.getElementById('tagNode1').textContent = isSafety
+      ? (currentLang === 'de' ? '2. SCHUTZ-TRICK' : '2. SAFETY TRICK')
+      : (currentLang === 'de' ? '2. EXPERIMENT' : '2. EXPERIMENT');
+
+    const badge = document.getElementById('centerLoopBadge');
+    badge.textContent = currentLang === 'de' ? data.badgeDe : data.badgeEn;
+    badge.setAttribute('fill', strokeCol);
+
+    // Update step pills & explanation
+    document.querySelectorAll('.step-btn').forEach((btn) => {
+      const s = parseInt(btn.getAttribute('data-step'), 10);
+      btn.classList.toggle('active', s === currentStep);
+      const stepLabelsDe = ['1. Auslöser', '2. Verhalten', '3. Kurzfristig', '4. Lern-Fazit', '5. Langfristig'];
+      const stepLabelsEn = ['1. Trigger', '2. Behavior', '3. Short-Term', '4. Conclusion', '5. Long-Term'];
+      btn.textContent = currentLang === 'de' ? stepLabelsDe[s] : stepLabelsEn[s];
+    });
+
+    const stepObj = data.steps[currentStep];
+    const boxEl = document.getElementById('loopExplainBox');
+    boxEl.className = 'loop-explain-box' + (isSafety ? '' : ' corrective');
+    document.getElementById('loopStepTitle').textContent = currentLang === 'de' ? stepObj.titleDe : stepObj.titleEn;
+    document.getElementById('loopStepDesc').textContent = currentLang === 'de' ? stepObj.descDe : stepObj.descEn;
+    document.getElementById('loopAttribution').textContent = currentLang === 'de' ? stepObj.attrDe : stepObj.attrEn;
+  }
+
+  // 2. Iceberg & Strategy Cards Logic
+  function matchesStrategy(st) {
+    const focusMatch = currentFocus === 'ALL' || st.focus === currentFocus;
+    if (!focusMatch) return false;
+    if (!currentSearch) return true;
+    const q = currentSearch.toLowerCase();
+    const hay = `${st.de} ${st.en} ${st.descDe} ${st.descEn} ${st.trapDe} ${st.trapEn}`.toLowerCase();
+    return hay.includes(q);
+  }
+
+  function renderStrategyCards() {
+    const grid = document.getElementById('strategyCardsGrid');
+    grid.innerHTML = '';
+
+    STRATEGIES.forEach((st) => {
+      const card = document.createElement('div');
+      const dimmed = !matchesStrategy(st);
+      card.className = 'strat-card' + (st.id === selectedStrategyId ? ' selected' : '') + (dimmed ? ' dimmed' : '');
+
+      const title = currentLang === 'de' ? st.de : st.en;
+      const badge = currentLang === 'de' ? st.typeDe : st.typeEn;
+      const desc = currentLang === 'de' ? st.descDe : st.descEn;
+      const trap = currentLang === 'de' ? st.trapDe : st.trapEn;
+
+      card.innerHTML = `
+        <div class="strat-top">
+          <h4>${title}</h4>
+          <span class="strat-badge">${badge}</span>
+        </div>
+        <p>${desc}</p>
+        <div class="strat-trap">${trap}</div>
+      `;
+
+      card.addEventListener('click', () => {
+        selectedStrategyId = st.id;
+        highlightIcebergZone(st.zone);
+        renderStrategyCards();
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  function highlightIcebergZone(zoneName) {
+    document.querySelectorAll('.ice-zone').forEach((z) => {
+      const isMatch = z.getAttribute('data-zone') === zoneName;
+      z.classList.toggle('active-zone', isMatch);
+      const frame = z.querySelector('.zone-frame');
+      if (frame) {
+        frame.setAttribute('stroke', isMatch ? 'var(--accent)' : 'transparent');
+        frame.setAttribute('stroke-width', isMatch ? '2.5' : '0');
+      }
+    });
+  }
+
+  document.querySelectorAll('.ice-zone').forEach((zoneEl) => {
+    zoneEl.addEventListener('click', () => {
+      const z = zoneEl.getAttribute('data-zone');
+      highlightIcebergZone(z);
+      const firstInZone = STRATEGIES.find((s) => s.zone === z);
+      if (firstInZone) {
+        selectedStrategyId = firstInZone.id;
+        renderStrategyCards();
+      }
+    });
+  });
+
+  // 3. Interactive Experience Scale Logic
+  function renderScale() {
+    const listEl = document.getElementById('propList');
+    listEl.innerHTML = '';
+
+    SCALE_PROPS.forEach((p) => {
+      const isDropped = droppedProps.has(p.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'prop-toggle' + (isDropped ? ' dropped' : '');
+      const label = currentLang === 'de' ? p.de : p.en;
+      const stateText = isDropped
+        ? (currentLang === 'de' ? '✓ Weggelassen' : '✓ Dropped')
+        : (currentLang === 'de' ? '🛡️ Noch aktiv' : '🛡️ Still active');
+
+      btn.innerHTML = `<span>${label}</span><span class="prop-state">${stateText}</span>`;
+      btn.addEventListener('click', () => {
+        if (droppedProps.has(p.id)) {
+          droppedProps.delete(p.id);
+        } else {
+          droppedProps.add(p.id);
+        }
+        renderScale();
+      });
+      listEl.appendChild(btn);
+    });
+
+    const total = SCALE_PROPS.length;
+    const droppedCount = droppedProps.size;
+    const activeCount = total - droppedCount;
+
+    // Tilt beam from -16 deg (all crutches active) to +16 deg (all dropped -> full corrective learning)
+    const tiltDeg = -16 + (droppedCount / total) * 32;
+    document.getElementById('scaleBeamGroup').setAttribute('transform', `rotate(${tiltDeg.toFixed(1)}, 230, 88)`);
+
+    // Render SVG blocks on left pan (remaining safety crutches)
+    const leftBlocks = document.getElementById('leftWeightBlocks');
+    leftBlocks.innerHTML = '';
+    for (let i = 0; i < activeCount; i++) {
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', -32 + (i % 2) * 34);
+      rect.setAttribute('y', 42 - Math.floor(i / 2) * 15);
+      rect.setAttribute('width', '30');
+      rect.setAttribute('height', '12');
+      rect.setAttribute('rx', '3');
+      rect.setAttribute('fill', '#f59e0b');
+      rect.setAttribute('stroke', '#ffffff');
+      rect.setAttribute('stroke-width', '1');
+      leftBlocks.appendChild(rect);
+    }
+
+    // Render SVG orbs on right pan (gained corrective experiences)
+    const rightOrbs = document.getElementById('rightExperienceOrbs');
+    rightOrbs.innerHTML = '';
+    for (let i = 0; i < droppedCount; i++) {
+      const circ = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circ.setAttribute('cx', -24 + (i % 3) * 24);
+      circ.setAttribute('cy', 48 - Math.floor(i / 3) * 18);
+      circ.setAttribute('r', '8');
+      circ.setAttribute('fill', '#10b981');
+      circ.setAttribute('stroke', '#ffffff');
+      circ.setAttribute('stroke-width', '1.5');
+      rightOrbs.appendChild(circ);
+    }
+
+    const verdictEl = document.getElementById('scaleVerdict');
+    if (droppedCount === 0) {
+      verdictEl.innerHTML = currentLang === 'de'
+        ? '<strong>Alle 5 Sicherheitskrücken aktiv:</strong> Dein Gehirn schreibt jedes gute Ausgehen den Hilfsmitteln zu – die Angst bleibt unverändert.'
+        : '<strong>All 5 safety crutches active:</strong> Your brain credits every safe outcome to the props – fear stays unchanged.';
+    } else if (droppedCount < total) {
+      verdictEl.innerHTML = currentLang === 'de'
+        ? `<strong>${droppedCount} von ${total} Sicherheitskrücken losgelassen:</strong> Guter Einstieg! Ein gestuftes Weglassen ermöglicht schon erste korrigierende Erfahrungen, ohne zu überfordern.`
+        : `<strong>${droppedCount} of ${total} safety crutches dropped:</strong> Great start! Gradual dropping already enables corrective learning without overwhelm.`;
+    } else {
+      verdictEl.innerHTML = currentLang === 'de'
+        ? '<strong>Alle 5 Sicherheitskrücken losgelassen:</strong> Maximale Erwartungsverletzung – dein Gehirn erfährt ungefiltert, dass du die Situation aus eigener Kraft bewältigst!'
+        : '<strong>All 5 safety crutches dropped:</strong> Maximum expectancy violation – your brain learns unfiltered that you handle the situation on your own!';
+    }
+  }
+
+  // A4 Print Preparation
+  function preparePrintView() {
+    const container = document.getElementById('printContainer');
+
+    const cardsHtml = STRATEGIES.map((st) => {
+      const title = currentLang === 'de' ? st.de : st.en;
+      const badge = currentLang === 'de' ? st.typeDe : st.typeEn;
+      const desc = currentLang === 'de' ? st.descDe : st.descEn;
+      const trap = currentLang === 'de' ? st.trapDe : st.trapEn;
+      return `
+        <div class="print-card">
+          <strong>${title} <span style="font-weight:500; color:#64748b;">(${badge})</span></strong>
+          <div>${desc}</div>
+          <div style="margin-top:1.2mm; color:#92400e;">${trap}</div>
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="print-page-visual">
+        <h1>${tr('appTitle')}</h1>
+        <p class="subtitle">${tr('printSubtitle')}</p>
+        <div class="print-svg-slot" id="printLoopSlot"></div>
+        <div style="margin-top:6mm; text-align:left; font-size:9pt; border:1px solid #cbd5e1; border-radius:6px; padding:3.5mm 4.5mm;">
+          <strong>${tr('pathSafetyBtn')}:</strong> ${LOOP_DATA.safety.steps[3][currentLang === 'de' ? 'descDe' : 'descEn']}<br/><br/>
+          <strong>${tr('pathCorrectiveBtn')}:</strong> ${LOOP_DATA.corrective.steps[3][currentLang === 'de' ? 'descDe' : 'descEn']}
+        </div>
+        <div class="print-footer">${tr('printFooter')}</div>
+      </div>
+      <div class="print-page-details">
+        <h2>${tr('printDetailsHeader')}</h2>
+        <div class="print-cards-grid">${cardsHtml}</div>
+        <div class="print-note-box">
+          <strong>🌱 ${tr('printRuleTitle')}</strong><br/>
+          ${tr('printRuleBody')}
+        </div>
+      </div>
+    `;
+
+    const loopClone = document.getElementById('loopSvg').cloneNode(true);
+    loopClone.removeAttribute('id');
+    document.getElementById('printLoopSlot').appendChild(loopClone);
+  }
+
+  window.addEventListener('beforeprint', preparePrintView);
+
+  // Language UI Sync
+  function applyLanguageUI() {
+    document.documentElement.lang = currentLang;
+    document.title = `${tr('appTitle')} – Therapie-Werkzeugkasten`;
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      el.textContent = tr(key);
+    });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      el.setAttribute('placeholder', tr(key));
+    });
+
+    document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+    // Iceberg SVG labels
+    document.getElementById('lblWaterline').textContent = currentLang === 'de' ? 'Wasserlinie (Sichtbarkeit)' : 'Waterline (Visibility)';
+    document.getElementById('iceTipTitle').textContent = currentLang === 'de' ? 'OFFENSICHTLICH' : 'OVERT';
+    document.getElementById('iceTipSub').textContent = currentLang === 'de' ? 'Orte meiden · Absagen · Flüchten' : 'Avoiding places · Canceling · Fleeing';
+    document.getElementById('iceZone1Title').textContent = currentLang === 'de' ? '🎒 Objekte & Substanzen' : '🎒 Objects & Substances';
+    document.getElementById('iceZone1Sub').textContent = currentLang === 'de' ? 'Notfall-Tablette · Wasser · Koffein/Alkohol' : 'Emergency pill · Water · Caffeine/Alcohol';
+    document.getElementById('iceZone2Title').textContent = currentLang === 'de' ? '🗣️ Rückversicherung & Fluchtwege' : '🗣️ Reassurance & Exit Control';
+    document.getElementById('iceZone2Sub').textContent = currentLang === 'de' ? 'Nachfragen · Begleitung · Platz am Ausgang' : 'Asking others · Companion · Seat by exit';
+    document.getElementById('iceZone3Title').textContent = currentLang === 'de' ? '🧠 Ablenkung & Abschalten' : '🧠 Distraction & Tuning Out';
+    document.getElementById('iceZone3Sub').textContent = currentLang === 'de' ? 'Handy-Scrollen · Zählen · Inneres Wegdriften' : 'Phone scrolling · Counting · Zoning out';
+
+    // Scale SVG labels
+    document.getElementById('lblLeftPan').textContent = currentLang === 'de' ? 'Sicherheitskrücken' : 'Safety Crutches';
+    document.getElementById('lblRightPan').textContent = currentLang === 'de' ? 'Echte Lernerfahrung' : 'Corrective Learning';
+
+    renderLoop();
+    renderStrategyCards();
+    renderScale();
+  }
+
+  // Event Bindings
+  document.getElementById('btnPathSafety').addEventListener('click', () => {
+    currentPathMode = 'safety';
+    document.getElementById('btnPathSafety').classList.add('active-safety');
+    document.getElementById('btnPathCorrective').classList.remove('active-corrective');
+    renderLoop();
+  });
+
+  document.getElementById('btnPathCorrective').addEventListener('click', () => {
+    currentPathMode = 'corrective';
+    document.getElementById('btnPathCorrective').classList.add('active-corrective');
+    document.getElementById('btnPathSafety').classList.remove('active-safety');
+    renderLoop();
+  });
+
+  document.querySelectorAll('.step-btn, .loop-node').forEach((el) => {
+    el.addEventListener('click', () => {
+      currentStep = parseInt(el.getAttribute('data-step'), 10);
+      renderLoop();
+    });
+  });
+
+  document.getElementById('impulseBtn').addEventListener('click', () => {
+    const visible = STRATEGIES.filter(matchesStrategy);
+    const pool = visible.length ? visible : STRATEGIES;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    selectedStrategyId = pick.id;
+    highlightIcebergZone(pick.zone);
+    renderStrategyCards();
+  });
+
+  document.getElementById('resetZoomBtn').addEventListener('click', () => {
+    currentFocus = 'ALL';
+    currentSearch = '';
+    currentPathMode = 'safety';
+    currentStep = 0;
+    document.getElementById('btnPathSafety').classList.add('active-safety');
+    document.getElementById('btnPathCorrective').classList.remove('active-corrective');
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchClear').classList.remove('visible');
+    document.querySelectorAll('.focus-pill').forEach((p) => {
+      p.classList.toggle('active', p.getAttribute('data-focus') === 'ALL');
+    });
+    renderLoop();
+    renderStrategyCards();
+    showToast(tr('toastReset'));
+  });
+
+  document.getElementById('paletteSelect').addEventListener('change', (e) => {
+    currentPalette = e.target.value;
+    const accents = { vibrant: '#8b5cf6', calm: '#0ea5e9', mono: '#475569' };
+    document.documentElement.style.setProperty('--accent', accents[currentPalette] || '#8b5cf6');
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => {
+    preparePrintView();
+    window.print();
+  });
+
+  document.getElementById('langToggle').addEventListener('click', () => {
+    currentLang = currentLang === 'de' ? 'en' : 'de';
+    localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    applyLanguageUI();
+  });
+
+  const themeToggleBtn = document.getElementById('themeToggle');
+  function applyTheme(dark) {
+    document.body.classList.toggle('dark-mode', dark);
+    themeToggleBtn.textContent = dark ? '☀️' : '🌙';
+  }
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  applyTheme(savedTheme === 'dark');
+
+  themeToggleBtn.addEventListener('click', () => {
+    const nextDark = !document.body.classList.contains('dark-mode');
+    applyTheme(nextDark);
+    localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light');
+  });
+
+  const searchInput = document.getElementById('searchInput');
+  const searchClear = document.getElementById('searchClear');
+  searchInput.addEventListener('input', () => {
+    currentSearch = searchInput.value.trim();
+    searchClear.classList.toggle('visible', currentSearch.length > 0);
+    renderStrategyCards();
+  });
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    currentSearch = '';
+    searchClear.classList.remove('visible');
+    renderStrategyCards();
+  });
+
+  document.querySelectorAll('.focus-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.focus-pill').forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
+      currentFocus = pill.getAttribute('data-focus');
+      renderStrategyCards();
+    });
+  });
+
+  // Init
+  applyLanguageUI();
+})();
+</script>
+</body>
+</html>

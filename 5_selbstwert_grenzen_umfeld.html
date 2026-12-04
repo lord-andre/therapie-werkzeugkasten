@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Selbstwert, Grenzen & Umfeld – Therapie-Werkzeugkasten</title>
+<style>
+  :root {
+    --bg-app: #f8fafc;
+    --bg-panel: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #8b5cf6;
+    --accent-hover: #7c3aed;
+    --accent-soft: rgba(139, 92, 246, 0.12);
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --alarm: #ef4444;
+    --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --wedge-stroke: #ffffff;
+    --radius: 14px;
+  }
+
+  body.dark-mode {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-subtle: #1e293b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #a78bfa;
+    --accent-hover: #c4b5fd;
+    --accent-soft: rgba(167, 139, 250, 0.14);
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --alarm: #f87171;
+    --shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.45);
+    --wedge-stroke: #0b1120;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-app);
+    color: var(--text-main);
+    line-height: 1.5;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.7rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+  }
+  .back-link:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  button.ctrl-btn {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.36rem 0.65rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  button.ctrl-btn:hover {
+    border-color: var(--accent);
+  }
+
+  /* Single-Column Centered Main (no right sidebar, no search, no focus bar) */
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.35rem 1.25rem 2.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .card-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  .svg-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .svg-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  /* SECTION 1: Interaktiver Grenz- & Schutzraum-Zirkel */
+  .boundary-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .boundary-grid { grid-template-columns: 1fr; }
+  }
+
+  .controls-panel {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.83rem;
+    font-weight: 700;
+  }
+  .slider-badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.12rem 0.48rem;
+    border-radius: 6px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--accent);
+  }
+  .slider-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .status-callout {
+    background: var(--bg-panel);
+    border-left: 4px solid var(--ok);
+    padding: 0.65rem 0.85rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.84rem;
+    transition: border-color 0.2s;
+  }
+  .status-callout.warn { border-left-color: var(--warn); }
+  .status-callout.alarm { border-left-color: var(--alarm); }
+
+  /* SECTION 2: Erwartungs-Waage & Realitätscheck */
+  .scale-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1.05fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .scale-grid { grid-template-columns: 1fr; }
+  }
+
+  .scenario-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    margin-bottom: 0.75rem;
+  }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-size: 0.79rem;
+    font-weight: 600;
+    padding: 0.34rem 0.68rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill-btn:hover { border-color: var(--accent); }
+  .pill-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  .decode-card {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .decode-row {
+    background: var(--bg-panel);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+    border-left: 4px solid var(--alarm);
+    font-size: 0.84rem;
+  }
+  .decode-row.real { border-left-color: var(--ok); }
+  .decode-row.action { border-left-color: var(--accent); }
+  .decode-row small {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    margin-bottom: 0.15rem;
+  }
+
+  /* SECTION 3: Unterstützung vs. unbewusste Vermeidung (SVG Brücken-Weiche) */
+  .support-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1.05fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .support-grid { grid-template-columns: 1fr; }
+  }
+
+  .mode-toggles {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .mode-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-size: 0.79rem;
+    font-weight: 700;
+    padding: 0.34rem 0.72rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  /* SECTION 4: Nein-Sagen & Kommunikations-Baukasten (SVG Sprechblasen-Konfigurator) */
+  .comm-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1.1fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .comm-grid { grid-template-columns: 1fr; }
+  }
+
+  .phrase-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 0.75rem;
+  }
+  .phrase-card {
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    transition: border-color 0.15s;
+  }
+  .phrase-card:hover { border-color: var(--accent); }
+  .phrase-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .phrase-card-top h4 { margin: 0; font-size: 0.92rem; }
+  .phrase-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 5px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .phrase-card p { margin: 0; font-size: 0.81rem; color: var(--text-muted); }
+  .phrase-quote {
+    margin-top: 0.25rem;
+    font-size: 0.81rem;
+    font-weight: 600;
+    background: var(--bg-panel);
+    border-left: 3px solid var(--accent);
+    padding: 0.4rem 0.6rem;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background: var(--text-main);
+    color: var(--bg-panel);
+    padding: 0.55rem 0.95rem;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Print Only */
+  .print-only { display: none; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    header, main, .toast {
+      display: none !important;
+    }
+    .print-only {
+      display: block !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    .print-page-visual {
+      page-break-after: always;
+      text-align: center;
+    }
+    .print-page-visual h1 {
+      font-size: 16pt;
+      margin: 0 0 2mm;
+    }
+    .print-page-visual p.subtitle {
+      font-size: 9pt;
+      color: #475569;
+      margin: 0 0 4.5mm;
+    }
+    .print-svg-slot {
+      width: 168mm;
+      margin: 0 auto;
+    }
+    .print-svg-slot svg {
+      width: 100%;
+      height: auto;
+    }
+    .print-footer {
+      margin-top: 5mm;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+    .print-page-details h2 {
+      font-size: 13pt;
+      margin: 0 0 4mm;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 2mm;
+    }
+    .print-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.8mm;
+    }
+    .print-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 2.6mm 3.2mm;
+      break-inside: avoid;
+      font-size: 8.3pt;
+    }
+    .print-card strong {
+      display: block;
+      font-size: 9pt;
+      margin-bottom: 1mm;
+    }
+    .print-note-box {
+      margin-top: 5mm;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      padding: 3mm 4mm;
+      border-radius: 6px;
+      font-size: 8.7pt;
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+    <h1 data-i18n="appTitle">Selbstwert, Grenzen & Umfeld (Kommunikation / soziale Dynamik)</h1>
+    <span class="badge" data-i18n="badgeText">Modul 5 · Grenzen · Kommunikation · Umfeld</span>
+  </div>
+
+  <div class="controls">
+    <button id="resetZoomBtn" class="ctrl-btn" data-i18n="resetBtn">⟲ Gesamtansicht</button>
+    <button id="printBtn" class="ctrl-btn" data-i18n="printBtn">🖨️ Drucken</button>
+    <button id="langToggle" class="ctrl-btn">EN</button>
+    <button id="themeToggle" class="ctrl-btn" aria-label="Theme">🌙</button>
+  </div>
+</header>
+
+<main>
+  <!-- INTERAKTIVES SVG 1: GRENZ- & SCHUTZRAUM-RADAR (NEIN SAGEN & ÜBERFORDERUNG) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="boundaryTitle">🛡️ Interaktiver Grenz- & Kapazitäts-Zirkel: Wann ein „Ja“ zu anderen ein „Nein“ zu dir wird</h2>
+        <p class="card-sub" data-i18n="boundarySub">Regle deine aktuelle Kapazität, äußere Erwartungen und deine Grenz-Klarheit und beobachte im SVG den Zustand deines Schutzraums.</p>
+      </div>
+      <button class="ctrl-btn" id="presetClearBoundaryBtn" data-i18n="presetBoundaryBtn">✨ Gesunde Abgrenzung</button>
+    </div>
+
+    <div class="boundary-grid">
+      <div class="svg-box">
+        <svg id="boundarySvg" viewBox="0 0 460 320" role="img" aria-label="Grenz- und Kapazitäts-Zirkel">
+          <!-- Outer Pressure Ring (External Expectations) -->
+          <circle id="svgOuterPressure" cx="230" cy="155" r="122" fill="#ef4444" fill-opacity="0.10" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6 4" />
+          <text x="230" y="24" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ef4444" id="svgPressureLbl">Äußerer Erwartungs- & Leistungsdruck</text>
+
+          <!-- Boundary Shield Ring (Clarity of "No") -->
+          <circle id="svgBoundaryShield" cx="230" cy="155" r="92" fill="none" stroke="var(--accent)" stroke-width="6" />
+
+          <!-- Inner Self-Worth / Capacity Core -->
+          <circle id="svgSelfCore" cx="230" cy="155" r="64" fill="#10b981" fill-opacity="0.22" stroke="#10b981" stroke-width="2.5" />
+
+          <!-- Center Readout -->
+          <text x="230" y="150" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor" id="svgBoundaryState">Stabiler Schutzraum</text>
+          <text x="230" y="167" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-muted)" id="svgBoundarySub">Kapazität & Grenze im Lot</text>
+
+          <!-- Interactive Arrows Pressing Inward -->
+          <g id="svgPressureArrows" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round">
+            <line x1="68" y1="155" x2="112" y2="155" />
+            <polyline points="104,149 112,155 104,161" fill="none" />
+            <line x1="392" y1="155" x2="348" y2="155" />
+            <polyline points="356,149 348,155 356,161" fill="none" />
+          </g>
+
+          <!-- Bottom Legend -->
+          <text x="230" y="302" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--text-muted)" id="svgBoundaryFoot">
+            Violetter Ring = Klarheit deiner Grenze · Grüner Kern = Eigene Energie & Selbstwert
+          </text>
+        </svg>
+      </div>
+
+      <div class="controls-panel">
+        <div class="slider-row">
+          <div class="slider-label-row">
+            <span data-i18n="lblCapacity">🔋 Eigene Energie & freie Kapazität heute</span>
+            <span class="slider-badge" id="valCapacity">65 %</span>
+          </div>
+          <input type="range" id="rangeCapacity" min="10" max="100" value="65" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label-row">
+            <span data-i18n="lblPressure">📢 Erwartungsdruck & „Allen recht machen“</span>
+            <span class="slider-badge" id="valPressure">45 %</span>
+          </div>
+          <input type="range" id="rangePressure" min="0" max="100" value="45" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label-row">
+            <span data-i18n="lblClarity">🛑 Klarheit beim Nein-Sagen & Pausen setzen</span>
+            <span class="slider-badge" id="valClarity">60 %</span>
+          </div>
+          <input type="range" id="rangeClarity" min="10" max="100" value="60" />
+        </div>
+
+        <div class="status-callout" id="boundaryStatusBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVES SVG 2: ERWARTUNGS-WAAGE & REALITÄTSCHECK -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="scaleTitle">⚖️ Interaktive Erwartungs-Waage: Kopfkino-Anspruch vs. reale Beziehung</h2>
+        <p class="card-sub" data-i18n="scaleSub">Wähle eine typische soziale Stress-Situation und prüfe im SVG, wie ein unrealistischer innerer Anspruch das Gleichgewicht kippt.</p>
+      </div>
+    </div>
+
+    <div class="scenario-pills" id="scenarioPills"></div>
+
+    <div class="scale-grid">
+      <div class="svg-box">
+        <svg id="scaleSvg" viewBox="0 0 460 275" role="img" aria-label="Erwartungs-Waage">
+          <!-- Base Pillar -->
+          <polygon points="215,245 245,245 235,105 225,105" fill="var(--border)" />
+          <rect x="175" y="245" width="110" height="10" rx="5" fill="currentColor" fill-opacity="0.3" />
+          <circle cx="230" cy="105" r="9" fill="var(--accent)" />
+
+          <!-- Tilting Beam Group -->
+          <g id="scaleBeamGroup" transform="rotate(-11 230 105)">
+            <line x1="85" y1="105" x2="375" y2="105" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+
+            <!-- Left Pan: Kopfkino / Perfektionsdruck (heavier when tilted left) -->
+            <line x1="100" y1="105" x2="100" y2="155" stroke="var(--text-muted)" stroke-width="2" />
+            <rect x="42" y="155" width="116" height="44" rx="9" fill="#ef4444" fill-opacity="0.16" stroke="#ef4444" stroke-width="2" />
+            <text x="100" y="174" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ef4444" id="svgScaleLeftTop">Kopfkino-Anspruch</text>
+            <text x="100" y="189" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" id="svgScaleLeftSub">„Ich muss immer liefern“</text>
+
+            <!-- Right Pan: Selbstwert & Grenze -->
+            <line x1="360" y1="105" x2="360" y2="155" stroke="var(--text-muted)" stroke-width="2" />
+            <rect x="302" y="155" width="116" height="44" rx="9" fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-width="2" />
+            <text x="360" y="174" text-anchor="middle" font-size="9.5" font-weight="800" fill="#10b981" id="svgScaleRightTop">Eigene Grenze</text>
+            <text x="360" y="189" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" id="svgScaleRightSub">„Ich darf ehrlich sein“</text>
+          </g>
+
+          <!-- Toggle Button Inside SVG / Below -->
+          <g id="svgBalanceToggle" style="cursor:pointer;">
+            <rect x="135" y="22" width="190" height="30" rx="15" fill="var(--accent)" />
+            <text x="230" y="41" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff" id="svgBalanceBtnTxt">⚖️ Erwartung prüfen & ausgleichen</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="decode-card" id="scaleInspector"></div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVES SVG 3: UNTERSTÜTZUNG VS. UNBEWUSSTE VERMEIDUNG -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="supportTitle">🤝 Interaktive Umfeld-Weiche: Echte Unterstützung vs. unbewusste Vermeidung</h2>
+        <p class="card-sub" data-i18n="supportSub">Schalte im SVG zwischen „Vermeidung abnehmen“ und „Selbstwirksamkeit stärken“ um – so besprichst du Hilfe klar mit Vertrauenspersonen.</p>
+      </div>
+      <div class="mode-toggles">
+        <button class="mode-btn active" id="modeEmpowerBtn" data-i18n="modeEmpower">🌉 Hilfreiche Unterstützung (Brücke)</button>
+        <button class="mode-btn" id="modeAvoidBtn" data-i18n="modeAvoid">🚧 Unbewusste Vermeidung (Abnahme)</button>
+      </div>
+    </div>
+
+    <div class="support-grid">
+      <div class="svg-box">
+        <svg id="supportSvg" viewBox="0 0 540 250" role="img" aria-label="Unterstützung vs. Vermeidung">
+          <!-- Left Node: You -->
+          <rect x="24" y="88" width="128" height="72" rx="12" fill="var(--bg-panel)" stroke="var(--accent)" stroke-width="2.5" />
+          <text x="88" y="119" text-anchor="middle" font-size="11.5" font-weight="800" fill="currentColor" id="svgNodeYou">Du in der Situation</text>
+          <text x="88" y="137" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--text-muted)" id="svgNodeYouSub">Anspannung spürbar</text>
+
+          <!-- Right Node: Goal / Autonomy -->
+          <rect x="388" y="88" width="128" height="72" rx="12" fill="var(--bg-panel)" stroke="#10b981" stroke-width="2.5" />
+          <text x="452" y="119" text-anchor="middle" font-size="11.5" font-weight="800" fill="currentColor" id="svgNodeGoal">Handlungsfähigkeit</text>
+          <text x="452" y="137" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--text-muted)" id="svgNodeGoalSub">Selbstwert wächst</text>
+
+          <!-- Path A: Empowering Bridge -->
+          <g id="svgPathEmpower">
+            <path d="M 152 124 L 380 124" stroke="#10b981" stroke-width="4" stroke-linecap="round" />
+            <polygon points="386,124 374,117 374,131" fill="#10b981" />
+            <rect x="184" y="42" width="172" height="58" rx="10" fill="#10b981" fill-opacity="0.15" stroke="#10b981" stroke-width="2" />
+            <text x="270" y="65" text-anchor="middle" font-size="10.5" font-weight="800" fill="#10b981" id="svgBridgeTitle">Umfeld als Rückenwind</text>
+            <text x="270" y="82" text-anchor="middle" font-size="9.2" font-weight="600" fill="currentColor" id="svgBridgeSub">Begleiten, ermutigen, Schritt teilen</text>
+          </g>
+
+          <!-- Path B: Unconscious Avoidance Detour -->
+          <g id="svgPathAvoid" style="display:none;">
+            <path d="M 152 135 Q 270 225, 382 195" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-dasharray="6 4" />
+            <rect x="176" y="158" width="188" height="62" rx="10" fill="#ef4444" fill-opacity="0.15" stroke="#ef4444" stroke-width="2" />
+            <text x="270" y="182" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ef4444" id="svgDetourTitle">Umfeld übernimmt komplett</text>
+            <text x="270" y="199" text-anchor="middle" font-size="9.2" font-weight="600" fill="currentColor" id="svgDetourSub">Kurz Erleichterung → langfristig mehr Angst</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="decode-card" id="supportInspector"></div>
+    </div>
+  </section>
+
+  <!-- INTERAKTIVES SVG 4: 4-SCHRITTE-KOMPASS FÜR KLARE GRENZ-KOMMUNIKATION -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="commTitle">💬 Interaktiver Kommunikations-Kompass: Klar Nein sagen & Unterstützung absprechen</h2>
+        <p class="card-sub" data-i18n="commSub">Klicke auf einen der 4 Bausteine im SVG-Diagramm, um direkt anwendbare Formulierungen für Alltag, Job & Familie zu sehen.</p>
+      </div>
+    </div>
+
+    <div class="comm-grid">
+      <div class="svg-box">
+        <svg id="commSvg" viewBox="0 0 360 290" role="img" aria-label="4-Schritte-Kompass">
+          <!-- Connection Lines -->
+          <line x1="180" y1="58" x2="292" y2="145" stroke="var(--border)" stroke-width="2.5" />
+          <line x1="292" y1="145" x2="180" y2="232" stroke="var(--border)" stroke-width="2.5" />
+          <line x1="180" y1="232" x2="68" y2="145" stroke="var(--border)" stroke-width="2.5" />
+          <line x1="68" y1="145" x2="180" y2="58" stroke="var(--border)" stroke-width="2.5" />
+
+          <!-- Center Hub -->
+          <circle cx="180" cy="145" r="46" fill="var(--bg-panel)" stroke="var(--accent)" stroke-width="2.5" />
+          <text x="180" y="141" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor" id="svgHubTop">Respektvoll</text>
+          <text x="180" y="157" text-anchor="middle" font-size="11" font-weight="800" fill="var(--accent)" id="svgHubBot">& Klar</text>
+
+          <g id="commNodesGroup"></g>
+        </svg>
+      </div>
+
+      <div class="decode-card" id="commInspector"></div>
+    </div>
+  </section>
+
+  <!-- KONKRETE FORMULIERUNGSHILFEN FÜR DEN ALLTAG -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" data-i18n="phrasesTitle">🗣️ Konkrete Satzbausteine für deinen Alltag (ohne Rechtfertigungs-Zwang)</h2>
+        <p class="card-sub" data-i18n="phrasesSub">Freundlich, eindeutig und ohne dich kleinzumachen – für Leistungsdruck, Verabredungen und Absprachen mit Vertrauenspersonen.</p>
+      </div>
+    </div>
+    <div class="phrase-cards" id="phraseCardsGrid"></div>
+  </section>
+</main>
+
+<!-- A4 PRINT CONTAINER -->
+<div class="print-only" id="printContainer"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+  const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+
+  let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+  let activeScenarioId = 'perfection';
+  let isScaleBalanced = false;
+  let supportMode = 'empower'; // 'empower' | 'avoid'
+  let activeCommStep = 0;
+
+  const UI_TEXT = {
+    de: {
+      backLink: '← Übersicht',
+      appTitle: 'Selbstwert, Grenzen & Umfeld (Kommunikation / soziale Dynamik)',
+      badgeText: 'Modul 5 · Grenzen · Kommunikation · Umfeld',
+      resetBtn: '⟲ Gesamtansicht',
+      printBtn: '🖨️ Drucken',
+      boundaryTitle: '🛡️ Interaktiver Grenz- & Kapazitäts-Zirkel: Wann ein „Ja“ zu anderen ein „Nein“ zu dir wird',
+      boundarySub: 'Regle deine aktuelle Kapazität, äußere Erwartungen und deine Grenz-Klarheit und beobachte im SVG den Zustand deines Schutzraums.',
+      presetBoundaryBtn: '✨ Gesunde Abgrenzung',
+      lblCapacity: '🔋 Eigene Energie & freie Kapazität heute',
+      lblPressure: '📢 Erwartungsdruck & „Allen recht machen“',
+      lblClarity: '🛑 Klarheit beim Nein-Sagen & Pausen setzen',
+      scaleTitle: '⚖️ Interaktive Erwartungs-Waage: Kopfkino-Anspruch vs. reale Beziehung',
+      scaleSub: 'Wähle eine typische soziale Stress-Situation und prüfe im SVG, wie ein unrealistischer innerer Anspruch das Gleichgewicht kippt.',
+      supportTitle: '🤝 Interaktive Umfeld-Weiche: Echte Unterstützung vs. unbewusste Vermeidung',
+      supportSub: 'Schalte im SVG zwischen „Vermeidung abnehmen“ und „Selbstwirksamkeit stärken“ um – so besprichst du Hilfe klar mit Vertrauenspersonen.',
+      modeEmpower: '🌉 Hilfreiche Unterstützung (Brücke)',
+      modeAvoid: '🚧 Unbewusste Vermeidung (Abnahme)',
+      commTitle: '💬 Interaktiver Kommunikations-Kompass: Klar Nein sagen & Unterstützung absprechen',
+      commSub: 'Klicke auf einen der 4 Bausteine im SVG-Diagramm, um direkt anwendbare Formulierungen für Alltag, Job & Familie zu sehen.',
+      phrasesTitle: '🗣️ Konkrete Satzbausteine für deinen Alltag (ohne Rechtfertigungs-Zwang)',
+      phrasesSub: 'Freundlich, eindeutig und ohne dich kleinzumachen – für Leistungsdruck, Verabredungen und Absprachen mit Vertrauenspersonen.',
+      toastReset: 'Ansicht & Regler zurückgesetzt.',
+      printSubtitle: 'Therapie-Werkzeugkasten · Modul 5: Selbstwert, Grenzen & Umfeld-Kommunikation',
+      printFooter: 'Merksatz: Ein freundliches Nein zu einer Erwartung ist ein verlässliches Ja zu deiner eigenen Belastbarkeit und Selbstachtung.',
+      printDetailsHeader: 'Satzbausteine & Absprachen für Grenzen und hilfreiche Unterstützung',
+      printRuleTitle: 'Leitlinie für Gespräche mit Vertrauenspersonen',
+      printRuleBody: '1. Frühzeitig besprechen (nicht erst mitten in der Panik). 2. Konkret sagen, was hilft (z. B. „Kurz zuhören & mit mir reingehen“ statt „Du musst das für mich erledigen“). 3. Grenzen ohne lange Rechtfertigung freundlich wiederholen.'
+    },
+    en: {
+      backLink: '← Overview',
+      appTitle: 'Self-Worth, Boundaries & Social Environment (Communication / Social Dynamics)',
+      badgeText: 'Module 5 · Boundaries · Communication · Support',
+      resetBtn: '⟲ Reset View',
+      printBtn: '🖨️ Print',
+      boundaryTitle: '🛡️ Interactive Boundary & Capacity Circle: When Saying "Yes" to Others Means Saying "No" to Yourself',
+      boundarySub: 'Adjust your current capacity, external expectations, and boundary clarity to see the state of your protective space in the SVG.',
+      presetBoundaryBtn: '✨ Healthy Boundaries',
+      lblCapacity: '🔋 Own energy & free capacity today',
+      lblPressure: '📢 Expectation pressure & people-pleasing',
+      lblClarity: '🛑 Clarity in saying no & taking breaks',
+      scaleTitle: '⚖️ Interactive Expectation Scale: Mind-Reading Pressure vs. Real Relationship',
+      scaleSub: 'Pick a common social stress scenario and see in the SVG how an unrealistic inner demand tips the balance.',
+      supportTitle: '🤝 Interactive Support Switch: Helpful Backing vs. Unconscious Avoidance',
+      supportSub: 'Toggle in the SVG between "taking over avoidance" and "building self-efficacy" – to agree on helpful support with trusted people.',
+      modeEmpower: '🌉 Helpful Support (Bridge)',
+      modeAvoid: '🚧 Unconscious Avoidance (Takeover)',
+      commTitle: '💬 Interactive Communication Compass: Saying No Clearly & Agreeing on Support',
+      commSub: 'Click one of the 4 nodes in the SVG diagram to view ready-to-use phrases for everyday life, work, and family.',
+      phrasesTitle: '🗣️ Concrete Everyday Sentence Starters (Without Over-Explaining)',
+      phrasesSub: 'Warm, unambiguous, and self-respecting – for performance pressure, plans, and agreements with trusted people.',
+      toastReset: 'View & sliders reset.',
+      printSubtitle: 'Therapy Toolbox · Module 5: Self-Worth, Boundaries & Social Communication',
+      printFooter: 'Key takeaway: A kind "no" to an expectation is a reliable "yes" to your own capacity and self-respect.',
+      printDetailsHeader: 'Sentence Starters & Agreements for Healthy Boundaries and Support',
+      printRuleTitle: 'Guideline for Conversations with Trusted People',
+      printRuleBody: '1. Talk early (in a calm moment, not mid-panic). 2. State concretely what helps (e.g., "Walk in with me" instead of "Do it for me"). 3. Repeat boundaries warmly without long justifications.'
+    }
+  };
+
+  const SCENARIOS = [
+    {
+      id: 'perfection',
+      pillDe: '💼 Leistungsdruck & Fehlerangst',
+      pillEn: '💼 Performance Pressure & Fear of Mistakes',
+      leftTopDe: 'Kopfkino-Anspruch',
+      leftTopEn: 'Inner Perfectionism',
+      leftSubDe: '„Ich muss 100 % fehlerfrei sein“',
+      leftSubEn: '"I must be 100% flawless"',
+      rightTopDe: 'Realitätscheck',
+      rightTopEn: 'Reality Check',
+      rightSubDe: '„80 % reicht – ich bin ein Mensch“',
+      rightSubEn: '"80% is enough – I am human"',
+      trapDe: 'Du übernimmst Zusatzaufgaben aus Angst vor Ablehnung, arbeitest über deine Grenze hinaus und spürst körperliche Erschöpfung.',
+      trapEn: 'You take on extra tasks out of fear of rejection, work past your limit, and trigger physical exhaustion.',
+      checkDe: 'Haben andere diese 100 % wirklich verlangt – oder ist es dein eigener alter Schutzmechanismus, um Kritik sicher zu vermeiden?',
+      checkEn: 'Did others actually demand 100% – or is this your own old safety habit trying to prevent any criticism?',
+      stepDe: 'Kapazität ehrlich benennen: „Ich schaffe heute Punkt A sauber; Punkt B kann ich morgen übernehmen.“',
+      stepEn: 'Name capacity honestly: "I can finish item A properly today; I can take on item B tomorrow."'
+    },
+    {
+      id: 'sayingno',
+      pillDe: '📅 Einladung absagen / Nein sagen',
+      pillEn: '📅 Declining an Invitation / Saying No',
+      leftTopDe: 'Katastrophen-Fantasie',
+      leftTopEn: 'Catastrophic Fantasy',
+      leftSubDe: '„Wenn ich absage, mögen sie mich nicht“',
+      leftSubEn: '"If I decline, they will dislike me"',
+      rightTopDe: 'Selbstachtung',
+      rightTopEn: 'Self-Respect',
+      rightSubDe: '„Echte Freundschaft hält ein Nein aus“',
+      rightSubEn: '"Real friendship handles a no"',
+      trapDe: 'Du sagst aus Pflichtgefühl zu, obwohl dein Akku leer ist – danach quälst du dich durch den Abend oder sagst in letzter Minute panisch ab.',
+      trapEn: 'You say yes out of obligation despite an empty battery – then suffer through the evening or cancel at the last minute.',
+      checkDe: 'Wie reagierst du selbst, wenn ein Freund ehrlich sagt: „Ich brauche heute Ruhe“? Meistens mit Verständnis statt Wut.',
+      checkEn: 'How do you react when a friend honestly says, "I need rest tonight"? Usually with understanding rather than anger.',
+      stepDe: 'Früh & freundlich absagen, ohne Ausreden zu erfinden: „Danke fürs Fragen! Mein Akku ist heute leer, nächstes Mal bin ich gern dabei.“',
+      stepEn: 'Decline early & warmly without inventing excuses: "Thanks for asking! My battery is empty today, I would love to join next time."'
+    },
+    {
+      id: 'socialanxiety',
+      pillDe: '👀 Soziale Bewertung & Unsicherheit',
+      pillEn: '👀 Social Evaluation & Self-Consciousness',
+      leftTopDe: 'Scheinwerfer-Effekt',
+      leftTopEn: 'Spotlight Effect',
+      leftSubDe: '„Alle merken, wenn ich nervös bin“',
+      leftSubEn: '"Everyone notices if I am nervous"',
+      rightTopDe: 'Gleichwertigkeit',
+      rightTopEn: 'Equal Footing',
+      rightSubDe: '„Ich darf unsicher sein & dazugehören“',
+      rightSubEn: '"I can be nervous & still belong"',
+      trapDe: 'Du beobachtest dich ununterbrochen von außen, verkrampfst im Gespräch und ziehst dich aus Runden komplett zurück.',
+      trapEn: 'You constantly monitor yourself from the outside, tense up in conversation, and withdraw from groups.',
+      checkDe: 'Die meisten Menschen sind zu 90 % mit sich selbst beschäftigt – kleine Pausen oder Nervosität wirken nach außen völlig normal.',
+      checkEn: 'Most people are 90% focused on themselves – brief pauses or nervousness look completely normal from the outside.',
+      stepDe: 'Aufmerksamkeit nach außen richten (dem Gegenüber zuhören) und bei Bedarf kurz durchatmen statt sofort zu gehen.',
+      stepEn: 'Shift focus outward (listen to the other person) and take a brief breather instead of leaving immediately.'
+    }
+  ];
+
+  const COMM_STEPS = [
+    {
+      id: 0, x: 180, y: 58,
+      shortDe: '1. Früh spüren',
+      shortEn: '1. Notice Early',
+      titleDe: 'Schritt 1: Überforderung an Frühwarnzeichen erkennen',
+      titleEn: 'Step 1: Spot Overload via Early Warning Signs',
+      bodyDe: 'Nicht warten, bis der Akku bei 0 % ist: Gereiztheit, flacher Atem, Gedankenkreisen („Ich muss noch…“) oder körperliche Enge sind Einladungen, jetzt Tempo rauszunehmen.',
+      bodyEn: 'Do not wait until your battery hits 0%: irritability, shallow breathing, racing "I still have to..." thoughts, or chest tightness invite you to slow down now.',
+      exDe: 'Innerer Stopp-Satz: „Ich merke gerade, mein Pegel steigt. Ich prüfe kurz, was heute wirklich nötig ist.“',
+      exEn: 'Inner pause phrase: "I notice my load rising. Let me check what is truly necessary today."'
+    },
+    {
+      id: 1, x: 292, y: 145,
+      shortDe: '2. Anspruch prüfen',
+      shortEn: '2. Check Expectations',
+      titleDe: 'Schritt 2: Erwartungen anderer vs. eigene Kopfkino-Regeln trennen',
+      titleEn: 'Step 2: Separate Others’ Expectations from Mind-Reading Rules',
+      bodyDe: 'Oft vermuten wir strenge Erwartungen, die nie ausgesprochen wurden. Nachfragen schafft Klarheit und nimmt sofort Druck vom Kessel.',
+      bodyEn: 'We often assume strict expectations that were never voiced. Asking directly creates clarity and relieves pressure immediately.',
+      exDe: 'Klärungsfrage: „Bis wann brauchst du das wirklich – reicht morgen Vormittag auch?“',
+      exEn: 'Clarifying question: "When do you actually need this by – would tomorrow morning work too?"'
+    },
+    {
+      id: 2, x: 180, y: 232,
+      shortDe: '3. Klar Nein sagen',
+      shortEn: '3. Say No Clearly',
+      titleDe: 'Schritt 3: Freundlich, kurz und ohne Rechtfertigung abgrenzen',
+      titleEn: 'Step 3: Set Boundaries Warmly, Briefly & Without Over-Explaining',
+      bodyDe: 'Lange Ausreden laden nur zu Diskussionen ein. Ein wertschätzendes „Nein“ kombiniert Anerkennung mit einer klaren Grenze.',
+      bodyEn: 'Long excuses only invite negotiation. A respectful "no" pairs appreciation with a clear boundary.',
+      exDe: 'Satzbaustein: „Ich schätze es, dass du an mich denkst, aber das passt für mich diese Woche nicht mehr rein.“',
+      exEn: 'Phrase: "I appreciate you thinking of me, but I cannot fit this into my week."'
+    },
+    {
+      id: 3, x: 68, y: 145,
+      shortDe: '4. Hilfe absprechen',
+      shortEn: '4. Agree on Support',
+      titleDe: 'Schritt 4: Umfeld als Rückenwind einbinden (ohne Vermeidung)',
+      titleEn: 'Step 4: Involve Trusted People as Tailwind (Without Avoidance)',
+      bodyDe: 'Besprich in einer ruhigen Minute mit Partner, Freunden oder Familie, wie Unterstützung aussieht: Begleiten und Ermutigen statt Aufgaben komplett abzunehmen.',
+      bodyEn: 'In a calm moment, tell your partner, friends, or family what support looks like: accompanying and encouraging rather than taking over tasks completely.',
+      exDe: 'Absprache: „Wenn ich angespannt bin, hilft es mir, wenn du kurz bei mir bleibst, ich den Schritt aber selbst mache.“',
+      exEn: 'Agreement: "When I feel tense, it helps if you stay beside me briefly while I still take the step myself."'
+    }
+  ];
+
+  const PHRASES_DATA = [
+    {
+      de: 'Zeit gewinnen statt reflexartig „Ja“ sagen',
+      en: 'Buy Time Instead of Saying an Automatic "Yes"',
+      tagDe: 'Impuls-Stopp',
+      tagEn: 'Pause',
+      descDe: 'Verhindert, dass du aus sozialer Gewohnheit zusagst, bevor du deine Energie geprüft hast.',
+      descEn: 'Prevents agreeing out of social habit before checking your actual energy.',
+      quoteDe: '„Ich schaue heute Abend in Ruhe auf meine Woche und gebe dir morgen Bescheid.“',
+      quoteEn: '"Let me look at my week calmly tonight and get back to you tomorrow."'
+    },
+    {
+      de: 'Überforderung früh im Job oder Alltag melden',
+      en: 'Flag Overload Early at Work or Home',
+      tagDe: 'Priorisierung',
+      tagEn: 'Priorities',
+      descDe: 'Zeigt Verlässlichkeit und Selbstverantwortung statt heimlicher Erschöpfung.',
+      descEn: 'Shows reliability and self-responsibility instead of silent burnout.',
+      quoteDe: '„Ich habe gerade X und Y auf dem Tisch. Was davon hat Vorrang, wenn ich eins verschiebe?“',
+      quoteEn: '"I currently have X and Y on my plate. Which one takes priority if I postpone the other?"'
+    },
+    {
+      de: 'Soziale Pause nehmen, ohne Kontakt abzubrechen',
+      en: 'Take a Social Breather Without Cutting Contact',
+      tagDe: 'Reizschutz',
+      tagEn: 'Pacing',
+      descDe: 'Schützt vor Reizüberflutung in Gruppen, ohne in komplette Vermeidung zu rutschen.',
+      descEn: 'Protects against group overload without slipping into total avoidance.',
+      quoteDe: '„Ich bin gerade etwas reizüberflutet und schnappe 10 Minuten frische Luft – bin gleich wieder da.“',
+      quoteEn: '"I am a bit overstimulated right now and will get 10 minutes of fresh air – back soon."'
+    },
+    {
+      de: 'Hilfreiche Unterstützung konkret vereinbaren',
+      en: 'Agree on Concrete, Empowering Support',
+      tagDe: 'Umfeld-Absprache',
+      tagEn: 'Support Plan',
+      descDe: 'Hilft Angehörigen, dich zu stärken, statt dir aus Sorge alles abzunehmen.',
+      descEn: 'Helps loved ones empower you instead of taking everything over out of worry.',
+      quoteDe: '„Es hilft mir am meisten, wenn du mich erinnerst, dass ich das schaffe – nicht, wenn du es für mich übernimmst.“',
+      quoteEn: '"It helps me most when you remind me I can handle this – not when you do it for me."'
+    }
+  ];
+
+  function tr(key) {
+    return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // 1. Boundary & Capacity Circle SVG
+  function updateBoundarySvg() {
+    const cap = parseInt(document.getElementById('rangeCapacity').value, 10);
+    const press = parseInt(document.getElementById('rangePressure').value, 10);
+    const clar = parseInt(document.getElementById('rangeClarity').value, 10);
+
+    document.getElementById('valCapacity').textContent = `${cap} %`;
+    document.getElementById('valPressure').textContent = `${press} %`;
+    document.getElementById('valClarity').textContent = `${clar} %`;
+
+    // Core radius scales with capacity (36 to 76)
+    const coreR = 36 + (cap / 100) * 40;
+    const coreEl = document.getElementById('svgSelfCore');
+    coreEl.setAttribute('r', coreR.toFixed(1));
+
+    // Shield stroke width & opacity scale with clarity (1.5 to 10)
+    const shieldEl = document.getElementById('svgBoundaryShield');
+    const shieldR = Math.max(coreR + 12, 86);
+    shieldEl.setAttribute('r', shieldR.toFixed(1));
+    shieldEl.setAttribute('stroke-width', (1.5 + (clar / 100) * 8.5).toFixed(1));
+    shieldEl.setAttribute('stroke-dasharray', clar < 35 ? '6 5' : 'none');
+
+    // Outer pressure ring shrinks inward as pressure rises (138 down to shieldR + 6)
+    const outerR = 138 - (press / 100) * (138 - (shieldR + 6));
+    const outerEl = document.getElementById('svgOuterPressure');
+    outerEl.setAttribute('r', outerR.toFixed(1));
+    outerEl.setAttribute('fill-opacity', (0.05 + (press / 100) * 0.18).toFixed(2));
+
+    const arrowsEl = document.getElementById('svgPressureArrows');
+    arrowsEl.style.opacity = (0.2 + (press / 100) * 0.8).toFixed(2);
+
+    const statusBox = document.getElementById('boundaryStatusBox');
+    statusBox.classList.remove('warn', 'alarm');
+
+    const balanceScore = (cap * 0.4 + clar * 0.4) - (press * 0.45);
+
+    if (balanceScore < 5) {
+      statusBox.classList.add('alarm');
+      document.getElementById('svgBoundaryState').textContent = currentLang === 'de' ? 'Grenze überlastet!' : 'Boundary overloaded!';
+      document.getElementById('svgBoundarySub').textContent = currentLang === 'de' ? 'Hoher Druck bei dünner Grenze' : 'High pressure, thin boundary';
+      statusBox.innerHTML = currentLang === 'de'
+        ? `<strong>🔴 Überforderungs-Alarm:</strong> Äußere Erwartungen drücken stark auf deinen Kern, während deine Grenze durchlässig ist. Jetzt ist ein klares, freundliches „Nein“ oder eine Prioritäten-Pause wichtiger als weiteres Funktionieren.`
+        : `<strong>🔴 Overload Alert:</strong> External expectations press heavily on your core while your boundary is thin. A clear, kind "no" or priority pause matters more right now than pushing through.`;
+    } else if (balanceScore < 26) {
+      statusBox.classList.add('warn');
+      document.getElementById('svgBoundaryState').textContent = currentLang === 'de' ? 'Anspannung spürbar' : 'Noticeable tension';
+      document.getElementById('svgBoundarySub').textContent = currentLang === 'de' ? 'Frühwarnzeichen beachten' : 'Heed early warning signs';
+      statusBox.innerHTML = currentLang === 'de'
+        ? `<strong>🟡 Frühwarn-Zone:</strong> Du hältst den Druck noch aus, aber dein Puffer schmilzt. Prüfe jetzt, welche Erwartung du freundlich vertagen oder abgeben kannst, bevor Erschöpfung entsteht.`
+        : `<strong>🟡 Early Warning Zone:</strong> You are still holding the pressure, yet your buffer is shrinking. Check which expectation you can warmly postpone or delegate before exhaustion sets in.`;
+    } else {
+      document.getElementById('svgBoundaryState').textContent = currentLang === 'de' ? 'Stabiler Schutzraum' : 'Healthy protective space';
+      document.getElementById('svgBoundarySub').textContent = currentLang === 'de' ? 'Kapazität & Grenze im Lot' : 'Capacity & boundary aligned';
+      statusBox.innerHTML = currentLang === 'de'
+        ? `<strong>🟢 Stabile Balance:</strong> Dein Selbstwert hängt nicht davon ab, es allen recht zu machen. Du kannst Unterstützung geben, wo Energie da ist – und ruhig Nein sagen, wo deine Grenze liegt.`
+        : `<strong>🟢 Stable Balance:</strong> Your self-worth does not depend on pleasing everyone. You can offer help where energy exists – and calmly say no where your boundary lies.`;
+    }
+  }
+
+  // 2. Expectation Scale SVG
+  function renderScaleSection() {
+    const pillsEl = document.getElementById('scenarioPills');
+    pillsEl.innerHTML = '';
+
+    SCENARIOS.forEach((sc) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill-btn' + (sc.id === activeScenarioId ? ' active' : '');
+      btn.textContent = currentLang === 'de' ? sc.pillDe : sc.pillEn;
+      btn.addEventListener('click', () => {
+        activeScenarioId = sc.id;
+        isScaleBalanced = false;
+        renderScaleSection();
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    const cur = SCENARIOS.find((s) => s.id === activeScenarioId) || SCENARIOS[0];
+    document.getElementById('svgScaleLeftTop').textContent = currentLang === 'de' ? cur.leftTopDe : cur.leftTopEn;
+    document.getElementById('svgScaleLeftSub').textContent = currentLang === 'de' ? cur.leftSubDe : cur.leftSubEn;
+    document.getElementById('svgScaleRightTop').textContent = currentLang === 'de' ? cur.rightTopDe : cur.rightTopEn;
+    document.getElementById('svgScaleRightSub').textContent = currentLang === 'de' ? cur.rightSubDe : cur.rightSubEn;
+
+    const beam = document.getElementById('scaleBeamGroup');
+    beam.setAttribute('transform', isScaleBalanced ? 'rotate(0 230 105)' : 'rotate(-11 230 105)');
+
+    document.getElementById('svgBalanceBtnTxt').textContent = isScaleBalanced
+      ? (currentLang === 'de' ? '✓ Im Gleichgewicht (klicken zum Kippen)' : '✓ Balanced (click to tilt)')
+      : (currentLang === 'de' ? '⚖️ Erwartung prüfen & ausgleichen' : '⚖️ Check & balance expectation');
+
+    const insp = document.getElementById('scaleInspector');
+    insp.innerHTML = `
+      <div class="decode-row">
+        <small>${currentLang === 'de' ? '⚠️ Die soziale Stress-Falle' : '⚠️ The Social Stress Trap'}</small>
+        <div>${currentLang === 'de' ? cur.trapDe : cur.trapEn}</div>
+      </div>
+      <div class="decode-row real">
+        <small>${currentLang === 'de' ? '🔍 Erwartungs-Check' : '🔍 Expectation Check'}</small>
+        <div>${currentLang === 'de' ? cur.checkDe : cur.checkEn}</div>
+      </div>
+      <div class="decode-row action">
+        <small>${currentLang === 'de' ? '🗣️ Konkreter Schritt in der Kommunikation' : '🗣️ Concrete Communication Step'}</small>
+        <div>${currentLang === 'de' ? cur.stepDe : cur.stepEn}</div>
+      </div>
+    `;
+  }
+
+  // 3. Support vs. Avoidance Switch
+  function renderSupportSection() {
+    const isEmpower = supportMode === 'empower';
+    document.getElementById('svgPathEmpower').style.display = isEmpower ? 'inline' : 'none';
+    document.getElementById('svgPathAvoid').style.display = isEmpower ? 'none' : 'inline';
+
+    const insp = document.getElementById('supportInspector');
+    if (isEmpower) {
+      insp.innerHTML = `
+        <div class="decode-row real">
+          <small>${currentLang === 'de' ? '🌉 So sieht hilfreiche Unterstützung aus' : '🌉 What Helpful Support Looks Like'}</small>
+          <div>${currentLang === 'de'
+            ? 'Vertrauenspersonen wissen vorab, was dir guttut: kurz dabeibleiben, ermutigen oder eine Aufgabe in zwei kleine Schritte teilen – während du selbst handlungsfähig bleibst.'
+            : 'Trusted people know ahead of time what helps: staying nearby, encouraging you, or splitting a task into two small steps – while you remain in the driver’s seat.'}</div>
+        </div>
+        <div class="decode-row action">
+          <small>${currentLang === 'de' ? '💬 Beispiel-Absprache mit dem Umfeld' : '💬 Example Agreement with Loved Ones'}</small>
+          <div>${currentLang === 'de'
+            ? '„Wenn ich in sozialen Situationen unsicher werde, begleite mich gern bis zur Tür und gib mir kurz Zeit anzukommen – den Rest mache ich selbst.“'
+            : '"When I feel anxious in social settings, feel free to walk me to the door and give me a moment to settle – I will handle the rest myself."'}</div>
+        </div>
+      `;
+    } else {
+      insp.innerHTML = `
+        <div class="decode-row">
+          <small>${currentLang === 'de' ? '🚧 Wann gut gemeinte Hilfe Vermeidung füttert' : '🚧 When Well-Meant Help Feeds Avoidance'}</small>
+          <div>${currentLang === 'de'
+            ? 'Wenn Partner, Freunde oder Familie aus Fürsorge Telefonate abnehmen, Absagen übernehmen oder dich komplett abschirmen, sinkt die Anspannung kurz – aber das Gehirn lernt: „Alleine schaffe ich das nicht.“'
+            : 'When partners, friends, or family take over phone calls, cancel plans for you, or shield you completely out of care, tension drops briefly – yet your brain learns: "I cannot handle this alone."'}</div>
+        </div>
+        <div class="decode-row action">
+          <small>${currentLang === 'de' ? '🔄 Kurskorrektur im Gespräch' : '🔄 Course Correction in Conversation'}</small>
+          <div>${currentLang === 'de'
+            ? '„Danke, dass du mich schützen willst! Mir hilft es langfristig mehr, wenn wir es gemeinsam üben, statt dass du es komplett übernimmst.“'
+            : '"Thank you for wanting to protect me! Long-term, it helps me more if we practice it together rather than you taking it over completely."'}</div>
+        </div>
+      `;
+    }
+  }
+
+  // 4. 4-Step Communication Compass SVG
+  function renderCommSection() {
+    const nodesG = document.getElementById('commNodesGroup');
+    nodesG.innerHTML = '';
+
+    COMM_STEPS.forEach((step, idx) => {
+      const isActive = idx === activeCommStep;
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.style.cursor = 'pointer';
+
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', (step.x - 58).toString());
+      rect.setAttribute('y', (step.y - 20).toString());
+      rect.setAttribute('width', '116');
+      rect.setAttribute('height', '40');
+      rect.setAttribute('rx', '10');
+      rect.setAttribute('fill', isActive ? 'var(--accent)' : 'var(--bg-panel)');
+      rect.setAttribute('stroke', 'var(--accent)');
+      rect.setAttribute('stroke-width', '2.5');
+      g.appendChild(rect);
+
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', step.x.toString());
+      txt.setAttribute('y', (step.y + 4).toString());
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-size', '10.2');
+      txt.setAttribute('font-weight', '800');
+      txt.setAttribute('fill', isActive ? '#ffffff' : 'currentColor');
+      txt.textContent = currentLang === 'de' ? step.shortDe : step.shortEn;
+      g.appendChild(txt);
+
+      g.addEventListener('click', () => {
+        activeCommStep = idx;
+        renderCommSection();
+      });
+      nodesG.appendChild(g);
+    });
+
+    const cur = COMM_STEPS[activeCommStep] || COMM_STEPS[0];
+    document.getElementById('commInspector').innerHTML = `
+      <div class="decode-row real">
+        <small>${currentLang === 'de' ? cur.titleDe : cur.titleEn}</small>
+        <div>${currentLang === 'de' ? cur.bodyDe : cur.bodyEn}</div>
+      </div>
+      <div class="decode-row action">
+        <small>${currentLang === 'de' ? '💬 Direkte Formulierung' : '💬 Ready-to-Use Phrase'}</small>
+        <div><strong>${currentLang === 'de' ? cur.exDe : cur.exEn}</strong></div>
+      </div>
+    `;
+  }
+
+  // 5. Phrases Cards Grid
+  function renderPhrasesGrid() {
+    const grid = document.getElementById('phraseCardsGrid');
+    grid.innerHTML = '';
+
+    PHRASES_DATA.forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'phrase-card';
+      card.innerHTML = `
+        <div class="phrase-card-top">
+          <h4>${currentLang === 'de' ? item.de : item.en}</h4>
+          <span class="phrase-tag">${currentLang === 'de' ? item.tagDe : item.tagEn}</span>
+        </div>
+        <p>${currentLang === 'de' ? item.descDe : item.descEn}</p>
+        <div class="phrase-quote">${currentLang === 'de' ? item.quoteDe : item.quoteEn}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  // A4 Print Preparation
+  function preparePrintView() {
+    const container = document.getElementById('printContainer');
+
+    const phrasesHtml = PHRASES_DATA.map((item) => `
+      <div class="print-card">
+        <strong>${currentLang === 'de' ? item.de : item.en} <span style="font-weight:500; color:#64748b;">(${currentLang === 'de' ? item.tagDe : item.tagEn})</span></strong>
+        <div>${currentLang === 'de' ? item.descDe : item.descEn}</div>
+        <div style="margin-top:1.2mm; color:#6d28d9; font-weight:600;">${currentLang === 'de' ? item.quoteDe : item.quoteEn}</div>
+      </div>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="print-page-visual">
+        <h1>${tr('appTitle')}</h1>
+        <p class="subtitle">${tr('printSubtitle')}</p>
+        <div class="print-svg-slot" id="printBoundarySlot"></div>
+        <div style="margin-top:5mm; text-align:left; font-size:8.8pt; border:1px solid #cbd5e1; border-radius:6px; padding:3.2mm 4.2mm;">
+          <strong>${tr('modeEmpower')}:</strong> ${currentLang === 'de'
+            ? 'Vertrauenspersonen begleiten und ermutigen dich bei schwierigen Schritten, ohne dir die Aufgabe komplett abzunehmen.'
+            : 'Trusted people accompany and encourage you through challenging steps without taking over the task completely.'}<br/><br/>
+          <strong>${tr('modeAvoid')}:</strong> ${currentLang === 'de'
+            ? 'Wenn das Umfeld aus Sorge alles übernimmt, entsteht kurz Entlastung, aber langfristig wächst die Unsicherheit.'
+            : 'When loved ones take over everything out of worry, relief is brief while long-term self-doubt grows.'}
+        </div>
+        <div class="print-footer">${tr('printFooter')}</div>
+      </div>
+      <div class="print-page-details">
+        <h2>${tr('printDetailsHeader')}</h2>
+        <div class="print-cards-grid">${phrasesHtml}</div>
+        <div class="print-note-box">
+          <strong>🧭 ${tr('printRuleTitle')}</strong><br/>
+          ${tr('printRuleBody')}
+        </div>
+      </div>
+    `;
+
+    const svgClone = document.getElementById('boundarySvg').cloneNode(true);
+    svgClone.removeAttribute('id');
+    document.getElementById('printBoundarySlot').appendChild(svgClone);
+  }
+
+  window.addEventListener('beforeprint', preparePrintView);
+
+  // Language Sync
+  function applyLanguageUI() {
+    document.documentElement.lang = currentLang;
+    document.title = `${tr('appTitle')} – Therapie-Werkzeugkasten`;
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = tr(el.getAttribute('data-i18n'));
+    });
+
+    document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+
+    // Update static SVG labels
+    document.getElementById('svgPressureLbl').textContent = currentLang === 'de'
+      ? 'Äußerer Erwartungs- & Leistungsdruck'
+      : 'External Expectation & Performance Pressure';
+    document.getElementById('svgBoundaryFoot').textContent = currentLang === 'de'
+      ? 'Violetter Ring = Klarheit deiner Grenze · Grüner Kern = Eigene Energie & Selbstwert'
+      : 'Purple Ring = Clarity of Boundary · Green Core = Own Energy & Self-Worth';
+
+    document.getElementById('svgNodeYou').textContent = currentLang === 'de' ? 'Du in der Situation' : 'You in the Situation';
+    document.getElementById('svgNodeYouSub').textContent = currentLang === 'de' ? 'Anspannung spürbar' : 'Tension noticeable';
+    document.getElementById('svgNodeGoal').textContent = currentLang === 'de' ? 'Handlungsfähigkeit' : 'Self-Efficacy';
+    document.getElementById('svgNodeGoalSub').textContent = currentLang === 'de' ? 'Selbstwert wächst' : 'Self-worth grows';
+    document.getElementById('svgBridgeTitle').textContent = currentLang === 'de' ? 'Umfeld als Rückenwind' : 'Support as Tailwind';
+    document.getElementById('svgBridgeSub').textContent = currentLang === 'de' ? 'Begleiten, ermutigen, Schritt teilen' : 'Accompany, encourage, share step';
+    document.getElementById('svgDetourTitle').textContent = currentLang === 'de' ? 'Umfeld übernimmt komplett' : 'Others Take Over Completely';
+    document.getElementById('svgDetourSub').textContent = currentLang === 'de' ? 'Kurz Erleichterung → langfristig mehr Angst' : 'Brief relief → more long-term fear';
+
+    document.getElementById('svgHubTop').textContent = currentLang === 'de' ? 'Respektvoll' : 'Respectful';
+    document.getElementById('svgHubBot').textContent = currentLang === 'de' ? '& Klar' : '& Clear';
+
+    updateBoundarySvg();
+    renderScaleSection();
+    renderSupportSection();
+    renderCommSection();
+    renderPhrasesGrid();
+  }
+
+  // Event Listeners
+  ['rangeCapacity', 'rangePressure', 'rangeClarity'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', updateBoundarySvg);
+  });
+
+  document.getElementById('presetClearBoundaryBtn').addEventListener('click', () => {
+    document.getElementById('rangeCapacity').value = 80;
+    document.getElementById('rangePressure').value = 25;
+    document.getElementById('rangeClarity').value = 85;
+    updateBoundarySvg();
+  });
+
+  document.getElementById('svgBalanceToggle').addEventListener('click', () => {
+    isScaleBalanced = !isScaleBalanced;
+    renderScaleSection();
+  });
+
+  document.getElementById('modeEmpowerBtn').addEventListener('click', (e) => {
+    supportMode = 'empower';
+    document.getElementById('modeEmpowerBtn').classList.add('active');
+    document.getElementById('modeAvoidBtn').classList.remove('active');
+    renderSupportSection();
+  });
+  document.getElementById('modeAvoidBtn').addEventListener('click', (e) => {
+    supportMode = 'avoid';
+    document.getElementById('modeAvoidBtn').classList.add('active');
+    document.getElementById('modeEmpowerBtn').classList.remove('active');
+    renderSupportSection();
+  });
+
+  document.getElementById('resetZoomBtn').addEventListener('click', () => {
+    activeScenarioId = 'perfection';
+    isScaleBalanced = false;
+    supportMode = 'empower';
+    activeCommStep = 0;
+    document.getElementById('rangeCapacity').value = 65;
+    document.getElementById('rangePressure').value = 45;
+    document.getElementById('rangeClarity').value = 60;
+    document.getElementById('modeEmpowerBtn').classList.add('active');
+    document.getElementById('modeAvoidBtn').classList.remove('active');
+    applyLanguageUI();
+    showToast(tr('toastReset'));
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => {
+    preparePrintView();
+    window.print();
+  });
+
+  document.getElementById('langToggle').addEventListener('click', () => {
+    currentLang = currentLang === 'de' ? 'en' : 'de';
+    localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    applyLanguageUI();
+  });
+
+  const themeToggleBtn = document.getElementById('themeToggle');
+  function applyTheme(dark) {
+    document.body.classList.toggle('dark-mode', dark);
+    themeToggleBtn.textContent = dark ? '☀️' : '🌙';
+  }
+  applyTheme(localStorage.getItem(THEME_STORAGE_KEY) === 'dark');
+
+  themeToggleBtn.addEventListener('click', () => {
+    const nextDark = !document.body.classList.contains('dark-mode');
+    applyTheme(nextDark);
+    localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light');
+  });
+
+  // Init
+  applyLanguageUI();
+})();
+</script>
+</body>
+</html>
