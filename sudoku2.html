@@ -67,24 +67,30 @@
       -webkit-touch-callout: none;
     }
 
-    html, body {
+    html {
       width: 100%;
-      max-width: 100vw;
       overflow-x: hidden;
-      overscroll-behavior: none;
+      overflow-y: auto;
+      overscroll-behavior-x: none;
+      overscroll-behavior-y: contain;
       touch-action: pan-y;
     }
 
     body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-y: visible;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg-app);
       color: var(--text-main);
       line-height: 1.4;
       min-height: 100dvh;
-      padding-bottom: var(--safe-bottom);
+      padding-bottom: calc(1rem + var(--safe-bottom));
       transition: background 0.2s ease, color 0.2s ease;
       user-select: none;
       -webkit-user-select: none;
+      touch-action: pan-y;
     }
 
     /* Zweizeiliger Kompakt-Header in voller Breite (minus Rand) */
@@ -93,6 +99,7 @@
       top: 0;
       z-index: 50;
       width: 100%;
+      max-width: 100%;
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
       padding: calc(0.4rem + var(--safe-top)) calc(0.75rem + var(--safe-right)) 0.45rem calc(0.75rem + var(--safe-left));
@@ -100,35 +107,38 @@
       flex-direction: column;
       gap: 0.35rem;
       box-shadow: var(--shadow);
-      touch-action: none;
+      touch-action: pan-y;
     }
 
     .header-row-top {
       width: 100%;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
+      gap: 0.4rem;
       min-height: 28px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.4rem;
       min-width: 0;
-      flex: 1;
+      flex: 1 1 auto;
+      overflow: hidden;
     }
 
     .back-link {
       text-decoration: none;
       color: var(--text-muted);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      padding: 0.24rem 0.5rem;
+      padding: 0.24rem 0.45rem;
       border-radius: 7px;
       background: var(--bg-subtle);
       white-space: nowrap;
+      flex-shrink: 0;
       transition: all 0.15s ease;
     }
 
@@ -138,20 +148,21 @@
     }
 
     h1 {
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       font-weight: 700;
       letter-spacing: -0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
     }
 
     .badge {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 0.16rem 0.5rem;
+      padding: 0.15rem 0.45rem;
       border-radius: 999px;
       white-space: nowrap;
       flex-shrink: 0;
@@ -160,16 +171,17 @@
     .header-row-bottom,
     .controls {
       width: 100%;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.38rem;
+      gap: 0.35rem;
     }
 
     .header-selectors {
       display: flex;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.32rem;
       flex: 1 1 auto;
       min-width: 0;
     }
@@ -177,19 +189,19 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 0.32rem;
+      gap: 0.28rem;
       flex-shrink: 0;
     }
 
     select, button {
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg-subtle);
       color: var(--text-main);
-      padding: 0.32rem 0.52rem;
+      padding: 0.32rem 0.48rem;
       cursor: pointer;
       transition: all 0.15s ease;
       touch-action: manipulation;
@@ -204,7 +216,8 @@
 
     #difficultySelect {
       flex: 0 1 auto;
-      min-width: 78px;
+      min-width: 72px;
+      max-width: 110px;
     }
 
     select:hover, button:hover {
@@ -216,6 +229,7 @@
       color: #ffffff;
       border-color: var(--accent);
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     button.primary:hover {
@@ -226,17 +240,18 @@
     button.icon-btn,
     #langToggle,
     #printBtn {
-      padding: 0.32rem 0.48rem;
+      padding: 0.32rem 0.44rem;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 520px) {
       .badge {
         display: none;
       }
       #printBtn {
-        padding: 0.32rem 0.42rem;
-        font-size: 0.76rem;
+        padding: 0.32rem 0.38rem;
+        font-size: 0.74rem;
       }
     }
 
@@ -244,11 +259,12 @@
     .guide-wrap {
       max-width: 1640px;
       width: 100%;
-      margin: 0.75rem auto 0;
-      padding: 0 calc(0.75rem + var(--safe-right)) 0 calc(0.75rem + var(--safe-left));
+      margin: 0.65rem auto 0;
+      padding: 0 calc(0.65rem + var(--safe-right)) 0 calc(0.65rem + var(--safe-left));
     }
 
     details.guide-box {
+      width: 100%;
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -259,9 +275,9 @@
     details.guide-box summary {
       list-style: none;
       cursor: pointer;
-      padding: 0.65rem 1rem;
+      padding: 0.6rem 0.9rem;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -288,12 +304,12 @@
     }
 
     .guide-content {
-      padding: 0.45rem 1rem 0.95rem;
+      padding: 0.45rem 0.9rem 0.9rem;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 0.85rem;
-      font-size: 0.84rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.8rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
@@ -308,20 +324,23 @@
       max-width: 1640px;
       width: 100%;
       margin: 0 auto;
-      padding: 0.75rem calc(0.75rem + var(--safe-right)) 1rem calc(0.75rem + var(--safe-left));
+      padding: 0.65rem calc(0.65rem + var(--safe-right)) 1rem calc(0.65rem + var(--safe-left));
       display: grid;
-      grid-template-columns: 1fr 395px;
-      gap: 1rem;
+      grid-template-columns: minmax(0, 1fr) 395px;
+      gap: 0.9rem;
       align-items: start;
     }
 
     @media (max-width: 1100px) {
       main {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
     .stage-panel, .card {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -329,26 +348,34 @@
     }
 
     .stage-panel {
-      padding: 0.9rem;
+      padding: 0.75rem;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.8rem;
-      max-width: 100%;
+      gap: 0.65rem;
     }
 
+    /* Statusleiste passt immer in die Bildschirmbreite */
     .status-strip {
       width: 100%;
+      min-width: 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.5rem;
-      padding-bottom: 0.55rem;
+      gap: 0.35rem 0.6rem;
+      padding-bottom: 0.5rem;
       border-bottom: 1px solid var(--border);
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
-      touch-action: none;
+    }
+
+    .status-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      min-width: 0;
+      white-space: nowrap;
     }
 
     .status-strip strong {
@@ -356,40 +383,36 @@
     }
 
     .lock-banner {
-      display: inline-flex;
+      display: none;
       align-items: center;
-      gap: 0.4rem;
-      padding: 0.22rem 0.6rem;
+      gap: 0.35rem;
+      padding: 0.18rem 0.55rem;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       background: var(--accent);
       color: #fff;
-      opacity: 0;
-      transform: translateY(-2px);
-      pointer-events: none;
-      transition: all 0.18s ease;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .lock-banner.active {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-      cursor: pointer;
+      display: inline-flex;
     }
 
     /* Zweistufiges Tipp-Erklärungs-Banner */
     .hint-box {
       display: none;
       width: 100%;
-      padding: 0.75rem 0.9rem;
+      min-width: 0;
+      padding: 0.7rem 0.85rem;
       border-radius: 12px;
       background: var(--hint-target-bg);
       border: 1.5px solid var(--hint-target-border);
       color: var(--text-main);
       align-items: center;
       justify-content: space-between;
-      gap: 0.65rem;
+      gap: 0.6rem;
       flex-wrap: wrap;
       animation: fadeSlideIn 0.2s ease-out;
     }
@@ -399,21 +422,22 @@
     }
 
     .hint-box-text {
-      flex: 1;
-      min-width: 200px;
-      font-size: 0.84rem;
+      flex: 1 1 200px;
+      min-width: 0;
+      font-size: 0.82rem;
     }
 
     .hint-box-text strong {
       display: block;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       margin-bottom: 0.15rem;
     }
 
     .hint-box-actions {
       display: flex;
-      gap: 0.4rem;
+      gap: 0.35rem;
       align-items: center;
+      flex-shrink: 0;
     }
 
     @keyframes fadeSlideIn {
@@ -421,16 +445,17 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Nur das Spielfeld ist zoom- & verschiebbar */
+    /* Nur das Spielfeld ist zoom- & verschiebbar; keine störende Einblendung im Feld */
     .board-wrapper {
       position: relative;
       width: 100%;
-      min-height: 240px;
+      max-width: 100%;
+      min-height: 220px;
       display: flex;
       justify-content: center;
       align-items: center;
       overflow: hidden;
-      padding: 0.25rem;
+      padding: 0.2rem;
       border-radius: 10px;
       background: var(--bg-subtle);
       touch-action: none;
@@ -442,44 +467,6 @@
       align-items: center;
       transform-origin: center center;
       will-change: transform;
-    }
-
-    .board-zoom-controls {
-      position: absolute;
-      top: 0.45rem;
-      right: 0.45rem;
-      z-index: 15;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.2rem;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.15rem 0.25rem;
-      box-shadow: var(--shadow);
-      opacity: 0.92;
-    }
-
-    .board-zoom-controls button {
-      border: none;
-      background: transparent;
-      padding: 0.18rem 0.38rem;
-      font-size: 0.78rem;
-      line-height: 1.1;
-      border-radius: 6px;
-    }
-
-    .board-zoom-controls button:hover {
-      background: var(--bg-subtle);
-    }
-
-    .board-zoom-level {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      min-width: 34px;
-      text-align: center;
-      font-variant-numeric: tabular-nums;
     }
 
     .sudoku-grid {
@@ -657,31 +644,33 @@
     .numpad-container {
       width: 100%;
       max-width: 680px;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
-      touch-action: none;
+      gap: 0.35rem;
       flex-shrink: 0;
     }
 
     .numpad {
       display: grid;
-      gap: 0.38rem;
+      gap: 0.3rem;
       width: 100%;
+      min-width: 0;
     }
 
     .num-btn {
       position: relative;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0.52rem 0.18rem;
+      padding: 0.48rem 0.1rem;
       border-radius: 10px;
       background: var(--bg-subtle);
       border: 1.5px solid var(--border);
       color: var(--text-main);
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       font-weight: 700;
       touch-action: manipulation;
     }
@@ -703,7 +692,7 @@
     }
 
     .num-btn .rem-count {
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       font-weight: 600;
       opacity: 0.78;
       margin-top: 1px;
@@ -711,53 +700,62 @@
 
     .num-btn .lock-icon {
       position: absolute;
-      top: 3px;
-      right: 4px;
-      font-size: 0.64rem;
+      top: 2px;
+      right: 3px;
+      font-size: 0.6rem;
     }
 
     .numpad-hint {
       text-align: center;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
     }
 
-    /* Rechte Sidebar */
+    /* Rechte / Untere Sidebar */
     .sidebar {
+      width: 100%;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.9rem;
+      gap: 0.85rem;
     }
 
     .card {
-      padding: 1rem;
+      padding: 0.9rem;
       display: flex;
       flex-direction: column;
-      gap: 0.8rem;
+      gap: 0.75rem;
     }
 
     .card h2 {
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 0.5rem;
+      min-width: 0;
     }
 
     .tool-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.45rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.42rem;
+      width: 100%;
     }
 
     .tool-btn {
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
-      padding: 0.55rem 0.6rem;
+      gap: 0.35rem;
+      padding: 0.52rem 0.5rem;
       border-radius: 10px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tool-btn.active-mode {
@@ -773,22 +771,26 @@
     }
 
     .toggle-row {
+      width: 100%;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.84rem;
-      padding: 0.4rem 0;
+      font-size: 0.83rem;
+      padding: 0.38rem 0;
       border-top: 1px solid var(--border);
       gap: 0.6rem;
     }
 
     .toggle-row label {
       cursor: pointer;
+      min-width: 0;
+      flex: 1;
     }
 
     .toggle-row input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       flex-shrink: 0;
       accent-color: var(--accent);
       cursor: pointer;
@@ -796,19 +798,21 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.45rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.4rem;
       text-align: center;
+      width: 100%;
     }
 
     .stat-box {
+      min-width: 0;
       background: var(--bg-subtle);
-      padding: 0.5rem 0.35rem;
+      padding: 0.48rem 0.3rem;
       border-radius: 10px;
     }
 
     .stat-val {
-      font-size: 1.08rem;
+      font-size: 1.04rem;
       font-weight: 800;
       color: var(--accent);
     }
@@ -824,6 +828,7 @@
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
+      width: 100%;
     }
 
     .history-item {
@@ -831,23 +836,25 @@
       justify-content: space-between;
       align-items: center;
       font-size: 0.8rem;
-      padding: 0.45rem 0.65rem;
+      padding: 0.45rem 0.6rem;
       background: var(--bg-subtle);
       border-radius: 8px;
+      gap: 0.5rem;
     }
 
     /* Sieg-Banner */
     .win-banner {
       display: none;
       width: 100%;
-      padding: 0.85rem 1rem;
+      min-width: 0;
+      padding: 0.8rem 0.9rem;
       border-radius: 12px;
       background: rgba(22, 163, 74, 0.14);
       border: 1.5px solid var(--success-text);
       color: var(--text-main);
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.65rem;
       flex-wrap: wrap;
     }
 
@@ -962,8 +969,8 @@
           <span data-i18n="guideNotesText">Im Notiz-Modus (Taste N oder Shift+Zeichen) setzt du Kandidaten, die bei richtigen Zahlen automatisch bereinigt werden. Der 1. Klick auf „Tipp“ erklärt das Lösungsmuster samt Begründung – der 2. Klick setzt die Zahl ein.</span>
         </div>
         <div>
-          <strong data-i18n="guideModesTitle">Varianten & Tastatur</strong>
-          <span data-i18n="guideModesText">Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G) und Samurai. Mit Pfeiltasten, 1–9/A–G, N, Entf und Strg+Z steuerst du bequem per Tastatur.</span>
+          <strong data-i18n="guideModesTitle">Varianten, Zoom & Tastatur</strong>
+          <span data-i18n="guideModesText">Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G) und Samurai. Mit zwei Fingern oder Doppeltipp zoomst du nur das Spielfeld (Doppeltipp setzt zurück). Mit Pfeiltasten, 1–9/A–G, N, Entf und Strg+Z steuerst du per Tastatur.</span>
         </div>
       </div>
     </details>
@@ -972,7 +979,7 @@
   <main>
     <section class="stage-panel">
       <div class="status-strip">
-        <div>
+        <div class="status-item">
           <span data-i18n="variantLabel">Variante:</span> <strong id="variantDescLabel">9×9 Klassik</strong>
         </div>
         <div class="lock-banner" id="lockBanner" title="Klicken zum Entsperren">
@@ -980,7 +987,7 @@
           <span id="lockBannerText">Zahl aktiv: 5</span>
           <span>✕</span>
         </div>
-        <div>
+        <div class="status-item">
           <span data-i18n="progressLabel">Fortschritt:</span> <strong id="progressLabelVal">38 / 81</strong>
         </div>
       </div>
@@ -998,19 +1005,13 @@
 
       <div class="win-banner" id="winBanner">
         <div>
-          <strong style="font-size: 1.05rem;" data-i18n="winTitle">🎉 Rätsel gelöst!</strong>
-          <div id="winSummary" style="font-size: 0.85rem; color: var(--text-muted);"></div>
+          <strong style="font-size: 1.02rem;" data-i18n="winTitle">🎉 Rätsel gelöst!</strong>
+          <div id="winSummary" style="font-size: 0.83rem; color: var(--text-muted);"></div>
         </div>
         <button class="primary" id="winNextBtn" data-i18n="nextPuzzle">Nächstes Rätsel →</button>
       </div>
 
       <div class="board-wrapper" id="boardWrapper">
-        <div class="board-zoom-controls" aria-label="Spielfeld-Zoom">
-          <button type="button" id="zoomOutBtn" title="Spielfeld verkleinern">－</button>
-          <span class="board-zoom-level" id="zoomLevelLabel">100%</span>
-          <button type="button" id="zoomInBtn" title="Spielfeld vergrößern">＋</button>
-          <button type="button" id="zoomResetBtn" title="Zoom zurücksetzen">↺</button>
-        </div>
         <div class="board-zoom-layer" id="boardZoomLayer">
           <div class="sudoku-grid" id="sudokuGrid" role="grid"></div>
         </div>
@@ -1019,7 +1020,7 @@
       <div class="numpad-container" id="bottomNumpadArea">
         <div class="numpad" id="numpad"></div>
         <div class="numpad-hint" data-i18n="numpadHint">
-          Tipp: Zahl anklicken zum Eintragen · Gedrückt halten zum Einrasten (Dauer-Eingabe)
+          Tipp: Zahl anklicken · Gedrückt halten zum Einrasten · Spielfeld mit 2 Fingern zoombar
         </div>
       </div>
     </section>
@@ -1124,7 +1125,7 @@
         guideNotesTitle: 'Notizen & zweistufiger Tipp',
         guideNotesText: 'Im Notiz-Modus (Taste N oder Shift+Zeichen) setzt du Kandidaten, die bei richtigen Zahlen automatisch bereinigt werden. Der 1. Klick auf „Tipp“ erklärt das Lösungsmuster samt Begründung – der 2. Klick setzt die Zahl ein.',
         guideModesTitle: 'Varianten, Zoom & Tastatur',
-        guideModesText: 'Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G) und Samurai. Mit zwei Fingern oder ＋/－ zoomst du nur das Spielfeld. Mit Pfeiltasten, 1–9/A–G, N, Entf und Strg+Z steuerst du per Tastatur.',
+        guideModesText: 'Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G) und Samurai. Mit zwei Fingern oder Doppeltipp zoomst du nur das Spielfeld (Doppeltipp setzt zurück). Mit Pfeiltasten, 1–9/A–G, N, Entf und Strg+Z steuerst du per Tastatur.',
         newGame: '🎲 Neues Spiel',
         printBtn: '🖨️ Drucken',
         variantLabel: 'Variante:',
@@ -1197,7 +1198,7 @@
         guideNotesTitle: 'Notes & Two-Step Hint',
         guideNotesText: 'Use Notes mode (key N or Shift+symbol) for candidate marks, which auto-clear when solved. The 1st click on "Hint" explains the solving pattern and reasoning – the 2nd click fills the number.',
         guideModesTitle: 'Variants, Zoom & Keyboard',
-        guideModesText: 'Switch between 6×6, 9×9 (Classic, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G), and Samurai at the top. Pinch with two fingers or use ＋/－ to zoom only the board. Arrow keys, 1–9/A–G, N, Delete, and Ctrl+Z work too.',
+        guideModesText: 'Switch between 6×6, 9×9 (Classic, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G), and Samurai at the top. Pinch with two fingers or double-tap to zoom only the board (double-tap resets). Arrow keys, 1–9/A–G, N, Delete, and Ctrl+Z work too.',
         newGame: '🎲 New Game',
         printBtn: '🖨️ Print',
         variantLabel: 'Variant:',
@@ -1485,12 +1486,8 @@
     function applyBoardTransform() {
       clampBoardPan();
       const layer = document.getElementById('boardZoomLayer');
-      const label = document.getElementById('zoomLevelLabel');
       if (layer) {
         layer.style.transform = `translate3d(${boardZoom.panX}px, ${boardZoom.panY}px, 0) scale(${boardZoom.scale})`;
-      }
-      if (label) {
-        label.textContent = `${Math.round(boardZoom.scale * 100)}%`;
       }
     }
 
@@ -3398,25 +3395,30 @@
        6. RENDERING (Spielfeld, Animationen, Numpad, Stats, Druckansicht)
        ========================================================================== */
     function getCellSizing(variant) {
-      const vw = Math.min(window.innerWidth - 36, 760);
+      const wrapper = document.getElementById('boardWrapper');
+      const availableW = wrapper && wrapper.clientWidth > 140
+        ? wrapper.clientWidth - 10
+        : Math.min(document.documentElement.clientWidth - 36, 760);
+      const vw = Math.min(availableW, 760);
+
       if (variant.samurai) {
-        const px = Math.max(17, Math.min(31, Math.floor(vw / 21)));
-        return { cellPx: px, fontPx: Math.floor(px * 0.56), notePx: Math.max(6, Math.floor(px * 0.25)) };
+        const px = Math.max(13, Math.min(31, Math.floor(vw / 21)));
+        return { cellPx: px, fontPx: Math.max(9, Math.floor(px * 0.56)), notePx: Math.max(5, Math.floor(px * 0.25)) };
       }
       if (variant.size === 16) {
-        const px = Math.max(21, Math.min(40, Math.floor(vw / 16)));
-        return { cellPx: px, fontPx: Math.floor(px * 0.54), notePx: Math.max(7, Math.floor(px * 0.22)) };
+        const px = Math.max(17, Math.min(40, Math.floor(vw / 16)));
+        return { cellPx: px, fontPx: Math.max(10, Math.floor(px * 0.54)), notePx: Math.max(6, Math.floor(px * 0.22)) };
       }
       if (variant.size === 12) {
-        const px = Math.max(27, Math.min(48, Math.floor(vw / 12)));
-        return { cellPx: px, fontPx: Math.floor(px * 0.55), notePx: Math.max(8, Math.floor(px * 0.24)) };
+        const px = Math.max(23, Math.min(48, Math.floor(vw / 12)));
+        return { cellPx: px, fontPx: Math.max(12, Math.floor(px * 0.55)), notePx: Math.max(7, Math.floor(px * 0.24)) };
       }
       if (variant.size === 6) {
-        const px = Math.max(44, Math.min(68, Math.floor(vw / 6)));
+        const px = Math.max(40, Math.min(68, Math.floor(vw / 6)));
         return { cellPx: px, fontPx: Math.floor(px * 0.52), notePx: 11 };
       }
-      const px = Math.max(34, Math.min(56, Math.floor(vw / 9)));
-      return { cellPx: px, fontPx: Math.floor(px * 0.54), notePx: Math.max(9, Math.floor(px * 0.25)) };
+      const px = Math.max(30, Math.min(56, Math.floor(vw / 9)));
+      return { cellPx: px, fontPx: Math.floor(px * 0.54), notePx: Math.max(8, Math.floor(px * 0.25)) };
     }
 
     function buildGridDOM(containerEl, variant, sizing, isPrint = false) {
@@ -3533,7 +3535,7 @@
 
       buildGridDOM(gridEl, variant, sizing, false);
       if (wrapperEl) {
-        wrapperEl.style.minHeight = `${Math.max(220, gridEl.offsetHeight + 28)}px`;
+        wrapperEl.style.minHeight = `${Math.max(210, gridEl.offsetHeight + 16)}px`;
       }
       applyBoardTransform();
 
@@ -3585,7 +3587,7 @@
 
       const count = variant.symbols.length;
       const cols = count <= 9 ? count : Math.ceil(count / 2);
-      numpad.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      numpad.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
 
       const targetTotal = variant.samurai ? 45 : variant.size;
       const counts = Array(count + 1).fill(0);
@@ -3842,7 +3844,7 @@
     }
 
     /* ==========================================================================
-       9. SPIELFELD-ZOOM (Pinch & Pan nur auf #boardWrapper)
+       9. SPIELFELD-ZOOM (Pinch, Pan & Doppeltipp nur auf #boardWrapper)
        ========================================================================== */
     function setupBoardZoomGestures() {
       const wrapper = document.getElementById('boardWrapper');
@@ -3865,8 +3867,6 @@
       }
 
       wrapper.addEventListener('touchstart', (e) => {
-        if (e.target.closest('.board-zoom-controls')) return;
-
         if (e.touches.length === 2) {
           isPinching = true;
           isPanning = false;
@@ -3905,18 +3905,17 @@
         if (e.touches.length === 0) {
           isPanning = false;
           const now = Date.now();
-          if (now - lastTapTime < 280 && e.changedTouches.length === 1 && !e.target.closest('.board-zoom-controls')) {
+          if (now - lastTapTime < 280 && e.changedTouches.length === 1) {
             if (boardZoom.scale > 1.05) {
               resetBoardZoom();
             } else {
-              setBoardZoom(1.5);
+              setBoardZoom(1.55);
             }
           }
           lastTapTime = now;
         }
       });
 
-      // Mausrad-Zoom nur im Spielfeld-Bereich
       wrapper.addEventListener('wheel', (e) => {
         if (e.ctrlKey || Math.abs(e.deltaY) > 0) {
           e.preventDefault();
@@ -3924,24 +3923,9 @@
           setBoardZoom(boardZoom.scale + step);
         }
       }, { passive: false });
-
-      document.getElementById('zoomInBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        setBoardZoom(boardZoom.scale + 0.25);
-      });
-
-      document.getElementById('zoomOutBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        setBoardZoom(boardZoom.scale - 0.25);
-      });
-
-      document.getElementById('zoomResetBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        resetBoardZoom();
-      });
     }
 
-    // Verhindert Seiten-Zoom außerhalb des Spielfelds (z. B. iOS/WebView Pinch)
+    // Verhindert nur den Multi-Touch-Zoom außerhalb des Spielfelds; normales senkrechtes Scrollen bleibt frei
     document.addEventListener('touchmove', (e) => {
       if (e.touches.length > 1 && !e.target.closest('#boardWrapper')) {
         e.preventDefault();
