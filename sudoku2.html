@@ -1,0 +1,4184 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sudoku Studio – Therapie-Werkzeugkasten</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --accent-soft: rgba(139, 92, 246, 0.14);
+      --accent-same: rgba(139, 92, 246, 0.24);
+      --cell-peer: rgba(148, 163, 184, 0.14);
+      --cell-hyper: rgba(139, 92, 246, 0.08);
+      --cell-diag: rgba(14, 165, 233, 0.08);
+      --hint-target-bg: rgba(245, 158, 11, 0.22);
+      --hint-target-border: #d97706;
+      --hint-blocker-bg: rgba(14, 165, 233, 0.16);
+      --error-bg: rgba(239, 68, 68, 0.16);
+      --error-text: #dc2626;
+      --success-text: #16a34a;
+      --grid-line: #cbd5e1;
+      --grid-box: #334155;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #a78bfa;
+      --accent-hover: #8b5cf6;
+      --accent-soft: rgba(167, 139, 250, 0.16);
+      --accent-same: rgba(167, 139, 250, 0.28);
+      --cell-peer: rgba(148, 163, 184, 0.11);
+      --cell-hyper: rgba(167, 139, 250, 0.11);
+      --cell-diag: rgba(56, 189, 248, 0.11);
+      --hint-target-bg: rgba(251, 191, 36, 0.22);
+      --hint-target-border: #fbbf24;
+      --hint-blocker-bg: rgba(56, 189, 248, 0.18);
+      --error-bg: rgba(248, 113, 113, 0.2);
+      --error-text: #f87171;
+      --success-text: #4ade80;
+      --grid-line: #334155;
+      --grid-box: #94a3b8;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+      touch-action: pan-y;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.4;
+      min-height: 100dvh;
+      padding-bottom: var(--safe-bottom);
+      transition: background 0.2s ease, color 0.2s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Zweizeiliger Kompakt-Header in voller Breite (minus Rand) */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: calc(0.4rem + var(--safe-top)) calc(0.75rem + var(--safe-right)) 0.45rem calc(0.75rem + var(--safe-left));
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      box-shadow: var(--shadow);
+      touch-action: none;
+    }
+
+    .header-row-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-height: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.24rem 0.5rem;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--text-main);
+      background: var(--border);
+    }
+
+    h1 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .header-row-bottom,
+    .controls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.38rem;
+    }
+
+    .header-selectors {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.32rem;
+      flex-shrink: 0;
+    }
+
+    select, button {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      padding: 0.32rem 0.52rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    #variantSelect {
+      flex: 1 1 55%;
+      min-width: 0;
+      max-width: 240px;
+      text-overflow: ellipsis;
+    }
+
+    #difficultySelect {
+      flex: 0 1 auto;
+      min-width: 78px;
+    }
+
+    select:hover, button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      white-space: nowrap;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.icon-btn,
+    #langToggle,
+    #printBtn {
+      padding: 0.32rem 0.48rem;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 480px) {
+      .badge {
+        display: none;
+      }
+      #printBtn {
+        padding: 0.32rem 0.42rem;
+        font-size: 0.76rem;
+      }
+    }
+
+    /* Einklappbare Anleitung oben */
+    .guide-wrap {
+      max-width: 1640px;
+      width: 100%;
+      margin: 0.75rem auto 0;
+      padding: 0 calc(0.75rem + var(--safe-right)) 0 calc(0.75rem + var(--safe-left));
+    }
+
+    details.guide-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.guide-box summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.65rem 1rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    details.guide-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.guide-box summary::after {
+      content: "▾";
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      transition: transform 0.18s ease;
+    }
+
+    details.guide-box[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    details.guide-box summary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .guide-content {
+      padding: 0.45rem 1rem 0.95rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .guide-content strong {
+      color: var(--text-main);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    /* Hauptlayout: 2 Spalten (1fr 395px, max-width 1640px) */
+    main {
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0.75rem calc(0.75rem + var(--safe-right)) 1rem calc(0.75rem + var(--safe-left));
+      display: grid;
+      grid-template-columns: 1fr 395px;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-panel, .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .stage-panel {
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.8rem;
+      max-width: 100%;
+    }
+
+    .status-strip {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      touch-action: none;
+    }
+
+    .status-strip strong {
+      color: var(--text-main);
+    }
+
+    .lock-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--accent);
+      color: #fff;
+      opacity: 0;
+      transform: translateY(-2px);
+      pointer-events: none;
+      transition: all 0.18s ease;
+    }
+
+    .lock-banner.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    /* Zweistufiges Tipp-Erklärungs-Banner */
+    .hint-box {
+      display: none;
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border-radius: 12px;
+      background: var(--hint-target-bg);
+      border: 1.5px solid var(--hint-target-border);
+      color: var(--text-main);
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+
+    .hint-box.visible {
+      display: flex;
+    }
+
+    .hint-box-text {
+      flex: 1;
+      min-width: 200px;
+      font-size: 0.84rem;
+    }
+
+    .hint-box-text strong {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .hint-box-actions {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Nur das Spielfeld ist zoom- & verschiebbar */
+    .board-wrapper {
+      position: relative;
+      width: 100%;
+      min-height: 240px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      padding: 0.25rem;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      touch-action: none;
+    }
+
+    .board-zoom-layer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    .board-zoom-controls {
+      position: absolute;
+      top: 0.45rem;
+      right: 0.45rem;
+      z-index: 15;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.15rem 0.25rem;
+      box-shadow: var(--shadow);
+      opacity: 0.92;
+    }
+
+    .board-zoom-controls button {
+      border: none;
+      background: transparent;
+      padding: 0.18rem 0.38rem;
+      font-size: 0.78rem;
+      line-height: 1.1;
+      border-radius: 6px;
+    }
+
+    .board-zoom-controls button:hover {
+      background: var(--bg-subtle);
+    }
+
+    .board-zoom-level {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 34px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sudoku-grid {
+      display: grid;
+      border: 2.5px solid var(--grid-box);
+      background: var(--bg-panel);
+      border-radius: 6px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .sudoku-grid.samurai-grid {
+      border: none;
+      background: transparent;
+      border-radius: 0;
+      overflow: visible;
+    }
+
+    .cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid var(--grid-line);
+      border-bottom: 1px solid var(--grid-line);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.15s ease;
+      background: var(--bg-panel);
+    }
+
+    .cell.void-cell {
+      background: transparent !important;
+      border: none !important;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .cell.box-right {
+      border-right: 2.2px solid var(--grid-box);
+    }
+
+    .cell.box-bottom {
+      border-bottom: 2.2px solid var(--grid-box);
+    }
+
+    .cell.box-left {
+      border-left: 2.2px solid var(--grid-box);
+    }
+
+    .cell.box-top {
+      border-top: 2.2px solid var(--grid-box);
+    }
+
+    .cell.diag-cell {
+      background: var(--cell-diag);
+    }
+
+    .cell.hyper-cell {
+      background: var(--cell-hyper);
+    }
+
+    .cell.peer {
+      background: var(--cell-peer);
+    }
+
+    .cell.same-val {
+      background: var(--accent-same);
+    }
+
+    .cell.hint-blocker {
+      background: var(--hint-blocker-bg) !important;
+    }
+
+    .cell.hint-target {
+      background: var(--hint-target-bg) !important;
+      box-shadow: inset 0 0 0 2.5px var(--hint-target-border) !important;
+      animation: hintPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .cell.selected {
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 2.5px var(--accent);
+    }
+
+    .cell.given {
+      color: var(--text-main);
+    }
+
+    .cell.user-val {
+      color: var(--accent);
+    }
+
+    .cell.error {
+      background: var(--error-bg) !important;
+      color: var(--error-text) !important;
+      animation: cellShake 0.28s ease-in-out;
+    }
+
+    .cell.pop-anim {
+      animation: cellPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cell.region-flash {
+      animation: regionWave 0.55s ease-out;
+    }
+
+    .cell.win-wave {
+      animation: winWave 0.7s ease-in-out;
+    }
+
+    @keyframes cellPop {
+      0% { transform: scale(0.72); }
+      65% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes cellShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    @keyframes regionWave {
+      0% { background: var(--accent-same); transform: scale(0.96); }
+      50% { background: rgba(22, 163, 74, 0.28); transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes winWave {
+      0% { transform: scale(1); background: var(--bg-panel); }
+      40% { transform: scale(1.08); background: rgba(22, 163, 74, 0.32); }
+      100% { transform: scale(1); background: var(--bg-panel); }
+    }
+
+    /* Kandidaten / Notizen innerhalb einer Zelle */
+    .notes-grid {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      padding: 1px;
+      pointer-events: none;
+    }
+
+    .note-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1;
+      border-radius: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .note-item.highlight-note {
+      color: var(--accent);
+      font-weight: 800;
+      background: var(--accent-soft);
+    }
+
+    .note-item.hint-candidate {
+      background: var(--hint-target-border);
+      color: #ffffff;
+      font-weight: 800;
+      transform: scale(1.1);
+    }
+
+    /* Ziffern-Pad / Bodenbereich bleibt in seiner Größe fixiert */
+    .numpad-container {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .numpad {
+      display: grid;
+      gap: 0.38rem;
+      width: 100%;
+    }
+
+    .num-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.52rem 0.18rem;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      font-size: 1.12rem;
+      font-weight: 700;
+      touch-action: manipulation;
+    }
+
+    .num-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .num-btn.locked {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
+    }
+
+    .num-btn.completed {
+      opacity: 0.38;
+    }
+
+    .num-btn .rem-count {
+      font-size: 0.64rem;
+      font-weight: 600;
+      opacity: 0.78;
+      margin-top: 1px;
+    }
+
+    .num-btn .lock-icon {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 0.64rem;
+    }
+
+    .numpad-hint {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Rechte Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .card {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .card h2 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem;
+    }
+
+    .tool-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 0.6rem;
+      border-radius: 10px;
+      font-size: 0.84rem;
+    }
+
+    .tool-btn.active-mode {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .tool-btn.hint-ready {
+      background: var(--hint-target-border);
+      color: #ffffff;
+      border-color: var(--hint-target-border);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      padding: 0.4rem 0;
+      border-top: 1px solid var(--border);
+      gap: 0.6rem;
+    }
+
+    .toggle-row label {
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+      text-align: center;
+    }
+
+    .stat-box {
+      background: var(--bg-subtle);
+      padding: 0.5rem 0.35rem;
+      border-radius: 10px;
+    }
+
+    .stat-val {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .history-list {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      padding: 0.45rem 0.65rem;
+      background: var(--bg-subtle);
+      border-radius: 8px;
+    }
+
+    /* Sieg-Banner */
+    .win-banner {
+      display: none;
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: rgba(22, 163, 74, 0.14);
+      border: 1.5px solid var(--success-text);
+      color: var(--text-main);
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .win-banner.visible {
+      display: flex;
+    }
+
+    /* A4-Druckmodus nach Leitfaden */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        user-select: auto;
+        -webkit-user-select: auto;
+      }
+
+      header, .guide-wrap, main, .sidebar {
+        display: none !important;
+      }
+
+      .print-only {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        gap: 6mm;
+        width: 100%;
+      }
+
+      .print-header {
+        text-align: center;
+        border-bottom: 1px solid #cbd5e1;
+        padding-bottom: 3mm;
+        width: 100%;
+      }
+
+      .print-header h1 {
+        font-size: 16pt;
+        margin-bottom: 1mm;
+      }
+
+      .print-header p {
+        font-size: 10pt;
+        color: #475569;
+      }
+
+      .print-board .cell {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+      }
+
+      .print-board .cell.user-val {
+        color: #475569 !important;
+      }
+
+      .print-board .cell.diag-cell,
+      .print-board .cell.hyper-cell {
+        background: #f1f5f9 !important;
+      }
+
+      .print-footer {
+        font-size: 8.5pt;
+        color: #64748b;
+        margin-top: 2mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-row-top">
+      <div class="brand">
+        <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+        <h1 data-i18n="appTitle">Sudoku Studio</h1>
+        <span class="badge" id="headerBadge">9×9 · Mittel · 38/81</span>
+      </div>
+      <div class="header-actions">
+        <button id="printBtn" data-i18n="printBtn">🖨️ Drucken</button>
+        <button id="langToggle" title="Sprache wechseln / Switch language">EN</button>
+        <button class="icon-btn" id="themeToggle" title="Farbschema wechseln">🌙</button>
+      </div>
+    </div>
+
+    <div class="header-row-bottom controls">
+      <div class="header-selectors">
+        <select id="variantSelect" aria-label="Sudoku Variante"></select>
+        <select id="difficultySelect" aria-label="Schwierigkeitsgrad"></select>
+      </div>
+      <button class="primary" id="newGameBtn" data-i18n="newGame">🎲 Neues Spiel</button>
+    </div>
+  </header>
+
+  <div class="guide-wrap">
+    <details class="guide-box" id="guideDetails">
+      <summary data-i18n="guideSummary">📖 Anleitung & Steuerung</summary>
+      <div class="guide-content">
+        <div>
+          <strong data-i18n="guideInputTitle">Zahlen & Dauer-Eingabe (Lock)</strong>
+          <span data-i18n="guideInputText">Wähle eine Zelle und klicke unten auf ein Symbol. Hältst du eine Zahl unten kurz gedrückt, rastet sie ein – jeder Klick ins Feld trägt sie direkt ein, bis du sie erneut antippst oder oben das Lock-Banner schließt.</span>
+        </div>
+        <div>
+          <strong data-i18n="guideNotesTitle">Notizen & zweistufiger Tipp</strong>
+          <span data-i18n="guideNotesText">Im Notiz-Modus (Taste N oder Shift+Zeichen) setzt du Kandidaten, die bei richtigen Zahlen automatisch bereinigt werden. Der 1. Klick auf „Tipp“ erklärt das Lösungsmuster samt Begründung – der 2. Klick setzt die Zahl ein.</span>
+        </div>
+        <div>
+          <strong data-i18n="guideModesTitle">Varianten & Tastatur</strong>
+          <span data-i18n="guideModesText">Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G) und Samurai. Mit Pfeiltasten, 1–9/A–G, N, Entf und Strg+Z steuerst du bequem per Tastatur.</span>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <main>
+    <section class="stage-panel">
+      <div class="status-strip">
+        <div>
+          <span data-i18n="variantLabel">Variante:</span> <strong id="variantDescLabel">9×9 Klassik</strong>
+        </div>
+        <div class="lock-banner" id="lockBanner" title="Klicken zum Entsperren">
+          <span>🔒</span>
+          <span id="lockBannerText">Zahl aktiv: 5</span>
+          <span>✕</span>
+        </div>
+        <div>
+          <span data-i18n="progressLabel">Fortschritt:</span> <strong id="progressLabelVal">38 / 81</strong>
+        </div>
+      </div>
+
+      <div class="hint-box" id="hintBox">
+        <div class="hint-box-text">
+          <strong id="hintBoxTitle">💡 Lösungsweg</strong>
+          <span id="hintBoxDesc"></span>
+        </div>
+        <div class="hint-box-actions">
+          <button class="primary" id="hintApplyBtn" data-i18n="hintApplyBtn">✓ Zahl eintragen</button>
+          <button id="hintDismissBtn" title="Schließen">✕</button>
+        </div>
+      </div>
+
+      <div class="win-banner" id="winBanner">
+        <div>
+          <strong style="font-size: 1.05rem;" data-i18n="winTitle">🎉 Rätsel gelöst!</strong>
+          <div id="winSummary" style="font-size: 0.85rem; color: var(--text-muted);"></div>
+        </div>
+        <button class="primary" id="winNextBtn" data-i18n="nextPuzzle">Nächstes Rätsel →</button>
+      </div>
+
+      <div class="board-wrapper" id="boardWrapper">
+        <div class="board-zoom-controls" aria-label="Spielfeld-Zoom">
+          <button type="button" id="zoomOutBtn" title="Spielfeld verkleinern">－</button>
+          <span class="board-zoom-level" id="zoomLevelLabel">100%</span>
+          <button type="button" id="zoomInBtn" title="Spielfeld vergrößern">＋</button>
+          <button type="button" id="zoomResetBtn" title="Zoom zurücksetzen">↺</button>
+        </div>
+        <div class="board-zoom-layer" id="boardZoomLayer">
+          <div class="sudoku-grid" id="sudokuGrid" role="grid"></div>
+        </div>
+      </div>
+
+      <div class="numpad-container" id="bottomNumpadArea">
+        <div class="numpad" id="numpad"></div>
+        <div class="numpad-hint" data-i18n="numpadHint">
+          Tipp: Zahl anklicken zum Eintragen · Gedrückt halten zum Einrasten (Dauer-Eingabe)
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>
+          <span data-i18n="sessionTitle">Aktuelle Sitzung</span>
+          <span id="timerDisplay" style="font-variant-numeric: tabular-nums; color: var(--accent);">00:00</span>
+        </h2>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="mistakesVal">0</div>
+            <div class="stat-lbl" data-i18n="mistakesLbl">Fehler</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="hintsUsedVal">0</div>
+            <div class="stat-lbl" data-i18n="hintsLbl">Tipps</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="remainingVal">43</div>
+            <div class="stat-lbl" data-i18n="openLbl">Offen</div>
+          </div>
+        </div>
+
+        <div class="tool-grid">
+          <button class="tool-btn" id="notesBtn">
+            <span>✏️</span>
+            <span data-i18n="notesMode">Notizen (N)</span>
+          </button>
+          <button class="tool-btn" id="undoBtn">
+            <span>↩️</span>
+            <span data-i18n="undoBtn">Rückgängig</span>
+          </button>
+          <button class="tool-btn" id="eraseBtn">
+            <span>🧹</span>
+            <span data-i18n="eraseBtn">Löschen</span>
+          </button>
+          <button class="tool-btn" id="hintBtn">
+            <span>💡</span>
+            <span id="hintBtnLabel" data-i18n="hintBtn">Tipp</span>
+          </button>
+        </div>
+
+        <div class="toggle-row">
+          <label for="soundEffectsChk" data-i18n="soundEffectsLbl">Dezente Soundeffekte</label>
+          <input type="checkbox" id="soundEffectsChk" checked />
+        </div>
+        <div class="toggle-row">
+          <label for="animationsChk" data-i18n="animationsLbl">Visuelle Animationen</label>
+          <input type="checkbox" id="animationsChk" checked />
+        </div>
+        <div class="toggle-row">
+          <label for="clearSelectionChk" data-i18n="clearSelectionLbl">Zellenwahl nach Eingabe aufheben</label>
+          <input type="checkbox" id="clearSelectionChk" />
+        </div>
+        <div class="toggle-row">
+          <label for="autoClearNotesChk" data-i18n="autoClearLbl">Notizen automatisch bereinigen</label>
+          <input type="checkbox" id="autoClearNotesChk" checked />
+        </div>
+        <div class="toggle-row">
+          <label for="checkErrorsChk" data-i18n="checkErrorsLbl">Fehler sofort markieren</label>
+          <input type="checkbox" id="checkErrorsChk" checked />
+        </div>
+        <div class="toggle-row">
+          <label for="highlightPeersChk" data-i18n="highlightPeersLbl">Zeile, Spalte & Block hervorheben</label>
+          <input type="checkbox" id="highlightPeersChk" checked />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span data-i18n="historyTitle">Gelöste Rätsel</span>
+          <button id="clearHistoryBtn" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;" data-i18n="clearBtn">Leeren</button>
+        </h2>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="print-only" id="printContainer"></div>
+
+  <script>
+    /* ==========================================================================
+       1. I18N & KONFIGURATION (Werkzeugkasten-Standard)
+       ========================================================================== */
+    const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+    const STATE_STORAGE_KEY = 'werkzeugkasten_sudoku_state_v2';
+    const HISTORY_STORAGE_KEY = 'werkzeugkasten_sudoku_history_v1';
+    const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+
+    const UI_TEXT = {
+      de: {
+        backLink: '← Übersicht',
+        appTitle: 'Sudoku Studio',
+        guideSummary: '📖 Anleitung & Steuerung',
+        guideInputTitle: 'Zahlen & Dauer-Eingabe (Lock)',
+        guideInputText: 'Wähle eine Zelle und klicke unten auf ein Symbol. Hältst du eine Zahl unten kurz gedrückt, rastet sie ein – jeder Klick ins Feld trägt sie direkt ein, bis du sie erneut antippst oder oben das Lock-Banner schließt.',
+        guideNotesTitle: 'Notizen & zweistufiger Tipp',
+        guideNotesText: 'Im Notiz-Modus (Taste N oder Shift+Zeichen) setzt du Kandidaten, die bei richtigen Zahlen automatisch bereinigt werden. Der 1. Klick auf „Tipp“ erklärt das Lösungsmuster samt Begründung – der 2. Klick setzt die Zahl ein.',
+        guideModesTitle: 'Varianten, Zoom & Tastatur',
+        guideModesText: 'Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G) und Samurai. Mit zwei Fingern oder ＋/－ zoomst du nur das Spielfeld. Mit Pfeiltasten, 1–9/A–G, N, Entf und Strg+Z steuerst du per Tastatur.',
+        newGame: '🎲 Neues Spiel',
+        printBtn: '🖨️ Drucken',
+        variantLabel: 'Variante:',
+        progressLabel: 'Fortschritt:',
+        winTitle: '🎉 Rätsel gelöst!',
+        nextPuzzle: 'Nächstes Rätsel →',
+        numpadHint: 'Tipp: Zahl anklicken · Gedrückt halten zum Einrasten · Spielfeld mit 2 Fingern zoombar',
+        sessionTitle: 'Aktuelle Sitzung',
+        mistakesLbl: 'Fehler',
+        hintsLbl: 'Tipps',
+        openLbl: 'Offen',
+        notesMode: 'Notizen (N)',
+        undoBtn: 'Rückgängig',
+        eraseBtn: 'Löschen',
+        hintBtn: 'Tipp',
+        hintSolveBtn: 'Tipp ausführen',
+        hintApplyBtn: '✓ Zahl eintragen',
+        hintElimApplyBtn: '✓ Kandidaten streichen',
+        soundEffectsLbl: 'Dezente Soundeffekte',
+        animationsLbl: 'Visuelle Animationen',
+        clearSelectionLbl: 'Zellenwahl nach Eingabe aufheben',
+        autoClearLbl: 'Notizen automatisch bereinigen',
+        checkErrorsLbl: 'Fehler sofort markieren',
+        highlightPeersLbl: 'Zeile, Spalte & Block hervorheben',
+        historyTitle: 'Gelöste Rätsel',
+        clearBtn: 'Leeren',
+        lockActive: 'Zahl eingerastet: {sym}',
+        noHistory: 'Noch keine gelösten Partien gespeichert.',
+        winSummaryText: '{variant} ({diff}) in {time} gelöst · {mistakes} Fehler',
+        printFooter: 'Therapie-Werkzeugkasten · Sudoku Studio · Gedruckt am {date}',
+        diff_easy: 'Leicht',
+        diff_medium: 'Mittel',
+        diff_hard: 'Schwer',
+        diff_expert: 'Experte',
+        hintNakedTitle: '💡 Muster 1: Einziger Kandidat (Naked Single)',
+        hintNakedDesc: 'In Z{r}/S{c} sind alle anderen Zeichen bereits durch sichtbare Nachbarn blockiert ({blockers}). Es bleibt nur {sym}. 2. Klick auf „Tipp“ trägt {sym} ein.',
+        hintHiddenTitle: '💡 Muster 2: Einziger Platz in {region} (Hidden Single)',
+        hintHiddenDesc: 'In {region} passt {sym} nur noch in Z{r}/S{c}. Begründung: {reasons}. 2. Klick auf „Tipp“ trägt {sym} ein.',
+        hintPointingTitle: '💡 Muster 3: Richtungs-Ausschluss ({subtype}) → {sym} in Z{r}/S{c}',
+        hintPointingDesc: 'In {sourceRegion} liegt {sym} nur in {targetLine} ({sourceCells}) und blockiert dadurch die restliche {targetLine} – in Z{r}/S{c} bleibt so nur {sym}! 2. Klick trägt {sym} ein.',
+        hintPointingElimTitle: '💡 Muster 3: Richtungs-Ausschluss ({subtype}) → {elimSym} streichen',
+        hintPointingElimDesc: 'In {sourceRegion} beschränkt sich {elimSym} auf {targetLine} ({sourceCells}). Dadurch fällt {elimSym} in {targetCells} weg! 2. Klick bereinigt diese Notizen.',
+        hintNakedSubsetTitle: '💡 Muster 4: Nacktes {subsetType} ({pairSyms}) → {sym} in Z{r}/S{c}',
+        hintNakedSubsetDesc: 'In {region} reservieren {pairCells} exklusiv [{pairSyms}]. Streicht man diese Kandidaten aus den übrigen Feldern, bleibt in Z{r}/S{c} nur {sym}! 2. Klick trägt {sym} ein.',
+        hintNakedSubsetElimTitle: '💡 Muster 4: Nacktes {subsetType} ({pairSyms}) → Kandidaten streichen',
+        hintNakedSubsetElimDesc: 'In {region} belegen {pairCells} exklusiv [{pairSyms}]. Daher entfallen diese Zeichen in {targetCells}. 2. Klick streicht die Kandidaten aus den Notizen.',
+        hintHiddenSubsetTitle: '💡 Muster 5: Verstecktes {subsetType} ({pairSyms}) → {sym} in Z{r}/S{c}',
+        hintHiddenSubsetDesc: 'In {region} kommen [{pairSyms}] nur noch in {pairCells} vor, sodass alle anderen Kandidaten dort entfallen – in Z{r}/S{c} bleibt {sym}! 2. Klick trägt {sym} ein.',
+        hintHiddenSubsetElimTitle: '💡 Muster 5: Verstecktes {subsetType} ({pairSyms}) → Begleit-Kandidaten streichen',
+        hintHiddenSubsetElimDesc: 'In {region} kommen [{pairSyms}] nur noch in {pairCells} vor. Alle anderen Kandidaten in diesen Feldern entfallen! 2. Klick bereinigt die Notizen.',
+        hintXWingTitle: '💡 Muster 6: X-Wing ({sym}) → {sym} in Z{r}/S{c}',
+        hintXWingDesc: 'Die Zahl {sym} bildet ein Rechteck auf {wingCells} und blockiert damit die Querlinien für andere Felder – in Z{r}/S{c} bleibt so nur {sym}! 2. Klick trägt {sym} ein.',
+        hintXWingElimTitle: '💡 Muster 6: X-Wing ({elimSym}) → Querlinien bereinigen',
+        hintXWingElimDesc: '{elimSym} bildet ein Rechteck auf {wingCells} und blockiert damit die Querlinien – in {targetCells} entfällt {elimSym}! 2. Klick streicht den Kandidaten.',
+        hintXYWingTitle: '💡 Muster 7: XY-Wing (Zange) → {sym} in Z{r}/S{c}',
+        hintXYWingDesc: 'Drehpunkt {pivotCell} [{pivotSyms}] mit den Flügeln {wing1} und {wing2} erzwingt {elimSym} in mindestens einem Flügel und schließt es in Z{r}/S{c} aus – übrig bleibt {sym}! 2. Klick trägt {sym} ein.',
+        hintXYWingElimTitle: '💡 Muster 7: XY-Wing (Zange) → {elimSym} streichen',
+        hintXYWingElimDesc: 'Drehpunkt {pivotCell} [{pivotSyms}] mit den Flügeln {wing1} und {wing2} erzwingt {elimSym} in mindestens einem Flügel. Dadurch entfällt {elimSym} in {targetCells}! 2. Klick bereinigt die Notizen.',
+        hintChainTitle: '💡 Muster 8: Widerspruchs-Kette (Forcing Chain) → {sym} in Z{r}/S{c}',
+        hintChainDesc: 'Testet man die Alternativen in Z{r}/S{c} [{cands}], führen alle falschen Kandidaten ({wrongDesc}) zu einem direkten Regelkonflikt. Es bleibt nur {sym}! 2. Klick trägt {sym} ein.',
+        hintAdvancedTitle: '💡 Verzweigung in Z{r}/S{c} ({cands})',
+        hintAdvancedDesc: 'An dieser Stelle greift keine 1-Schritt-Regel mehr: Mögliche Kandidaten in Z{r}/S{c} sind [{cands}]. 2. Klick auf „Tipp“ trägt {sym} ein.'
+      },
+      en: {
+        backLink: '← Overview',
+        appTitle: 'Sudoku Studio',
+        guideSummary: '📖 Guide & Controls',
+        guideInputTitle: 'Numbers & Lock Mode',
+        guideInputText: 'Select a cell and tap a symbol below. Press and hold a number button briefly to lock it in – every tap on a cell enters it until you tap it again or close the lock banner.',
+        guideNotesTitle: 'Notes & Two-Step Hint',
+        guideNotesText: 'Use Notes mode (key N or Shift+symbol) for candidate marks, which auto-clear when solved. The 1st click on "Hint" explains the solving pattern and reasoning – the 2nd click fills the number.',
+        guideModesTitle: 'Variants, Zoom & Keyboard',
+        guideModesText: 'Switch between 6×6, 9×9 (Classic, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G), and Samurai at the top. Pinch with two fingers or use ＋/－ to zoom only the board. Arrow keys, 1–9/A–G, N, Delete, and Ctrl+Z work too.',
+        newGame: '🎲 New Game',
+        printBtn: '🖨️ Print',
+        variantLabel: 'Variant:',
+        progressLabel: 'Progress:',
+        winTitle: '🎉 Puzzle Solved!',
+        nextPuzzle: 'Next Puzzle →',
+        numpadHint: 'Tip: Click a number · Hold to lock · Pinch with 2 fingers to zoom only the board',
+        sessionTitle: 'Current Session',
+        mistakesLbl: 'Mistakes',
+        hintsLbl: 'Hints',
+        openLbl: 'Open',
+        notesMode: 'Notes (N)',
+        undoBtn: 'Undo',
+        eraseBtn: 'Erase',
+        hintBtn: 'Hint',
+        hintSolveBtn: 'Apply Hint',
+        hintApplyBtn: '✓ Enter Number',
+        hintElimApplyBtn: '✓ Eliminate Candidates',
+        soundEffectsLbl: 'Subtle sound effects',
+        animationsLbl: 'Visual animations',
+        clearSelectionLbl: 'Clear cell selection after input',
+        autoClearLbl: 'Auto-clear candidate notes',
+        checkErrorsLbl: 'Highlight mistakes immediately',
+        highlightPeersLbl: 'Highlight row, column & box',
+        historyTitle: 'Solved Puzzles',
+        clearBtn: 'Clear',
+        lockActive: 'Number locked: {sym}',
+        noHistory: 'No solved games saved yet.',
+        winSummaryText: 'Solved {variant} ({diff}) in {time} · {mistakes} mistakes',
+        printFooter: 'Therapy Toolbox · Sudoku Studio · Printed on {date}',
+        diff_easy: 'Easy',
+        diff_medium: 'Medium',
+        diff_hard: 'Hard',
+        diff_expert: 'Expert',
+        hintNakedTitle: '💡 Pattern 1: Naked Single',
+        hintNakedDesc: 'In R{r}/C{c}, all other symbols are already blocked by visible peers ({blockers}), leaving only {sym}. Click "Hint" again to place {sym}.',
+        hintHiddenTitle: '💡 Pattern 2: Hidden Single in {region}',
+        hintHiddenDesc: 'Within {region}, {sym} only fits in R{r}/C{c}. Why: {reasons}. Click "Hint" again to place {sym}.',
+        hintPointingTitle: '💡 Pattern 3: Intersection ({subtype}) → {sym} in R{r}/C{c}',
+        hintPointingDesc: 'In {sourceRegion}, {sym} is confined to {targetLine} ({sourceCells}), eliminating {sym} along {targetLine} and leaving only {sym} in R{r}/C{c}! Click "Hint" again to place {sym}.',
+        hintPointingElimTitle: '💡 Pattern 3: Intersection ({subtype}) → Eliminate {elimSym}',
+        hintPointingElimDesc: 'In {sourceRegion}, {elimSym} is confined to {targetLine} ({sourceCells}), eliminating {elimSym} from {targetCells}! Click "Hint" again to prune these notes.',
+        hintNakedSubsetTitle: '💡 Pattern 4: Naked {subsetType} ({pairSyms}) → {sym} in R{r}/C{c}',
+        hintNakedSubsetDesc: 'In {region}, {pairCells} lock [{pairSyms}]. Eliminating them from other cells leaves only {sym} in R{r}/C{c}! Click "Hint" again to place {sym}.',
+        hintNakedSubsetElimTitle: '💡 Pattern 4: Naked {subsetType} ({pairSyms}) → Eliminate Candidates',
+        hintNakedSubsetElimDesc: 'In {region}, {pairCells} lock [{pairSyms}], eliminating them from {targetCells}. Click "Hint" again to prune these notes.',
+        hintHiddenSubsetTitle: '💡 Pattern 5: Hidden {subsetType} ({pairSyms}) → {sym} in R{r}/C{c}',
+        hintHiddenSubsetDesc: 'In {region}, [{pairSyms}] only appear in {pairCells}, stripping extra candidates and leaving {sym} in R{r}/C{c}! Click "Hint" again to place {sym}.',
+        hintHiddenSubsetElimTitle: '💡 Pattern 5: Hidden {subsetType} ({pairSyms}) → Prune Extra Candidates',
+        hintHiddenSubsetElimDesc: 'In {region}, [{pairSyms}] only appear in {pairCells}, stripping all other candidates there! Click "Hint" again to prune these notes.',
+        hintXWingTitle: '💡 Pattern 6: X-Wing ({sym}) → {sym} in R{r}/C{c}',
+        hintXWingDesc: '{sym} forms a rectangle on {wingCells}, eliminating {sym} from the cross-lines and leaving only {sym} in R{r}/C{c}! Click "Hint" again to place {sym}.',
+        hintXWingElimTitle: '💡 Pattern 6: X-Wing ({elimSym}) → Eliminate Along Cross-Lines',
+        hintXWingElimDesc: '{elimSym} forms a rectangle on {wingCells}, eliminating {elimSym} from {targetCells}! Click "Hint" again to prune the candidate.',
+        hintXYWingTitle: '💡 Pattern 7: XY-Wing → {sym} in R{r}/C{c}',
+        hintXYWingDesc: 'Pivot {pivotCell} [{pivotSyms}] with pincers {wing1} and {wing2} forces {elimSym} in at least one wing, eliminating it from R{r}/C{c} and leaving {sym}! Click "Hint" again to place {sym}.',
+        hintXYWingElimTitle: '💡 Pattern 7: XY-Wing → Eliminate {elimSym}',
+        hintXYWingElimDesc: 'Pivot {pivotCell} [{pivotSyms}] with pincers {wing1} and {wing2} forces {elimSym} in at least one wing, eliminating {elimSym} from {targetCells}! Click "Hint" again to prune the notes.',
+        hintChainTitle: '💡 Pattern 8: Forcing Chain / Contradiction → {sym} in R{r}/C{c}',
+        hintChainDesc: 'Testing the candidates in R{r}/C{c} [{cands}], every wrong choice ({wrongDesc}) leads to a rule contradiction, proving {sym}! Click "Hint" again to place {sym}.',
+        hintAdvancedTitle: '💡 Bifurcation / Branching at R{r}/C{c} ({cands})',
+        hintAdvancedDesc: 'No single-step rule applies here: possible candidates at R{r}/C{c} are [{cands}]. Click "Hint" again to place {sym}.'
+      }
+    };
+
+    const VARIANTS = {
+      mini6: {
+        id: 'mini6',
+        label: { de: '6×6 Mini-Sudoku', en: '6×6 Mini Sudoku' },
+        short: '6×6',
+        size: 6,
+        boxR: 2,
+        boxC: 3,
+        symbols: ['1', '2', '3', '4', '5', '6'],
+        clueRatio: { easy: 0.62, medium: 0.50, hard: 0.42, expert: 0.35 }
+      },
+      classic9: {
+        id: 'classic9',
+        label: { de: '9×9 Klassik', en: '9×9 Classic' },
+        short: '9×9',
+        size: 9,
+        boxR: 3,
+        boxC: 3,
+        symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+        clueRatio: { easy: 0.54, medium: 0.44, hard: 0.36, expert: 0.30 }
+      },
+      diagonal9: {
+        id: 'diagonal9',
+        label: { de: '9×9 Diagonal (X-Sudoku)', en: '9×9 Diagonal (X-Sudoku)' },
+        short: '9×9 X',
+        size: 9,
+        boxR: 3,
+        boxC: 3,
+        diagonal: true,
+        symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+        clueRatio: { easy: 0.50, medium: 0.40, hard: 0.33, expert: 0.27 }
+      },
+      hyper9: {
+        id: 'hyper9',
+        label: { de: '9×9 Hyper-Sudoku', en: '9×9 Hyper Sudoku' },
+        short: '9×9 Hyper',
+        size: 9,
+        boxR: 3,
+        boxC: 3,
+        hyper: true,
+        symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+        clueRatio: { easy: 0.48, medium: 0.38, hard: 0.31, expert: 0.25 }
+      },
+      grid12: {
+        id: 'grid12',
+        label: { de: '12×12 Groß-Sudoku', en: '12×12 Large Sudoku' },
+        short: '12×12',
+        size: 12,
+        boxR: 3,
+        boxC: 4,
+        symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C'],
+        clueRatio: { easy: 0.58, medium: 0.48, hard: 0.40, expert: 0.34 }
+      },
+      grid16: {
+        id: 'grid16',
+        label: { de: '16×16 Hexadoku', en: '16×16 Hexadoku' },
+        short: '16×16',
+        size: 16,
+        boxR: 4,
+        boxC: 4,
+        symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'G'],
+        clueRatio: { easy: 0.60, medium: 0.50, hard: 0.42, expert: 0.36 }
+      },
+      samurai: {
+        id: 'samurai',
+        label: { de: 'Samurai-Sudoku (5×9×9)', en: 'Samurai Sudoku (5×9×9)' },
+        short: 'Samurai',
+        size: 21,
+        boxR: 3,
+        boxC: 3,
+        samurai: true,
+        symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+        clueRatio: { easy: 0.54, medium: 0.44, hard: 0.37, expert: 0.31 }
+      }
+    };
+
+    const DIFFICULTIES = ['easy', 'medium', 'hard', 'expert'];
+
+    function tr(key, params = {}) {
+      let str = (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+      for (const [k, v] of Object.entries(params)) {
+        str = str.replaceAll(`{${k}}`, v);
+      }
+      return str;
+    }
+
+    /* ==========================================================================
+       2. WEB AUDIO SOUND ENGINE (Dezente Synthese ohne externe Dateien)
+       ========================================================================== */
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.055, delay = 0) {
+      if (!gameState.settings.soundEffects) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    const SoundFX = {
+      place() { playTone(520, 0.075, 'sine', 0.05); },
+      note() { playTone(740, 0.045, 'triangle', 0.032); },
+      erase() { playTone(320, 0.06, 'sine', 0.035); },
+      lockOn() {
+        playTone(480, 0.06, 'sine', 0.045, 0);
+        playTone(680, 0.08, 'sine', 0.05, 0.055);
+      },
+      lockOff() {
+        playTone(620, 0.06, 'sine', 0.04, 0);
+        playTone(440, 0.08, 'sine', 0.04, 0.055);
+      },
+      error() {
+        playTone(210, 0.14, 'triangle', 0.06, 0);
+        playTone(175, 0.16, 'triangle', 0.05, 0.07);
+      },
+      hint() {
+        playTone(587.33, 0.09, 'sine', 0.045, 0);
+        playTone(880, 0.13, 'sine', 0.045, 0.08);
+      },
+      regionComplete() {
+        playTone(523.25, 0.11, 'sine', 0.045, 0);
+        playTone(659.25, 0.11, 'sine', 0.045, 0.07);
+        playTone(783.99, 0.16, 'sine', 0.05, 0.14);
+      },
+      win() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => playTone(n, 0.22, 'sine', 0.055, i * 0.1));
+      }
+    };
+
+    /* ==========================================================================
+       3. SPIELZUSTAND, BOARD-ZOOM & AKTIVER ZWEISTUFIGER TIPP
+       ========================================================================== */
+    let gameState = {
+      variantId: 'classic9',
+      difficulty: 'medium',
+      solution: [],
+      puzzle: [],
+      board: [],
+      notes: [],
+      undoStack: [],
+      selected: null,
+      notesMode: false,
+      lockedDigit: null,
+      mistakes: 0,
+      hintsUsed: 0,
+      elapsedSeconds: 0,
+      solved: false,
+      settings: {
+        soundEffects: true,
+        animations: true,
+        clearSelectionAfterInput: false,
+        autoClearNotes: true,
+        checkErrors: true,
+        highlightPeers: true
+      }
+    };
+
+    let activeHint = null;
+    let timerInterval = null;
+    let longPressTimer = null;
+    let longPressTriggered = false;
+
+    // Nur das Spielfeld kann gezoomt/verschoben werden; Kopf & Boden bleiben fixiert
+    let boardZoom = {
+      scale: 1,
+      panX: 0,
+      panY: 0,
+      minScale: 1,
+      maxScale: 2.6
+    };
+
+    function clampBoardPan() {
+      const wrapper = document.getElementById('boardWrapper');
+      const grid = document.getElementById('sudokuGrid');
+      if (!wrapper || !grid) return;
+
+      const wRect = wrapper.getBoundingClientRect();
+      const baseW = grid.offsetWidth || 300;
+      const baseH = grid.offsetHeight || 300;
+      const scaledW = baseW * boardZoom.scale;
+      const scaledH = baseH * boardZoom.scale;
+
+      const maxX = Math.max(0, (scaledW - wRect.width) / 2 + 24);
+      const maxY = Math.max(0, (scaledH - wRect.height) / 2 + 24);
+
+      if (boardZoom.scale <= 1.01) {
+        boardZoom.panX = 0;
+        boardZoom.panY = 0;
+      } else {
+        boardZoom.panX = Math.max(-maxX, Math.min(maxX, boardZoom.panX));
+        boardZoom.panY = Math.max(-maxY, Math.min(maxY, boardZoom.panY));
+      }
+    }
+
+    function applyBoardTransform() {
+      clampBoardPan();
+      const layer = document.getElementById('boardZoomLayer');
+      const label = document.getElementById('zoomLevelLabel');
+      if (layer) {
+        layer.style.transform = `translate3d(${boardZoom.panX}px, ${boardZoom.panY}px, 0) scale(${boardZoom.scale})`;
+      }
+      if (label) {
+        label.textContent = `${Math.round(boardZoom.scale * 100)}%`;
+      }
+    }
+
+    function setBoardZoom(nextScale) {
+      boardZoom.scale = Math.max(boardZoom.minScale, Math.min(boardZoom.maxScale, nextScale));
+      if (boardZoom.scale === boardZoom.minScale) {
+        boardZoom.panX = 0;
+        boardZoom.panY = 0;
+      }
+      applyBoardTransform();
+    }
+
+    function resetBoardZoom() {
+      boardZoom.scale = 1;
+      boardZoom.panX = 0;
+      boardZoom.panY = 0;
+      applyBoardTransform();
+    }
+
+    function clearActiveHint() {
+      activeHint = null;
+      document.getElementById('hintBox').classList.remove('visible');
+      updateHintButtonLabel();
+    }
+
+    function updateHintButtonLabel() {
+      const btn = document.getElementById('hintBtn');
+      const lbl = document.getElementById('hintBtnLabel');
+      if (activeHint) {
+        btn.classList.add('hint-ready');
+        lbl.textContent = tr('hintSolveBtn');
+      } else {
+        btn.classList.remove('hint-ready');
+        lbl.textContent = tr('hintBtn');
+      }
+    }
+
+    /* ==========================================================================
+       4. GENERATOR FÜR ALLE VARIANTEN (6x6, 9x9, X, Hyper, 12x12, 16x16, Samurai)
+       ========================================================================== */
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function generateStandardGrid(N, boxR, boxC) {
+      const base = Array.from({ length: N }, (_, r) =>
+        Array.from({ length: N }, (_, c) => ((r * boxC + Math.floor(r / boxR) + c) % N) + 1)
+      );
+
+      const numBands = N / boxR;
+      const numStacks = N / boxC;
+
+      const bandOrder = shuffle(Array.from({ length: numBands }, (_, i) => i));
+      const rowOrder = [];
+      for (const b of bandOrder) {
+        const rowsInBand = shuffle(Array.from({ length: boxR }, (_, i) => b * boxR + i));
+        rowOrder.push(...rowsInBand);
+      }
+
+      const stackOrder = shuffle(Array.from({ length: numStacks }, (_, i) => i));
+      const colOrder = [];
+      for (const s of stackOrder) {
+        const colsInStack = shuffle(Array.from({ length: boxC }, (_, i) => s * boxC + i));
+        colOrder.push(...colsInStack);
+      }
+
+      const symMap = [0, ...shuffle(Array.from({ length: N }, (_, i) => i + 1))];
+
+      return Array.from({ length: N }, (_, r) =>
+        Array.from({ length: N }, (_, c) => symMap[base[rowOrder[r]][colOrder[c]]])
+      );
+    }
+
+    function generateConstrained9x9(variant) {
+      const grid = Array.from({ length: 9 }, () => Array(9).fill(0));
+
+      function isHyperBox(r, c) {
+        return ((r >= 1 && r <= 3) || (r >= 5 && r <= 7)) &&
+               ((c >= 1 && c <= 3) || (c >= 5 && c <= 7));
+      }
+
+      function getHyperId(r, c) {
+        if (!isHyperBox(r, c)) return -1;
+        const hr = r <= 3 ? 0 : 1;
+        const hc = c <= 3 ? 0 : 1;
+        return hr * 2 + hc;
+      }
+
+      function canPlace(r, c, val) {
+        for (let i = 0; i < 9; i++) {
+          if (grid[r][i] === val || grid[i][c] === val) return false;
+        }
+        const br = Math.floor(r / 3) * 3;
+        const bc = Math.floor(c / 3) * 3;
+        for (let dr = 0; dr < 3; dr++) {
+          for (let dc = 0; dc < 3; dc++) {
+            if (grid[br + dr][bc + dc] === val) return false;
+          }
+        }
+        if (variant.diagonal) {
+          if (r === c) {
+            for (let i = 0; i < 9; i++) if (grid[i][i] === val) return false;
+          }
+          if (r + c === 8) {
+            for (let i = 0; i < 9; i++) if (grid[i][8 - i] === val) return false;
+          }
+        }
+        if (variant.hyper) {
+          const hid = getHyperId(r, c);
+          if (hid !== -1) {
+            const sr = hid < 2 ? 1 : 5;
+            const sc = hid % 2 === 0 ? 1 : 5;
+            for (let dr = 0; dr < 3; dr++) {
+              for (let dc = 0; dc < 3; dc++) {
+                if (grid[sr + dr][sc + dc] === val) return false;
+              }
+            }
+          }
+        }
+        return true;
+      }
+
+      function solve(pos) {
+        if (pos === 81) return true;
+        const r = Math.floor(pos / 9);
+        const c = pos % 9;
+        const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        for (const n of nums) {
+          if (canPlace(r, c, n)) {
+            grid[r][c] = n;
+            if (solve(pos + 1)) return true;
+            grid[r][c] = 0;
+          }
+        }
+        return false;
+      }
+
+      solve(0);
+      return grid;
+    }
+
+    const SAMURAI_OFFSETS = [
+      { r: 6, c: 6 },
+      { r: 0, c: 0 },
+      { r: 0, c: 12 },
+      { r: 12, c: 0 },
+      { r: 12, c: 12 }
+    ];
+
+    function isSamuraiActiveCell(r, c) {
+      return SAMURAI_OFFSETS.some(o => r >= o.r && r < o.r + 9 && c >= o.c && c < o.c + 9);
+    }
+
+    function generateSamuraiSolution() {
+      const full = Array.from({ length: 21 }, () => Array(21).fill(0));
+      const center = generateStandardGrid(9, 3, 3);
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          full[6 + r][6 + c] = center[r][c];
+        }
+      }
+
+      function fillOuterSubgrid(offR, offC) {
+        const sub = Array.from({ length: 9 }, (_, r) =>
+          Array.from({ length: 9 }, (_, c) => full[offR + r][offC + c])
+        );
+
+        function canPlace(r, c, val) {
+          for (let i = 0; i < 9; i++) {
+            if (sub[r][i] === val || sub[i][c] === val) return false;
+          }
+          const br = Math.floor(r / 3) * 3;
+          const bc = Math.floor(c / 3) * 3;
+          for (let dr = 0; dr < 3; dr++) {
+            for (let dc = 0; dc < 3; dc++) {
+              if (sub[br + dr][bc + dc] === val) return false;
+            }
+          }
+          return true;
+        }
+
+        function backtrack(idx) {
+          if (idx === 81) return true;
+          const r = Math.floor(idx / 9);
+          const c = idx % 9;
+          if (sub[r][c] !== 0) return backtrack(idx + 1);
+          const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+          for (const n of nums) {
+            if (canPlace(r, c, n)) {
+              sub[r][c] = n;
+              if (backtrack(idx + 1)) return true;
+              sub[r][c] = 0;
+            }
+          }
+          return false;
+        }
+
+        backtrack(0);
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            full[offR + r][offC + c] = sub[r][c];
+          }
+        }
+      }
+
+      fillOuterSubgrid(0, 0);
+      fillOuterSubgrid(0, 12);
+      fillOuterSubgrid(12, 0);
+      fillOuterSubgrid(12, 12);
+      return full;
+    }
+
+    function evaluateLogicalSolvability(startBoard, solution, variant, maxTierAllowed) {
+      const N = variant.size;
+      const board = startBoard.map(row => row.slice());
+      const allUnits = getAllUnitsForVariant(variant);
+      const boxUnits = allUnits.filter(u => u.type === 'box');
+      const lineUnits = allUnits.filter(u => u.type === 'row' || u.type === 'col');
+
+      const cands = Array.from({ length: N }, (_, r) =>
+        Array.from({ length: N }, (_, c) => {
+          if (variant.samurai && !isSamuraiActiveCell(r, c)) return null;
+          if (board[r][c] !== 0) return null;
+          const peers = getPeers(r, c, variant);
+          const used = new Set();
+          peers.forEach(key => {
+            const [pr, pc] = key.split(',').map(Number);
+            if (board[pr][pc] !== 0) used.add(board[pr][pc]);
+          });
+          const list = [];
+          for (let d = 1; d <= variant.symbols.length; d++) {
+            if (!used.has(d)) list.push(d);
+          }
+          return list;
+        })
+      );
+
+      function placeVal(r, c, val) {
+        board[r][c] = val;
+        cands[r][c] = null;
+        const peers = getPeers(r, c, variant);
+        peers.forEach(key => {
+          const [pr, pc] = key.split(',').map(Number);
+          if (cands[pr][pc]) {
+            const idx = cands[pr][pc].indexOf(val);
+            if (idx >= 0) cands[pr][pc].splice(idx, 1);
+          }
+        });
+      }
+
+      let highestTier = 1;
+      let progress = true;
+
+      while (progress) {
+        progress = false;
+
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (cands[r][c]) {
+              if (cands[r][c].length === 0) return { solvable: false, highestTier };
+              if (cands[r][c].length === 1) {
+                const v = cands[r][c][0];
+                if (v !== solution[r][c]) return { solvable: false, highestTier };
+                placeVal(r, c, v);
+                progress = true;
+              }
+            }
+          }
+        }
+        if (progress) continue;
+
+        for (const u of allUnits) {
+          for (let d = 1; d <= variant.symbols.length; d++) {
+            let hit = null;
+            let count = 0;
+            for (const [ur, uc] of u.cells) {
+              if (cands[ur][uc] && cands[ur][uc].includes(d)) {
+                hit = [ur, uc];
+                count++;
+                if (count > 1) break;
+              }
+            }
+            if (count === 1 && hit) {
+              const [hr, hc] = hit;
+              if (d !== solution[hr][hc]) return { solvable: false, highestTier };
+              placeVal(hr, hc, d);
+              progress = true;
+              break;
+            }
+          }
+          if (progress) break;
+        }
+        if (progress) continue;
+        if (maxTierAllowed < 2) break;
+
+        for (const box of boxUnits) {
+          for (let d = 1; d <= variant.symbols.length; d++) {
+            const holders = box.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
+            if (holders.length < 2) continue;
+            const sameR = holders.every(([r]) => r === holders[0][0]);
+            const sameC = holders.every(([, c]) => c === holders[0][1]);
+            if (sameR || sameC) {
+              const line = lineUnits.find(lu =>
+                (sameR && lu.type === 'row' && lu.cells[0][0] === holders[0][0]) ||
+                (sameC && lu.type === 'col' && lu.cells[0][1] === holders[0][1])
+              );
+              if (!line) continue;
+              const boxSet = new Set(box.cells.map(([r, c]) => `${r},${c}`));
+              for (const [lr, lc] of line.cells) {
+                if (!boxSet.has(`${lr},${lc}`) && cands[lr][lc]) {
+                  const idx = cands[lr][lc].indexOf(d);
+                  if (idx >= 0) {
+                    cands[lr][lc].splice(idx, 1);
+                    progress = true;
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (progress) {
+          highestTier = Math.max(highestTier, 2);
+          continue;
+        }
+
+        for (const u of allUnits) {
+          const pairs = u.cells.filter(([r, c]) => cands[r][c] && cands[r][c].length === 2);
+          for (let i = 0; i < pairs.length; i++) {
+            for (let j = i + 1; j < pairs.length; j++) {
+              const [r1, c1] = pairs[i];
+              const [r2, c2] = pairs[j];
+              const a = cands[r1][c1];
+              const b = cands[r2][c2];
+              if (a[0] === b[0] && a[1] === b[1]) {
+                for (const [ur, uc] of u.cells) {
+                  if ((ur === r1 && uc === c1) || (ur === r2 && uc === c2)) continue;
+                  if (!cands[ur][uc]) continue;
+                  for (const d of a) {
+                    const idx = cands[ur][uc].indexOf(d);
+                    if (idx >= 0) {
+                      cands[ur][uc].splice(idx, 1);
+                      progress = true;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (progress) {
+          highestTier = Math.max(highestTier, 2);
+          continue;
+        }
+        if (maxTierAllowed < 3) break;
+
+        for (const u of allUnits) {
+          const posMap = new Map();
+          for (let d = 1; d <= variant.symbols.length; d++) {
+            const cellsWithD = u.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
+            if (cellsWithD.length === 2) posMap.set(d, cellsWithD);
+          }
+          const digits = Array.from(posMap.keys());
+          for (let i = 0; i < digits.length; i++) {
+            for (let j = i + 1; j < digits.length; j++) {
+              const d1 = digits[i], d2 = digits[j];
+              const c1 = posMap.get(d1), c2 = posMap.get(d2);
+              if (c1[0][0] === c2[0][0] && c1[0][1] === c2[0][1] && c1[1][0] === c2[1][0] && c1[1][1] === c2[1][1]) {
+                for (const [hr, hc] of c1) {
+                  if (cands[hr][hc].length > 2) {
+                    cands[hr][hc] = [d1, d2];
+                    progress = true;
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (progress) {
+          highestTier = Math.max(highestTier, 3);
+          continue;
+        }
+
+        if (!variant.samurai) {
+          const rows = allUnits.filter(u => u.type === 'row');
+          for (let d = 1; d <= variant.symbols.length; d++) {
+            const rPairs = [];
+            for (const ru of rows) {
+              const hits = ru.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
+              if (hits.length === 2) rPairs.push({ r: hits[0][0], c1: hits[0][1], c2: hits[1][1] });
+            }
+            for (let i = 0; i < rPairs.length; i++) {
+              for (let j = i + 1; j < rPairs.length; j++) {
+                if (rPairs[i].c1 === rPairs[j].c1 && rPairs[i].c2 === rPairs[j].c2) {
+                  const { r: r1, c1, c2 } = rPairs[i];
+                  const r2 = rPairs[j].r;
+                  for (let rr = 0; rr < N; rr++) {
+                    if (rr === r1 || rr === r2) continue;
+                    for (const cc of [c1, c2]) {
+                      if (cands[rr][cc]) {
+                        const idx = cands[rr][cc].indexOf(d);
+                        if (idx >= 0) {
+                          cands[rr][cc].splice(idx, 1);
+                          progress = true;
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (progress) {
+          highestTier = Math.max(highestTier, 3);
+          continue;
+        }
+        if (maxTierAllowed < 4) break;
+
+        for (let r = 0; r < N && !progress; r++) {
+          for (let c = 0; c < N && !progress; c++) {
+            if (!cands[r][c] || cands[r][c].length !== 2) continue;
+            for (const testD of cands[r][c]) {
+              const sim = board.map(row => row.slice());
+              sim[r][c] = testD;
+              let contra = false;
+              let changed = true;
+              let steps = 0;
+              while (changed && steps < 12 && !contra) {
+                changed = false;
+                steps++;
+                for (let sr = 0; sr < N; sr++) {
+                  for (let sc = 0; sc < N; sc++) {
+                    if ((variant.samurai && !isSamuraiActiveCell(sr, sc)) || sim[sr][sc] !== 0) continue;
+                    const peers = getPeers(sr, sc, variant);
+                    const used = new Set();
+                    peers.forEach(k => {
+                      const [pr, pc] = k.split(',').map(Number);
+                      if (sim[pr][pc] !== 0) used.add(sim[pr][pc]);
+                    });
+                    let rem = 0, lastD = 0;
+                    for (let d = 1; d <= variant.symbols.length; d++) {
+                      if (!used.has(d)) { rem++; lastD = d; }
+                    }
+                    if (rem === 0) { contra = true; break; }
+                    if (rem === 1) { sim[sr][sc] = lastD; changed = true; }
+                  }
+                  if (contra) break;
+                }
+              }
+              if (contra) {
+                const idx = cands[r][c].indexOf(testD);
+                if (idx >= 0) {
+                  cands[r][c].splice(idx, 1);
+                  highestTier = Math.max(highestTier, 4);
+                  progress = true;
+                  break;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (variant.samurai && !isSamuraiActiveCell(r, c)) continue;
+          if (board[r][c] !== solution[r][c]) {
+            return { solvable: false, highestTier };
+          }
+        }
+      }
+      return { solvable: true, highestTier };
+    }
+
+    function createNewPuzzle(variantId, difficulty) {
+      clearActiveHint();
+      resetBoardZoom();
+      const variant = VARIANTS[variantId];
+      let solution;
+
+      if (variant.samurai) {
+        solution = generateSamuraiSolution();
+      } else if (variant.diagonal || variant.hyper) {
+        solution = generateConstrained9x9(variant);
+      } else {
+        solution = generateStandardGrid(variant.size, variant.boxR, variant.boxC);
+      }
+
+      const N = variant.size;
+      const ratio = variant.clueRatio[difficulty] || 0.45;
+      const coords = [];
+
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (!variant.samurai || isSamuraiActiveCell(r, c)) {
+            coords.push([r, c]);
+          }
+        }
+      }
+
+      const minClues = Math.max(Math.floor(coords.length * ratio), variant.samurai ? 115 : N + 2);
+      const maxTierByDiff = { easy: 1, medium: 2, hard: 3, expert: 4 };
+      const allowedTier = maxTierByDiff[difficulty] || 2;
+
+      const puzzle = solution.map(row => row.slice());
+      const shuffled = shuffle(coords);
+      let currentClues = coords.length;
+      const startTime = performance.now();
+      const timeBudgetMs = variant.samurai || N >= 16 ? 260 : 180;
+
+      for (const [r, c] of shuffled) {
+        if (currentClues <= minClues) break;
+        if (performance.now() - startTime > timeBudgetMs) break;
+
+        const backup = puzzle[r][c];
+        puzzle[r][c] = 0;
+
+        const check = evaluateLogicalSolvability(puzzle, solution, variant, allowedTier);
+        if (check.solvable) {
+          currentClues--;
+        } else {
+          puzzle[r][c] = backup;
+        }
+      }
+
+      const board = puzzle.map(row => row.slice());
+      const notes = Array.from({ length: N }, () => Array.from({ length: N }, () => []));
+
+      let firstEmpty = null;
+      if (!gameState.settings.clearSelectionAfterInput) {
+        for (let r = 0; r < N && !firstEmpty; r++) {
+          for (let c = 0; c < N; c++) {
+            if ((!variant.samurai || isSamuraiActiveCell(r, c)) && puzzle[r][c] === 0) {
+              firstEmpty = { r, c };
+              break;
+            }
+          }
+        }
+      }
+
+      gameState = {
+        ...gameState,
+        variantId,
+        difficulty,
+        solution,
+        puzzle,
+        board,
+        notes,
+        undoStack: [],
+        selected: firstEmpty,
+        lockedDigit: null,
+        mistakes: 0,
+        hintsUsed: 0,
+        elapsedSeconds: 0,
+        solved: false
+      };
+
+      saveState();
+      renderAll();
+    }
+
+    /* ==========================================================================
+       5. PEER-LOGIK & NACHVOLLZIEHBARE LÖSUNGSMUSTER (TIPP-BEREICH)
+       ========================================================================== */
+    function getPeers(r, c, variant) {
+      const peers = new Set();
+      const add = (rr, cc) => {
+        if (rr !== r || cc !== c) peers.add(`${rr},${cc}`);
+      };
+
+      if (variant.samurai) {
+        for (const o of SAMURAI_OFFSETS) {
+          if (r >= o.r && r < o.r + 9 && c >= o.c && c < o.c + 9) {
+            const lr = r - o.r;
+            const lc = c - o.c;
+            for (let i = 0; i < 9; i++) {
+              add(o.r + lr, o.c + i);
+              add(o.r + i, o.c + lc);
+            }
+            const br = o.r + Math.floor(lr / 3) * 3;
+            const bc = o.c + Math.floor(lc / 3) * 3;
+            for (let dr = 0; dr < 3; dr++) {
+              for (let dc = 0; dc < 3; dc++) {
+                add(br + dr, bc + dc);
+              }
+            }
+          }
+        }
+        return peers;
+      }
+
+      const N = variant.size;
+      for (let i = 0; i < N; i++) {
+        add(r, i);
+        add(i, c);
+      }
+
+      const br = Math.floor(r / variant.boxR) * variant.boxR;
+      const bc = Math.floor(c / variant.boxC) * variant.boxC;
+      for (let dr = 0; dr < variant.boxR; dr++) {
+        for (let dc = 0; dc < variant.boxC; dc++) {
+          add(br + dr, bc + dc);
+        }
+      }
+
+      if (variant.diagonal) {
+        if (r === c) {
+          for (let i = 0; i < N; i++) add(i, i);
+        }
+        if (r + c === N - 1) {
+          for (let i = 0; i < N; i++) add(i, N - 1 - i);
+        }
+      }
+
+      if (variant.hyper) {
+        if (((r >= 1 && r <= 3) || (r >= 5 && r <= 7)) && ((c >= 1 && c <= 3) || (c >= 5 && c <= 7))) {
+          const sr = r <= 3 ? 1 : 5;
+          const sc = c <= 3 ? 1 : 5;
+          for (let dr = 0; dr < 3; dr++) {
+            for (let dc = 0; dc < 3; dc++) {
+              add(sr + dr, sc + dc);
+            }
+          }
+        }
+      }
+
+      return peers;
+    }
+
+    function getRegionLabel(unit, variant) {
+      if (unit.type === 'row') {
+        const r0 = unit.cells[0][0] + 1;
+        return currentLang === 'de' ? `Zeile ${r0}` : `Row ${r0}`;
+      }
+      if (unit.type === 'col') {
+        const c0 = unit.cells[0][1] + 1;
+        return currentLang === 'de' ? `Spalte ${c0}` : `Column ${c0}`;
+      }
+      if (unit.type === 'box') {
+        if (variant.samurai && unit.subgridName) {
+          return unit.subgridName[currentLang];
+        }
+        const br = Math.floor(unit.cells[0][0] / variant.boxR) + 1;
+        const bc = Math.floor(unit.cells[0][1] / variant.boxC) + 1;
+        return currentLang === 'de' ? `Block (${br},${bc})` : `Box (${br},${bc})`;
+      }
+      if (unit.type === 'diagMain') {
+        return currentLang === 'de' ? 'Hauptdiagonale (↖↘)' : 'Main diagonal (↖↘)';
+      }
+      if (unit.type === 'diagAnti') {
+        return currentLang === 'de' ? 'Nebendiagonale (↙↗)' : 'Anti-diagonal (↙↗)';
+      }
+      if (unit.type === 'hyper') {
+        return currentLang === 'de' ? 'Hyper-Fenster' : 'Hyper window';
+      }
+      return 'Region';
+    }
+
+    function getDetailedUnitsForCell(r, c, variant) {
+      const units = [];
+
+      if (variant.samurai) {
+        const names = [
+          { de: 'Mitte-Gitter', en: 'Center grid' },
+          { de: 'Oben-Links-Gitter', en: 'Top-left grid' },
+          { de: 'Oben-Rechts-Gitter', en: 'Top-right grid' },
+          { de: 'Unten-Links-Gitter', en: 'Bottom-left grid' },
+          { de: 'Unten-Rechts-Gitter', en: 'Bottom-right grid' }
+        ];
+
+        SAMURAI_OFFSETS.forEach((o, idx) => {
+          if (r >= o.r && r < o.r + 9 && c >= o.c && c < o.c + 9) {
+            const lr = r - o.r;
+            const lc = c - o.c;
+            units.push({
+              type: 'row',
+              subgridName: names[idx],
+              cells: Array.from({ length: 9 }, (_, i) => [o.r + lr, o.c + i])
+            });
+            units.push({
+              type: 'col',
+              subgridName: names[idx],
+              cells: Array.from({ length: 9 }, (_, i) => [o.r + i, o.c + lc])
+            });
+            const br = o.r + Math.floor(lr / 3) * 3;
+            const bc = o.c + Math.floor(lc / 3) * 3;
+            const boxCells = [];
+            for (let dr = 0; dr < 3; dr++) {
+              for (let dc = 0; dc < 3; dc++) boxCells.push([br + dr, bc + dc]);
+            }
+            units.push({ type: 'box', subgridName: names[idx], cells: boxCells });
+          }
+        });
+        return units;
+      }
+
+      const N = variant.size;
+      units.push({ type: 'row', cells: Array.from({ length: N }, (_, i) => [r, i]) });
+      units.push({ type: 'col', cells: Array.from({ length: N }, (_, i) => [i, c]) });
+
+      const br = Math.floor(r / variant.boxR) * variant.boxR;
+      const bc = Math.floor(c / variant.boxC) * variant.boxC;
+      const boxCells = [];
+      for (let dr = 0; dr < variant.boxR; dr++) {
+        for (let dc = 0; dc < variant.boxC; dc++) boxCells.push([br + dr, bc + dc]);
+      }
+      units.push({ type: 'box', cells: boxCells });
+
+      if (variant.diagonal) {
+        if (r === c) {
+          units.push({ type: 'diagMain', cells: Array.from({ length: N }, (_, i) => [i, i]) });
+        }
+        if (r + c === N - 1) {
+          units.push({ type: 'diagAnti', cells: Array.from({ length: N }, (_, i) => [i, N - 1 - i]) });
+        }
+      }
+
+      if (variant.hyper) {
+        if (((r >= 1 && r <= 3) || (r >= 5 && r <= 7)) && ((c >= 1 && c <= 3) || (c >= 5 && c <= 7))) {
+          const sr = r <= 3 ? 1 : 5;
+          const sc = c <= 3 ? 1 : 5;
+          const hCells = [];
+          for (let dr = 0; dr < 3; dr++) {
+            for (let dc = 0; dc < 3; dc++) hCells.push([sr + dr, sc + dc]);
+          }
+          units.push({ type: 'hyper', cells: hCells });
+        }
+      }
+
+      return units;
+    }
+
+    function findBlockersForDigitInUnit(digitIdx, unit, targetR, targetC, variant) {
+      const blockers = new Set();
+      const reasons = [];
+      const rowPrefix = currentLang === 'de' ? 'Z' : 'R';
+      const colPrefix = currentLang === 'de' ? 'S' : 'C';
+
+      for (const [ur, uc] of unit.cells) {
+        if (ur === targetR && uc === targetC) continue;
+        if (gameState.board[ur][uc] !== 0) {
+          blockers.add(`${ur},${uc}`);
+          reasons.push(`${rowPrefix}${ur + 1}/${colPrefix}${uc + 1} (${currentLang === 'de' ? 'belegt' : 'filled'})`);
+          continue;
+        }
+        const peersOfAlt = getPeers(ur, uc, variant);
+        let blockingPeer = null;
+        peersOfAlt.forEach(key => {
+          if (blockingPeer) return;
+          const [pr, pc] = key.split(',').map(Number);
+          if (gameState.board[pr][pc] === digitIdx) {
+            blockingPeer = { pr, pc, key };
+          }
+        });
+        if (blockingPeer) {
+          blockers.add(blockingPeer.key);
+          reasons.push(
+            `${rowPrefix}${ur + 1}/${colPrefix}${uc + 1} ← ${variant.symbols[digitIdx - 1]} @ ${rowPrefix}${blockingPeer.pr + 1}/${colPrefix}${blockingPeer.pc + 1}`
+          );
+        }
+      }
+
+      return { blockers, reasons };
+    }
+
+    function getLegalCandidates(r, c, variant) {
+      const peers = getPeers(r, c, variant);
+      const used = new Set();
+      peers.forEach(key => {
+        const [pr, pc] = key.split(',').map(Number);
+        const v = gameState.board[pr][pc];
+        if (v !== 0) used.add(v);
+      });
+      const list = [];
+      for (let d = 1; d <= variant.symbols.length; d++) {
+        if (!used.has(d)) list.push(d);
+      }
+      return list;
+    }
+
+    function cellCoordLabel(r, c) {
+      return currentLang === 'de' ? `Z${r + 1}/S${c + 1}` : `R${r + 1}/C${c + 1}`;
+    }
+
+    function getAllUnitsForVariant(variant) {
+      const units = [];
+      const N = variant.size;
+
+      if (variant.samurai) {
+        const names = [
+          { de: 'Mitte-Gitter', en: 'Center grid' },
+          { de: 'Oben-Links-Gitter', en: 'Top-left grid' },
+          { de: 'Oben-Rechts-Gitter', en: 'Top-right grid' },
+          { de: 'Unten-Links-Gitter', en: 'Bottom-left grid' },
+          { de: 'Unten-Rechts-Gitter', en: 'Bottom-right grid' }
+        ];
+        SAMURAI_OFFSETS.forEach((o, idx) => {
+          for (let lr = 0; lr < 9; lr++) {
+            units.push({
+              type: 'row',
+              subgridIdx: idx,
+              subgridName: names[idx],
+              cells: Array.from({ length: 9 }, (_, i) => [o.r + lr, o.c + i])
+            });
+          }
+          for (let lc = 0; lc < 9; lc++) {
+            units.push({
+              type: 'col',
+              subgridIdx: idx,
+              subgridName: names[idx],
+              cells: Array.from({ length: 9 }, (_, i) => [o.r + i, o.c + lc])
+            });
+          }
+          for (let br = 0; br < 9; br += 3) {
+            for (let bc = 0; bc < 9; bc += 3) {
+              const boxCells = [];
+              for (let dr = 0; dr < 3; dr++) {
+                for (let dc = 0; dc < 3; dc++) boxCells.push([o.r + br + dr, o.c + bc + dc]);
+              }
+              units.push({ type: 'box', subgridIdx: idx, subgridName: names[idx], cells: boxCells });
+            }
+          }
+        });
+        return units;
+      }
+
+      for (let r = 0; r < N; r++) {
+        units.push({ type: 'row', idx: r, cells: Array.from({ length: N }, (_, c) => [r, c]) });
+      }
+      for (let c = 0; c < N; c++) {
+        units.push({ type: 'col', idx: c, cells: Array.from({ length: N }, (_, r) => [r, c]) });
+      }
+      for (let br = 0; br < N; br += variant.boxR) {
+        for (let bc = 0; bc < N; bc += variant.boxC) {
+          const boxCells = [];
+          for (let dr = 0; dr < variant.boxR; dr++) {
+            for (let dc = 0; dc < variant.boxC; dc++) boxCells.push([br + dr, bc + dc]);
+          }
+          units.push({ type: 'box', cells: boxCells });
+        }
+      }
+      if (variant.diagonal) {
+        units.push({ type: 'diagMain', cells: Array.from({ length: N }, (_, i) => [i, i]) });
+        units.push({ type: 'diagAnti', cells: Array.from({ length: N }, (_, i) => [i, N - 1 - i]) });
+      }
+      if (variant.hyper) {
+        for (const sr of [1, 5]) {
+          for (const sc of [1, 5]) {
+            const hCells = [];
+            for (let dr = 0; dr < 3; dr++) {
+              for (let dc = 0; dc < 3; dc++) hCells.push([sr + dr, sc + dc]);
+            }
+            units.push({ type: 'hyper', cells: hCells });
+          }
+        }
+      }
+      return units;
+    }
+
+    function combinations(arr, k) {
+      const res = [];
+      function helper(start, combo) {
+        if (combo.length === k) {
+          res.push(combo.slice());
+          return;
+        }
+        for (let i = start; i <= arr.length - (k - combo.length); i++) {
+          combo.push(arr[i]);
+          helper(i + 1, combo);
+          combo.pop();
+        }
+      }
+      helper(0, []);
+      return res;
+    }
+
+    function findSingleInCandMap(candMap, openCells, variant) {
+      for (const cell of openCells) {
+        const cands = candMap[cell.r][cell.c];
+        const correctVal = gameState.solution[cell.r][cell.c];
+        if (cands && cands.length === 1 && cands[0] === correctVal) {
+          return { type: 'naked', r: cell.r, c: cell.c, val: correctVal, cands };
+        }
+      }
+      for (const cell of openCells) {
+        const cands = candMap[cell.r][cell.c];
+        const correctVal = gameState.solution[cell.r][cell.c];
+        if (!cands || !cands.includes(correctVal)) continue;
+        const units = getDetailedUnitsForCell(cell.r, cell.c, variant);
+        for (const u of units) {
+          let count = 0;
+          for (const [ur, uc] of u.cells) {
+            if (candMap[ur][uc] && candMap[ur][uc].includes(correctVal)) count++;
+          }
+          if (count === 1) {
+            return { type: 'hidden', r: cell.r, c: cell.c, val: correctVal, unit: u, cands };
+          }
+        }
+      }
+      return null;
+    }
+
+    function cloneCandMap(candMap) {
+      return candMap.map(row => row.map(cell => (cell ? cell.slice() : null)));
+    }
+
+    function computeLogicalHint() {
+      const variant = VARIANTS[gameState.variantId];
+      const N = variant.size;
+
+      const candMap = Array.from({ length: N }, () => Array(N).fill(null));
+      const openCells = [];
+
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (variant.samurai && !isSamuraiActiveCell(r, c)) continue;
+          if (gameState.board[r][c] !== gameState.solution[r][c]) {
+            const legal = getLegalCandidates(r, c, variant);
+            const userNotes = gameState.notes[r][c];
+            const correctVal = gameState.solution[r][c];
+            const effective = (userNotes.length > 0 && userNotes.includes(correctVal) && userNotes.every(n => legal.includes(n)))
+              ? userNotes.slice()
+              : legal;
+            candMap[r][c] = effective;
+            openCells.push({ r, c, cands: effective, legal });
+          }
+        }
+      }
+
+      if (openCells.length === 0) return null;
+
+      if (gameState.selected) {
+        const { r: sr, c: sc } = gameState.selected;
+        openCells.sort((a, b) => ((a.r === sr && a.c === sc) ? -1 : (b.r === sr && b.c === sc ? 1 : 0)));
+      }
+
+      const allUnits = getAllUnitsForVariant(variant);
+
+      for (const cell of openCells) {
+        const correctVal = gameState.solution[cell.r][cell.c];
+        if (cell.legal.length === 1 && cell.legal[0] === correctVal) {
+          const peers = getPeers(cell.r, cell.c, variant);
+          const blockers = new Set();
+          const blockerSyms = new Set();
+
+          peers.forEach(key => {
+            const [pr, pc] = key.split(',').map(Number);
+            const v = gameState.board[pr][pc];
+            if (v !== 0 && v !== correctVal) {
+              blockers.add(key);
+              blockerSyms.add(variant.symbols[v - 1]);
+            }
+          });
+
+          const givenList = Array.from(blockerSyms).sort().join(', ') || '–';
+          return {
+            action: 'place',
+            r: cell.r,
+            c: cell.c,
+            digitIdx: correctVal,
+            candidates: cell.legal,
+            titleKey: 'hintNakedTitle',
+            descKey: 'hintNakedDesc',
+            params: {
+              r: cell.r + 1,
+              c: cell.c + 1,
+              sym: variant.symbols[correctVal - 1],
+              blockers: givenList
+            },
+            blockerKeys: blockers
+          };
+        }
+      }
+
+      for (const cell of openCells) {
+        const correctVal = gameState.solution[cell.r][cell.c];
+        if (!cell.legal.includes(correctVal)) continue;
+
+        const units = getDetailedUnitsForCell(cell.r, cell.c, variant);
+        for (const u of units) {
+          let countInUnit = 0;
+          for (const [ur, uc] of u.cells) {
+            if (candMap[ur][uc] && candMap[ur][uc].includes(correctVal)) {
+              countInUnit++;
+            }
+          }
+          if (countInUnit === 1) {
+            const { blockers, reasons } = findBlockersForDigitInUnit(correctVal, u, cell.r, cell.c, variant);
+            const regionName = getRegionLabel(u, variant);
+            const reasonSummary = reasons.slice(0, 4).join(' · ') || (currentLang === 'de' ? 'andere Felder belegt' : 'other cells filled');
+
+            return {
+              action: 'place',
+              r: cell.r,
+              c: cell.c,
+              digitIdx: correctVal,
+              candidates: cell.cands,
+              titleKey: 'hintHiddenTitle',
+              descKey: 'hintHiddenDesc',
+              params: {
+                r: cell.r + 1,
+                c: cell.c + 1,
+                sym: variant.symbols[correctVal - 1],
+                region: regionName,
+                reasons: reasonSummary
+              },
+              blockerKeys: blockers
+            };
+          }
+        }
+      }
+
+      const boxUnits = allUnits.filter(u => u.type === 'box');
+      const lineUnits = allUnits.filter(u => u.type === 'row' || u.type === 'col');
+
+      for (const box of boxUnits) {
+        for (let d = 1; d <= variant.symbols.length; d++) {
+          const holderCells = box.cells.filter(([r, c]) => candMap[r][c] && candMap[r][c].includes(d));
+          if (holderCells.length < 2) continue;
+
+          const sameRow = holderCells.every(([r]) => r === holderCells[0][0]);
+          const sameCol = holderCells.every(([, c]) => c === holderCells[0][1]);
+
+          if (sameRow || sameCol) {
+            const lineUnit = lineUnits.find(lu =>
+              (sameRow && lu.type === 'row' && lu.cells[0][0] === holderCells[0][0]) ||
+              (sameCol && lu.type === 'col' && lu.cells[0][1] === holderCells[0][1])
+            );
+            if (!lineUnit) continue;
+
+            const boxSet = new Set(box.cells.map(([r, c]) => `${r},${c}`));
+            const targets = lineUnit.cells.filter(([r, c]) => !boxSet.has(`${r},${c}`) && candMap[r][c] && candMap[r][c].includes(d));
+            if (targets.length === 0) continue;
+
+            const nextMap = cloneCandMap(candMap);
+            targets.forEach(([tr, tc]) => {
+              nextMap[tr][tc] = nextMap[tr][tc].filter(x => x !== d);
+            });
+
+            const blockers = new Set(holderCells.map(([r, c]) => `${r},${c}`));
+            const follow = findSingleInCandMap(nextMap, openCells, variant);
+            if (follow) {
+              targets.forEach(([tr, tc]) => blockers.add(`${tr},${tc}`));
+              return {
+                action: 'place',
+                r: follow.r,
+                c: follow.c,
+                digitIdx: follow.val,
+                candidates: nextMap[follow.r][follow.c],
+                titleKey: 'hintPointingTitle',
+                descKey: 'hintPointingDesc',
+                params: {
+                  subtype: 'Pointing',
+                  r: follow.r + 1,
+                  c: follow.c + 1,
+                  sym: variant.symbols[follow.val - 1],
+                  sourceRegion: getRegionLabel(box, variant),
+                  targetLine: getRegionLabel(lineUnit, variant),
+                  sourceCells: holderCells.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
+                },
+                blockerKeys: blockers
+              };
+            }
+
+            const [firstTr, firstTc] = targets[0];
+            return {
+              action: 'eliminate',
+              r: firstTr,
+              c: firstTc,
+              digitIdx: d,
+              candidates: nextMap[firstTr][firstTc],
+              eliminations: targets.map(([tr, tc]) => ({ r: tr, c: tc, digits: [d], nextCands: nextMap[tr][tc] })),
+              titleKey: 'hintPointingElimTitle',
+              descKey: 'hintPointingElimDesc',
+              params: {
+                subtype: 'Pointing',
+                elimSym: variant.symbols[d - 1],
+                sourceRegion: getRegionLabel(box, variant),
+                targetLine: getRegionLabel(lineUnit, variant),
+                sourceCells: holderCells.map(([r, c]) => cellCoordLabel(r, c)).join(', '),
+                targetCells: targets.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
+              },
+              blockerKeys: blockers
+            };
+          }
+        }
+      }
+
+      for (const line of lineUnits) {
+        for (let d = 1; d <= variant.symbols.length; d++) {
+          const holderCells = line.cells.filter(([r, c]) => candMap[r][c] && candMap[r][c].includes(d));
+          if (holderCells.length < 2) continue;
+
+          for (const box of boxUnits) {
+            const boxSet = new Set(box.cells.map(([r, c]) => `${r},${c}`));
+            if (!holderCells.every(([r, c]) => boxSet.has(`${r},${c}`))) continue;
+
+            const lineSet = new Set(line.cells.map(([r, c]) => `${r},${c}`));
+            const targets = box.cells.filter(([r, c]) => !lineSet.has(`${r},${c}`) && candMap[r][c] && candMap[r][c].includes(d));
+            if (targets.length === 0) continue;
+
+            const nextMap = cloneCandMap(candMap);
+            targets.forEach(([tr, tc]) => {
+              nextMap[tr][tc] = nextMap[tr][tc].filter(x => x !== d);
+            });
+
+            const blockers = new Set(holderCells.map(([r, c]) => `${r},${c}`));
+            const follow = findSingleInCandMap(nextMap, openCells, variant);
+            if (follow) {
+              targets.forEach(([tr, tc]) => blockers.add(`${tr},${tc}`));
+              return {
+                action: 'place',
+                r: follow.r,
+                c: follow.c,
+                digitIdx: follow.val,
+                candidates: nextMap[follow.r][follow.c],
+                titleKey: 'hintPointingTitle',
+                descKey: 'hintPointingDesc',
+                params: {
+                  subtype: 'Box-Line',
+                  r: follow.r + 1,
+                  c: follow.c + 1,
+                  sym: variant.symbols[follow.val - 1],
+                  sourceRegion: getRegionLabel(line, variant),
+                  targetLine: getRegionLabel(box, variant),
+                  sourceCells: holderCells.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
+                },
+                blockerKeys: blockers
+              };
+            }
+
+            const [firstTr, firstTc] = targets[0];
+            return {
+              action: 'eliminate',
+              r: firstTr,
+              c: firstTc,
+              digitIdx: d,
+              candidates: nextMap[firstTr][firstTc],
+              eliminations: targets.map(([tr, tc]) => ({ r: tr, c: tc, digits: [d], nextCands: nextMap[tr][tc] })),
+              titleKey: 'hintPointingElimTitle',
+              descKey: 'hintPointingElimDesc',
+              params: {
+                subtype: 'Box-Line',
+                elimSym: variant.symbols[d - 1],
+                sourceRegion: getRegionLabel(line, variant),
+                targetLine: getRegionLabel(box, variant),
+                sourceCells: holderCells.map(([r, c]) => cellCoordLabel(r, c)).join(', '),
+                targetCells: targets.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
+              },
+              blockerKeys: blockers
+            };
+          }
+        }
+      }
+
+      for (const size of [2, 3]) {
+        const subsetName = size === 2
+          ? (currentLang === 'de' ? 'Paar' : 'Pair')
+          : (currentLang === 'de' ? 'Triple' : 'Triple');
+
+        for (const u of allUnits) {
+          const openInUnit = u.cells.filter(([r, c]) => candMap[r][c] && candMap[r][c].length >= 2 && candMap[r][c].length <= size);
+          if (openInUnit.length < size) continue;
+
+          for (const combo of combinations(openInUnit, size)) {
+            const unionSet = new Set();
+            combo.forEach(([r, c]) => candMap[r][c].forEach(d => unionSet.add(d)));
+            if (unionSet.size !== size) continue;
+
+            const comboKeys = new Set(combo.map(([r, c]) => `${r},${c}`));
+            const targets = u.cells.filter(([r, c]) =>
+              !comboKeys.has(`${r},${c}`) &&
+              candMap[r][c] &&
+              candMap[r][c].some(d => unionSet.has(d))
+            );
+            if (targets.length === 0) continue;
+
+            const nextMap = cloneCandMap(candMap);
+            targets.forEach(([tr, tc]) => {
+              nextMap[tr][tc] = nextMap[tr][tc].filter(x => !unionSet.has(x));
+            });
+
+            const pairSyms = Array.from(unionSet).sort((a, b) => a - b).map(d => variant.symbols[d - 1]).join(', ');
+            const follow = findSingleInCandMap(nextMap, openCells, variant);
+            if (follow) {
+              const blockers = new Set([...comboKeys, ...targets.map(([r, c]) => `${r},${c}`)]);
+              return {
+                action: 'place',
+                r: follow.r,
+                c: follow.c,
+                digitIdx: follow.val,
+                candidates: nextMap[follow.r][follow.c],
+                titleKey: 'hintNakedSubsetTitle',
+                descKey: 'hintNakedSubsetDesc',
+                params: {
+                  subsetType: subsetName,
+                  pairSyms,
+                  r: follow.r + 1,
+                  c: follow.c + 1,
+                  sym: variant.symbols[follow.val - 1],
+                  region: getRegionLabel(u, variant),
+                  pairCells: combo.map(([r, c]) => cellCoordLabel(r, c)).join(' & ')
+                },
+                blockerKeys: blockers
+              };
+            }
+
+            const [firstTr, firstTc] = targets[0];
+            return {
+              action: 'eliminate',
+              r: firstTr,
+              c: firstTc,
+              digitIdx: Array.from(unionSet)[0],
+              candidates: nextMap[firstTr][firstTc],
+              eliminations: targets.map(([tr, tc]) => ({
+                r: tr,
+                c: tc,
+                digits: Array.from(unionSet),
+                nextCands: nextMap[tr][tc]
+              })),
+              titleKey: 'hintNakedSubsetElimTitle',
+              descKey: 'hintNakedSubsetElimDesc',
+              params: {
+                subsetType: subsetName,
+                pairSyms,
+                region: getRegionLabel(u, variant),
+                pairCells: combo.map(([r, c]) => cellCoordLabel(r, c)).join(' & '),
+                targetCells: targets.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
+              },
+              blockerKeys: comboKeys
+            };
+          }
+        }
+      }
+
+      for (const size of [2, 3]) {
+        const subsetName = size === 2
+          ? (currentLang === 'de' ? 'Paar' : 'Pair')
+          : (currentLang === 'de' ? 'Triple' : 'Triple');
+
+        for (const u of allUnits) {
+          const digitPositions = new Map();
+          for (let d = 1; d <= variant.symbols.length; d++) {
+            const cellsWithD = u.cells.filter(([r, c]) => candMap[r][c] && candMap[r][c].includes(d));
+            if (cellsWithD.length >= 2 && cellsWithD.length <= size) {
+              digitPositions.set(d, cellsWithD);
+            }
+          }
+          const candDigits = Array.from(digitPositions.keys());
+          if (candDigits.length < size) continue;
+
+          for (const dCombo of combinations(candDigits, size)) {
+            const cellUnion = new Map();
+            dCombo.forEach(d => {
+              digitPositions.get(d).forEach(([r, c]) => cellUnion.set(`${r},${c}`, [r, c]));
+            });
+            if (cellUnion.size !== size) continue;
+
+            const dSet = new Set(dCombo);
+            const comboCells = Array.from(cellUnion.values());
+            const hasExtra = comboCells.some(([r, c]) => candMap[r][c].some(x => !dSet.has(x)));
+            if (!hasExtra) continue;
+
+            const nextMap = cloneCandMap(candMap);
+            comboCells.forEach(([r, c]) => {
+              nextMap[r][c] = nextMap[r][c].filter(x => dSet.has(x));
+            });
+
+            const pairSyms = dCombo.sort((a, b) => a - b).map(d => variant.symbols[d - 1]).join(', ');
+            const blockers = new Set(comboCells.map(([r, c]) => `${r},${c}`));
+            const follow = findSingleInCandMap(nextMap, openCells, variant);
+            if (follow) {
+              return {
+                action: 'place',
+                r: follow.r,
+                c: follow.c,
+                digitIdx: follow.val,
+                candidates: nextMap[follow.r][follow.c],
+                titleKey: 'hintHiddenSubsetTitle',
+                descKey: 'hintHiddenSubsetDesc',
+                params: {
+                  subsetType: subsetName,
+                  pairSyms,
+                  r: follow.r + 1,
+                  c: follow.c + 1,
+                  sym: variant.symbols[follow.val - 1],
+                  region: getRegionLabel(u, variant),
+                  pairCells: comboCells.map(([r, c]) => cellCoordLabel(r, c)).join(' & ')
+                },
+                blockerKeys: blockers
+              };
+            }
+
+            const [firstHr, firstHc] = comboCells[0];
+            return {
+              action: 'eliminate',
+              r: firstHr,
+              c: firstHc,
+              digitIdx: dCombo[0],
+              candidates: nextMap[firstHr][firstHc],
+              eliminations: comboCells.map(([hr, hc]) => ({
+                r: hr,
+                c: hc,
+                digits: candMap[hr][hc].filter(x => !dSet.has(x)),
+                nextCands: nextMap[hr][hc]
+              })),
+              titleKey: 'hintHiddenSubsetElimTitle',
+              descKey: 'hintHiddenSubsetElimDesc',
+              params: {
+                subsetType: subsetName,
+                pairSyms,
+                region: getRegionLabel(u, variant),
+                pairCells: comboCells.map(([r, c]) => cellCoordLabel(r, c)).join(' & ')
+              },
+              blockerKeys: blockers
+            };
+          }
+        }
+      }
+
+      if (!variant.samurai) {
+        const rows = allUnits.filter(u => u.type === 'row');
+        const cols = allUnits.filter(u => u.type === 'col');
+
+        for (let d = 1; d <= variant.symbols.length; d++) {
+          const rowPairs = [];
+          for (const rUnit of rows) {
+            const hits = rUnit.cells.filter(([r, c]) => candMap[r][c] && candMap[r][c].includes(d));
+            if (hits.length === 2) rowPairs.push({ r: hits[0][0], c1: hits[0][1], c2: hits[1][1] });
+          }
+          for (let i = 0; i < rowPairs.length; i++) {
+            for (let j = i + 1; j < rowPairs.length; j++) {
+              if (rowPairs[i].c1 === rowPairs[j].c1 && rowPairs[i].c2 === rowPairs[j].c2) {
+                const { r: r1, c1, c2 } = rowPairs[i];
+                const r2 = rowPairs[j].r;
+                const wingSet = new Set([`${r1},${c1}`, `${r1},${c2}`, `${r2},${c1}`, `${r2},${c2}`]);
+                const targets = [];
+                for (let rr = 0; rr < N; rr++) {
+                  if (rr === r1 || rr === r2) continue;
+                  if (candMap[rr][c1] && candMap[rr][c1].includes(d)) targets.push([rr, c1]);
+                  if (candMap[rr][c2] && candMap[rr][c2].includes(d)) targets.push([rr, c2]);
+                }
+                if (targets.length === 0) continue;
+
+                const nextMap = cloneCandMap(candMap);
+                targets.forEach(([tr, tc]) => {
+                  nextMap[tr][tc] = nextMap[tr][tc].filter(x => x !== d);
+                });
+                const wingStr = [[r1, c1], [r1, c2], [r2, c1], [r2, c2]].map(([r, c]) => cellCoordLabel(r, c)).join(', ');
+                const follow = findSingleInCandMap(nextMap, openCells, variant);
+                if (follow) {
+                  const blockers = new Set([...wingSet, ...targets.map(([r, c]) => `${r},${c}`)]);
+                  return {
+                    action: 'place',
+                    r: follow.r,
+                    c: follow.c,
+                    digitIdx: follow.val,
+                    candidates: nextMap[follow.r][follow.c],
+                    titleKey: 'hintXWingTitle',
+                    descKey: 'hintXWingDesc',
+                    params: {
+                      sym: variant.symbols[d - 1],
+                      r: follow.r + 1,
+                      c: follow.c + 1,
+                      wingCells: wingStr
+                    },
+                    blockerKeys: blockers
+                  };
+                }
+
+                const [firstTr, firstTc] = targets[0];
+                return {
+                  action: 'eliminate',
+                  r: firstTr,
+                  c: firstTc,
+                  digitIdx: d,
+                  candidates: nextMap[firstTr][firstTc],
+                  eliminations: targets.map(([tr, tc]) => ({ r: tr, c: tc, digits: [d], nextCands: nextMap[tr][tc] })),
+                  titleKey: 'hintXWingElimTitle',
+                  descKey: 'hintXWingElimDesc',
+                  params: {
+                    elimSym: variant.symbols[d - 1],
+                    wingCells: wingStr,
+                    targetCells: targets.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
+                  },
+                  blockerKeys: wingSet
+                };
+              }
+            }
+          }
+
+          const colPairs = [];
+          for (const cUnit of cols) {
+            const hits = cUnit.cells.filter(([r, c]) => candMap[r][c] && candMap[r][c].includes(d));
+            if (hits.length === 2) colPairs.push({ c: hits[0][1], r1: hits[0][0], r2: hits[1][0] });
+          }
+          for (let i = 0; i < colPairs.length; i++) {
+            for (let j = i + 1; j < colPairs.length; j++) {
+              if (colPairs[i].r1 === colPairs[j].r1 && colPairs[i].r2 === colPairs[j].r2) {
+                const { c: c1, r1, r2 } = colPairs[i];
+                const c2 = colPairs[j].c;
+                const wingSet = new Set([`${r1},${c1}`, `${r2},${c1}`, `${r1},${c2}`, `${r2},${c2}`]);
+                const targets = [];
+                for (let cc = 0; cc < N; cc++) {
+                  if (cc === c1 || cc === c2) continue;
+                  if (candMap[r1][cc] && candMap[r1][cc].includes(d)) targets.push([r1, cc]);
+                  if (candMap[r2][cc] && candMap[r2][cc].includes(d)) targets.push([r2, cc]);
+                }
+                if (targets.length === 0) continue;
+
+                const nextMap = cloneCandMap(candMap);
+                targets.forEach(([tr, tc]) => {
+                  nextMap[tr][tc] = nextMap[tr][tc].filter(x => x !== d);
+                });
+                const wingStr = [[r1, c1], [r2, c1], [r1, c2], [r2, c2]].map(([r, c]) => cellCoordLabel(r, c)).join(', ');
+                const follow = findSingleInCandMap(nextMap, openCells, variant);
+                if (follow) {
+                  const blockers = new Set([...wingSet, ...targets.map(([r, c]) => `${r},${c}`)]);
+                  return {
+                    action: 'place',
+                    r: follow.r,
+                    c: follow.c,
+                    digitIdx: follow.val,
+                    candidates: nextMap[follow.r][follow.c],
+                    titleKey: 'hintXWingTitle',
+                    descKey: 'hintXWingDesc',
+                    params: {
+                      sym: variant.symbols[d - 1],
+                      r: follow.r + 1,
+                      c: follow.c + 1,
+                      wingCells: wingStr
+                    },
+                    blockerKeys: blockers
+                  };
+                }
+
+                const [firstTr, firstTc] = targets[0];
+                return {
+                  action: 'eliminate',
+                  r: firstTr,
+                  c: firstTc,
+                  digitIdx: d,
+                  candidates: nextMap[firstTr][firstTc],
+                  eliminations: targets.map(([tr, tc]) => ({ r: tr, c: tc, digits: [d], nextCands: nextMap[tr][tc] })),
+                  titleKey: 'hintXWingElimTitle',
+                  descKey: 'hintXWingElimDesc',
+                  params: {
+                    elimSym: variant.symbols[d - 1],
+                    wingCells: wingStr,
+                    targetCells: targets.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
+                  },
+                  blockerKeys: wingSet
+                };
+              }
+            }
+          }
+        }
+      }
+
+      const bivalueCells = openCells.filter(cell => cell.cands.length === 2);
+      for (const pivot of bivalueCells) {
+        const [x, y] = pivot.cands;
+        const pivotPeers = getPeers(pivot.r, pivot.c, variant);
+        const wing1List = bivalueCells.filter(w =>
+          pivotPeers.has(`${w.r},${w.c}`) && w.cands.includes(x) && !w.cands.includes(y)
+        );
+        const wing2List = bivalueCells.filter(w =>
+          pivotPeers.has(`${w.r},${w.c}`) && w.cands.includes(y) && !w.cands.includes(x)
+        );
+
+        for (const w1 of wing1List) {
+          const z1 = w1.cands.find(d => d !== x);
+          for (const w2 of wing2List) {
+            if (w1.r === w2.r && w1.c === w2.c) continue;
+            const z2 = w2.cands.find(d => d !== y);
+            if (z1 !== z2) continue;
+            const z = z1;
+
+            const w1Peers = getPeers(w1.r, w1.c, variant);
+            const w2Peers = getPeers(w2.r, w2.c, variant);
+
+            const targets = openCells.filter(t => {
+              if ((t.r === pivot.r && t.c === pivot.c) || (t.r === w1.r && t.c === w1.c) || (t.r === w2.r && t.c === w2.c)) {
+                return false;
+              }
+              return w1Peers.has(`${t.r},${t.c}`) && w2Peers.has(`${t.r},${t.c}`) && t.cands.includes(z);
+            });
+            if (targets.length === 0) continue;
+
+            const nextMap = cloneCandMap(candMap);
+            targets.forEach(t => {
+              nextMap[t.r][t.c] = nextMap[t.r][t.c].filter(d => d !== z);
+            });
+
+            const baseBlockers = new Set([`${pivot.r},${pivot.c}`, `${w1.r},${w1.c}`, `${w2.r},${w2.c}`]);
+            const follow = findSingleInCandMap(nextMap, openCells, variant);
+            if (follow) {
+              const blockers = new Set([...baseBlockers, ...targets.map(t => `${t.r},${t.c}`)]);
+              return {
+                action: 'place',
+                r: follow.r,
+                c: follow.c,
+                digitIdx: follow.val,
+                candidates: nextMap[follow.r][follow.c],
+                titleKey: 'hintXYWingTitle',
+                descKey: 'hintXYWingDesc',
+                params: {
+                  sym: variant.symbols[follow.val - 1],
+                  r: follow.r + 1,
+                  c: follow.c + 1,
+                  pivotCell: cellCoordLabel(pivot.r, pivot.c),
+                  pivotSyms: `${variant.symbols[x - 1]}, ${variant.symbols[y - 1]}`,
+                  wing1: `${cellCoordLabel(w1.r, w1.c)} [${variant.symbols[x - 1]},${variant.symbols[z - 1]}]`,
+                  wing2: `${cellCoordLabel(w2.r, w2.c)} [${variant.symbols[y - 1]},${variant.symbols[z - 1]}]`,
+                  elimSym: variant.symbols[z - 1]
+                },
+                blockerKeys: blockers
+              };
+            }
+
+            const firstT = targets[0];
+            return {
+              action: 'eliminate',
+              r: firstT.r,
+              c: firstT.c,
+              digitIdx: z,
+              candidates: nextMap[firstT.r][firstT.c],
+              eliminations: targets.map(t => ({ r: t.r, c: t.c, digits: [z], nextCands: nextMap[t.r][t.c] })),
+              titleKey: 'hintXYWingElimTitle',
+              descKey: 'hintXYWingElimDesc',
+              params: {
+                pivotCell: cellCoordLabel(pivot.r, pivot.c),
+                pivotSyms: `${variant.symbols[x - 1]}, ${variant.symbols[y - 1]}`,
+                wing1: `${cellCoordLabel(w1.r, w1.c)} [${variant.symbols[x - 1]},${variant.symbols[z - 1]}]`,
+                wing2: `${cellCoordLabel(w2.r, w2.c)} [${variant.symbols[y - 1]},${variant.symbols[z - 1]}]`,
+                elimSym: variant.symbols[z - 1],
+                targetCells: targets.map(t => cellCoordLabel(t.r, t.c)).join(', ')
+              },
+              blockerKeys: baseBlockers
+            };
+          }
+        }
+      }
+
+      const sortedForChain = openCells
+        .filter(c => c.cands.length >= 2 && c.cands.length <= 5)
+        .sort((a, b) => a.cands.length - b.cands.length);
+
+      function simulateForcedChain(startR, startC, testDigit) {
+        const simBoard = gameState.board.map(row => row.slice());
+        simBoard[startR][startC] = testDigit;
+        const trail = [];
+
+        for (let step = 0; step < 45; step++) {
+          let placedAny = false;
+
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (variant.samurai && !isSamuraiActiveCell(r, c)) continue;
+              if (simBoard[r][c] !== 0) continue;
+
+              const peers = getPeers(r, c, variant);
+              const used = new Set();
+              peers.forEach(key => {
+                const [pr, pc] = key.split(',').map(Number);
+                if (simBoard[pr][pc] !== 0) used.add(simBoard[pr][pc]);
+              });
+
+              const legal = [];
+              for (let d = 1; d <= variant.symbols.length; d++) {
+                if (!used.has(d)) legal.push(d);
+              }
+
+              if (legal.length === 0) {
+                return { contradiction: true, conflictCell: [r, c], trail };
+              }
+              if (legal.length === 1) {
+                simBoard[r][c] = legal[0];
+                trail.push([r, c, legal[0]]);
+                placedAny = true;
+              }
+            }
+          }
+          if (placedAny) continue;
+
+          for (const u of allUnits) {
+            for (let d = 1; d <= variant.symbols.length; d++) {
+              if (u.cells.some(([ur, uc]) => simBoard[ur][uc] === d)) continue;
+              const spots = [];
+              for (const [ur, uc] of u.cells) {
+                if (simBoard[ur][uc] !== 0) continue;
+                const peers = getPeers(ur, uc, variant);
+                let blocked = false;
+                peers.forEach(key => {
+                  const [pr, pc] = key.split(',').map(Number);
+                  if (simBoard[pr][pc] === d) blocked = true;
+                });
+                if (!blocked) spots.push([ur, uc]);
+              }
+              if (spots.length === 0) {
+                const [fr, fc] = u.cells[0];
+                return { contradiction: true, conflictCell: [fr, fc], trail };
+              }
+              if (spots.length === 1) {
+                const [sr, sc] = spots[0];
+                simBoard[sr][sc] = d;
+                trail.push([sr, sc, d]);
+                placedAny = true;
+                break;
+              }
+            }
+            if (placedAny) break;
+          }
+
+          if (!placedAny) break;
+        }
+        return { contradiction: false, trail };
+      }
+
+      for (const cell of sortedForChain) {
+        const correctVal = gameState.solution[cell.r][cell.c];
+        if (!cell.cands.includes(correctVal)) continue;
+
+        const wrongCands = cell.cands.filter(d => d !== correctVal);
+        const proofs = [];
+        const blockers = new Set();
+
+        for (const wd of wrongCands) {
+          const res = simulateForcedChain(cell.r, cell.c, wd);
+          if (!res.contradiction) break;
+          const [cr, cc] = res.conflictCell;
+          blockers.add(`${cr},${cc}`);
+          res.trail.slice(0, 4).forEach(([tr, tc]) => blockers.add(`${tr},${tc}`));
+          proofs.push(
+            currentLang === 'de'
+              ? `${variant.symbols[wd - 1]} → Konflikt in ${cellCoordLabel(cr, cc)}`
+              : `${variant.symbols[wd - 1]} → conflict at ${cellCoordLabel(cr, cc)}`
+          );
+        }
+
+        if (proofs.length === wrongCands.length && proofs.length > 0) {
+          return {
+            action: 'place',
+            r: cell.r,
+            c: cell.c,
+            digitIdx: correctVal,
+            candidates: cell.cands,
+            titleKey: 'hintChainTitle',
+            descKey: 'hintChainDesc',
+            params: {
+              r: cell.r + 1,
+              c: cell.c + 1,
+              sym: variant.symbols[correctVal - 1],
+              cands: cell.cands.map(d => variant.symbols[d - 1]).join(', '),
+              wrongDesc: proofs.join('; ')
+            },
+            blockerKeys: blockers
+          };
+        }
+      }
+
+      const targetCell = gameState.selected && (!variant.samurai || isSamuraiActiveCell(gameState.selected.r, gameState.selected.c)) &&
+        gameState.board[gameState.selected.r][gameState.selected.c] !== gameState.solution[gameState.selected.r][gameState.selected.c]
+        ? gameState.selected
+        : openCells[0];
+
+      const correctVal = gameState.solution[targetCell.r][targetCell.c];
+      const legalHere = getLegalCandidates(targetCell.r, targetCell.c, variant);
+      const displayCands = legalHere.length > 0 ? legalHere : [correctVal];
+      const candText = displayCands.map(d => variant.symbols[d - 1]).join(', ');
+
+      return {
+        action: 'place',
+        r: targetCell.r,
+        c: targetCell.c,
+        digitIdx: correctVal,
+        candidates: displayCands,
+        titleKey: 'hintAdvancedTitle',
+        descKey: 'hintAdvancedDesc',
+        params: {
+          r: targetCell.r + 1,
+          c: targetCell.c + 1,
+          sym: variant.symbols[correctVal - 1],
+          cands: candText
+        },
+        blockerKeys: getPeers(targetCell.r, targetCell.c, variant)
+      };
+    }
+
+    function handleHintClick() {
+      if (gameState.solved) return;
+
+      if (activeHint) {
+        const hintToApply = activeHint;
+        clearActiveHint();
+        gameState.hintsUsed += 1;
+
+        if (hintToApply.action === 'eliminate' && Array.isArray(hintToApply.eliminations)) {
+          pushUndoSnapshot();
+          for (const el of hintToApply.eliminations) {
+            if (gameState.board[el.r][el.c] === 0) {
+              gameState.notes[el.r][el.c] = el.nextCands.slice();
+            }
+          }
+          SoundFX.note();
+          saveState();
+          renderBoard();
+          renderNumpad();
+          renderStats();
+          return;
+        }
+
+        applyDigitToCell(hintToApply.r, hintToApply.c, hintToApply.digitIdx, false);
+        return;
+      }
+
+      const hint = computeLogicalHint();
+      if (!hint) return;
+
+      pushUndoSnapshot();
+      if (hint.action === 'eliminate' && Array.isArray(hint.eliminations)) {
+        for (const el of hint.eliminations) {
+          if (gameState.board[el.r][el.c] === 0 && gameState.notes[el.r][el.c].length === 0) {
+            gameState.notes[el.r][el.c] = getLegalCandidates(el.r, el.c, VARIANTS[gameState.variantId]);
+          }
+        }
+      } else {
+        gameState.board[hint.r][hint.c] = 0;
+        gameState.notes[hint.r][hint.c] = hint.candidates.slice();
+      }
+      gameState.selected = { r: hint.r, c: hint.c };
+      activeHint = hint;
+
+      SoundFX.hint();
+      showHintBanner();
+      saveState();
+      renderBoard();
+      renderNumpad();
+    }
+
+    function showHintBanner() {
+      if (!activeHint) return;
+      const box = document.getElementById('hintBox');
+      document.getElementById('hintBoxTitle').textContent = tr(activeHint.titleKey, activeHint.params);
+      document.getElementById('hintBoxDesc').textContent = tr(activeHint.descKey, activeHint.params);
+      document.getElementById('hintApplyBtn').textContent = activeHint.action === 'eliminate'
+        ? tr('hintElimApplyBtn')
+        : tr('hintApplyBtn');
+      box.classList.add('visible');
+      updateHintButtonLabel();
+    }
+
+    function getCompletedRegionCells(r, c, variant) {
+      const completed = new Set();
+      const units = getDetailedUnitsForCell(r, c, variant);
+      for (const u of units) {
+        const isDone = u.cells.every(([ur, uc]) => gameState.board[ur][uc] === gameState.solution[ur][uc]);
+        if (isDone) {
+          u.cells.forEach(([ur, uc]) => completed.add(`${ur},${uc}`));
+        }
+      }
+      return completed;
+    }
+
+    function pushUndoSnapshot() {
+      gameState.undoStack.push({
+        board: gameState.board.map(row => row.slice()),
+        notes: gameState.notes.map(row => row.map(cell => cell.slice())),
+        mistakes: gameState.mistakes
+      });
+      if (gameState.undoStack.length > 80) {
+        gameState.undoStack.shift();
+      }
+    }
+
+    function applyDigitToCell(r, c, digitIdx, forceNotes = null) {
+      if (gameState.solved) return;
+      const variant = VARIANTS[gameState.variantId];
+      if (variant.samurai && !isSamuraiActiveCell(r, c)) return;
+      if (gameState.puzzle[r][c] !== 0) return;
+
+      clearActiveHint();
+      const useNotes = forceNotes !== null ? forceNotes : gameState.notesMode;
+      pushUndoSnapshot();
+
+      let completedWaveCells = new Set();
+
+      if (useNotes) {
+        if (gameState.board[r][c] !== 0) {
+          gameState.board[r][c] = 0;
+        }
+        const cellNotes = gameState.notes[r][c];
+        const existingPos = cellNotes.indexOf(digitIdx);
+        if (existingPos >= 0) {
+          cellNotes.splice(existingPos, 1);
+        } else {
+          cellNotes.push(digitIdx);
+          cellNotes.sort((a, b) => a - b);
+        }
+        SoundFX.note();
+      } else {
+        if (gameState.board[r][c] === digitIdx) {
+          gameState.board[r][c] = 0;
+          SoundFX.erase();
+        } else {
+          gameState.board[r][c] = digitIdx;
+          gameState.notes[r][c] = [];
+
+          const isCorrect = gameState.solution[r][c] === digitIdx;
+          if (!isCorrect) {
+            gameState.mistakes += 1;
+            SoundFX.error();
+          } else {
+            if (gameState.settings.autoClearNotes) {
+              const peers = getPeers(r, c, variant);
+              peers.forEach(key => {
+                const [pr, pc] = key.split(',').map(Number);
+                const idx = gameState.notes[pr][pc].indexOf(digitIdx);
+                if (idx >= 0) {
+                  gameState.notes[pr][pc].splice(idx, 1);
+                }
+              });
+            }
+            completedWaveCells = getCompletedRegionCells(r, c, variant);
+            if (completedWaveCells.size > 0) {
+              SoundFX.regionComplete();
+            } else {
+              SoundFX.place();
+            }
+          }
+        }
+      }
+
+      if (gameState.settings.clearSelectionAfterInput) {
+        gameState.selected = null;
+      }
+
+      const won = checkWinCondition();
+      if (won) {
+        SoundFX.win();
+      }
+
+      saveState();
+      renderBoard(r, c, completedWaveCells, won);
+      renderNumpad();
+      renderStats();
+    }
+
+    function eraseSelected() {
+      if (!gameState.selected || gameState.solved) return;
+      const { r, c } = gameState.selected;
+      if (gameState.puzzle[r][c] !== 0) return;
+      if (gameState.board[r][c] === 0 && gameState.notes[r][c].length === 0) return;
+
+      clearActiveHint();
+      pushUndoSnapshot();
+      gameState.board[r][c] = 0;
+      gameState.notes[r][c] = [];
+      SoundFX.erase();
+      if (gameState.settings.clearSelectionAfterInput) {
+        gameState.selected = null;
+      }
+      saveState();
+      renderBoard();
+      renderNumpad();
+      renderStats();
+    }
+
+    function undoMove() {
+      if (gameState.undoStack.length === 0 || gameState.solved) return;
+      clearActiveHint();
+      const prev = gameState.undoStack.pop();
+      gameState.board = prev.board;
+      gameState.notes = prev.notes;
+      gameState.mistakes = prev.mistakes;
+      SoundFX.erase();
+      saveState();
+      renderBoard();
+      renderNumpad();
+      renderStats();
+    }
+
+    function checkWinCondition() {
+      const variant = VARIANTS[gameState.variantId];
+      const N = variant.size;
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (variant.samurai && !isSamuraiActiveCell(r, c)) continue;
+          if (gameState.board[r][c] !== gameState.solution[r][c]) return false;
+        }
+      }
+      gameState.solved = true;
+      gameState.lockedDigit = null;
+      gameState.selected = null;
+      recordWinToHistory();
+      return true;
+    }
+
+    /* ==========================================================================
+       6. RENDERING (Spielfeld, Animationen, Numpad, Stats, Druckansicht)
+       ========================================================================== */
+    function getCellSizing(variant) {
+      const vw = Math.min(window.innerWidth - 36, 760);
+      if (variant.samurai) {
+        const px = Math.max(17, Math.min(31, Math.floor(vw / 21)));
+        return { cellPx: px, fontPx: Math.floor(px * 0.56), notePx: Math.max(6, Math.floor(px * 0.25)) };
+      }
+      if (variant.size === 16) {
+        const px = Math.max(21, Math.min(40, Math.floor(vw / 16)));
+        return { cellPx: px, fontPx: Math.floor(px * 0.54), notePx: Math.max(7, Math.floor(px * 0.22)) };
+      }
+      if (variant.size === 12) {
+        const px = Math.max(27, Math.min(48, Math.floor(vw / 12)));
+        return { cellPx: px, fontPx: Math.floor(px * 0.55), notePx: Math.max(8, Math.floor(px * 0.24)) };
+      }
+      if (variant.size === 6) {
+        const px = Math.max(44, Math.min(68, Math.floor(vw / 6)));
+        return { cellPx: px, fontPx: Math.floor(px * 0.52), notePx: 11 };
+      }
+      const px = Math.max(34, Math.min(56, Math.floor(vw / 9)));
+      return { cellPx: px, fontPx: Math.floor(px * 0.54), notePx: Math.max(9, Math.floor(px * 0.25)) };
+    }
+
+    function buildGridDOM(containerEl, variant, sizing, isPrint = false) {
+      const N = variant.size;
+      containerEl.innerHTML = '';
+      containerEl.className = 'sudoku-grid' + (variant.samurai ? ' samurai-grid' : '') + (isPrint ? ' print-board' : '');
+      containerEl.style.gridTemplateColumns = `repeat(${N}, ${sizing.cellPx}px)`;
+
+      const sel = !isPrint ? gameState.selected : null;
+      const peers = (sel && gameState.settings.highlightPeers) ? getPeers(sel.r, sel.c, variant) : new Set();
+      const selectedVal = sel ? gameState.board[sel.r][sel.c] : 0;
+      const activeHighlightVal = !isPrint ? (gameState.lockedDigit || selectedVal) : 0;
+
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.style.width = `${sizing.cellPx}px`;
+          cell.style.height = `${sizing.cellPx}px`;
+          cell.style.fontSize = `${sizing.fontPx}px`;
+
+          if (variant.samurai && !isSamuraiActiveCell(r, c)) {
+            cell.classList.add('void-cell');
+            containerEl.appendChild(cell);
+            continue;
+          }
+
+          if (variant.samurai) {
+            if (c % 3 === 2) cell.classList.add('box-right');
+            if (r % 3 === 2) cell.classList.add('box-bottom');
+            if (c === 0 || (c === 6 && r >= 6 && r < 15) || (c === 12 && (r < 9 || r >= 12))) cell.classList.add('box-left');
+            if (r === 0 || (r === 6 && c >= 6 && c < 15) || (r === 12 && (c < 9 || c >= 12))) cell.classList.add('box-top');
+          } else {
+            if ((c + 1) % variant.boxC === 0 && c !== N - 1) cell.classList.add('box-right');
+            if ((r + 1) % variant.boxR === 0 && r !== N - 1) cell.classList.add('box-bottom');
+          }
+
+          if (variant.diagonal && (r === c || r + c === N - 1)) {
+            cell.classList.add('diag-cell');
+          }
+
+          if (variant.hyper && ((r >= 1 && r <= 3) || (r >= 5 && r <= 7)) && ((c >= 1 && c <= 3) || (c >= 5 && c <= 7))) {
+            cell.classList.add('hyper-cell');
+          }
+
+          const val = gameState.board[r][c];
+          const isGiven = gameState.puzzle[r][c] !== 0;
+          const key = `${r},${c}`;
+
+          if (!isPrint) {
+            if (sel && sel.r === r && sel.c === c) cell.classList.add('selected');
+            else if (peers.has(key)) cell.classList.add('peer');
+
+            if (activeHighlightVal !== 0 && val === activeHighlightVal) {
+              cell.classList.add('same-val');
+            }
+
+            if (activeHint) {
+              if (activeHint.r === r && activeHint.c === c) {
+                cell.classList.add('hint-target');
+              } else if (activeHint.blockerKeys.has(key)) {
+                cell.classList.add('hint-blocker');
+              }
+            }
+          }
+
+          if (val !== 0) {
+            cell.textContent = variant.symbols[val - 1];
+            cell.classList.add(isGiven ? 'given' : 'user-val');
+            if (!isPrint && !isGiven && gameState.settings.checkErrors && val !== gameState.solution[r][c]) {
+              cell.classList.add('error');
+            }
+          } else if (gameState.notes[r][c].length > 0) {
+            const notesDiv = document.createElement('div');
+            notesDiv.className = 'notes-grid';
+            const noteCols = variant.symbols.length <= 6 ? 3 : (variant.symbols.length <= 9 ? 3 : 4);
+            notesDiv.style.gridTemplateColumns = `repeat(${noteCols}, 1fr)`;
+            notesDiv.style.fontSize = `${sizing.notePx}px`;
+
+            const isHintCell = !isPrint && activeHint && activeHint.r === r && activeHint.c === c;
+
+            for (let s = 1; s <= variant.symbols.length; s++) {
+              const span = document.createElement('span');
+              span.className = 'note-item';
+              if (gameState.notes[r][c].includes(s)) {
+                span.textContent = variant.symbols[s - 1];
+                if (isHintCell && s === activeHint.digitIdx) {
+                  span.classList.add('hint-candidate');
+                } else if (!isPrint && activeHighlightVal === s) {
+                  span.classList.add('highlight-note');
+                }
+              }
+              notesDiv.appendChild(span);
+            }
+            cell.appendChild(notesDiv);
+          }
+
+          if (!isPrint) {
+            cell.dataset.r = r;
+            cell.dataset.c = c;
+            cell.addEventListener('click', () => handleCellClick(r, c));
+          }
+
+          containerEl.appendChild(cell);
+        }
+      }
+    }
+
+    function renderBoard(animateR = -1, animateC = -1, waveCells = new Set(), isWin = false) {
+      const variant = VARIANTS[gameState.variantId];
+      const sizing = getCellSizing(variant);
+      const gridEl = document.getElementById('sudokuGrid');
+      const wrapperEl = document.getElementById('boardWrapper');
+
+      buildGridDOM(gridEl, variant, sizing, false);
+      if (wrapperEl) {
+        wrapperEl.style.minHeight = `${Math.max(220, gridEl.offsetHeight + 28)}px`;
+      }
+      applyBoardTransform();
+
+      if (!gameState.settings.animations) return;
+
+      if (animateR >= 0 && animateC >= 0) {
+        const target = gridEl.querySelector(`.cell[data-r="${animateR}"][data-c="${animateC}"]`);
+        if (target) target.classList.add('pop-anim');
+      }
+
+      if (waveCells.size > 0 && !isWin) {
+        waveCells.forEach(key => {
+          const [wr, wc] = key.split(',').map(Number);
+          const el = gridEl.querySelector(`.cell[data-r="${wr}"][data-c="${wc}"]`);
+          if (el) {
+            el.style.animationDelay = `${((wr + wc) % 6) * 28}ms`;
+            el.classList.add('region-flash');
+          }
+        });
+      }
+
+      if (isWin) {
+        gridEl.querySelectorAll('.cell:not(.void-cell)').forEach(el => {
+          const wr = Number(el.dataset.r);
+          const wc = Number(el.dataset.c);
+          el.style.animationDelay = `${(wr + wc) * 25}ms`;
+          el.classList.add('win-wave');
+        });
+      }
+    }
+
+    function handleCellClick(r, c) {
+      if (activeHint && (activeHint.r !== r || activeHint.c !== c)) {
+        clearActiveHint();
+      }
+      gameState.selected = { r, c };
+      if (gameState.lockedDigit !== null && gameState.puzzle[r][c] === 0) {
+        applyDigitToCell(r, c, gameState.lockedDigit);
+      } else {
+        saveState();
+        renderBoard();
+      }
+    }
+
+    function renderNumpad() {
+      const variant = VARIANTS[gameState.variantId];
+      const numpad = document.getElementById('numpad');
+      numpad.innerHTML = '';
+
+      const count = variant.symbols.length;
+      const cols = count <= 9 ? count : Math.ceil(count / 2);
+      numpad.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+      const targetTotal = variant.samurai ? 45 : variant.size;
+      const counts = Array(count + 1).fill(0);
+      for (let r = 0; r < variant.size; r++) {
+        for (let c = 0; c < variant.size; c++) {
+          const v = gameState.board[r][c];
+          if (v > 0 && v === gameState.solution[r][c]) {
+            counts[v]++;
+          }
+        }
+      }
+
+      variant.symbols.forEach((sym, idx) => {
+        const digitIdx = idx + 1;
+        const rem = Math.max(0, targetTotal - counts[digitIdx]);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'num-btn';
+        if (gameState.lockedDigit === digitIdx) btn.classList.add('locked');
+        if (rem === 0) btn.classList.add('completed');
+
+        btn.innerHTML = `
+          ${gameState.lockedDigit === digitIdx ? '<span class="lock-icon">🔒</span>' : ''}
+          <span>${sym}</span>
+          <span class="rem-count">${rem}</span>
+        `;
+
+        const startPress = (e) => {
+          if (e.button && e.button !== 0) return;
+          longPressTriggered = false;
+          clearTimeout(longPressTimer);
+          longPressTimer = setTimeout(() => {
+            longPressTriggered = true;
+            const nextLock = gameState.lockedDigit === digitIdx ? null : digitIdx;
+            gameState.lockedDigit = nextLock;
+            if (nextLock !== null) SoundFX.lockOn();
+            else SoundFX.lockOff();
+            updateLockBanner();
+            renderNumpad();
+            renderBoard();
+          }, 420);
+        };
+
+        const cancelPress = () => {
+          clearTimeout(longPressTimer);
+        };
+
+        btn.addEventListener('pointerdown', startPress);
+        btn.addEventListener('pointerup', cancelPress);
+        btn.addEventListener('pointerleave', cancelPress);
+        btn.addEventListener('pointercancel', cancelPress);
+
+        btn.addEventListener('click', () => {
+          if (longPressTriggered) {
+            longPressTriggered = false;
+            return;
+          }
+          if (gameState.lockedDigit === digitIdx) {
+            gameState.lockedDigit = null;
+            SoundFX.lockOff();
+            updateLockBanner();
+            renderNumpad();
+            renderBoard();
+            return;
+          }
+          if (gameState.lockedDigit !== null) {
+            gameState.lockedDigit = digitIdx;
+            SoundFX.lockOn();
+            updateLockBanner();
+            renderNumpad();
+            renderBoard();
+            return;
+          }
+          if (gameState.selected) {
+            applyDigitToCell(gameState.selected.r, gameState.selected.c, digitIdx);
+          }
+        });
+
+        numpad.appendChild(btn);
+      });
+
+      updateLockBanner();
+    }
+
+    function updateLockBanner() {
+      const banner = document.getElementById('lockBanner');
+      const variant = VARIANTS[gameState.variantId];
+      if (gameState.lockedDigit !== null) {
+        const sym = variant.symbols[gameState.lockedDigit - 1];
+        document.getElementById('lockBannerText').textContent = tr('lockActive', { sym });
+        banner.classList.add('active');
+      } else {
+        banner.classList.remove('active');
+      }
+    }
+
+    function renderStats() {
+      const variant = VARIANTS[gameState.variantId];
+      let filled = 0;
+      let total = 0;
+      for (let r = 0; r < variant.size; r++) {
+        for (let c = 0; c < variant.size; c++) {
+          if (variant.samurai && !isSamuraiActiveCell(r, c)) continue;
+          total++;
+          if (gameState.board[r][c] !== 0) filled++;
+        }
+      }
+
+      const openCount = Math.max(0, total - filled);
+      const diffName = tr(`diff_${gameState.difficulty}`);
+
+      document.getElementById('headerBadge').textContent = `${variant.short} · ${diffName} · ${filled}/${total}`;
+      document.getElementById('variantDescLabel').textContent = variant.label[currentLang];
+      document.getElementById('progressLabelVal').textContent = `${filled} / ${total}`;
+      document.getElementById('mistakesVal').textContent = gameState.mistakes;
+      document.getElementById('hintsUsedVal').textContent = gameState.hintsUsed;
+      document.getElementById('remainingVal').textContent = openCount;
+
+      const notesBtn = document.getElementById('notesBtn');
+      notesBtn.classList.toggle('active-mode', gameState.notesMode);
+      updateHintButtonLabel();
+
+      const winBanner = document.getElementById('winBanner');
+      if (gameState.solved) {
+        winBanner.classList.add('visible');
+        document.getElementById('winSummary').textContent = tr('winSummaryText', {
+          variant: variant.label[currentLang],
+          diff: diffName,
+          time: formatTime(gameState.elapsedSeconds),
+          mistakes: gameState.mistakes
+        });
+      } else {
+        winBanner.classList.remove('visible');
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!gameState.solved && !document.hidden) {
+          gameState.elapsedSeconds++;
+          document.getElementById('timerDisplay').textContent = formatTime(gameState.elapsedSeconds);
+          if (gameState.elapsedSeconds % 5 === 0) saveState();
+        }
+      }, 1000);
+    }
+
+    /* ==========================================================================
+       7. SPEICHERN & VERLAUF (localStorage)
+       ========================================================================== */
+    function saveState() {
+      try {
+        const toSave = { ...gameState, undoStack: gameState.undoStack.slice(-25) };
+        localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.variantId && VARIANTS[parsed.variantId] && Array.isArray(parsed.board)) {
+          gameState = {
+            ...gameState,
+            ...parsed,
+            settings: { ...gameState.settings, ...(parsed.settings || {}) }
+          };
+          return true;
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    }
+
+    function recordWinToHistory() {
+      try {
+        const list = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || '[]');
+        list.unshift({
+          variantId: gameState.variantId,
+          difficulty: gameState.difficulty,
+          seconds: gameState.elapsedSeconds,
+          mistakes: gameState.mistakes,
+          date: new Date().toLocaleDateString(currentLang === 'de' ? 'de-DE' : 'en-US')
+        });
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+        renderHistory();
+      } catch (e) {}
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyList');
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || '[]');
+      } catch (e) {}
+
+      if (list.length === 0) {
+        container.innerHTML = `<div style="font-size: 0.82rem; color: var(--text-muted);">${tr('noHistory')}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const v = VARIANTS[item.variantId] || VARIANTS.classic9;
+        const d = tr(`diff_${item.difficulty}`);
+        return `
+          <div class="history-item">
+            <div>
+              <strong>${v.short}</strong> · ${d}
+              <div style="font-size: 0.72rem; color: var(--text-muted);">${item.date}</div>
+            </div>
+            <div style="text-align: right;">
+              <strong>${formatTime(item.seconds)}</strong>
+              <div style="font-size: 0.72rem; color: var(--text-muted);">${item.mistakes} ❌</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       8. A4-DRUCKMODUS (Werkzeugkasten-Standard)
+       ========================================================================== */
+    function preparePrintView() {
+      const container = document.getElementById('printContainer');
+      const variant = VARIANTS[gameState.variantId];
+      const diffName = tr(`diff_${gameState.difficulty}`);
+      const dateStr = new Date().toLocaleDateString(currentLang === 'de' ? 'de-DE' : 'en-US');
+
+      const printCellPx = variant.samurai ? 24 : (variant.size === 16 ? 32 : (variant.size === 12 ? 42 : 52));
+      const sizing = {
+        cellPx: printCellPx,
+        fontPx: Math.floor(printCellPx * 0.54),
+        notePx: Math.max(7, Math.floor(printCellPx * 0.24))
+      };
+
+      container.innerHTML = `
+        <div class="print-header">
+          <h1>${variant.label[currentLang]} – ${diffName}</h1>
+          <p>${tr('appTitle')} · ${tr('printFooter', { date: dateStr })}</p>
+        </div>
+        <div id="printBoardMount"></div>
+      `;
+
+      const mount = document.getElementById('printBoardMount');
+      buildGridDOM(mount, variant, sizing, true);
+    }
+
+    /* ==========================================================================
+       9. SPIELFELD-ZOOM (Pinch & Pan nur auf #boardWrapper)
+       ========================================================================== */
+    function setupBoardZoomGestures() {
+      const wrapper = document.getElementById('boardWrapper');
+      if (!wrapper) return;
+
+      let pinchStartDist = 0;
+      let pinchStartScale = 1;
+      let panStartX = 0;
+      let panStartY = 0;
+      let panOriginX = 0;
+      let panOriginY = 0;
+      let isPinching = false;
+      let isPanning = false;
+      let lastTapTime = 0;
+
+      function getTouchDist(t1, t2) {
+        const dx = t1.clientX - t2.clientX;
+        const dy = t1.clientY - t2.clientY;
+        return Math.hypot(dx, dy);
+      }
+
+      wrapper.addEventListener('touchstart', (e) => {
+        if (e.target.closest('.board-zoom-controls')) return;
+
+        if (e.touches.length === 2) {
+          isPinching = true;
+          isPanning = false;
+          pinchStartDist = Math.max(10, getTouchDist(e.touches[0], e.touches[1]));
+          pinchStartScale = boardZoom.scale;
+          e.preventDefault();
+        } else if (e.touches.length === 1 && boardZoom.scale > 1.02) {
+          isPinching = false;
+          isPanning = true;
+          panStartX = e.touches[0].clientX;
+          panStartY = e.touches[0].clientY;
+          panOriginX = boardZoom.panX;
+          panOriginY = boardZoom.panY;
+        }
+      }, { passive: false });
+
+      wrapper.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && isPinching) {
+          const dist = Math.max(10, getTouchDist(e.touches[0], e.touches[1]));
+          const nextScale = pinchStartScale * (dist / pinchStartDist);
+          boardZoom.scale = Math.max(boardZoom.minScale, Math.min(boardZoom.maxScale, nextScale));
+          applyBoardTransform();
+          e.preventDefault();
+        } else if (e.touches.length === 1 && isPanning && boardZoom.scale > 1.02) {
+          boardZoom.panX = panOriginX + (e.touches[0].clientX - panStartX);
+          boardZoom.panY = panOriginY + (e.touches[0].clientY - panStartY);
+          applyBoardTransform();
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      wrapper.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2) {
+          isPinching = false;
+        }
+        if (e.touches.length === 0) {
+          isPanning = false;
+          const now = Date.now();
+          if (now - lastTapTime < 280 && e.changedTouches.length === 1 && !e.target.closest('.board-zoom-controls')) {
+            if (boardZoom.scale > 1.05) {
+              resetBoardZoom();
+            } else {
+              setBoardZoom(1.5);
+            }
+          }
+          lastTapTime = now;
+        }
+      });
+
+      // Mausrad-Zoom nur im Spielfeld-Bereich
+      wrapper.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || Math.abs(e.deltaY) > 0) {
+          e.preventDefault();
+          const step = e.deltaY < 0 ? 0.15 : -0.15;
+          setBoardZoom(boardZoom.scale + step);
+        }
+      }, { passive: false });
+
+      document.getElementById('zoomInBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        setBoardZoom(boardZoom.scale + 0.25);
+      });
+
+      document.getElementById('zoomOutBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        setBoardZoom(boardZoom.scale - 0.25);
+      });
+
+      document.getElementById('zoomResetBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetBoardZoom();
+      });
+    }
+
+    // Verhindert Seiten-Zoom außerhalb des Spielfelds (z. B. iOS/WebView Pinch)
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 1 && !e.target.closest('#boardWrapper')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
+      document.addEventListener(evtName, (e) => {
+        if (!e.target.closest('#boardWrapper')) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+    });
+
+    /* ==========================================================================
+       10. UI-SYNCHRONISATION, SPRACHE, THEME & TASTATUR
+       ========================================================================== */
+    function populateSelects() {
+      const vSel = document.getElementById('variantSelect');
+      vSel.innerHTML = Object.values(VARIANTS).map(v =>
+        `<option value="${v.id}" ${v.id === gameState.variantId ? 'selected' : ''}>${v.label[currentLang]}</option>`
+      ).join('');
+
+      const dSel = document.getElementById('difficultySelect');
+      dSel.innerHTML = DIFFICULTIES.map(d =>
+        `<option value="${d}" ${d === gameState.difficulty ? 'selected' : ''}>${tr(`diff_${d}`)}</option>`
+      ).join('');
+    }
+
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang;
+      document.title = `${tr('appTitle')} – Therapie-Werkzeugkasten`;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = tr(key);
+      });
+
+      document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+      populateSelects();
+      renderStats();
+      renderHistory();
+      updateLockBanner();
+      if (activeHint) showHintBanner();
+    }
+
+    function applyThemeFromStorage() {
+      const isDark = localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
+      document.body.classList.toggle('dark-mode', isDark);
+      document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function renderAll() {
+      populateSelects();
+      document.getElementById('timerDisplay').textContent = formatTime(gameState.elapsedSeconds);
+      document.getElementById('soundEffectsChk').checked = Boolean(gameState.settings.soundEffects);
+      document.getElementById('animationsChk').checked = Boolean(gameState.settings.animations);
+      document.getElementById('clearSelectionChk').checked = Boolean(gameState.settings.clearSelectionAfterInput);
+      document.getElementById('autoClearNotesChk').checked = Boolean(gameState.settings.autoClearNotes);
+      document.getElementById('checkErrorsChk').checked = Boolean(gameState.settings.checkErrors);
+      document.getElementById('highlightPeersChk').checked = Boolean(gameState.settings.highlightPeers);
+      renderBoard();
+      renderNumpad();
+      renderStats();
+      renderHistory();
+    }
+
+    document.getElementById('variantSelect').addEventListener('change', (e) => {
+      createNewPuzzle(e.target.value, gameState.difficulty);
+    });
+
+    document.getElementById('difficultySelect').addEventListener('change', (e) => {
+      createNewPuzzle(gameState.variantId, e.target.value);
+    });
+
+    document.getElementById('newGameBtn').addEventListener('click', () => {
+      createNewPuzzle(gameState.variantId, gameState.difficulty);
+    });
+
+    document.getElementById('winNextBtn').addEventListener('click', () => {
+      createNewPuzzle(gameState.variantId, gameState.difficulty);
+    });
+
+    document.getElementById('notesBtn').addEventListener('click', () => {
+      gameState.notesMode = !gameState.notesMode;
+      saveState();
+      renderStats();
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', undoMove);
+    document.getElementById('eraseBtn').addEventListener('click', eraseSelected);
+    document.getElementById('hintBtn').addEventListener('click', handleHintClick);
+    document.getElementById('hintApplyBtn').addEventListener('click', handleHintClick);
+    document.getElementById('hintDismissBtn').addEventListener('click', () => {
+      clearActiveHint();
+      renderBoard();
+    });
+
+    document.getElementById('lockBanner').addEventListener('click', () => {
+      gameState.lockedDigit = null;
+      SoundFX.lockOff();
+      updateLockBanner();
+      renderNumpad();
+      renderBoard();
+    });
+
+    document.getElementById('soundEffectsChk').addEventListener('change', (e) => {
+      gameState.settings.soundEffects = e.target.checked;
+      if (e.target.checked) SoundFX.place();
+      saveState();
+    });
+
+    document.getElementById('animationsChk').addEventListener('change', (e) => {
+      gameState.settings.animations = e.target.checked;
+      saveState();
+    });
+
+    document.getElementById('clearSelectionChk').addEventListener('change', (e) => {
+      gameState.settings.clearSelectionAfterInput = e.target.checked;
+      saveState();
+    });
+
+    document.getElementById('autoClearNotesChk').addEventListener('change', (e) => {
+      gameState.settings.autoClearNotes = e.target.checked;
+      saveState();
+    });
+
+    document.getElementById('checkErrorsChk').addEventListener('change', (e) => {
+      gameState.settings.checkErrors = e.target.checked;
+      saveState();
+      renderBoard();
+    });
+
+    document.getElementById('highlightPeersChk').addEventListener('change', (e) => {
+      gameState.settings.highlightPeers = e.target.checked;
+      saveState();
+      renderBoard();
+    });
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      localStorage.removeItem(HISTORY_STORAGE_KEY);
+      renderHistory();
+    });
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      currentLang = currentLang === 'de' ? 'en' : 'de';
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      applyLanguageUI();
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const nextDark = !document.body.classList.contains('dark-mode');
+      document.body.classList.toggle('dark-mode', nextDark);
+      localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light');
+      document.getElementById('themeToggle').textContent = nextDark ? '☀️' : '🌙';
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      preparePrintView();
+      window.print();
+    });
+
+    window.addEventListener('beforeprint', preparePrintView);
+    window.addEventListener('resize', () => renderBoard());
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+      const variant = VARIANTS[gameState.variantId];
+      const N = variant.size;
+
+      if (e.key.toLowerCase() === 'n') {
+        gameState.notesMode = !gameState.notesMode;
+        saveState();
+        renderStats();
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undoMove();
+        return;
+      }
+
+      if (e.key === 'Backspace' || e.key === 'Delete') {
+        eraseSelected();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (activeHint) {
+          clearActiveHint();
+          renderBoard();
+          return;
+        }
+        if (gameState.lockedDigit !== null) {
+          gameState.lockedDigit = null;
+          SoundFX.lockOff();
+          updateLockBanner();
+          renderNumpad();
+          renderBoard();
+          return;
+        }
+      }
+
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) && gameState.selected) {
+        e.preventDefault();
+        let { r, c } = gameState.selected;
+        const dr = e.key === 'ArrowUp' ? -1 : (e.key === 'ArrowDown' ? 1 : 0);
+        const dc = e.key === 'ArrowLeft' ? -1 : (e.key === 'ArrowRight' ? 1 : 0);
+        for (let step = 1; step <= N; step++) {
+          const nr = (r + dr * step + N) % N;
+          const nc = (c + dc * step + N) % N;
+          if (!variant.samurai || isSamuraiActiveCell(nr, nc)) {
+            gameState.selected = { r: nr, c: nc };
+            renderBoard();
+            break;
+          }
+        }
+        return;
+      }
+
+      const upper = e.key.toUpperCase();
+      const symIndex = variant.symbols.indexOf(upper);
+      if (symIndex >= 0 && gameState.selected) {
+        applyDigitToCell(gameState.selected.r, gameState.selected.c, symIndex + 1, e.shiftKey ? true : null);
+      }
+    });
+
+    setupBoardZoomGestures();
+    applyThemeFromStorage();
+    if (!loadState()) {
+      createNewPuzzle('classic9', 'medium');
+    } else {
+      renderAll();
+    }
+    applyLanguageUI();
+    startTimer();
+  </script>
+</body>
+</html>
