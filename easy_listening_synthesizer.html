@@ -23,6 +23,8 @@
       --accent-soft: rgba(56, 189, 248, 0.14);
       --accent-glow: rgba(56, 189, 248, 0.35);
       --warm-gold: #fbbf24;
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
       --danger: #fb7185;
       --radius-xl: 24px;
       --radius-lg: 16px;
@@ -43,59 +45,108 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 8px;
       line-height: 1.5;
+      overflow-x: hidden;
     }
 
     /* Hauptkarte */
     .studio-card {
       width: 100%;
-      max-width: 760px;
+      max-width: 780px;
       background: var(--card-bg);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--card-border);
-      border-radius: var(--radius-xl);
+      border-radius: 20px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      padding: 24px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 15px;
+      overflow: hidden;
     }
 
     @media (min-width: 640px) {
+      body {
+        padding: 16px;
+      }
+
       .studio-card {
+        border-radius: var(--radius-xl);
         padding: 32px;
         gap: 22px;
       }
     }
 
-    /* Tab-Navigation (Player / Editor) */
+    /* Tab-Navigation (Player / Regen / Natur / Editor) – 4 gleichmäßige Spalten à 25 % */
     .tab-nav {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       background: var(--surface-bg);
       border: 1px solid var(--surface-border);
       border-radius: var(--radius-lg);
-      padding: 4px;
-      gap: 4px;
+      padding: 3px;
+      gap: 3px;
+      width: 100%;
     }
 
     .tab-btn {
-      flex: 1;
+      width: 100%;
+      min-width: 0;
       background: transparent;
       border: none;
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      padding: 10px 16px;
+      padding: 7px 2px;
       border-radius: 12px;
       cursor: pointer;
       transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .tab-btn svg {
+      flex-shrink: 0;
+      width: 15px;
+      height: 15px;
+    }
+
+    .tab-btn span {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 3px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 540px) {
+      .tab-nav {
+        padding: 4px;
+        gap: 4px;
+      }
+
+      .tab-btn {
+        flex-direction: row;
+        font-size: 0.9rem;
+        padding: 10px 12px;
+        gap: 7px;
+      }
+
+      .tab-btn svg {
+        width: 16px;
+        height: 16px;
+      }
     }
 
     .tab-btn:hover {
@@ -111,7 +162,7 @@
     .tab-panel {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     /* Editor-Layout & Steuerelemente */
@@ -124,13 +175,14 @@
       background: var(--surface-bg);
       border: 1px solid var(--surface-border);
       border-radius: var(--radius-lg);
-      padding: 12px 14px;
+      padding: 10px 12px;
     }
 
     .editor-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
+      align-items: center;
     }
 
     .btn-secondary {
@@ -138,15 +190,15 @@
       border: 1px solid rgba(148, 163, 184, 0.22);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 500;
-      padding: 7px 12px;
+      padding: 6px 10px;
       border-radius: 10px;
       cursor: pointer;
       transition: all 0.15s ease;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .btn-secondary:hover {
@@ -164,6 +216,16 @@
       background: rgba(56, 189, 248, 0.24);
     }
 
+    .btn-emerald-outline {
+      background: var(--emerald-soft);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      color: var(--emerald);
+    }
+
+    .btn-emerald-outline:hover {
+      background: rgba(52, 211, 153, 0.24);
+    }
+
     .btn-danger-outline {
       background: rgba(251, 113, 133, 0.12);
       border: 1px solid rgba(251, 113, 133, 0.28);
@@ -174,6 +236,12 @@
       background: rgba(251, 113, 133, 0.22);
     }
 
+    .btn-xs {
+      padding: 3px 7px;
+      font-size: 11px;
+      border-radius: 7px;
+    }
+
     .editor-grid-meta {
       display: grid;
       grid-template-columns: 1fr;
@@ -182,7 +250,7 @@
 
     @media (min-width: 580px) {
       .editor-grid-meta {
-        grid-template-columns: 1.3fr 1fr;
+        grid-template-columns: 1fr 1fr;
       }
     }
 
@@ -208,7 +276,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      max-height: 430px;
+      max-height: 490px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -217,10 +285,10 @@
       background: var(--surface-bg);
       border: 1px solid var(--surface-border);
       border-radius: var(--radius-lg);
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
@@ -234,16 +302,27 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+    }
+
+    .bar-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
     .bar-title {
       font-size: 13px;
       font-weight: 600;
       color: var(--accent);
+    }
+
+    .bar-actions-group {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 5px;
     }
 
     .chord-controls {
@@ -251,6 +330,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+      padding-top: 2px;
     }
 
     .chord-select-compact {
@@ -258,9 +338,10 @@
       border: 1px solid var(--surface-border);
       border-radius: 8px;
       color: var(--text-primary);
-      font-size: 12px;
-      padding: 5px 24px 5px 8px;
+      font-size: 11.5px;
+      padding: 4px 8px;
       width: auto;
+      cursor: pointer;
     }
 
     .chord-note-chip {
@@ -290,27 +371,74 @@
       color: var(--danger);
     }
 
-    /* 8-Schritte-Melodie-Matrix pro Takt */
+    /* Spur-Sektion innerhalb eines Taktes (Kanal 1 & Kanal 2) */
+    .channel-block {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: rgba(8, 12, 20, 0.42);
+      border: 1px solid rgba(148, 163, 184, 0.11);
+      border-radius: 12px;
+      padding: 9px;
+    }
+
+    .channel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .channel-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .channel-label.ch1 {
+      color: var(--warm-gold);
+    }
+
+    .channel-label.ch2 {
+      color: var(--emerald);
+    }
+
+    .channel-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* Schritt-Matrix pro Kanal (4 / 8 / 12 / 16 Schritte) */
     .steps-matrix {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
     }
 
     @media (min-width: 600px) {
-      .steps-matrix {
-        grid-template-columns: repeat(8, 1fr);
+      .steps-matrix.cols-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .steps-matrix.cols-8,
+      .steps-matrix.cols-12,
+      .steps-matrix.cols-16 {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
       }
     }
 
     .step-cell {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      background: rgba(9, 13, 22, 0.55);
+      gap: 3px;
+      background: rgba(9, 13, 22, 0.65);
       border: 1px solid rgba(148, 163, 184, 0.12);
-      border-radius: 10px;
-      padding: 6px 5px;
+      border-radius: 9px;
+      padding: 5px 3px;
       text-align: center;
       transition: all 0.12s ease;
     }
@@ -320,6 +448,11 @@
       background: rgba(251, 191, 36, 0.08);
     }
 
+    .step-cell.ch2-cell.has-note {
+      border-color: rgba(52, 211, 153, 0.38);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
     .step-cell.active-step {
       border-color: var(--accent);
       box-shadow: 0 0 10px var(--accent-glow);
@@ -327,7 +460,7 @@
     }
 
     .step-cell-num {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
       color: var(--text-muted);
     }
@@ -337,7 +470,7 @@
       background: transparent;
       border: none;
       color: var(--text-primary);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       padding: 2px 0;
       text-align: center;
@@ -356,16 +489,16 @@
 
     /* Status-Banner / Toast im Studio */
     .storage-status {
-      font-size: 12px;
+      font-size: 11.5px;
       color: #34d399;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .export-modal {
-      background: rgba(9, 13, 22, 0.94);
-      border: 1px solid var(--surface-border);
+      background: rgba(9, 13, 22, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.32);
       border-radius: var(--radius-lg);
       padding: 14px;
       display: flex;
@@ -375,7 +508,7 @@
 
     .export-textarea {
       width: 100%;
-      height: 120px;
+      height: 155px;
       background: #070a11;
       border: 1px solid var(--surface-border);
       border-radius: 10px;
@@ -384,35 +517,46 @@
       font-size: 12px;
       padding: 10px;
       resize: vertical;
+      line-height: 1.45;
+    }
+
+    .export-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .import-error-msg {
+      font-size: 12px;
+      color: var(--danger);
     }
 
     /* Kopfbereich */
     .studio-header {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .header-top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .status-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 12px;
+      gap: 7px;
+      font-size: 11.5px;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--accent);
       background: var(--accent-soft);
       border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 5px 12px;
+      padding: 4px 10px;
       border-radius: 999px;
     }
 
@@ -436,14 +580,14 @@
     }
 
     .studio-title {
-      font-size: clamp(1.4rem, 3vw, 1.85rem);
+      font-size: clamp(1.3rem, 3vw, 1.85rem);
       font-weight: 600;
       letter-spacing: -0.02em;
       color: #ffffff;
     }
 
     .studio-subtitle {
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       color: var(--text-secondary);
       margin-top: 2px;
     }
@@ -453,35 +597,35 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .bpm-box {
       background: var(--surface-bg);
       border: 1px solid var(--surface-border);
       border-radius: 999px;
-      padding: 5px 13px;
+      padding: 4px 11px;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .bpm-label {
-      font-size: 11px;
+      font-size: 10.5px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--text-secondary);
     }
 
     .bpm-value {
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: var(--accent);
       font-variant-numeric: tabular-nums;
     }
 
     .bpm-unit {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 400;
       color: var(--text-secondary);
     }
@@ -494,14 +638,14 @@
       background: var(--surface-bg);
       border: 1px solid var(--surface-border);
       border-radius: 999px;
-      padding: 5px 12px;
+      padding: 4px 10px;
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -519,7 +663,7 @@
 
     .sleep-timer-countdown {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--warm-gold);
       font-variant-numeric: tabular-nums;
@@ -648,14 +792,16 @@
     .control-group {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .control-label {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -676,9 +822,9 @@
       border-radius: var(--radius-md);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 500;
-      padding: 12px 40px 12px 14px;
+      padding: 11px 38px 11px 13px;
       cursor: pointer;
       transition: border-color 0.2s ease, background-color 0.2s ease;
     }
@@ -701,7 +847,7 @@
 
     .select-arrow {
       position: absolute;
-      right: 14px;
+      right: 13px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-secondary);
@@ -718,13 +864,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .step-leds {
       flex: 1;
       display: flex;
-      gap: 5px;
+      gap: 4px;
     }
 
     .step-led {
@@ -745,6 +891,11 @@
       box-shadow: 0 0 10px rgba(251, 191, 36, 0.55);
     }
 
+    .step-led.ch2-hit:not(.note-hit) {
+      background: var(--emerald);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.55);
+    }
+
     .bar-counter {
       font-size: 11.5px;
       font-weight: 600;
@@ -757,11 +908,11 @@
       background: var(--surface-bg);
       border: 1px solid var(--surface-border);
       border-radius: var(--radius-lg);
-      padding: 11px 15px;
+      padding: 11px 14px;
       display: flex;
       align-items: center;
-      gap: 14px;
-      font-size: 12.5px;
+      gap: 12px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--text-secondary);
     }
@@ -775,10 +926,10 @@
       background: var(--surface-bg);
       border: 1px solid var(--surface-border);
       border-radius: var(--radius-lg);
-      padding: 12px 14px;
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .canvas-container {
@@ -798,19 +949,19 @@
 
     .chord-pill {
       position: absolute;
-      bottom: 8px;
-      right: 10px;
-      left: 10px;
+      bottom: 7px;
+      right: 8px;
+      left: 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      font-size: 12px;
+      gap: 8px;
+      font-size: 11.5px;
       font-weight: 500;
       color: var(--text-primary);
-      background: rgba(15, 23, 34, 0.86);
+      background: rgba(15, 23, 34, 0.88);
       border: 1px solid var(--surface-border);
-      padding: 5px 12px;
+      padding: 5px 10px;
       border-radius: 8px;
       backdrop-filter: blur(6px);
       font-variant-numeric: tabular-nums;
@@ -824,18 +975,19 @@
       text-overflow: ellipsis;
     }
 
-    .chord-pill-slot-note {
+    .chord-pill-slot-chord {
       display: inline-block;
-      width: 90px;
+      min-width: 135px;
       text-align: left;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      color: var(--warm-gold);
-      white-space: pre;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .chord-pill-slot-note {
       display: inline-block;
-      min-width: 92px;
       text-align: right;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       color: var(--warm-gold);
@@ -846,7 +998,7 @@
       background: rgba(148, 163, 184, 0.14);
       border: 1px solid rgba(148, 163, 184, 0.2);
       color: var(--text-primary);
-      font-size: 12px;
+      font-size: 11.5px;
       padding: 5px 10px;
       border-radius: 8px;
       cursor: pointer;
@@ -862,7 +1014,7 @@
     .transport-row {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     @media (min-width: 540px) {
@@ -880,15 +1032,15 @@
       background: var(--accent);
       color: #08121e;
       font-family: inherit;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 600;
       border: none;
       border-radius: var(--radius-lg);
-      padding: 15px 24px;
+      padding: 14px 22px;
       cursor: pointer;
       box-shadow: 0 8px 24px var(--accent-glow);
       transition: transform 0.12s ease, background-color 0.2s ease;
-      min-width: 175px;
+      min-width: 170px;
     }
 
     .play-btn:hover {
@@ -904,7 +1056,7 @@
       background: var(--surface-bg);
       border: 1px solid var(--surface-border);
       border-radius: var(--radius-lg);
-      padding: 12px 16px;
+      padding: 11px 15px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -990,11 +1142,11 @@
     /* Fußzeile */
     .studio-footer {
       border-top: 1px solid var(--surface-border);
-      padding-top: 14px;
+      padding-top: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
       flex-wrap: wrap;
       gap: 8px;
@@ -1009,12 +1161,12 @@
       background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(15, 23, 34, 0.85));
       border: 1px solid rgba(56, 189, 248, 0.26);
       border-radius: var(--radius-lg);
-      padding: 16px 18px;
+      padding: 15px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     .rain-toggle-btn {
@@ -1025,9 +1177,9 @@
       border: 1px solid rgba(56, 189, 248, 0.38);
       color: var(--accent);
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 12px;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -1042,7 +1194,7 @@
     .rain-presets-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
 
     .rain-preset-chip {
@@ -1050,9 +1202,9 @@
       border: 1px solid var(--surface-border);
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 500;
-      padding: 7px 13px;
+      padding: 6px 12px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -1072,7 +1224,7 @@
     .rain-params-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 11px;
     }
 
     @media (min-width: 580px) {
@@ -1085,7 +1237,7 @@
       background: var(--surface-bg);
       border: 1px solid var(--surface-border);
       border-radius: var(--radius-lg);
-      padding: 13px 15px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1112,8 +1264,8 @@
 
     /* Abgetrennte Sektion für Gewitter & Donner */
     .thunder-section {
-      margin-top: 6px;
-      padding-top: 18px;
+      margin-top: 4px;
+      padding-top: 16px;
       border-top: 1px dashed rgba(148, 163, 184, 0.24);
       display: flex;
       flex-direction: column;
@@ -1124,7 +1276,7 @@
       background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(15, 23, 34, 0.88));
       border: 1px solid rgba(167, 139, 250, 0.28);
       border-radius: var(--radius-lg);
-      padding: 15px 18px;
+      padding: 14px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -1153,9 +1305,9 @@
       border: 1px solid rgba(167, 139, 250, 0.38);
       color: #c4b5fd;
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      padding: 9px 16px;
+      padding: 9px 15px;
       border-radius: 12px;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -1172,12 +1324,12 @@
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(15, 23, 34, 0.88));
       border: 1px solid rgba(52, 211, 153, 0.28);
       border-radius: var(--radius-lg);
-      padding: 16px 18px;
+      padding: 15px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     .nature-toggle-btn {
@@ -1188,9 +1340,9 @@
       border: 1px solid rgba(52, 211, 153, 0.38);
       color: #6ee7b7;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 12px;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -1203,8 +1355,8 @@
     }
 
     .birds-section {
-      margin-top: 6px;
-      padding-top: 18px;
+      margin-top: 4px;
+      padding-top: 16px;
       border-top: 1px dashed rgba(148, 163, 184, 0.24);
       display: flex;
       flex-direction: column;
@@ -1215,7 +1367,7 @@
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.13), rgba(15, 23, 34, 0.88));
       border: 1px solid rgba(251, 191, 36, 0.26);
       border-radius: var(--radius-lg);
-      padding: 15px 18px;
+      padding: 14px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -1237,9 +1389,9 @@
       border: 1px solid rgba(251, 191, 36, 0.38);
       color: #fde68a;
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      padding: 9px 16px;
+      padding: 9px 15px;
       border-radius: 12px;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -1311,7 +1463,7 @@
       </div>
     </header>
 
-    <!-- Tab-Navigation: Player / Regen-Studio / Live-Editor -->
+    <!-- Tab-Navigation: Player / Regen / Natur / Editor (4 gleichmäßige Spalten à 25 %) -->
     <nav class="tab-nav" aria-label="Ansicht wechseln">
       <button id="tabPlayerBtn" type="button" class="tab-btn active" data-tab="player">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1337,7 +1489,7 @@
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
         </svg>
-        <span>Melodie-Editor</span>
+        <span>Editor</span>
       </button>
     </nav>
 
@@ -1422,7 +1574,6 @@
 
       <!-- 6 Live-Parameter zum Selbstgestalten -->
       <div class="rain-params-grid">
-        <!-- 1. Regen-Lautstärke -->
         <div class="rain-param-card">
           <div class="rain-param-header">
             <span>Regen-Lautstärke</span>
@@ -1432,7 +1583,6 @@
           <div class="rain-param-hint">Pegel im Verhältnis zur Musik</div>
         </div>
 
-        <!-- 2. Rauschfarbe (Brown -> Pink -> White) -->
         <div class="rain-param-card">
           <div class="rain-param-header">
             <span>Klangfarbe (Tiefe / Rauschen)</span>
@@ -1442,7 +1592,6 @@
           <div class="rain-param-hint">0 = Dumpf (Brown) · 100 = Hell (White)</div>
         </div>
 
-        <!-- 3. Filter-Öffnung (Fensterscheibe vs. Draußen) -->
         <div class="rain-param-card">
           <div class="rain-param-header">
             <span>Dämpfung (Drinnen / Draußen)</span>
@@ -1452,7 +1601,6 @@
           <div class="rain-param-hint">Niedrig = hinter geschlossenem Fenster</div>
         </div>
 
-        <!-- 4. Tropfen-Dichte -->
         <div class="rain-param-card">
           <div class="rain-param-header">
             <span>Einzeltropfen-Dichte</span>
@@ -1462,7 +1610,6 @@
           <div class="rain-param-hint">Häufigkeit feiner Tropfen auf Blättern/Blech</div>
         </div>
 
-        <!-- 5. Tropfen-Tonhöhe / Charakter -->
         <div class="rain-param-card">
           <div class="rain-param-header">
             <span>Tropfen-Größe (Tonhöhe)</span>
@@ -1472,7 +1619,6 @@
           <div class="rain-param-hint">Links = große schwere Tropfen · Rechts = feiner Niesel</div>
         </div>
 
-        <!-- 6. Wind-Bewegung (LFO) -->
         <div class="rain-param-card">
           <div class="rain-param-header">
             <span>Wind-Böen (Lebendigkeit)</span>
@@ -1483,9 +1629,7 @@
         </div>
       </div>
 
-      <!-- ====================================================================
-           ABGETRENNTER BEREICH: GEWITTER & DONNER
-           ==================================================================== -->
+      <!-- ABGETRENNTER BEREICH: GEWITTER & DONNER -->
       <section class="thunder-section" aria-label="Gewitter und Donner">
         <div id="thunderHeroCard" class="thunder-hero-card">
           <div>
@@ -1510,7 +1654,6 @@
           </div>
         </div>
 
-        <!-- Gewitter-Presets -->
         <div class="control-group">
           <div class="control-label">
             <span>Gewitter-Vorlagen (Presets)</span>
@@ -1524,7 +1667,6 @@
         </div>
 
         <div class="rain-params-grid">
-          <!-- Donner-Lautstärke -->
           <div class="rain-param-card">
             <div class="rain-param-header">
               <span>Donner-Lautstärke</span>
@@ -1534,7 +1676,6 @@
             <div class="rain-param-hint">Pegel der Donnerschläge</div>
           </div>
 
-          <!-- Häufigkeit -->
           <div class="rain-param-card">
             <div class="rain-param-header">
               <span>Häufigkeit (Abstand)</span>
@@ -1544,7 +1685,6 @@
             <div class="rain-param-hint">Durchschnittlicher Abstand zwischen Blitzen</div>
           </div>
 
-          <!-- Donner-Dauer (Nachhall / Grollen) -->
           <div class="rain-param-card">
             <div class="rain-param-header">
               <span>Donner-Dauer (Ausklang)</span>
@@ -1554,7 +1694,6 @@
             <div class="rain-param-hint">Kurz = trockener Knall · Lang = rollendes Echo</div>
           </div>
 
-          <!-- Entfernung / Tiefe -->
           <div class="rain-param-card">
             <div class="rain-param-header">
               <span>Entfernung (Tiefe / Grollen)</span>
@@ -1571,7 +1710,6 @@
          TAB 3: NATUR-STUDIO (Waldwind, Waldbach & Vogelstimmen)
          ====================================================================== -->
     <div id="natureTabPanel" class="tab-panel hidden">
-      <!-- Hauptschalter Waldwind & Bach -->
       <div class="nature-hero-card">
         <div>
           <div style="font-weight: 600; font-size: 1.02rem; color: #ffffff;">Waldwind &amp; Bachlauf</div>
@@ -1592,7 +1730,6 @@
         </div>
       </div>
 
-      <!-- Natur-Presets -->
       <div class="control-group">
         <div class="control-label">
           <span>Natur-Vorlagen (Presets)</span>
@@ -1606,9 +1743,7 @@
         </div>
       </div>
 
-      <!-- 4 Parameter für Waldwind & Bach -->
       <div class="rain-params-grid">
-        <!-- 1. Wind-Lautstärke -->
         <div class="rain-param-card">
           <div class="rain-param-header">
             <span>Waldwind-Lautstärke</span>
@@ -1618,7 +1753,6 @@
           <div class="rain-param-hint">Sanftes Rauschen durch Kiefern &amp; Laub</div>
         </div>
 
-        <!-- 2. Böen & Blätter-Helligkeit -->
         <div class="rain-param-card">
           <div class="rain-param-header">
             <span>Böen &amp; Blätterrauschen</span>
@@ -1628,7 +1762,6 @@
           <div class="rain-param-hint">Niedrig = ruhige Brise · Hoch = lebendige Böen</div>
         </div>
 
-        <!-- 3. Bach-Lautstärke -->
         <div class="rain-param-card">
           <div class="rain-param-header">
             <span>Waldbach-Lautstärke</span>
@@ -1638,7 +1771,6 @@
           <div class="rain-param-hint">Fließendes Wasser im Hintergrund (0 = aus)</div>
         </div>
 
-        <!-- 4. Bach-Charakter / Plätschern -->
         <div class="rain-param-card">
           <div class="rain-param-header">
             <span>Bach-Strömung (Plätschern)</span>
@@ -1649,9 +1781,7 @@
         </div>
       </div>
 
-      <!-- ====================================================================
-           ABGETRENNTER BEREICH: VOGELSTIMMEN
-           ==================================================================== -->
+      <!-- ABGETRENNTER BEREICH: VOGELSTIMMEN -->
       <section class="birds-section" aria-label="Vogelstimmen">
         <div id="birdsHeroCard" class="birds-hero-card">
           <div>
@@ -1674,7 +1804,6 @@
         </div>
 
         <div class="rain-params-grid">
-          <!-- Vogel-Lautstärke -->
           <div class="rain-param-card">
             <div class="rain-param-header">
               <span>Vogel-Lautstärke</span>
@@ -1684,7 +1813,6 @@
             <div class="rain-param-hint">Dezent in der Ferne oder näher im Geäst</div>
           </div>
 
-          <!-- Aktivität / Häufigkeit -->
           <div class="rain-param-card">
             <div class="rain-param-header">
               <span>Vogel-Aktivität</span>
@@ -1698,7 +1826,7 @@
     </div>
 
     <!-- ======================================================================
-         TAB 4: LIVE-EDITOR-ANSICHT (Melodie, Akkorde, Instrument & Storage)
+         TAB 4: LIVE-EDITOR-ANSICHT (2 Kanäle, Bass-Instrumente, JS-Import/Export)
          ====================================================================== -->
     <div id="editorTabPanel" class="tab-panel hidden">
       <!-- Werkzeugleiste: Stück verwalten & Storage -->
@@ -1716,7 +1844,7 @@
         </div>
         <div class="editor-actions">
           <span id="storageStatusText" class="storage-status">● Direkt Storage aktiv</span>
-          <button id="editorExportBtn" type="button" class="btn-secondary" title="JS-Code für MELODIEN-Array anzeigen & kopieren">
+          <button id="editorExportBtn" type="button" class="btn-secondary btn-accent-outline" title="JS-/JSON-Code anzeigen, bearbeiten oder als neues Preset laden">
             JS-Code
           </button>
           <button id="editorResetStorageBtn" type="button" class="btn-secondary" title="Alle Änderungen zurücksetzen und Standard-Melodien laden">
@@ -1725,45 +1853,25 @@
         </div>
       </div>
 
-      <!-- Optionales Export-Feld für den Quellcode -->
+      <!-- Beschreibbares JS-/JSON-Code-Fenster zum Exportieren & Laden als neues Preset -->
       <div id="exportBox" class="export-modal hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:12px; font-weight:600; color:var(--text-primary);">Fertiges Objekt für dein <code>MELODIEN</code>-Array:</span>
-          <div style="display:flex; gap:8px;">
-            <button id="copyExportBtn" type="button" class="btn-secondary btn-accent-outline">In Zwischenablage kopieren</button>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:12px; font-weight:600; color:var(--text-primary);">JS-/JSON-Code (bearbeitbar – auch zum Einfügen eines eigenen Presets):</span>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button id="loadJsonPresetBtn" type="button" class="btn-secondary btn-emerald-outline" title="Code aus diesem Fenster als neues Preset laden">Als neues Preset laden</button>
+            <button id="copyExportBtn" type="button" class="btn-secondary btn-accent-outline">Kopieren</button>
             <button id="closeExportBtn" type="button" class="btn-secondary">Schließen</button>
           </div>
         </div>
-        <textarea id="exportTextarea" class="export-textarea" readonly></textarea>
+        <textarea id="exportTextarea" class="export-textarea" spellcheck="false" placeholder="Füge hier ein Melodie-Objekt (JS oder JSON) ein und klicke auf 'Als neues Preset laden'..."></textarea>
+        <div id="importErrorMsg" class="import-error-msg hidden"></div>
       </div>
 
-      <!-- Metadaten: Name, Instrument/Klang, Beschreibung, BPM -->
+      <!-- Metadaten: Name, Beschreibung, BPM -->
       <div class="editor-grid-meta">
         <div class="control-group">
           <label for="editorNameInput" class="control-label"><span>Name des Stücks</span></label>
           <input id="editorNameInput" type="text" class="text-input" placeholder="z. B. Abendstimmung" />
-        </div>
-        <div class="control-group">
-          <label for="editorKlangSelect" class="control-label"><span>Instrument / Klangfarbe</span></label>
-          <div class="select-wrapper">
-            <select id="editorKlangSelect" style="padding: 10px 36px 10px 12px; font-size: 0.92rem;">
-              <option value="pad">Warm Pad (Ambient-Teppich)</option>
-              <option value="rhodes">E-Piano (Rhodes Lounge)</option>
-              <option value="marimba">Sanfte Marimba</option>
-              <option value="celesta">Kristall-Celesta (Music Box)</option>
-              <option value="softFlute">Soft Flute (Weiche Flöte)</option>
-            </select>
-            <svg class="select-arrow" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      <div class="editor-grid-meta">
-        <div class="control-group">
-          <label for="editorDescInput" class="control-label"><span>Beschreibung</span></label>
-          <input id="editorDescInput" type="text" class="text-input" placeholder="Kurze Beschreibung der Stimmung..." />
         </div>
         <div class="control-group">
           <label for="editorBpmInput" class="control-label">
@@ -1776,10 +1884,70 @@
         </div>
       </div>
 
-      <!-- Takte & 8-Schritte-Notenmatrix -->
+      <!-- Kanal 1 & Kanal 2 Instrumentenwahl -->
+      <div class="editor-grid-meta">
+        <div class="control-group">
+          <label for="editorKlangSelect" class="control-label">
+            <span style="color:var(--warm-gold);">Kanal 1 · Melodie-Instrument</span>
+          </label>
+          <div class="select-wrapper">
+            <select id="editorKlangSelect" style="padding: 10px 36px 10px 12px; font-size: 0.9rem;">
+              <optgroup label="Melodie &amp; Flächen">
+                <option value="pad">Warm Pad (Ambient-Teppich)</option>
+                <option value="rhodes">E-Piano (Rhodes Lounge)</option>
+                <option value="marimba">Sanfte Marimba</option>
+                <option value="celesta">Kristall-Celesta (Music Box)</option>
+                <option value="softFlute">Soft Flute (Weiche Flöte)</option>
+              </optgroup>
+              <optgroup label="Bass-Instrumente">
+                <option value="warmBass">Warm Bass (Sub-Sine)</option>
+                <option value="uprightBass">Kontrabass (Upright Jazz)</option>
+                <option value="fretlessBass">Fretless E-Bass (Lounge)</option>
+                <option value="analogBass">Analog Synth-Bass (Moog)</option>
+              </optgroup>
+            </select>
+            <svg class="select-arrow" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="editorKlang2Select" class="control-label">
+            <span style="color:var(--emerald);">Kanal 2 · Bass / Begleit-Instrument</span>
+          </label>
+          <div class="select-wrapper">
+            <select id="editorKlang2Select" style="padding: 10px 36px 10px 12px; font-size: 0.9rem;">
+              <optgroup label="Bass-Instrumente">
+                <option value="warmBass">Warm Bass (Sub-Sine)</option>
+                <option value="uprightBass">Kontrabass (Upright Jazz)</option>
+                <option value="fretlessBass">Fretless E-Bass (Lounge)</option>
+                <option value="analogBass">Analog Synth-Bass (Moog)</option>
+              </optgroup>
+              <optgroup label="Melodie &amp; Flächen">
+                <option value="pad">Warm Pad (Ambient-Teppich)</option>
+                <option value="rhodes">E-Piano (Rhodes Lounge)</option>
+                <option value="marimba">Sanfte Marimba</option>
+                <option value="celesta">Kristall-Celesta (Music Box)</option>
+                <option value="softFlute">Soft Flute (Weiche Flöte)</option>
+              </optgroup>
+            </select>
+            <svg class="select-arrow" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="editorDescInput" class="control-label"><span>Beschreibung</span></label>
+        <input id="editorDescInput" type="text" class="text-input" placeholder="Kurze Beschreibung der Stimmung..." />
+      </div>
+
+      <!-- Takte & Dual-Channel-Notenmatrix -->
       <div class="control-group">
         <div class="control-label">
-          <span>Takte &amp; 8-Schritte-Melodie (Klick auf Note = Live-Vorschau)</span>
+          <span>Takte &amp; 2-Kanal-Sequenzer (Klick auf Note = Live-Vorschau)</span>
           <button id="editorAddBarBtn" type="button" class="btn-secondary btn-accent-outline">+ Takt hinzufügen</button>
         </div>
         <div id="editorBarsContainer" class="bars-container">
@@ -1788,7 +1956,7 @@
       </div>
     </div>
 
-    <!-- Haupt-Steuerung: Play/Pause & Lautstärke (in beiden Tabs sichtbar!) -->
+    <!-- Haupt-Steuerung: Play/Pause & Lautstärke (in allen Tabs sichtbar!) -->
     <section class="transport-row">
       <button id="playPauseBtn" type="button" class="play-btn">
         <svg id="iconPlay" width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
@@ -1817,158 +1985,544 @@
     <!-- Fußzeile -->
     <footer class="studio-footer">
       <span>Web Audio API · 100 % eigenständig</span>
-      <span>Auto-Save im Browser (<code>localStorage</code>)</span>
+      <span><code>melodien.md</code> &amp; <code>localStorage</code></span>
     </footer>
   </main>
 
   <script>
     /**
      * ============================================================================
-     * SO FÜGST DU NEUE MELODIEN HINZU (IM CODE ODER DIREKT ÜBER DEN EDITOR-TAB):
-     * ============================================================================
-     *
-     * Du kannst Melodien entweder direkt über den Tab „Melodie-Editor“ live
-     * bearbeiten (wird automatisch im Browser gespeichert) oder hier im Array
-     * `STANDARD_MELODIEN` ergänzen.
-     *
-     * Verfügbare Klang-Presets (`klang`):
-     * - "pad"       : Weicher, schwebender Ambient-Teppich mit Glockentönen
-     * - "rhodes"    : Warmes E-Piano (Fender-Rhodes-Art) für Lounge & Bossa
-     * - "marimba"   : Holziger, sanft perkussiver Klang für entspannte Grooves
-     * - "celesta"   : Zarte, kristallklare Spieluhr-/Celesta-Klänge
-     * - "softFlute" : Warme, atmende Solo-Flöte über sanften Flächen
+     * SO FÜGST DU NEUE MELODIEN HINZU:
+     * 1. Über eine `melodien.md` im gleichen Verzeichnis (JSON-Format wie unten,
+     *    erscheint im Dropdown mit `★`).
+     * 2. Direkt über den Editor-Tab oder in `STANDARD_MELODIEN`.
      * ============================================================================
      */
+    const EXTERNAL_MELODIES_FILE = "./melodien.md";
+
     const STANDARD_MELODIEN = [
+      {
+        id: "vertraeumter-horizont",
+        name: "Verträumter Horizont",
+        beschreibung: "Weiche, weit schwebende Melodien über warmen Dur-Akkorden und sanftem Fundament.",
+        bpm: 74,
+        klang: "pad",
+        klang2: "warmBass",
+        takte: [
+          {
+            akkord: ["F3", "C4", "E4", "A4"],
+            melodie: ["C5", null, "A4", "G4", "A4", null, "C5", null],
+            kanal2: ["F2", null, null, null, "C3", null, "F2", null]
+          },
+          {
+            akkord: ["G3", "D4", "F4", "B4"],
+            melodie: ["D5", null, "B4", "A4", "G4", null, "A4", null],
+            kanal2: ["G2", null, null, null, "D3", null, "G2", null]
+          },
+          {
+            akkord: ["E3", "B3", "D4", "G4"],
+            melodie: ["B4", null, "G4", "A4", "B4", null, "D5", null],
+            kanal2: ["E2", null, null, null, "B2", null, "E2", null]
+          },
+          {
+            akkord: ["C3", "G3", "B3", "E4"],
+            melodie: ["C5", null, "B4", "G4", "E4", null, null, null],
+            kanal2: ["C2", null, null, null, "G2", null, "C2", null]
+          }
+        ]
+      },
+      {
+        id: "goldene-stunden",
+        name: "Goldene Stunden",
+        beschreibung: "Ein warmer, optimistischer Klang mit nostalgischer Klaviermelodie und Kontrabass.",
+        bpm: 84,
+        klang: "rhodes",
+        klang2: "uprightBass",
+        takte: [
+          {
+            akkord: ["G2", "D3", "F#3", "B3"],
+            melodie: ["D5", "B4", null, "A4", "G4", null, "B4", "D5"],
+            kanal2: ["G2", null, "D3", null, "G2", null, "F#2", null]
+          },
+          {
+            akkord: ["D3", "A3", "C4", "F#4"],
+            melodie: ["A4", null, "F#4", "A4", "D5", null, "C5", null],
+            kanal2: ["D2", null, "A2", null, "D2", null, "C2", null]
+          },
+          {
+            akkord: ["E3", "B3", "D4", "G4"],
+            melodie: ["B4", "D5", null, "E5", "D5", null, "B4", "A4"],
+            kanal2: ["E2", null, "B2", null, "E2", null, "D2", null]
+          },
+          {
+            akkord: ["C3", "G3", "B3", "E4"],
+            melodie: ["G4", null, "B4", "D5", "E5", null, "D5", null],
+            kanal2: ["C2", null, "G2", null, "C2", null, "B1", null]
+          }
+        ]
+      },
+      {
+        id: "regenfenster",
+        name: "Regen am Fenster",
+        beschreibung: "Nachdenkliche Moll-Akkorde, fallende Melodie und tiefer Fretless-Bass.",
+        bpm: 68,
+        klang: "pad",
+        klang2: "fretlessBass",
+        takte: [
+          {
+            akkord: ["A2", "E3", "G3", "C4"],
+            melodie: ["E5", null, "C5", "B4", "A4", null, "G4", null],
+            kanal2: ["A2", null, null, null, "E2", null, "G2", null]
+          },
+          {
+            akkord: ["F2", "C3", "E3", "A3"],
+            melodie: ["C5", null, "A4", "G4", "E4", null, "A4", null],
+            kanal2: ["F2", null, null, null, "C2", null, "E2", null]
+          },
+          {
+            akkord: ["C3", "G3", "Bb3", "D4"],
+            melodie: ["G4", null, "Bb4", "C5", "D5", null, "C5", null],
+            kanal2: ["C2", null, null, null, "G2", null, "Bb2", null]
+          },
+          {
+            akkord: ["G2", "D3", "F3", "B3"],
+            melodie: ["B4", null, "A4", "G4", "F4", null, "E4", null],
+            kanal2: ["G2", null, null, null, "D2", null, "G1", null]
+          }
+        ]
+      },
+      {
+        id: "kleine-abenteuer",
+        name: "Kleine Abenteuer",
+        beschreibung: "Leichte, verspielte Marimba-Melodie mit hüpfendem Analog-Bass.",
+        bpm: 96,
+        klang: "marimba",
+        klang2: "analogBass",
+        takte: [
+          {
+            akkord: ["C3", "G3", "C4", "E4"],
+            melodie: ["E5", "G5", "E5", "C5", "D5", null, "E5", "G5"],
+            kanal2: ["C2", null, "G2", null, "C2", null, "E2", null]
+          },
+          {
+            akkord: ["G2", "D3", "G3", "B3"],
+            melodie: ["D5", "G5", "B5", null, "A5", "G5", "D5", null],
+            kanal2: ["G2", null, "D2", null, "G2", null, "B1", null]
+          },
+          {
+            akkord: ["A2", "E3", "A3", "C4"],
+            melodie: ["C5", "E5", "A5", "G5", "E5", null, "C5", "D5"],
+            kanal2: ["A2", null, "E2", null, "A2", null, "G2", null]
+          },
+          {
+            akkord: ["F2", "C3", "F3", "A3"],
+            melodie: ["A4", "C5", "F5", "E5", "C5", null, "A4", null],
+            kanal2: ["F2", null, "C2", null, "F2", null, "G2", null]
+          }
+        ]
+      },
+      {
+        id: "stille-momente",
+        name: "Stille Momente",
+        beschreibung: "Minimalistische Celesta-Melodie in 16 Schritten mit warmem Sub-Bass.",
+        bpm: 62,
+        klang: "celesta",
+        klang2: "warmBass",
+        takte: [
+          {
+            akkord: ["D3", "A3", "C4", "F#4"],
+            melodie: ["A5", null, null, "F#5", null, "E5", null, null, "D5", null, "F#5", null, null, null, null, null],
+            kanal2: ["D2", null, null, null, null, null, null, null, "A2", null, null, null, null, null, null, null]
+          },
+          {
+            akkord: ["B2", "F#3", "A3", "D4"],
+            melodie: ["F#5", null, "D5", null, "B4", null, "D5", null, "F#5", null, null, "A5", null, null, null, null],
+            kanal2: ["B1", null, null, null, null, null, null, null, "F#2", null, null, null, null, null, null, null]
+          },
+          {
+            akkord: ["G2", "D3", "F#3", "B3"],
+            melodie: ["G5", null, null, "F#5", null, "D5", null, "B4", null, "D5", null, "F#5", null, null, null, null],
+            kanal2: ["G1", null, null, null, null, null, null, null, "D2", null, null, null, null, null, null, null]
+          },
+          {
+            akkord: ["A2", "E3", "G3", "C#4"],
+            melodie: ["E5", null, "C#5", null, "B4", null, "A4", null, "C#5", null, "E5", null, null, null, null, null],
+            kanal2: ["A1", null, null, null, null, null, null, null, "E2", null, null, null, null, null, null, null]
+          }
+        ]
+      },
       {
         id: "abend-am-meer",
         name: "Abend am Meer",
         beschreibung: "Warme C-Dur-7-Flächen mit einer ruhigen, schwebenden Abendmelodie.",
         bpm: 72,
         klang: "pad",
+        klang2: "warmBass",
         takte: [
           {
-            akkord: ["C3", "G3", "B3", "E4"], // Cmaj7
-            melodie: ["G4", null, "E4", "G4", "B4", null, "A4", null]
+            akkord: ["C3", "G3", "B3", "E4"],
+            melodie: ["G4", null, "E4", "G4", "B4", null, "A4", null],
+            kanal2: ["C2", null, null, null, "G2", null, null, null]
           },
           {
-            akkord: ["A2", "E3", "G3", "C4"], // Am7
-            melodie: ["G4", null, "E4", "D4", "E4", null, null, null]
+            akkord: ["A2", "E3", "G3", "C4"],
+            melodie: ["G4", null, "E4", "D4", "E4", null, null, null],
+            kanal2: ["A1", null, null, null, "E2", null, null, null]
           },
           {
-            akkord: ["F2", "C3", "E3", "A3"], // Fmaj7
-            melodie: ["A4", null, "G4", "E4", "D4", null, "C4", null]
+            akkord: ["F2", "C3", "E3", "A3"],
+            melodie: ["A4", null, "G4", "E4", "D4", null, "C4", null],
+            kanal2: ["F1", null, null, null, "C2", null, null, null]
           },
           {
-            akkord: ["G2", "D3", "F3", "B3"], // G7sus / G6
-            melodie: ["D4", null, "E4", "G4", "E4", null, null, null]
+            akkord: ["G2", "D3", "F3", "B3"],
+            melodie: ["D4", null, "E4", "G4", "E4", null, null, null],
+            kanal2: ["G1", null, null, null, "D2", null, null, null]
           }
         ]
       },
       {
         id: "rhodes-lounge",
         name: "Rhodes Lounge & Bossa",
-        beschreibung: "Sanftes E-Piano mit warmen Jazz-Septakkorden für entspannte Café-Stimmung.",
+        beschreibung: "Sanftes E-Piano mit Jazz-Septakkorden und groovendem Bossa-Kontrabass.",
         bpm: 82,
         klang: "rhodes",
+        klang2: "uprightBass",
         takte: [
           {
-            akkord: ["F3", "A3", "C4", "E4"], // Fmaj7
-            melodie: ["A4", "C5", null, "A4", "G4", null, "F4", null]
+            akkord: ["F3", "A3", "C4", "E4"],
+            melodie: ["A4", "C5", null, "A4", "G4", null, "F4", null],
+            kanal2: ["F2", null, null, "C2", "C3", null, null, "C2"]
           },
           {
-            akkord: ["E3", "G3", "Bb3", "D4"], // Gm7 / Em7b5 Farbe
-            melodie: ["G4", "Bb4", null, "A4", "G4", null, "E4", null]
+            akkord: ["E3", "G3", "Bb3", "D4"],
+            melodie: ["G4", "Bb4", null, "A4", "G4", null, "E4", null],
+            kanal2: ["E2", null, null, "Bb2", "G2", null, null, "D2"]
           },
           {
-            akkord: ["D3", "F3", "A3", "C4"], // Dm7
-            melodie: ["F4", null, "A4", "C5", "D5", null, "C5", "A4"]
+            akkord: ["D3", "F3", "A3", "C4"],
+            melodie: ["F4", null, "A4", "C5", "D5", null, "C5", "A4"],
+            kanal2: ["D2", null, null, "A2", "F2", null, null, "A2"]
           },
           {
-            akkord: ["C3", "G3", "Bb3", "E4"], // C9
-            melodie: ["G4", null, "E4", "G4", "A4", null, "G4", null]
-          }
-        ]
-      },
-      {
-        id: "nachtfahrt",
-        name: "Nachtfahrt",
-        beschreibung: "Tiefe, atmosphärische Moll-Harmonien und weites Echo für späte Stunden.",
-        bpm: 65,
-        klang: "pad",
-        takte: [
-          {
-            akkord: ["D3", "A3", "C4", "F4"], // Dm7
-            melodie: ["A4", null, null, "G4", "F4", null, "E4", null]
-          },
-          {
-            akkord: ["Bb2", "F3", "A3", "D4"], // Bbmaj7
-            melodie: ["F4", null, "D4", null, "A4", null, null, null]
-          },
-          {
-            akkord: ["G2", "D3", "F3", "Bb3"], // Gm7
-            melodie: ["Bb4", null, "A4", "G4", "F4", null, "D4", null]
-          },
-          {
-            akkord: ["A2", "E3", "G3", "C#4"], // A7
-            melodie: ["E4", null, "G4", null, "F4", null, "E4", null]
-          }
-        ]
-      },
-      {
-        id: "morgentau-marimba",
-        name: "Morgentau (Marimba)",
-        beschreibung: "Sanft federnde Marimba-Töne über freundlichen G-Dur-Akkorden.",
-        bpm: 88,
-        klang: "marimba",
-        takte: [
-          {
-            akkord: ["G2", "D3", "G3", "B3"], // G
-            melodie: ["B4", "D5", "B4", "G4", "A4", null, "B4", null]
-          },
-          {
-            akkord: ["E2", "B2", "E3", "G3"], // Em
-            melodie: ["G4", "B4", "E5", "D5", "B4", null, "G4", null]
-          },
-          {
-            akkord: ["C3", "G3", "B3", "E4"], // Cmaj7
-            melodie: ["E4", "G4", "B4", "D5", "B4", "G4", "E4", null]
-          },
-          {
-            akkord: ["D3", "A3", "C4", "F#4"], // D7
-            melodie: ["F#4", "A4", "D5", "C5", "A4", null, "G4", null]
-          }
-        ]
-      },
-      {
-        id: "sternenlicht-celesta",
-        name: "Sternenlicht (Celesta)",
-        beschreibung: "Zarte, kristallklare Glockenklänge in ruhigem 16-Schritte-Fluss.",
-        bpm: 68,
-        klang: "celesta",
-        takte: [
-          {
-            akkord: ["Eb3", "G3", "Bb3", "D4"], // Ebmaj7
-            melodie: ["Bb4", null, "G4", null, "F4", null, "G4", null, "D5", null, "Bb4", null, "G4", null, null, null]
-          },
-          {
-            akkord: ["C3", "G3", "Bb3", "Eb4"], // Cm7
-            melodie: ["Eb5", null, "D5", null, "Bb4", null, "G4", null, "F4", null, "G4", null, "Bb4", null, null, null]
-          },
-          {
-            akkord: ["Ab2", "Eb3", "G3", "C4"], // Abmaj7
-            melodie: ["C5", null, "Bb4", null, "G4", null, "Eb4", null, "F4", null, "G4", null, "Ab4", null, null, null]
-          },
-          {
-            akkord: ["Bb2", "F3", "Ab3", "D4"], // Bb7
-            melodie: ["F4", null, "Ab4", null, "D5", null, "C5", null, "Bb4", null, "G4", null, "F4", null, null, null]
+            akkord: ["C3", "G3", "Bb3", "E4"],
+            melodie: ["G4", null, "E4", "G4", "A4", null, "G4", null],
+            kanal2: ["C2", null, null, "G2", "E2", null, null, "G2"]
           }
         ]
       }
     ];
 
-    const STORAGE_KEY = "easy_listening_studio_melodien_v1";
+    const STORAGE_KEY = "easy_listening_studio_melodien_v2";
+    const LEGACY_STORAGE_KEY = "easy_listening_studio_melodien_v1";
     const RAIN_STORAGE_KEY = "easy_listening_studio_rain_v1";
+
+    // ==========================================================================
+    // 2. NOTEN-FREQUENZEN (INKL. TIEFER BASS-OKTAVE 1) & KLANG-PRESETS
+    // ==========================================================================
+    const NOTE_FREQS = {
+      "C1": 32.70, "C#1": 34.65, "Db1": 34.65, "D1": 36.71, "D#1": 38.89, "Eb1": 38.89,
+      "E1": 41.20, "F1": 43.65, "F#1": 46.25, "Gb1": 46.25, "G1": 49.00, "G#1": 51.91,
+      "Ab1": 51.91, "A1": 55.00, "A#1": 58.27, "Bb1": 58.27, "B1": 61.74,
+      "C2": 65.41, "C#2": 69.30, "Db2": 69.30, "D2": 73.42, "D#2": 77.78, "Eb2": 77.78,
+      "E2": 82.41, "F2": 87.31, "F#2": 92.50, "Gb2": 92.50, "G2": 98.00, "G#2": 103.83,
+      "Ab2": 103.83, "A2": 110.00, "A#2": 116.54, "Bb2": 116.54, "B2": 123.47,
+      "C3": 130.81, "C#3": 138.59, "Db3": 138.59, "D3": 146.83, "D#3": 155.56, "Eb3": 155.56,
+      "E3": 164.81, "F3": 174.61, "F#3": 185.00, "Gb3": 185.00, "G3": 196.00, "G#3": 207.65,
+      "Ab3": 207.65, "A3": 220.00, "A#3": 233.08, "Bb3": 233.08, "B3": 246.94,
+      "C4": 261.63, "C#4": 277.18, "Db4": 277.18, "D4": 293.66, "D#4": 311.13, "Eb4": 311.13,
+      "E4": 329.63, "F4": 349.23, "F#4": 369.99, "Gb4": 369.99, "G4": 392.00, "G#4": 415.30,
+      "Ab4": 415.30, "A4": 440.00, "A#4": 466.16, "Bb4": 466.16, "B4": 493.88,
+      "C5": 523.25, "C#5": 554.37, "Db5": 554.37, "D5": 587.33, "D#5": 622.25, "Eb5": 622.25,
+      "E5": 659.25, "F5": 698.46, "F#5": 739.99, "Gb5": 739.99, "G5": 783.99, "A5": 880.00
+    };
+
+    const ALL_NOTE_NAMES = Object.keys(NOTE_FREQS).filter(n => !n.includes("b"));
+
+    const KLANG_PRESETS = {
+      pad: {
+        anzeigeName: "Warm Pad",
+        padWave: "triangle",
+        padDetune: 7,
+        padAttack: 0.45,
+        padRelease: 1.4,
+        padGain: 0.085,
+        leadWave: "sine",
+        leadAttack: 0.06,
+        leadDecay: 0.55,
+        leadGain: 0.14,
+        filterCutoff: 1500,
+        delayTime: 0.38,
+        delayFeedback: 0.34,
+        delayWet: 0.24
+      },
+      rhodes: {
+        anzeigeName: "E-Piano (Rhodes)",
+        padWave: "sine",
+        padDetune: 4,
+        padAttack: 0.03,
+        padRelease: 1.6,
+        padGain: 0.105,
+        leadWave: "triangle",
+        leadAttack: 0.015,
+        leadDecay: 0.75,
+        leadGain: 0.16,
+        filterCutoff: 1950,
+        delayTime: 0.32,
+        delayFeedback: 0.28,
+        delayWet: 0.18
+      },
+      marimba: {
+        anzeigeName: "Sanfte Marimba",
+        padWave: "sine",
+        padDetune: 3,
+        padAttack: 0.12,
+        padRelease: 1.1,
+        padGain: 0.08,
+        leadWave: "sine",
+        leadAttack: 0.008,
+        leadDecay: 0.32,
+        leadGain: 0.21,
+        filterCutoff: 2200,
+        delayTime: 0.26,
+        delayFeedback: 0.25,
+        delayWet: 0.20
+      },
+      celesta: {
+        anzeigeName: "Kristall-Celesta",
+        padWave: "triangle",
+        padDetune: 5,
+        padAttack: 0.35,
+        padRelease: 1.5,
+        padGain: 0.075,
+        leadWave: "sine",
+        leadAttack: 0.01,
+        leadDecay: 0.95,
+        leadGain: 0.15,
+        filterCutoff: 2600,
+        delayTime: 0.42,
+        delayFeedback: 0.40,
+        delayWet: 0.28
+      },
+      softFlute: {
+        anzeigeName: "Soft Flute",
+        padWave: "sine",
+        padDetune: 6,
+        padAttack: 0.40,
+        padRelease: 1.3,
+        padGain: 0.08,
+        leadWave: "triangle",
+        leadAttack: 0.11,
+        leadDecay: 0.85,
+        leadGain: 0.145,
+        filterCutoff: 1350,
+        delayTime: 0.36,
+        delayFeedback: 0.32,
+        delayWet: 0.25
+      },
+      warmBass: {
+        anzeigeName: "Warm Bass",
+        isBass: true,
+        padWave: "sine",
+        padDetune: 3,
+        padAttack: 0.25,
+        padRelease: 1.2,
+        padGain: 0.085,
+        leadWave: "sine",
+        subWave: "triangle",
+        subMix: 0.35,
+        voiceCutoff: 420,
+        leadAttack: 0.03,
+        leadDecay: 0.65,
+        leadGain: 0.24,
+        filterCutoff: 1550,
+        delayTime: 0.34,
+        delayFeedback: 0.25,
+        delayWet: 0.16
+      },
+      uprightBass: {
+        anzeigeName: "Kontrabass",
+        isBass: true,
+        padWave: "sine",
+        padDetune: 3,
+        padAttack: 0.15,
+        padRelease: 1.2,
+        padGain: 0.085,
+        leadWave: "triangle",
+        subWave: "sine",
+        subMix: 0.55,
+        voiceCutoff: 540,
+        leadAttack: 0.012,
+        leadDecay: 0.44,
+        leadGain: 0.23,
+        filterCutoff: 1700,
+        delayTime: 0.30,
+        delayFeedback: 0.22,
+        delayWet: 0.14
+      },
+      fretlessBass: {
+        anzeigeName: "Fretless E-Bass",
+        isBass: true,
+        padWave: "triangle",
+        padDetune: 4,
+        padAttack: 0.25,
+        padRelease: 1.3,
+        padGain: 0.085,
+        leadWave: "triangle",
+        subWave: "sine",
+        subMix: 0.45,
+        voiceCutoff: 680,
+        leadAttack: 0.045,
+        leadDecay: 0.78,
+        leadGain: 0.21,
+        filterCutoff: 1650,
+        delayTime: 0.35,
+        delayFeedback: 0.28,
+        delayWet: 0.18
+      },
+      analogBass: {
+        anzeigeName: "Analog Synth-Bass",
+        isBass: true,
+        padWave: "triangle",
+        padDetune: 5,
+        padAttack: 0.20,
+        padRelease: 1.1,
+        padGain: 0.085,
+        leadWave: "sawtooth",
+        subWave: "sine",
+        subMix: 0.5,
+        voiceCutoff: 480,
+        voiceQ: 2.2,
+        leadAttack: 0.015,
+        leadDecay: 0.48,
+        leadGain: 0.19,
+        filterCutoff: 1750,
+        delayTime: 0.30,
+        delayFeedback: 0.24,
+        delayWet: 0.15
+      }
+    };
+
+    // Normalisiert Song-Objekte auf das 2-Kanal-Format
+    function normalizeSongStructure(rawSong, fallbackIndex = 0, isExternal = false) {
+      const song = rawSong && typeof rawSong === "object" ? { ...rawSong } : {};
+      song.id = song.id || `song-${Date.now()}-${fallbackIndex}`;
+      song.name = typeof song.name === "string" && song.name.trim() ? song.name.trim() : `Stück ${fallbackIndex + 1}`;
+      song.beschreibung = typeof song.beschreibung === "string" ? song.beschreibung : "";
+      song.bpm = Math.max(40, Math.min(160, parseInt(song.bpm, 10) || 72));
+      song.klang = KLANG_PRESETS[song.klang] ? song.klang : "pad";
+      song.klang2 = KLANG_PRESETS[song.klang2] ? song.klang2 : "warmBass";
+      song.isExternal = Boolean(isExternal || song.isExternal);
+
+      const rawTakte = Array.isArray(song.takte) && song.takte.length > 0
+        ? song.takte
+        : [{ akkord: ["C3", "G3", "B3", "E4"], melodie: new Array(8).fill(null), kanal2: new Array(8).fill(null) }];
+
+      song.takte = rawTakte.map(takt => {
+        const akkord = Array.isArray(takt.akkord) && takt.akkord.length > 0
+          ? takt.akkord.filter(n => typeof n === "string")
+          : ["C3", "G3", "B3", "E4"];
+
+        const rawMel = Array.isArray(takt.melodie) ? takt.melodie : [];
+        const rawCh2 = Array.isArray(takt.kanal2) ? takt.kanal2 : [];
+        const validCounts = [4, 8, 12, 16];
+        const rawLen = Math.max(rawMel.length, rawCh2.length, 8);
+        const stepCount = validCounts.includes(rawLen)
+          ? rawLen
+          : (rawLen <= 4 ? 4 : rawLen <= 8 ? 8 : rawLen <= 12 ? 12 : 16);
+
+        const melodie = Array.from({ length: stepCount }, (_, i) => rawMel[i] || null);
+        const kanal2 = Array.from({ length: stepCount }, (_, i) => rawCh2[i] || null);
+
+        return { akkord, melodie, kanal2 };
+      });
+
+      return song;
+    }
+
+    function formatMelodyOptionLabel(song) {
+      const prefix = song.isExternal ? "★ " : "";
+      return `${prefix}${song.name} (${song.bpm} BPM)`;
+    }
+
+    // Extrahiert JSON-Objekte / -Arrays aus melodien.md (auch wenn Markdown-Text oder ```json Blöcke enthalten sind)
+    function parseMelodiesFromMarkdown(mdText) {
+      if (!mdText || typeof mdText !== "string") return [];
+      const trimmed = mdText.trim();
+      if (!trimmed) return [];
+
+      const candidates = [];
+
+      // 1. Markdown-Codeblöcke (```json ... ``` oder ``` ... ```) einsammeln
+      const fenceRegex = /```(?:json|javascript|js)?\s*([\s\S]*?)```/gi;
+      let match;
+      while ((match = fenceRegex.exec(trimmed)) !== null) {
+        if (match[1] && match[1].trim()) {
+          candidates.push(match[1].trim());
+        }
+      }
+
+      // 2. Falls keine Codeblöcke vorhanden sind, gesamten Text als JSON versuchen
+      if (candidates.length === 0) {
+        candidates.push(trimmed);
+      }
+
+      const collectedSongs = [];
+
+      for (const block of candidates) {
+        try {
+          const parsed = JSON.parse(block);
+          if (Array.isArray(parsed)) {
+            collectedSongs.push(...parsed);
+          } else if (parsed && typeof parsed === "object") {
+            if (Array.isArray(parsed.melodien)) {
+              collectedSongs.push(...parsed.melodien);
+            } else {
+              collectedSongs.push(parsed);
+            }
+          }
+        } catch (err) {
+          console.warn("Konnte JSON-Block in melodien.md nicht parsen:", err);
+        }
+      }
+
+      return collectedSongs.map((raw, idx) => normalizeSongStructure(raw, idx, true));
+    }
+
+    async function loadExternalMelodiesFromMd() {
+      try {
+        const res = await fetch(EXTERNAL_MELODIES_FILE, { cache: "no-store" });
+        if (!res.ok) return [];
+        const text = await res.text();
+        return parseMelodiesFromMarkdown(text);
+      } catch (_) {
+        // Bei fehlender Datei oder direktem file://-Aufruf still ignorieren
+        return [];
+      }
+    }
+
+    function mergeExternalMelodies(baseList, externalList) {
+      if (!Array.isArray(externalList) || externalList.length === 0) {
+        return baseList;
+      }
+
+      const merged = baseList.filter(s => !s.isExternal).map(s => ({ ...s }));
+
+      externalList.forEach((extSong, idx) => {
+        const normalized = normalizeSongStructure(extSong, idx, true);
+        const existingIdx = merged.findIndex(
+          s => (s.id && normalized.id && s.id === normalized.id) ||
+               s.name.toLowerCase() === normalized.name.toLowerCase()
+        );
+        if (existingIdx >= 0) {
+          merged[existingIdx] = normalized;
+        } else {
+          merged.push(normalized);
+        }
+      });
+
+      return merged;
+    }
 
     const RAIN_PRESETS = {
       fenster: {
@@ -2109,22 +2663,30 @@
 
     function loadMelodienFromStorage() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
+        const rawV2 = localStorage.getItem(STORAGE_KEY);
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed;
+            return parsed.filter(s => !s.isExternal).map((s, idx) => normalizeSongStructure(s, idx, false));
+          }
+        }
+        const rawV1 = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (rawV1) {
+          const parsedV1 = JSON.parse(rawV1);
+          if (Array.isArray(parsedV1) && parsedV1.length > 0) {
+            return parsedV1.filter(s => !s.isExternal).map((s, idx) => normalizeSongStructure(s, idx, false));
           }
         }
       } catch (err) {
         console.warn("Konnte Melodien nicht aus localStorage laden:", err);
       }
-      return JSON.parse(JSON.stringify(STANDARD_MELODIEN));
+      return STANDARD_MELODIEN.map((s, idx) => normalizeSongStructure(s, idx, false));
     }
 
     function saveMelodienToStorage() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(MELODIEN));
+        const persistable = MELODIEN.filter(s => !s.isExternal);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
         if (typeof storageStatusText !== "undefined" && storageStatusText) {
           storageStatusText.textContent = "✓ Gespeichert";
           setTimeout(() => {
@@ -2138,111 +2700,9 @@
 
     let MELODIEN = loadMelodienFromStorage();
 
-    // ==========================================================================
-    // 2. NOTEN-FREQUENZEN & KLANG-PRESETS
-    // ==========================================================================
-    const NOTE_FREQS = {
-      "C2": 65.41, "C#2": 69.30, "Db2": 69.30, "D2": 73.42, "D#2": 77.78, "Eb2": 77.78,
-      "E2": 82.41, "F2": 87.31, "F#2": 92.50, "Gb2": 92.50, "G2": 98.00, "G#2": 103.83,
-      "Ab2": 103.83, "A2": 110.00, "A#2": 116.54, "Bb2": 116.54, "B2": 123.47,
-      "C3": 130.81, "C#3": 138.59, "Db3": 138.59, "D3": 146.83, "D#3": 155.56, "Eb3": 155.56,
-      "E3": 164.81, "F3": 174.61, "F#3": 185.00, "Gb3": 185.00, "G3": 196.00, "G#3": 207.65,
-      "Ab3": 207.65, "A3": 220.00, "A#3": 233.08, "Bb3": 233.08, "B3": 246.94,
-      "C4": 261.63, "C#4": 277.18, "Db4": 277.18, "D4": 293.66, "D#4": 311.13, "Eb4": 311.13,
-      "E4": 329.63, "F4": 349.23, "F#4": 369.99, "Gb4": 369.99, "G4": 392.00, "G#4": 415.30,
-      "Ab4": 415.30, "A4": 440.00, "A#4": 466.16, "Bb4": 466.16, "B4": 493.88,
-      "C5": 523.25, "C#5": 554.37, "Db5": 554.37, "D5": 587.33, "D#5": 622.25, "Eb5": 622.25,
-      "E5": 659.25, "F5": 698.46, "F#5": 739.99, "Gb5": 739.99, "G5": 783.99, "A5": 880.00
-    };
-
-    const ALL_NOTE_NAMES = Object.keys(NOTE_FREQS).filter(n => !n.includes("b"));
-
-    const KLANG_PRESETS = {
-      pad: {
-        anzeigeName: "Warm Pad",
-        padWave: "triangle",
-        padDetune: 7,
-        padAttack: 0.45,
-        padRelease: 1.4,
-        padGain: 0.085,
-        leadWave: "sine",
-        leadAttack: 0.06,
-        leadDecay: 0.55,
-        leadGain: 0.14,
-        filterCutoff: 1500,
-        delayTime: 0.38,
-        delayFeedback: 0.34,
-        delayWet: 0.24
-      },
-      rhodes: {
-        anzeigeName: "E-Piano (Rhodes)",
-        padWave: "sine",
-        padDetune: 4,
-        padAttack: 0.03,
-        padRelease: 1.6,
-        padGain: 0.105,
-        leadWave: "triangle",
-        leadAttack: 0.015,
-        leadDecay: 0.75,
-        leadGain: 0.16,
-        filterCutoff: 1950,
-        delayTime: 0.32,
-        delayFeedback: 0.28,
-        delayWet: 0.18
-      },
-      marimba: {
-        anzeigeName: "Sanfte Marimba",
-        padWave: "sine",
-        padDetune: 3,
-        padAttack: 0.12,
-        padRelease: 1.1,
-        padGain: 0.08,
-        leadWave: "sine",
-        leadAttack: 0.008,
-        leadDecay: 0.32,
-        leadGain: 0.21,
-        filterCutoff: 2200,
-        delayTime: 0.26,
-        delayFeedback: 0.25,
-        delayWet: 0.20
-      },
-      celesta: {
-        anzeigeName: "Kristall-Celesta",
-        padWave: "triangle",
-        padDetune: 5,
-        padAttack: 0.35,
-        padRelease: 1.5,
-        padGain: 0.075,
-        leadWave: "sine",
-        leadAttack: 0.01,
-        leadDecay: 0.95,
-        leadGain: 0.15,
-        filterCutoff: 2600,
-        delayTime: 0.42,
-        delayFeedback: 0.40,
-        delayWet: 0.28
-      },
-      softFlute: {
-        anzeigeName: "Soft Flute",
-        padWave: "sine",
-        padDetune: 6,
-        padAttack: 0.40,
-        padRelease: 1.3,
-        padGain: 0.08,
-        leadWave: "triangle",
-        leadAttack: 0.11,
-        leadDecay: 0.85,
-        leadGain: 0.145,
-        filterCutoff: 1350,
-        delayTime: 0.36,
-        delayFeedback: 0.32,
-        delayWet: 0.25
-      }
-    };
-
 
     // ==========================================================================
-    // 3. WEB AUDIO SYNTHESIZER & REGEN-ENGINE
+    // 3. WEB AUDIO SYNTHESIZER, REGEN-, GEWITTER- & NATUR-ENGINE
     // ==========================================================================
     class LoungeSynthesizerEngine {
       constructor() {
@@ -2304,7 +2764,7 @@
         this.barIndex = 0;
         this.stepIndex = 0;
         this.schedulerTimer = null;
-        this.activeNodes = new Set(); // Verfolgt laufende Oszillatoren für sauberes Stoppen
+        this.activeNodes = new Set();
         this.onStep = null;
       }
 
@@ -2313,25 +2773,20 @@
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           this.audioCtx = new AudioContextClass();
 
-          // Master-Gain startet leise für weiches Fade-In
           this.masterGain = this.audioCtx.createGain();
           this.masterGain.gain.setValueAtTime(0.0001, this.audioCtx.currentTime);
 
-          // Tiefpassfilter für samtige Wärme
           this.filterNode = this.audioCtx.createBiquadFilter();
           this.filterNode.type = "lowpass";
           this.filterNode.Q.setValueAtTime(0.85, this.audioCtx.currentTime);
 
-          // Stereo-/Raum-Delay
           this.delayNode = this.audioCtx.createDelay(2.0);
           this.delayFeedback = this.audioCtx.createGain();
           this.delayWet = this.audioCtx.createGain();
 
-          // Analyser für die Wellenform
           this.analyser = this.audioCtx.createAnalyser();
           this.analyser.fftSize = 256;
 
-          // Signal-Routing
           this.filterNode.connect(this.masterGain);
           this.filterNode.connect(this.delayNode);
           this.delayNode.connect(this.delayFeedback);
@@ -2346,7 +2801,6 @@
         }
       }
 
-      // Erzeugt 3 Sekunden geloopte Rausch-Buffer (White, Pink, Brown)
       createNoiseBuffers() {
         const sampleRate = this.audioCtx.sampleRate;
         const length = sampleRate * 3;
@@ -2366,7 +2820,6 @@
           const white = Math.random() * 2 - 1;
           whiteData[i] = white * 0.45;
 
-          // Paul Kellet Pink-Noise-Filter
           b0 = 0.99886 * b0 + white * 0.0555179;
           b1 = 0.99332 * b1 + white * 0.0750759;
           b2 = 0.96900 * b2 + white * 0.1538520;
@@ -2376,17 +2829,12 @@
           pinkData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.065;
           b6 = white * 0.115926;
 
-          // Brownian Noise
           lastOut = (lastOut + (0.02 * white)) / 1.02;
           brownData[i] = lastOut * 2.4;
         }
 
         return { whiteBuffer, pinkBuffer, brownBuffer };
       }
-
-      // ==========================================================================
-      // REGEN-ENGINE
-      // ==========================================================================
 
       setupRainGraph() {
         if (this.rainMasterGain) return;
@@ -2399,12 +2847,10 @@
         this.rainMasterGain = this.audioCtx.createGain();
         this.rainMasterGain.gain.setValueAtTime(0.0001, now);
 
-        // Weicher Grundklang: gleichmäßiges Regenrauschen ohne scharfe Resonanz
         this.rainFilterNode = this.audioCtx.createBiquadFilter();
         this.rainFilterNode.type = "lowpass";
         this.rainFilterNode.Q.setValueAtTime(0.45, now);
 
-        // Sehr langsame Windbewegung statt eines hörbaren rhythmischen Pulsierens
         this.rainWindLfo = this.audioCtx.createOscillator();
         this.rainWindLfo.type = "sine";
         this.rainWindLfo.frequency.setValueAtTime(0.055, now);
@@ -2416,7 +2862,6 @@
         this.rainWindGain.connect(this.rainFilterNode.frequency);
         this.rainWindLfo.start(now);
 
-        // Drei Rauschfarben bilden zusammen eine breite, natürliche Regenfläche
         this.rainBrownGain = this.audioCtx.createGain();
         this.rainPinkGain = this.audioCtx.createGain();
         this.rainWhiteGain = this.audioCtx.createGain();
@@ -2436,8 +2881,6 @@
         attachNoise(buffers.whiteBuffer, this.rainWhiteGain);
 
         this.rainFilterNode.connect(this.rainMasterGain);
-
-        // Direkt in den Analyser verbinden, damit Regen auch ohne Musik hörbar & sichtbar ist
         this.rainMasterGain.connect(this.analyser);
 
         this.applyRainParameters(true);
@@ -2449,7 +2892,6 @@
         const now = this.audioCtx.currentTime;
         const ramp = immediate ? 0.01 : 0.35;
 
-        // Klangfarbe 0..100 zwischen tiefem Regen, ausgewogenem Rauschen und feinem Sprühregen
         const c = cfg.color / 100;
         const brownWeight = Math.max(0, 1 - c * 1.6);
         const whiteWeight = Math.max(0, (c - 0.35) * 1.25);
@@ -2459,12 +2901,10 @@
         this.rainPinkGain.gain.setTargetAtTime(pinkWeight * 0.85, now, ramp);
         this.rainWhiteGain.gain.setTargetAtTime(whiteWeight * 0.55, now, ramp);
 
-        // Filterfrequenz und Wind: nur leichte, langsame Veränderungen
         this.rainFilterNode.frequency.setTargetAtTime(cfg.filterFreq, now, ramp);
         const windDepth = (cfg.wind / 100) * (cfg.filterFreq * 0.12);
         this.rainWindGain.gain.setTargetAtTime(windDepth, now, ramp);
 
-        // Regen-Gesamtlautstärke (berücksichtigt Stummschaltung)
         if (this.isRaining) {
           const targetVol = this.isMuted ? 0.0001 : Math.max(0.0001, (cfg.volume / 100) * 0.55);
           this.rainMasterGain.gain.setTargetAtTime(targetVol, now, ramp);
@@ -2521,7 +2961,7 @@
 
       scheduleNextRaindrop() {
         if (!this.isRaining) return;
-        const rate = this.rainConfig.dropRate; // 0..100
+        const rate = this.rainConfig.dropRate;
 
         if (rate <= 2) {
           this.rainDropTimer = setTimeout(() => this.scheduleNextRaindrop(), 450);
@@ -2530,7 +2970,6 @@
 
         this.triggerRaindrop();
 
-        // Abstand zwischen Tropfen abhängig von der eingestellten Dichte
         const minDelay = Math.max(25, 420 - rate * 3.8);
         const jitter = Math.random() * (650 - rate * 5.2);
         this.rainDropTimer = setTimeout(() => this.scheduleNextRaindrop(), minDelay + Math.max(15, jitter));
@@ -2543,14 +2982,12 @@
         const pitchNorm = this.rainConfig.dropPitch / 100;
         const volumeNorm = this.rainConfig.volume / 100;
 
-        // Jeder Tropfen erhält eine leicht andere Klangfarbe und Position
         const baseFreq = 900 + pitchNorm * 2600 + (Math.random() - 0.5) * 900;
         const panPos = (Math.random() * 1.6) - 0.8;
         const panner = this.audioCtx.createStereoPanner
           ? this.audioCtx.createStereoPanner()
           : null;
 
-        // Kurzer, gefilterter Rauschimpuls für den eigentlichen Wasseraufprall
         const dropSrc = this.audioCtx.createBufferSource();
         dropSrc.buffer = this.noiseBuffers.whiteBuffer;
 
@@ -2567,7 +3004,6 @@
         dropGain.gain.linearRampToValueAtTime(Math.max(0.0002, noiseAmp), now + 0.003);
         dropGain.gain.exponentialRampToValueAtTime(0.0001, now + noiseDur);
 
-        // Sehr leiser, kurzer Resonanzanteil gibt einzelnen Tropfen etwas Körper
         const osc = this.audioCtx.createOscillator();
         osc.type = "sine";
         osc.frequency.setValueAtTime(baseFreq * (1.12 + Math.random() * 0.12), now);
@@ -2581,34 +3017,26 @@
 
         if (panner) {
           panner.pan.setValueAtTime(panPos, now);
-
           dropSrc.connect(dropFilter);
           dropFilter.connect(dropGain);
           dropGain.connect(panner);
-
           osc.connect(toneGain);
           toneGain.connect(panner);
-
           panner.connect(this.analyser);
         } else {
           dropSrc.connect(dropFilter);
           dropFilter.connect(dropGain);
           dropGain.connect(this.analyser);
-
           osc.connect(toneGain);
           toneGain.connect(this.analyser);
         }
 
-        // Zufälliger Ausschnitt verhindert, dass jeder Tropfen gleich klingt
         const bufferOffset = Math.random() * 2.8;
         dropSrc.start(now, bufferOffset, noiseDur);
         osc.start(now);
         osc.stop(now + 0.085);
       }
 
-      // ==========================================================================
-      // GEWITTER & DONNER SYNTHESE (MIT VERSCHACHTELTEN BLITZEN & VARIANZ)
-      // ==========================================================================
       updateThunderConfig(partialConfig) {
         this.thunderConfig = { ...this.thunderConfig, ...partialConfig };
         if (this.isThundering && partialConfig.intervalSec !== undefined) {
@@ -2635,7 +3063,6 @@
         this.thunderConfig.enabled = true;
         if (this.thunderTimer) clearTimeout(this.thunderTimer);
 
-        // Direkt beim Start einen ersten Donner auslösen, danach im Intervall
         this.triggerThunder();
         this.scheduleNextThunder();
       }
@@ -2652,8 +3079,6 @@
       scheduleNextThunder() {
         if (!this.isThundering) return;
         const avgMs = Math.max(4000, this.thunderConfig.intervalSec * 1000);
-
-        // Natürliche Streuung zwischen 50 % und 150 % des gewählten Intervalls
         const nextDelay = avgMs * (0.5 + Math.random());
         this.thunderTimer = setTimeout(() => {
           if (!this.isThundering) return;
@@ -2678,12 +3103,10 @@
         const baseDur = Math.max(1.8, cfg.durationSec);
         const basePeakGain = Math.max(0.001, (cfg.volume / 100) * 0.78);
 
-        // Zufällige Entfernung und Position des Gewitters
         const distanceJitter = 0.72 + Math.random() * 0.58;
         const effectiveFreq = Math.max(65, Math.min(750, cfg.distanceFreq * distanceJitter));
         const basePan = (Math.random() * 1.4) - 0.7;
 
-        // Unterschiedliche Teilentladungen erzeugen ein unregelmäßiges Donnergrollen
         const strokeRoll = Math.random();
         const strokeCount = strokeRoll < 0.25 ? 1 : strokeRoll < 0.62 ? 2 : strokeRoll < 0.88 ? 3 : 4;
 
@@ -2703,7 +3126,6 @@
           const strokeGainVal = basePeakGain * strokeScale;
           const strokePan = Math.max(-0.9, Math.min(0.9, basePan + (Math.random() - 0.5) * 0.35));
 
-          // 1. Tiefer, lang ausklingender Donnerkörper aus Brown Noise
           const rumbleSrc = this.audioCtx.createBufferSource();
           rumbleSrc.buffer = this.noiseBuffers.brownBuffer;
           rumbleSrc.loop = true;
@@ -2740,7 +3162,6 @@
             0.0001, strokeStart + strokeDur
           );
 
-          // 2. Kurzer, diffuser Knallanteil bei näheren Gewittern
           const crackSrc = this.audioCtx.createBufferSource();
           crackSrc.buffer = this.noiseBuffers.pinkBuffer;
 
@@ -2765,7 +3186,6 @@
             0.0001, strokeStart + crackDur
           );
 
-          // 3. Dezenter Sub-Bass-Anteil statt eines künstlichen Explosions-Tons
           const subOsc = this.audioCtx.createOscillator();
           subOsc.type = "sine";
           subOsc.frequency.setValueAtTime(38 + Math.random() * 12, strokeStart);
@@ -2789,28 +3209,22 @@
 
           if (panner) {
             panner.pan.setValueAtTime(strokePan, strokeStart);
-
             rumbleSrc.connect(rumbleFilter);
             rumbleFilter.connect(rumbleGain);
             rumbleGain.connect(panner);
-
             crackSrc.connect(crackFilter);
             crackFilter.connect(crackGain);
             crackGain.connect(panner);
-
             subOsc.connect(subGain);
             subGain.connect(panner);
-
             panner.connect(this.analyser);
           } else {
             rumbleSrc.connect(rumbleFilter);
             rumbleFilter.connect(rumbleGain);
             rumbleGain.connect(this.analyser);
-
             crackSrc.connect(crackFilter);
             crackFilter.connect(crackGain);
             crackGain.connect(this.analyser);
-
             subOsc.connect(subGain);
             subGain.connect(this.analyser);
           }
@@ -2824,7 +3238,6 @@
           subOsc.start(strokeStart);
           subOsc.stop(strokeStart + Math.min(2.1, strokeDur * 0.7));
 
-          // Optischer Blitzimpuls für jeden verschachtelten Teilblitz
           if (typeof this.onThunderStrike === "function") {
             const delayMs = Math.round(offsetSec * 1000);
             setTimeout(() => {
@@ -2834,15 +3247,10 @@
             }, delayMs);
           }
 
-          // Unregelmäßiger Abstand zwischen den Teilentladungen
           offsetSec += 0.16 + Math.random() * 0.78;
         }
       }
 
-
-      // ======================================================================
-      // NATUR-ENGINE: WALDWINDE, WALDBACH & VOGELSTIMMEN
-      // ======================================================================
       setupNatureGraph() {
         if (this.natureMasterGain) return;
         if (!this.noiseBuffers) {
@@ -2854,7 +3262,6 @@
         this.natureMasterGain.gain.setValueAtTime(0.0001, now);
         this.natureMasterGain.connect(this.analyser);
 
-        // --- 1. Waldwind & Blätterrauschen ---
         this.natureWindGain = this.audioCtx.createGain();
         this.natureWindFilter = this.audioCtx.createBiquadFilter();
         this.natureWindFilter.type = "bandpass";
@@ -2874,7 +3281,6 @@
         this.natureWindFilter.connect(this.natureWindGain);
         this.natureWindGain.connect(this.natureMasterGain);
 
-        // Zwei langsame LFOs für organische Böen durch die Baumkronen
         this.natureWindLfo1 = this.audioCtx.createOscillator();
         this.natureWindLfo1.type = "sine";
         this.natureWindLfo1.frequency.setValueAtTime(0.11, now);
@@ -2896,22 +3302,18 @@
         this.natureWindLfo2.start(now);
         this.natureSources.push(windPinkSrc, windBrownSrc);
 
-        // --- 2. Waldbach / natürliche Wasserströmung ---
         this.natureStreamGain = this.audioCtx.createGain();
 
-        // Grundströmung: weiches, kontinuierliches Wasserrauschen
         this.natureStreamFilter1 = this.audioCtx.createBiquadFilter();
         this.natureStreamFilter1.type = "lowpass";
         this.natureStreamFilter1.frequency.setValueAtTime(1050, now);
         this.natureStreamFilter1.Q.setValueAtTime(0.45, now);
 
-        // Feine Wassergeräusche: Sprudeln und kleine Wasserplätscher
         this.natureStreamFilter2 = this.audioCtx.createBiquadFilter();
         this.natureStreamFilter2.type = "highpass";
         this.natureStreamFilter2.frequency.setValueAtTime(1900, now);
         this.natureStreamFilter2.Q.setValueAtTime(0.5, now);
 
-        // Kontinuierliche Rauschquellen
         const streamPinkSrc = this.audioCtx.createBufferSource();
         streamPinkSrc.buffer = this.noiseBuffers.pinkBuffer;
         streamPinkSrc.loop = true;
@@ -2920,11 +3322,9 @@
         streamWhiteSrc.buffer = this.noiseBuffers.whiteBuffer;
         streamWhiteSrc.loop = true;
 
-        // Helle Wasseranteile deutlich leiser halten
         const streamWhiteTrim = this.audioCtx.createGain();
         streamWhiteTrim.gain.setValueAtTime(0.09, now);
 
-        // Grundströmung und feine Wassergeräusche mischen
         streamPinkSrc.connect(this.natureStreamFilter1);
         streamWhiteSrc.connect(streamWhiteTrim);
         streamWhiteTrim.connect(this.natureStreamFilter2);
@@ -2933,8 +3333,6 @@
         this.natureStreamFilter2.connect(this.natureStreamGain);
         this.natureStreamGain.connect(this.natureMasterGain);
 
-        // Sehr langsame und subtile natürliche Veränderungen
-        // Keine regelmäßigen Plätscher- oder Pumpgeräusche mehr
         this.natureStreamLfo = this.audioCtx.createOscillator();
         this.natureStreamLfo.type = "sine";
         this.natureStreamLfo.frequency.setValueAtTime(0.17, now);
@@ -2959,7 +3357,6 @@
         const now = this.audioCtx.currentTime;
         const ramp = immediate ? 0.01 : 0.14;
 
-        // Wind-Pegel & Böen
         const windAmp = (cfg.windVol / 100) * 0.55;
         this.natureWindGain.gain.setTargetAtTime(windAmp, now, ramp);
 
@@ -2967,29 +3364,14 @@
         this.natureWindFilter.frequency.setTargetAtTime(320 + gustNorm * 340, now, ramp);
         this.natureWindLfoGain.gain.setTargetAtTime(60 + gustNorm * 280, now, ramp);
 
-        // Bach-Pegel & natürliche Strömungsintensität
         const streamAmp = (cfg.streamVol / 100) * 0.65;
         this.natureStreamGain.gain.setTargetAtTime(streamAmp, now, ramp);
 
         const flowNorm = cfg.streamFlow / 100;
-
-        // Mehr Strömung = etwas kräftigerer und hellerer Wasserklang
-        this.natureStreamFilter1.frequency.setTargetAtTime(
-          850 + flowNorm * 550, now, ramp
-        );
-
-        this.natureStreamFilter2.frequency.setTargetAtTime(
-          1700 + flowNorm * 1200, now, ramp
-        );
-
-        // Langsame, kaum wahrnehmbare Veränderungen
-        this.natureStreamLfo.frequency.setTargetAtTime(
-          0.12 + flowNorm * 0.12, now, ramp
-        );
-
-        this.natureStreamLfoGain.gain.setTargetAtTime(
-          25 + flowNorm * 45, now, ramp
-        );
+        this.natureStreamFilter1.frequency.setTargetAtTime(850 + flowNorm * 550, now, ramp);
+        this.natureStreamFilter2.frequency.setTargetAtTime(1700 + flowNorm * 1200, now, ramp);
+        this.natureStreamLfo.frequency.setTargetAtTime(0.12 + flowNorm * 0.12, now, ramp);
+        this.natureStreamLfoGain.gain.setTargetAtTime(25 + flowNorm * 45, now, ramp);
 
         if (this.isNaturePlaying) {
           const masterTarget = this.isMuted ? 0.0001 : 0.75;
@@ -3038,7 +3420,6 @@
         this.natureMasterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
       }
 
-      // Vogelstimmen (unabhängig oder zusammen mit Wald & Bach)
       async toggleBirds() {
         if (!this.isBirdsActive) {
           await this.startBirds();
@@ -3071,7 +3452,7 @@
 
       scheduleNextBirdPhrase() {
         if (!this.isBirdsActive) return;
-        const rate = this.natureConfig.birdsRate; // 10..100
+        const rate = this.natureConfig.birdsRate;
         const minMs = Math.max(1400, 9500 - rate * 75);
         const jitterMs = Math.random() * (8500 - rate * 55);
         this.birdsTimer = setTimeout(() => {
@@ -3092,7 +3473,6 @@
         const volNorm = (this.natureConfig.birdsVol / 100);
         if (volNorm <= 0.01) return;
 
-        // Ein Vogel im Stereobild (links oder rechts in den Bäumen)
         const panPos = (Math.random() * 1.5) - 0.75;
         const panner = this.audioCtx.createStereoPanner ? this.audioCtx.createStereoPanner() : null;
         if (panner) {
@@ -3101,7 +3481,6 @@
         }
         const dest = panner || this.analyser;
 
-        // 2 bis 4 melodische Silben pro Vogelruf
         const syllables = 2 + Math.floor(Math.random() * 3);
         const birdBaseFreq = 2250 + Math.random() * 1650;
         let t = now;
@@ -3250,7 +3629,7 @@
         });
       }
 
-      playMelodyNote(noteName, stepDurationSec, preset) {
+      playVoiceNote(noteName, stepDurationSec, preset) {
         if (!this.audioCtx || !noteName) return;
         const freq = NOTE_FREQS[noteName];
         if (!freq) return;
@@ -3262,13 +3641,42 @@
         osc.type = preset.leadWave;
         osc.frequency.setValueAtTime(freq, now);
 
-        const releaseEnd = now + preset.leadAttack + preset.leadDecay + stepDurationSec * 0.6;
+        const releaseEnd = now + preset.leadAttack + preset.leadDecay + stepDurationSec * 0.65;
         voiceGain.gain.setValueAtTime(0.0001, now);
         voiceGain.gain.linearRampToValueAtTime(preset.leadGain, now + preset.leadAttack);
         voiceGain.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
 
+        let destinationNode = this.filterNode;
+        if (preset.isBass) {
+          const bassFilter = this.audioCtx.createBiquadFilter();
+          bassFilter.type = "lowpass";
+          bassFilter.frequency.setValueAtTime(preset.voiceCutoff || 480, now);
+          bassFilter.Q.setValueAtTime(preset.voiceQ || 1.2, now);
+          bassFilter.connect(this.masterGain);
+          destinationNode = bassFilter;
+
+          if (preset.subWave) {
+            const subOsc = this.audioCtx.createOscillator();
+            const subGain = this.audioCtx.createGain();
+            subOsc.type = preset.subWave;
+            subOsc.frequency.setValueAtTime(freq, now);
+            const subLevel = preset.leadGain * (preset.subMix || 0.45);
+            subGain.gain.setValueAtTime(0.0001, now);
+            subGain.gain.linearRampToValueAtTime(subLevel, now + preset.leadAttack);
+            subGain.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+            subOsc.connect(subGain);
+            subGain.connect(bassFilter);
+
+            const subRef = { osc: subOsc, gain: subGain };
+            this.activeNodes.add(subRef);
+            subOsc.onended = () => this.activeNodes.delete(subRef);
+            subOsc.start(now);
+            subOsc.stop(releaseEnd + 0.08);
+          }
+        }
+
         osc.connect(voiceGain);
-        voiceGain.connect(this.filterNode);
+        voiceGain.connect(destinationNode);
 
         const voiceRef = { osc, gain: voiceGain };
         this.activeNodes.add(voiceRef);
@@ -3288,9 +3696,9 @@
           const now = this.audioCtx.currentTime;
           this.applySoundPreset(klangKey, true);
           this.masterGain.gain.cancelScheduledValues(now);
-          this.masterGain.gain.setTargetAtTime(this.isMuted ? 0.0001 : Math.max(0.15, this.volume), now, 0.03);
+          this.masterGain.gain.setTargetAtTime(this.isMuted ? 0.0001 : Math.max(0.18, this.volume), now, 0.03);
         }
-        this.playMelodyNote(noteName, 0.35, preset);
+        this.playVoiceNote(noteName, 0.4, preset);
       }
 
       async start() {
@@ -3339,29 +3747,33 @@
           this.barIndex = 0;
         }
         const currentBar = takte[this.barIndex];
-        const stepsInBar = Math.max(1, (currentBar.melodie || []).length);
+        const ch1List = currentBar.melodie || [];
+        const ch2List = currentBar.kanal2 || [];
+        const stepsInBar = Math.max(1, ch1List.length, ch2List.length);
 
         if (this.stepIndex >= stepsInBar) {
           this.stepIndex = 0;
         }
 
-        // Ein 4/4-Takt dauert 4 Viertelnoten = (60 / BPM) * 4 Sekunden
         const barDurationSec = (60 / this.currentBpm) * 4;
         const stepDurationSec = barDurationSec / stepsInBar;
-        const preset = KLANG_PRESETS[song.klang] || KLANG_PRESETS.pad;
+        const preset1 = KLANG_PRESETS[song.klang] || KLANG_PRESETS.pad;
+        const preset2 = KLANG_PRESETS[song.klang2] || KLANG_PRESETS.warmBass;
 
-        // Zu Taktbeginn (Schritt 0) den Akkord anspielen
         if (this.stepIndex === 0) {
-          this.playChord(currentBar.akkord, barDurationSec, preset);
+          this.playChord(currentBar.akkord, barDurationSec, preset1);
         }
 
-        // Aktuelle Melodienote spielen (falls keine Pause / null)
-        const note = currentBar.melodie[this.stepIndex];
-        if (note) {
-          this.playMelodyNote(note, stepDurationSec, preset);
+        const note1 = ch1List[this.stepIndex] || null;
+        const note2 = ch2List[this.stepIndex] || null;
+
+        if (note1) {
+          this.playVoiceNote(note1, stepDurationSec, preset1);
+        }
+        if (note2) {
+          this.playVoiceNote(note2, stepDurationSec, preset2);
         }
 
-        // UI über aktuellen Schritt informieren
         if (typeof this.onStep === "function") {
           this.onStep({
             barIndex: this.barIndex,
@@ -3369,11 +3781,11 @@
             stepIndex: this.stepIndex,
             stepsInBar,
             chord: currentBar.akkord,
-            note
+            note: note1,
+            note2
           });
         }
 
-        // Nächsten Schritt vorbereiten
         this.stepIndex++;
         if (this.stepIndex >= stepsInBar) {
           this.stepIndex = 0;
@@ -3386,7 +3798,7 @@
 
 
     // ==========================================================================
-    // 4. UI-INITIALISIERUNG, PLAYER, REGEN & LIVE-EDITOR
+    // 4. UI-INITIALISIERUNG, PLAYER, REGEN, NATUR & LIVE-EDITOR
     // ==========================================================================
     const engine = new LoungeSynthesizerEngine();
     let selectedSongIndex = 0;
@@ -3435,10 +3847,13 @@
     const storageStatusText = document.getElementById("storageStatusText");
     const exportBox = document.getElementById("exportBox");
     const exportTextarea = document.getElementById("exportTextarea");
+    const importErrorMsg = document.getElementById("importErrorMsg");
+    const loadJsonPresetBtn = document.getElementById("loadJsonPresetBtn");
     const copyExportBtn = document.getElementById("copyExportBtn");
     const closeExportBtn = document.getElementById("closeExportBtn");
     const editorNameInput = document.getElementById("editorNameInput");
     const editorKlangSelect = document.getElementById("editorKlangSelect");
+    const editorKlang2Select = document.getElementById("editorKlang2Select");
     const editorDescInput = document.getElementById("editorDescInput");
     const editorBpmInput = document.getElementById("editorBpmInput");
     const editorBpmVal = document.getElementById("editorBpmVal");
@@ -3815,7 +4230,7 @@
     });
 
     // ========================================================================
-    // SLEEP-TIMER LOGIK (EINGEKLAPPT + PRESETS + EIGENE ZEIT)
+    // SLEEP-TIMER LOGIK
     // ========================================================================
     const sleepTimerWrapper = document.getElementById("sleepTimerWrapper");
     const sleepTimerToggleBtn = document.getElementById("sleepTimerToggleBtn");
@@ -3865,7 +4280,7 @@
         playPauseLabel.textContent = "Musik starten";
         chordDisplay.innerHTML = `<span class="chord-pill-status">Sleep-Timer beendet – Pause</span>`;
         stepLedsContainer.querySelectorAll(".step-led").forEach(led => {
-          led.classList.remove("active", "note-hit");
+          led.classList.remove("active", "note-hit", "ch2-hit");
         });
       }
       if (engine.isRaining) {
@@ -3983,8 +4398,9 @@
 
     function updateSongMetadataUI(song, activeBpm) {
       if (!song) return;
-      const preset = KLANG_PRESETS[song.klang] || KLANG_PRESETS.pad;
-      soundBadge.textContent = `Klang: ${preset.anzeigeName}`;
+      const preset1 = KLANG_PRESETS[song.klang] || KLANG_PRESETS.pad;
+      const preset2 = KLANG_PRESETS[song.klang2] || KLANG_PRESETS.warmBass;
+      soundBadge.textContent = `${preset1.anzeigeName} + ${preset2.anzeigeName}`;
       melodyDescription.textContent = song.beschreibung || "";
       const bpmToShow = activeBpm || song.bpm || 72;
       bpmDisplay.textContent = bpmToShow;
@@ -3999,7 +4415,7 @@
       MELODIEN.forEach((song, idx) => {
         const opt = document.createElement("option");
         opt.value = String(idx);
-        opt.textContent = `${song.name} (${song.bpm} BPM)`;
+        opt.textContent = formatMelodyOptionLabel(song);
         melodySelect.appendChild(opt);
       });
       if (selectedSongIndex >= MELODIEN.length) {
@@ -4204,7 +4620,7 @@
         playPauseLabel.textContent = "Musik starten";
         chordDisplay.innerHTML = `<span class="chord-pill-status">Pause – Klicke auf Start</span>`;
         stepLedsContainer.querySelectorAll(".step-led").forEach(led => {
-          led.classList.remove("active", "note-hit");
+          led.classList.remove("active", "note-hit", "ch2-hit");
         });
       }
       updateGlobalStatusBadge();
@@ -4238,20 +4654,24 @@
     });
 
     // Step-Callback für Visualizer, LEDs und Editor-Highlight
-    engine.onStep = ({ barIndex, totalBars, stepIndex, chord, note }) => {
+    engine.onStep = ({ barIndex, totalBars, stepIndex, stepsInBar, chord, note, note2 }) => {
       barCounter.textContent = `Takt ${barIndex + 1} / ${totalBars}`;
       const chordStr = chord.join(" · ");
-      const noteStr = note ? `Note: ${note}` : "Note: —-";
-      const paddedNote = note ? note.padEnd(3, " ") : "--";
-      chordDisplay.innerHTML = `<span class="chord-pill-slot-chord">Akkord: ${chordStr}</span><span class="chord-pill-slot-note">Note: ${paddedNote}</span>`;
+      const n1Str = note || "--";
+      const n2Str = note2 || "--";
+      chordDisplay.innerHTML = `<span class="chord-pill-slot-chord">${chordStr}</span><span class="chord-pill-slot-note">K1:${n1Str} · K2:${n2Str}</span>`;
 
-      const leds = stepLedsContainer.querySelectorAll(".step-led");
+      let leds = stepLedsContainer.querySelectorAll(".step-led");
+      if (leds.length !== stepsInBar) {
+        buildStepLeds(stepsInBar);
+        leds = stepLedsContainer.querySelectorAll(".step-led");
+      }
       leds.forEach((led, idx) => {
         led.classList.toggle("active", idx === stepIndex);
         led.classList.toggle("note-hit", idx === stepIndex && Boolean(note));
+        led.classList.toggle("ch2-hit", idx === stepIndex && Boolean(note2));
       });
 
-      // Im Editor aktuellen Takt & Schritt hervorheben
       if (!editorTabPanel.classList.contains("hidden")) {
         editorBarsContainer.querySelectorAll(".bar-card").forEach((card, idx) => {
           card.classList.toggle("playing-bar", idx === barIndex);
@@ -4265,7 +4685,7 @@
     };
 
     // ==========================================================================
-    // 5. TAB-STEUERUNG & LIVE-EDITOR LOGIK
+    // 5. TAB-STEUERUNG & LIVE-EDITOR LOGIK (2 KANÄLE, HALBTON-SHIFT, TAKT-TOOLS)
     // ==========================================================================
     function switchTab(tabName) {
       const isPlayer = tabName === "player";
@@ -4293,28 +4713,228 @@
     tabNatureBtn.addEventListener("click", () => switchTab("nature"));
     tabEditorBtn.addEventListener("click", () => switchTab("editor"));
 
+    function transposeNoteArray(notesArray, semitoneDelta) {
+      const flatToSharp = {
+        "Db": "C#", "Eb": "D#", "Gb": "F#", "Ab": "G#", "Bb": "A#"
+      };
+      return notesArray.map(note => {
+        if (!note) return null;
+        let canonical = note;
+        const match = note.match(/^([A-G]b)(\d)$/);
+        if (match && flatToSharp[match[1]]) {
+          canonical = flatToSharp[match[1]] + match[2];
+        }
+        const idx = ALL_NOTE_NAMES.indexOf(canonical);
+        if (idx === -1) return note;
+        const nextIdx = Math.max(0, Math.min(ALL_NOTE_NAMES.length - 1, idx + semitoneDelta));
+        return ALL_NOTE_NAMES[nextIdx];
+      });
+    }
+
+    function buildChannelBlock(song, takt, barIdx, channelNum) {
+      const isCh1 = channelNum === 1;
+      const trackKey = isCh1 ? "melodie" : "kanal2";
+      const instrumentKey = isCh1 ? song.klang : song.klang2;
+      const notesList = takt[trackKey];
+
+      const block = document.createElement("div");
+      block.className = "channel-block";
+
+      const chHeader = document.createElement("div");
+      chHeader.className = "channel-header";
+
+      const chLabel = document.createElement("div");
+      chLabel.className = `channel-label ${isCh1 ? "ch1" : "ch2"}`;
+      const presetObj = KLANG_PRESETS[instrumentKey] || KLANG_PRESETS.pad;
+      chLabel.textContent = isCh1
+        ? `Kanal 1 · Melodie (${presetObj.anzeigeName})`
+        : `Kanal 2 · Bass/Begleitung (${presetObj.anzeigeName})`;
+
+      const chTools = document.createElement("div");
+      chTools.className = "channel-tools";
+
+      const btnDown = document.createElement("button");
+      btnDown.type = "button";
+      btnDown.className = "btn-secondary btn-xs";
+      btnDown.title = "Alle Noten dieser Spur um 1 Halbton tiefer verschieben";
+      btnDown.textContent = "-1 HT";
+      btnDown.addEventListener("click", () => {
+        takt[trackKey] = transposeNoteArray(takt[trackKey], -1);
+        saveMelodienToStorage();
+        renderEditorForCurrentSong();
+      });
+
+      const btnUp = document.createElement("button");
+      btnUp.type = "button";
+      btnUp.className = "btn-secondary btn-xs";
+      btnUp.title = "Alle Noten dieser Spur um 1 Halbton höher verschieben";
+      btnUp.textContent = "+1 HT";
+      btnUp.addEventListener("click", () => {
+        takt[trackKey] = transposeNoteArray(takt[trackKey], 1);
+        saveMelodienToStorage();
+        renderEditorForCurrentSong();
+      });
+
+      const btnClear = document.createElement("button");
+      btnClear.type = "button";
+      btnClear.className = "btn-secondary btn-danger-outline btn-xs";
+      btnClear.title = "Alle Schritte dieser Spur leeren";
+      btnClear.textContent = "Leeren";
+      btnClear.addEventListener("click", () => {
+        takt[trackKey] = new Array(takt[trackKey].length).fill(null);
+        saveMelodienToStorage();
+        renderEditorForCurrentSong();
+      });
+
+      chTools.appendChild(btnDown);
+      chTools.appendChild(btnUp);
+      chTools.appendChild(btnClear);
+
+      chHeader.appendChild(chLabel);
+      chHeader.appendChild(chTools);
+      block.appendChild(chHeader);
+
+      const stepsGrid = document.createElement("div");
+      stepsGrid.className = `steps-matrix cols-${notesList.length}`;
+
+      notesList.forEach((stepNote, stepIdx) => {
+        const cell = document.createElement("div");
+        cell.className = "step-cell" + (isCh1 ? "" : " ch2-cell") + (stepNote ? " has-note" : "");
+        cell.dataset.bar = String(barIdx);
+        cell.dataset.step = String(stepIdx);
+
+        const num = document.createElement("div");
+        num.className = "step-cell-num";
+        num.textContent = `${stepIdx + 1}`;
+
+        const noteSel = document.createElement("select");
+        noteSel.className = "step-note-select";
+
+        const pauseOpt = document.createElement("option");
+        pauseOpt.value = "";
+        pauseOpt.textContent = "—";
+        noteSel.appendChild(pauseOpt);
+
+        ALL_NOTE_NAMES.forEach(n => {
+          const opt = document.createElement("option");
+          opt.value = n;
+          opt.textContent = n;
+          noteSel.appendChild(opt);
+        });
+
+        noteSel.value = stepNote || "";
+        noteSel.addEventListener("change", (e) => {
+          const val = e.target.value || null;
+          takt[trackKey][stepIdx] = val;
+          cell.classList.toggle("has-note", Boolean(val));
+          if (val) {
+            engine.previewSingleNote(val, instrumentKey);
+          }
+          saveMelodienToStorage();
+        });
+
+        cell.appendChild(num);
+        cell.appendChild(noteSel);
+        stepsGrid.appendChild(cell);
+      });
+
+      block.appendChild(stepsGrid);
+      return block;
+    }
+
     function renderEditorForCurrentSong() {
       const song = MELODIEN[selectedSongIndex];
       if (!song) return;
 
       editorNameInput.value = song.name || "";
       editorKlangSelect.value = song.klang || "pad";
+      editorKlang2Select.value = song.klang2 || "warmBass";
       editorDescInput.value = song.beschreibung || "";
       editorBpmInput.value = song.bpm || 72;
       editorBpmVal.textContent = `${song.bpm || 72} BPM`;
 
       editorBarsContainer.innerHTML = "";
       song.takte.forEach((takt, barIdx) => {
+        if (!Array.isArray(takt.kanal2)) {
+          takt.kanal2 = new Array(takt.melodie.length).fill(null);
+        }
+
         const card = document.createElement("div");
         card.className = "bar-card";
 
-        // Kopfzeile des Takts (Takt-Nr + Akkord-Noten)
         const header = document.createElement("div");
         header.className = "bar-card-header";
+
+        const titleGroup = document.createElement("div");
+        titleGroup.className = "bar-title-group";
 
         const title = document.createElement("div");
         title.className = "bar-title";
         title.textContent = `Takt ${barIdx + 1}`;
+        titleGroup.appendChild(title);
+
+        const stepCountSelect = document.createElement("select");
+        stepCountSelect.className = "chord-select-compact";
+        stepCountSelect.title = "Schrittanzahl für diesen Takt wählen";
+        [4, 8, 12, 16].forEach(cnt => {
+          const opt = document.createElement("option");
+          opt.value = String(cnt);
+          opt.textContent = `${cnt} Schritte`;
+          stepCountSelect.appendChild(opt);
+        });
+        stepCountSelect.value = String(takt.melodie.length);
+        stepCountSelect.addEventListener("change", (e) => {
+          const newCount = parseInt(e.target.value, 10) || 8;
+          takt.melodie = Array.from({ length: newCount }, (_, i) => takt.melodie[i] || null);
+          takt.kanal2 = Array.from({ length: newCount }, (_, i) => takt.kanal2[i] || null);
+          engine.setSong(song, true);
+          updateSongMetadataUI(song, engine.currentBpm);
+          saveMelodienToStorage();
+          renderEditorForCurrentSong();
+        });
+        titleGroup.appendChild(stepCountSelect);
+
+        const actionsGroup = document.createElement("div");
+        actionsGroup.className = "bar-actions-group";
+
+        const dupBarBtn = document.createElement("button");
+        dupBarBtn.type = "button";
+        dupBarBtn.className = "btn-secondary btn-accent-outline btn-xs";
+        dupBarBtn.title = "Diesen Takt inklusive Akkord, Kanal 1 und Kanal 2 direkt dahinter duplizieren";
+        dupBarBtn.textContent = "Takt +1";
+        dupBarBtn.addEventListener("click", () => {
+          const barCopy = {
+            akkord: [...takt.akkord],
+            melodie: [...takt.melodie],
+            kanal2: [...takt.kanal2]
+          };
+          song.takte.splice(barIdx + 1, 0, barCopy);
+          engine.setSong(song, true);
+          updateSongMetadataUI(song, engine.currentBpm);
+          saveMelodienToStorage();
+          renderEditorForCurrentSong();
+        });
+        actionsGroup.appendChild(dupBarBtn);
+
+        if (song.takte.length > 1) {
+          const delBarBtn = document.createElement("button");
+          delBarBtn.type = "button";
+          delBarBtn.className = "btn-secondary btn-danger-outline btn-xs";
+          delBarBtn.title = "Diesen Takt entfernen";
+          delBarBtn.textContent = "Takt ×";
+          delBarBtn.addEventListener("click", () => {
+            song.takte.splice(barIdx, 1);
+            engine.setSong(song, true);
+            updateSongMetadataUI(song, engine.currentBpm);
+            saveMelodienToStorage();
+            renderEditorForCurrentSong();
+          });
+          actionsGroup.appendChild(delBarBtn);
+        }
+
+        header.appendChild(titleGroup);
+        header.appendChild(actionsGroup);
+        card.appendChild(header);
 
         const chordControls = document.createElement("div");
         chordControls.className = "chord-controls";
@@ -4345,7 +4965,6 @@
           chordControls.appendChild(chip);
         });
 
-        // Dropdown zum Hinzufügen eines Akkordtons
         const addChordNoteSelect = document.createElement("select");
         addChordNoteSelect.className = "chord-select-compact";
         addChordNoteSelect.title = "Akkordton hinzufügen";
@@ -4370,86 +4989,21 @@
           renderEditorForCurrentSong();
         });
         chordControls.appendChild(addChordNoteSelect);
+        card.appendChild(chordControls);
 
-        // Takt löschen Button (falls mehr als 1 Takt vorhanden)
-        if (song.takte.length > 1) {
-          const delBarBtn = document.createElement("button");
-          delBarBtn.type = "button";
-          delBarBtn.className = "btn-secondary btn-danger-outline";
-          delBarBtn.style.padding = "3px 8px";
-          delBarBtn.style.fontSize = "11px";
-          delBarBtn.textContent = "Takt ×";
-          delBarBtn.addEventListener("click", () => {
-            song.takte.splice(barIdx, 1);
-            engine.setSong(song, true);
-            updateSongMetadataUI(song, engine.currentBpm);
-            saveMelodienToStorage();
-            renderEditorForCurrentSong();
-          });
-          chordControls.appendChild(delBarBtn);
-        }
+        card.appendChild(buildChannelBlock(song, takt, barIdx, 1));
+        card.appendChild(buildChannelBlock(song, takt, barIdx, 2));
 
-        header.appendChild(title);
-        header.appendChild(chordControls);
-        card.appendChild(header);
-
-        // Schritte-Matrix für diesen Takt
-        const stepsGrid = document.createElement("div");
-        stepsGrid.className = "steps-matrix";
-
-        takt.melodie.forEach((stepNote, stepIdx) => {
-          const cell = document.createElement("div");
-          cell.className = "step-cell" + (stepNote ? " has-note" : "");
-          cell.dataset.bar = String(barIdx);
-          cell.dataset.step = String(stepIdx);
-
-          const num = document.createElement("div");
-          num.className = "step-cell-num";
-          num.textContent = `Schritt ${stepIdx + 1}`;
-
-          const noteSel = document.createElement("select");
-          noteSel.className = "step-note-select";
-
-          const pauseOpt = document.createElement("option");
-          pauseOpt.value = "";
-          pauseOpt.textContent = "—";
-          noteSel.appendChild(pauseOpt);
-
-          ALL_NOTE_NAMES.forEach(n => {
-            const opt = document.createElement("option");
-            opt.value = n;
-            opt.textContent = n;
-            noteSel.appendChild(opt);
-          });
-
-          noteSel.value = stepNote || "";
-          noteSel.addEventListener("change", (e) => {
-            const val = e.target.value || null;
-            takt.melodie[stepIdx] = val;
-            cell.classList.toggle("has-note", Boolean(val));
-            if (val) {
-              engine.previewSingleNote(val, song.klang);
-            }
-            saveMelodienToStorage();
-          });
-
-          cell.appendChild(num);
-          cell.appendChild(noteSel);
-          stepsGrid.appendChild(cell);
-        });
-
-        card.appendChild(stepsGrid);
         editorBarsContainer.appendChild(card);
       });
     }
 
-    // Metadaten-Eingaben im Editor live übernehmen
     editorNameInput.addEventListener("input", (e) => {
       const song = MELODIEN[selectedSongIndex];
       if (!song) return;
       song.name = e.target.value || "Unbenanntes Stück";
       const opt = melodySelect.options[selectedSongIndex];
-      if (opt) opt.textContent = `${song.name} (${song.bpm} BPM)`;
+      if (opt) opt.textContent = formatMelodyOptionLabel(song);
       saveMelodienToStorage();
     });
 
@@ -4460,6 +5014,17 @@
       engine.setSong(song, true);
       updateSongMetadataUI(song, engine.currentBpm);
       saveMelodienToStorage();
+      renderEditorForCurrentSong();
+    });
+
+    editorKlang2Select.addEventListener("change", (e) => {
+      const song = MELODIEN[selectedSongIndex];
+      if (!song) return;
+      song.klang2 = e.target.value;
+      engine.setSong(song, true);
+      updateSongMetadataUI(song, engine.currentBpm);
+      saveMelodienToStorage();
+      renderEditorForCurrentSong();
     });
 
     editorDescInput.addEventListener("input", (e) => {
@@ -4480,7 +5045,7 @@
       bpmDisplay.textContent = newBpm;
       tempoSlider.value = newBpm;
       const opt = melodySelect.options[selectedSongIndex];
-      if (opt) opt.textContent = `${song.name} (${song.bpm} BPM)`;
+      if (opt) opt.textContent = formatMelodyOptionLabel(song);
       saveMelodienToStorage();
     });
 
@@ -4491,7 +5056,8 @@
       const stepCount = lastBar ? lastBar.melodie.length : 8;
       song.takte.push({
         akkord: lastBar ? [...lastBar.akkord] : ["C3", "G3", "B3", "E4"],
-        melodie: new Array(stepCount).fill(null)
+        melodie: new Array(stepCount).fill(null),
+        kanal2: new Array(stepCount).fill(null)
       });
       engine.setSong(song, true);
       updateSongMetadataUI(song, engine.currentBpm);
@@ -4503,12 +5069,22 @@
       const newSong = {
         id: "custom-" + Date.now(),
         name: `Eigenes Stück ${MELODIEN.length + 1}`,
-        beschreibung: "Selbst komponierte Easy-Listening-Melodie.",
+        beschreibung: "Selbst komponierte 2-Kanal Easy-Listening-Melodie.",
         bpm: 74,
         klang: "rhodes",
+        klang2: "warmBass",
+        isExternal: false,
         takte: [
-          { akkord: ["C3", "G3", "B3", "E4"], melodie: ["E4", null, "G4", null, "B4", null, "G4", null] },
-          { akkord: ["A2", "E3", "G3", "C4"], melodie: ["E4", null, "D4", null, "C4", null, null, null] }
+          {
+            akkord: ["C3", "G3", "B3", "E4"],
+            melodie: ["E4", null, "G4", null, "B4", null, "G4", null],
+            kanal2: ["C2", null, null, null, "G2", null, null, null]
+          },
+          {
+            akkord: ["A2", "E3", "G3", "C4"],
+            melodie: ["E4", null, "D4", null, "C4", null, null, null],
+            kanal2: ["A1", null, null, null, "E2", null, null, null]
+          }
         ]
       };
       MELODIEN.push(newSong);
@@ -4525,6 +5101,7 @@
       const copy = JSON.parse(JSON.stringify(current));
       copy.id = "copy-" + Date.now();
       copy.name = `${current.name} (Kopie)`;
+      copy.isExternal = false;
       MELODIEN.push(copy);
       selectedSongIndex = MELODIEN.length - 1;
       engine.setSong(copy, false);
@@ -4550,8 +5127,55 @@
     editorExportBtn.addEventListener("click", () => {
       const song = MELODIEN[selectedSongIndex];
       if (!song) return;
-      exportTextarea.value = JSON.stringify(song, null, 2);
+      importErrorMsg.classList.add("hidden");
+      const { isExternal, ...cleanExportObj } = song;
+      exportTextarea.value = JSON.stringify(cleanExportObj, null, 2);
       exportBox.classList.remove("hidden");
+    });
+
+    loadJsonPresetBtn.addEventListener("click", () => {
+      importErrorMsg.classList.add("hidden");
+      let rawText = exportTextarea.value.trim();
+      if (!rawText) {
+        importErrorMsg.textContent = "Bitte zuerst ein Melodie-Objekt in das Textfeld eingeben.";
+        importErrorMsg.classList.remove("hidden");
+        return;
+      }
+
+      rawText = rawText.replace(/[,;]\s*$/, "");
+
+      let parsedObj = null;
+      try {
+        parsedObj = JSON.parse(rawText);
+      } catch (_) {
+        try {
+          parsedObj = Function('"use strict"; return (' + rawText + ');')();
+        } catch (jsErr) {
+          importErrorMsg.textContent = "Fehler beim Lesen des Codes: Bitte gültiges JSON oder JS-Objekt einfügen.";
+          importErrorMsg.classList.remove("hidden");
+          return;
+        }
+      }
+
+      if (!parsedObj || typeof parsedObj !== "object" || Array.isArray(parsedObj)) {
+        importErrorMsg.textContent = "Ungültiges Format: Es wird ein einzelnes Melodie-Objekt ({ ... }) erwartet.";
+        importErrorMsg.classList.remove("hidden");
+        return;
+      }
+
+      const normalized = normalizeSongStructure(parsedObj, MELODIEN.length, false);
+      normalized.id = "preset-" + Date.now();
+      if (MELODIEN.some(m => m.name === normalized.name)) {
+        normalized.name = `${normalized.name} (Import)`;
+      }
+
+      MELODIEN.push(normalized);
+      selectedSongIndex = MELODIEN.length - 1;
+      engine.setSong(normalized, false);
+      populateMelodyDropdown();
+      saveMelodienToStorage();
+      renderEditorForCurrentSong();
+      storageStatusText.textContent = "✓ Neues Preset geladen";
     });
 
     copyExportBtn.addEventListener("click", () => {
@@ -4559,17 +5183,21 @@
       document.execCommand("copy");
       copyExportBtn.textContent = "Kopiert!";
       setTimeout(() => {
-        copyExportBtn.textContent = "In Zwischenablage kopieren";
+        copyExportBtn.textContent = "Kopieren";
       }, 1500);
     });
 
     closeExportBtn.addEventListener("click", () => {
+      importErrorMsg.classList.add("hidden");
       exportBox.classList.add("hidden");
     });
 
-    editorResetStorageBtn.addEventListener("click", () => {
+    editorResetStorageBtn.addEventListener("click", async () => {
       localStorage.removeItem(STORAGE_KEY);
-      MELODIEN = JSON.parse(JSON.stringify(STANDARD_MELODIEN));
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      const baseList = STANDARD_MELODIEN.map((s, idx) => normalizeSongStructure(s, idx, false));
+      const externalList = await loadExternalMelodiesFromMd();
+      MELODIEN = mergeExternalMelodies(baseList, externalList);
       selectedSongIndex = 0;
       engine.setSong(MELODIEN[0], false);
       populateMelodyDropdown();
@@ -4597,7 +5225,6 @@
 
       canvasCtx.clearRect(0, 0, width, height);
 
-      // Dezente Mittellinie
       canvasCtx.strokeStyle = "rgba(148, 163, 184, 0.14)";
       canvasCtx.lineWidth = 1;
       canvasCtx.beginPath();
@@ -4625,7 +5252,6 @@
           x += sliceWidth;
         }
       } else {
-        // Ruhige Atem-Welle im Standby
         idlePhase += 0.02;
         for (let x = 0; x <= width; x += 4) {
           const y = midY + Math.sin(x * 0.018 + idlePhase) * 6;
@@ -4640,7 +5266,13 @@
 
     // Start-Initialisierung
     window.addEventListener("resize", resizeCanvas);
-    window.addEventListener("load", () => {
+    window.addEventListener("load", async () => {
+      const externalMelodies = await loadExternalMelodiesFromMd();
+      if (externalMelodies.length > 0) {
+        MELODIEN = mergeExternalMelodies(MELODIEN, externalMelodies);
+        engine.setSong(MELODIEN[selectedSongIndex] || MELODIEN[0], false);
+      }
+
       populateMelodyDropdown();
       syncRainUIWithConfig();
       syncThunderUIWithConfig();
