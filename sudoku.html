@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Sudoku Studio – Therapie-Werkzeugkasten</title>
   <style>
     :root {
@@ -28,6 +28,10 @@
       --grid-line: #cbd5e1;
       --grid-box: #334155;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
     }
 
     body.dark-mode {
@@ -59,48 +63,82 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html {
+      width: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior-x: none;
+      overscroll-behavior-y: contain;
+      touch-action: pan-y;
     }
 
     body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-y: visible;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg-app);
       color: var(--text-main);
-      line-height: 1.45;
-      min-height: 100vh;
+      line-height: 1.4;
+      min-height: 100dvh;
+      padding-bottom: calc(1rem + var(--safe-bottom));
       transition: background 0.2s ease, color 0.2s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
     }
 
-    /* Sticky Header nach Werkzeugkasten-Standard */
+    /* Zweizeiliger Kompakt-Header in voller Breite (minus Rand) */
     header {
       position: sticky;
       top: 0;
       z-index: 50;
+      width: 100%;
+      max-width: 100%;
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
-      padding: 0.65rem 1.25rem;
+      padding: calc(0.4rem + var(--safe-top)) calc(0.75rem + var(--safe-right)) 0.45rem calc(0.75rem + var(--safe-left));
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 0.35rem;
+      box-shadow: var(--shadow);
+      touch-action: pan-y;
+    }
+
+    .header-row-top {
+      width: 100%;
+      min-width: 0;
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
-      box-shadow: var(--shadow);
+      gap: 0.4rem;
+      min-height: 28px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
+      gap: 0.4rem;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
     }
 
     .back-link {
       text-decoration: none;
       color: var(--text-muted);
-      font-size: 0.88rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      padding: 0.35rem 0.65rem;
-      border-radius: 8px;
+      padding: 0.24rem 0.45rem;
+      border-radius: 7px;
       background: var(--bg-subtle);
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: all 0.15s ease;
     }
 
@@ -110,38 +148,76 @@
     }
 
     h1 {
-      font-size: 1.15rem;
+      font-size: 0.95rem;
       font-weight: 700;
       letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
 
     .badge {
-      font-size: 0.78rem;
+      font-size: 0.7rem;
       font-weight: 600;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 0.25rem 0.65rem;
+      padding: 0.15rem 0.45rem;
       border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
+    .header-row-bottom,
     .controls {
+      width: 100%;
+      min-width: 0;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+
+    .header-selectors {
+      display: flex;
+      align-items: center;
+      gap: 0.32rem;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.28rem;
+      flex-shrink: 0;
     }
 
     select, button {
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.78rem;
       font-weight: 600;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg-subtle);
       color: var(--text-main);
-      padding: 0.42rem 0.72rem;
+      padding: 0.32rem 0.48rem;
       cursor: pointer;
       transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    #variantSelect {
+      flex: 1 1 55%;
+      min-width: 0;
+      max-width: 240px;
+      text-overflow: ellipsis;
+    }
+
+    #difficultySelect {
+      flex: 0 1 auto;
+      min-width: 72px;
+      max-width: 110px;
     }
 
     select:hover, button:hover {
@@ -152,6 +228,8 @@
       background: var(--accent);
       color: #ffffff;
       border-color: var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     button.primary:hover {
@@ -159,18 +237,34 @@
       border-color: var(--accent-hover);
     }
 
-    button.icon-btn {
-      padding: 0.42rem 0.62rem;
+    button.icon-btn,
+    #langToggle,
+    #printBtn {
+      padding: 0.32rem 0.44rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 520px) {
+      .badge {
+        display: none;
+      }
+      #printBtn {
+        padding: 0.32rem 0.38rem;
+        font-size: 0.74rem;
+      }
     }
 
     /* Einklappbare Anleitung oben */
     .guide-wrap {
       max-width: 1640px;
-      margin: 1rem auto 0;
-      padding: 0 1.25rem;
+      width: 100%;
+      margin: 0.65rem auto 0;
+      padding: 0 calc(0.65rem + var(--safe-right)) 0 calc(0.65rem + var(--safe-left));
     }
 
     details.guide-box {
+      width: 100%;
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -181,14 +275,13 @@
     details.guide-box summary {
       list-style: none;
       cursor: pointer;
-      padding: 0.75rem 1.15rem;
+      padding: 0.6rem 0.9rem;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.86rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      user-select: none;
     }
 
     details.guide-box summary::-webkit-details-marker {
@@ -211,12 +304,12 @@
     }
 
     .guide-content {
-      padding: 0.45rem 1.15rem 1.05rem;
+      padding: 0.45rem 0.9rem 0.9rem;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 0.85rem;
-      font-size: 0.85rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.8rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
@@ -229,21 +322,25 @@
     /* Hauptlayout: 2 Spalten (1fr 395px, max-width 1640px) */
     main {
       max-width: 1640px;
+      width: 100%;
       margin: 0 auto;
-      padding: 1rem 1.25rem 1.25rem;
+      padding: 0.65rem calc(0.65rem + var(--safe-right)) 1rem calc(0.65rem + var(--safe-left));
       display: grid;
-      grid-template-columns: 1fr 395px;
-      gap: 1.25rem;
+      grid-template-columns: minmax(0, 1fr) 395px;
+      gap: 0.9rem;
       align-items: start;
     }
 
     @media (max-width: 1100px) {
       main {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
     .stage-panel, .card {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -251,24 +348,34 @@
     }
 
     .stage-panel {
-      padding: 1.25rem;
+      padding: 0.75rem;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 1rem;
+      gap: 0.65rem;
     }
 
+    /* Statusleiste passt immer in die Bildschirmbreite */
     .status-strip {
       width: 100%;
+      min-width: 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.5rem;
-      padding-bottom: 0.65rem;
+      gap: 0.35rem 0.6rem;
+      padding-bottom: 0.5rem;
       border-bottom: 1px solid var(--border);
-      font-size: 0.88rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
+    }
+
+    .status-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      min-width: 0;
+      white-space: nowrap;
     }
 
     .status-strip strong {
@@ -276,40 +383,36 @@
     }
 
     .lock-banner {
-      display: inline-flex;
+      display: none;
       align-items: center;
-      gap: 0.4rem;
-      padding: 0.25rem 0.65rem;
+      gap: 0.35rem;
+      padding: 0.18rem 0.55rem;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       font-weight: 700;
       background: var(--accent);
       color: #fff;
-      opacity: 0;
-      transform: translateY(-2px);
-      pointer-events: none;
-      transition: all 0.18s ease;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .lock-banner.active {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-      cursor: pointer;
+      display: inline-flex;
     }
 
     /* Zweistufiges Tipp-Erklärungs-Banner */
     .hint-box {
       display: none;
       width: 100%;
-      padding: 0.85rem 1rem;
+      min-width: 0;
+      padding: 0.7rem 0.85rem;
       border-radius: 12px;
       background: var(--hint-target-bg);
       border: 1.5px solid var(--hint-target-border);
       color: var(--text-main);
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.6rem;
       flex-wrap: wrap;
       animation: fadeSlideIn 0.2s ease-out;
     }
@@ -319,21 +422,22 @@
     }
 
     .hint-box-text {
-      flex: 1;
-      min-width: 220px;
-      font-size: 0.86rem;
+      flex: 1 1 200px;
+      min-width: 0;
+      font-size: 0.82rem;
     }
 
     .hint-box-text strong {
       display: block;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       margin-bottom: 0.15rem;
     }
 
     .hint-box-actions {
       display: flex;
-      gap: 0.45rem;
+      gap: 0.35rem;
       align-items: center;
+      flex-shrink: 0;
     }
 
     @keyframes fadeSlideIn {
@@ -341,16 +445,28 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Spielfeld Wrapper */
+    /* Nur das Spielfeld ist zoom- & verschiebbar; keine störende Einblendung im Feld */
     .board-wrapper {
+      position: relative;
       width: 100%;
+      max-width: 100%;
+      min-height: 220px;
       display: flex;
       justify-content: center;
       align-items: center;
-      overflow-x: auto;
-      padding: 0.25rem;
-      user-select: none;
-      -webkit-user-select: none;
+      overflow: hidden;
+      padding: 0.2rem;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      touch-action: none;
+    }
+
+    .board-zoom-layer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform-origin: center center;
+      will-change: transform;
     }
 
     .sudoku-grid {
@@ -359,7 +475,7 @@
       background: var(--bg-panel);
       border-radius: 6px;
       overflow: hidden;
-      touch-action: manipulation;
+      touch-action: none;
     }
 
     .sudoku-grid.samurai-grid {
@@ -524,36 +640,38 @@
       transform: scale(1.1);
     }
 
-    /* Ziffern-Pad unten (Digit-First & Long-Press-Lock) */
+    /* Ziffern-Pad / Bodenbereich bleibt in seiner Größe fixiert */
     .numpad-container {
       width: 100%;
       max-width: 680px;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      gap: 0.35rem;
+      flex-shrink: 0;
     }
 
     .numpad {
       display: grid;
-      gap: 0.4rem;
+      gap: 0.3rem;
       width: 100%;
+      min-width: 0;
     }
 
     .num-btn {
       position: relative;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0.55rem 0.2rem;
+      padding: 0.48rem 0.1rem;
       border-radius: 10px;
       background: var(--bg-subtle);
       border: 1.5px solid var(--border);
       color: var(--text-main);
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       font-weight: 700;
-      user-select: none;
-      -webkit-user-select: none;
       touch-action: manipulation;
     }
 
@@ -574,7 +692,7 @@
     }
 
     .num-btn .rem-count {
-      font-size: 0.66rem;
+      font-size: 0.62rem;
       font-weight: 600;
       opacity: 0.78;
       margin-top: 1px;
@@ -582,53 +700,62 @@
 
     .num-btn .lock-icon {
       position: absolute;
-      top: 3px;
-      right: 4px;
-      font-size: 0.65rem;
+      top: 2px;
+      right: 3px;
+      font-size: 0.6rem;
     }
 
     .numpad-hint {
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
     }
 
-    /* Rechte Sidebar */
+    /* Rechte / Untere Sidebar */
     .sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .card {
-      padding: 1.1rem;
+      width: 100%;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 0.85rem;
     }
 
+    .card {
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
     .card h2 {
-      font-size: 0.98rem;
+      font-size: 0.94rem;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 0.5rem;
+      min-width: 0;
     }
 
     .tool-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.5rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.42rem;
+      width: 100%;
     }
 
     .tool-btn {
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.45rem;
-      padding: 0.6rem 0.65rem;
+      gap: 0.35rem;
+      padding: 0.52rem 0.5rem;
       border-radius: 10px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tool-btn.active-mode {
@@ -644,22 +771,26 @@
     }
 
     .toggle-row {
+      width: 100%;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.85rem;
-      padding: 0.42rem 0;
+      font-size: 0.83rem;
+      padding: 0.38rem 0;
       border-top: 1px solid var(--border);
       gap: 0.6rem;
     }
 
     .toggle-row label {
       cursor: pointer;
+      min-width: 0;
+      flex: 1;
     }
 
     .toggle-row input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       flex-shrink: 0;
       accent-color: var(--accent);
       cursor: pointer;
@@ -667,25 +798,27 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.5rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.4rem;
       text-align: center;
+      width: 100%;
     }
 
     .stat-box {
+      min-width: 0;
       background: var(--bg-subtle);
-      padding: 0.55rem 0.4rem;
+      padding: 0.48rem 0.3rem;
       border-radius: 10px;
     }
 
     .stat-val {
-      font-size: 1.1rem;
+      font-size: 1.04rem;
       font-weight: 800;
       color: var(--accent);
     }
 
     .stat-lbl {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
     }
 
@@ -695,6 +828,7 @@
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
+      width: 100%;
     }
 
     .history-item {
@@ -702,23 +836,25 @@
       justify-content: space-between;
       align-items: center;
       font-size: 0.8rem;
-      padding: 0.45rem 0.65rem;
+      padding: 0.45rem 0.6rem;
       background: var(--bg-subtle);
       border-radius: 8px;
+      gap: 0.5rem;
     }
 
     /* Sieg-Banner */
     .win-banner {
       display: none;
       width: 100%;
-      padding: 0.9rem 1rem;
+      min-width: 0;
+      padding: 0.8rem 0.9rem;
       border-radius: 12px;
       background: rgba(22, 163, 74, 0.14);
       border: 1.5px solid var(--success-text);
       color: var(--text-main);
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.65rem;
       flex-wrap: wrap;
     }
 
@@ -740,6 +876,8 @@
       body {
         background: #ffffff !important;
         color: #0f172a !important;
+        user-select: auto;
+        -webkit-user-select: auto;
       }
 
       header, .guide-wrap, main, .sidebar {
@@ -796,19 +934,25 @@
 </head>
 <body>
   <header>
-    <div class="brand">
-      <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
-      <h1 data-i18n="appTitle">Sudoku Studio</h1>
-      <span class="badge" id="headerBadge">9×9 · Mittel · 38/81</span>
+    <div class="header-row-top">
+      <div class="brand">
+        <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+        <h1 data-i18n="appTitle">Sudoku Studio</h1>
+        <span class="badge" id="headerBadge">9×9 · Mittel · 38/81</span>
+      </div>
+      <div class="header-actions">
+        <button id="printBtn" data-i18n="printBtn">🖨️ Drucken</button>
+        <button id="langToggle" title="Sprache wechseln / Switch language">EN</button>
+        <button class="icon-btn" id="themeToggle" title="Farbschema wechseln">🌙</button>
+      </div>
     </div>
 
-    <div class="controls">
-      <select id="variantSelect" aria-label="Sudoku Variante"></select>
-      <select id="difficultySelect" aria-label="Schwierigkeitsgrad"></select>
+    <div class="header-row-bottom controls">
+      <div class="header-selectors">
+        <select id="variantSelect" aria-label="Sudoku Variante"></select>
+        <select id="difficultySelect" aria-label="Schwierigkeitsgrad"></select>
+      </div>
       <button class="primary" id="newGameBtn" data-i18n="newGame">🎲 Neues Spiel</button>
-      <button id="printBtn" data-i18n="printBtn">🖨️ Drucken</button>
-      <button id="langToggle" title="Sprache wechseln / Switch language">EN</button>
-      <button class="icon-btn" id="themeToggle" title="Farbschema wechseln">🌙</button>
     </div>
   </header>
 
@@ -825,8 +969,8 @@
           <span data-i18n="guideNotesText">Im Notiz-Modus (Taste N oder Shift+Zeichen) setzt du Kandidaten, die bei richtigen Zahlen automatisch bereinigt werden. Der 1. Klick auf „Tipp“ erklärt das Lösungsmuster samt Begründung – der 2. Klick setzt die Zahl ein.</span>
         </div>
         <div>
-          <strong data-i18n="guideModesTitle">Varianten & Tastatur</strong>
-          <span data-i18n="guideModesText">Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G) und Samurai. Mit Pfeiltasten, 1–9/A–G, N, Entf und Strg+Z steuerst du bequem per Tastatur.</span>
+          <strong data-i18n="guideModesTitle">Varianten, Zoom & Tastatur</strong>
+          <span data-i18n="guideModesText">Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G) und Samurai. Mit zwei Fingern oder Doppeltipp zoomst du nur das Spielfeld (Doppeltipp setzt zurück). Mit Pfeiltasten, 1–9/A–G, N, Entf und Strg+Z steuerst du per Tastatur.</span>
         </div>
       </div>
     </details>
@@ -835,7 +979,7 @@
   <main>
     <section class="stage-panel">
       <div class="status-strip">
-        <div>
+        <div class="status-item">
           <span data-i18n="variantLabel">Variante:</span> <strong id="variantDescLabel">9×9 Klassik</strong>
         </div>
         <div class="lock-banner" id="lockBanner" title="Klicken zum Entsperren">
@@ -843,7 +987,7 @@
           <span id="lockBannerText">Zahl aktiv: 5</span>
           <span>✕</span>
         </div>
-        <div>
+        <div class="status-item">
           <span data-i18n="progressLabel">Fortschritt:</span> <strong id="progressLabelVal">38 / 81</strong>
         </div>
       </div>
@@ -861,20 +1005,22 @@
 
       <div class="win-banner" id="winBanner">
         <div>
-          <strong style="font-size: 1.05rem;" data-i18n="winTitle">🎉 Rätsel gelöst!</strong>
-          <div id="winSummary" style="font-size: 0.85rem; color: var(--text-muted);"></div>
+          <strong style="font-size: 1.02rem;" data-i18n="winTitle">🎉 Rätsel gelöst!</strong>
+          <div id="winSummary" style="font-size: 0.83rem; color: var(--text-muted);"></div>
         </div>
         <button class="primary" id="winNextBtn" data-i18n="nextPuzzle">Nächstes Rätsel →</button>
       </div>
 
-      <div class="board-wrapper">
-        <div class="sudoku-grid" id="sudokuGrid" role="grid"></div>
+      <div class="board-wrapper" id="boardWrapper">
+        <div class="board-zoom-layer" id="boardZoomLayer">
+          <div class="sudoku-grid" id="sudokuGrid" role="grid"></div>
+        </div>
       </div>
 
-      <div class="numpad-container">
+      <div class="numpad-container" id="bottomNumpadArea">
         <div class="numpad" id="numpad"></div>
         <div class="numpad-hint" data-i18n="numpadHint">
-          Tipp: Zahl anklicken zum Eintragen · Gedrückt halten zum Einrasten (Dauer-Eingabe)
+          Tipp: Zahl anklicken · Gedrückt halten zum Einrasten · Spielfeld mit 2 Fingern zoombar
         </div>
       </div>
     </section>
@@ -978,15 +1124,15 @@
         guideInputText: 'Wähle eine Zelle und klicke unten auf ein Symbol. Hältst du eine Zahl unten kurz gedrückt, rastet sie ein – jeder Klick ins Feld trägt sie direkt ein, bis du sie erneut antippst oder oben das Lock-Banner schließt.',
         guideNotesTitle: 'Notizen & zweistufiger Tipp',
         guideNotesText: 'Im Notiz-Modus (Taste N oder Shift+Zeichen) setzt du Kandidaten, die bei richtigen Zahlen automatisch bereinigt werden. Der 1. Klick auf „Tipp“ erklärt das Lösungsmuster samt Begründung – der 2. Klick setzt die Zahl ein.',
-        guideModesTitle: 'Varianten & Tastatur',
-        guideModesText: 'Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G) und Samurai. Mit Pfeiltasten, 1–9/A–G, N, Entf und Strg+Z steuerst du bequem per Tastatur.',
+        guideModesTitle: 'Varianten, Zoom & Tastatur',
+        guideModesText: 'Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G) und Samurai. Mit zwei Fingern oder Doppeltipp zoomst du nur das Spielfeld (Doppeltipp setzt zurück). Mit Pfeiltasten, 1–9/A–G, N, Entf und Strg+Z steuerst du per Tastatur.',
         newGame: '🎲 Neues Spiel',
         printBtn: '🖨️ Drucken',
         variantLabel: 'Variante:',
         progressLabel: 'Fortschritt:',
         winTitle: '🎉 Rätsel gelöst!',
         nextPuzzle: 'Nächstes Rätsel →',
-        numpadHint: 'Tipp: Zahl anklicken zum Eintragen · Gedrückt halten zum Einrasten (Dauer-Eingabe)',
+        numpadHint: 'Tipp: Zahl anklicken · Gedrückt halten zum Einrasten · Spielfeld mit 2 Fingern zoombar',
         sessionTitle: 'Aktuelle Sitzung',
         mistakesLbl: 'Fehler',
         hintsLbl: 'Tipps',
@@ -1051,15 +1197,15 @@
         guideInputText: 'Select a cell and tap a symbol below. Press and hold a number button briefly to lock it in – every tap on a cell enters it until you tap it again or close the lock banner.',
         guideNotesTitle: 'Notes & Two-Step Hint',
         guideNotesText: 'Use Notes mode (key N or Shift+symbol) for candidate marks, which auto-clear when solved. The 1st click on "Hint" explains the solving pattern and reasoning – the 2nd click fills the number.',
-        guideModesTitle: 'Variants & Keyboard',
-        guideModesText: 'Switch between 6×6, 9×9 (Classic, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G), and Samurai at the top. Arrow keys, 1–9/A–G, N, Delete, and Ctrl+Z work too.',
+        guideModesTitle: 'Variants, Zoom & Keyboard',
+        guideModesText: 'Switch between 6×6, 9×9 (Classic, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G), and Samurai at the top. Pinch with two fingers or double-tap to zoom only the board (double-tap resets). Arrow keys, 1–9/A–G, N, Delete, and Ctrl+Z work too.',
         newGame: '🎲 New Game',
         printBtn: '🖨️ Print',
         variantLabel: 'Variant:',
         progressLabel: 'Progress:',
         winTitle: '🎉 Puzzle Solved!',
         nextPuzzle: 'Next Puzzle →',
-        numpadHint: 'Tip: Click a number to enter · Press & hold to lock for rapid multi-cell entry',
+        numpadHint: 'Tip: Click a number · Hold to lock · Pinch with 2 fingers to zoom only the board',
         sessionTitle: 'Current Session',
         mistakesLbl: 'Mistakes',
         hintsLbl: 'Hints',
@@ -1242,15 +1388,9 @@
     }
 
     const SoundFX = {
-      place() {
-        playTone(520, 0.075, 'sine', 0.05);
-      },
-      note() {
-        playTone(740, 0.045, 'triangle', 0.032);
-      },
-      erase() {
-        playTone(320, 0.06, 'sine', 0.035);
-      },
+      place() { playTone(520, 0.075, 'sine', 0.05); },
+      note() { playTone(740, 0.045, 'triangle', 0.032); },
+      erase() { playTone(320, 0.06, 'sine', 0.035); },
       lockOn() {
         playTone(480, 0.06, 'sine', 0.045, 0);
         playTone(680, 0.08, 'sine', 0.05, 0.055);
@@ -1279,7 +1419,7 @@
     };
 
     /* ==========================================================================
-       3. SPIELZUSTAND & AKTIVER ZWEISTUFIGER TIPP
+       3. SPIELZUSTAND, BOARD-ZOOM & AKTIVER ZWEISTUFIGER TIPP
        ========================================================================== */
     let gameState = {
       variantId: 'classic9',
@@ -1310,6 +1450,62 @@
     let timerInterval = null;
     let longPressTimer = null;
     let longPressTriggered = false;
+
+    // Nur das Spielfeld kann gezoomt/verschoben werden; Kopf & Boden bleiben fixiert
+    let boardZoom = {
+      scale: 1,
+      panX: 0,
+      panY: 0,
+      minScale: 1,
+      maxScale: 2.6
+    };
+
+    function clampBoardPan() {
+      const wrapper = document.getElementById('boardWrapper');
+      const grid = document.getElementById('sudokuGrid');
+      if (!wrapper || !grid) return;
+
+      const wRect = wrapper.getBoundingClientRect();
+      const baseW = grid.offsetWidth || 300;
+      const baseH = grid.offsetHeight || 300;
+      const scaledW = baseW * boardZoom.scale;
+      const scaledH = baseH * boardZoom.scale;
+
+      const maxX = Math.max(0, (scaledW - wRect.width) / 2 + 24);
+      const maxY = Math.max(0, (scaledH - wRect.height) / 2 + 24);
+
+      if (boardZoom.scale <= 1.01) {
+        boardZoom.panX = 0;
+        boardZoom.panY = 0;
+      } else {
+        boardZoom.panX = Math.max(-maxX, Math.min(maxX, boardZoom.panX));
+        boardZoom.panY = Math.max(-maxY, Math.min(maxY, boardZoom.panY));
+      }
+    }
+
+    function applyBoardTransform() {
+      clampBoardPan();
+      const layer = document.getElementById('boardZoomLayer');
+      if (layer) {
+        layer.style.transform = `translate3d(${boardZoom.panX}px, ${boardZoom.panY}px, 0) scale(${boardZoom.scale})`;
+      }
+    }
+
+    function setBoardZoom(nextScale) {
+      boardZoom.scale = Math.max(boardZoom.minScale, Math.min(boardZoom.maxScale, nextScale));
+      if (boardZoom.scale === boardZoom.minScale) {
+        boardZoom.panX = 0;
+        boardZoom.panY = 0;
+      }
+      applyBoardTransform();
+    }
+
+    function resetBoardZoom() {
+      boardZoom.scale = 1;
+      boardZoom.panX = 0;
+      boardZoom.panY = 0;
+      applyBoardTransform();
+    }
 
     function clearActiveHint() {
       activeHint = null;
@@ -1509,9 +1705,6 @@
       return full;
     }
 
-    // Schneller Logik-Prüfer für den Rückwärts-Generator:
-    // Prüft, ob ein Board rein logisch (ohne Raten) bis zur fertigen Lösung aufgeht
-    // und welche höchste Technik-Stufe dafür benötigt wird.
     function evaluateLogicalSolvability(startBoard, solution, variant, maxTierAllowed) {
       const N = variant.size;
       const board = startBoard.map(row => row.slice());
@@ -1519,7 +1712,6 @@
       const boxUnits = allUnits.filter(u => u.type === 'box');
       const lineUnits = allUnits.filter(u => u.type === 'row' || u.type === 'col');
 
-      // Initiale Kandidatenmatrix
       const cands = Array.from({ length: N }, (_, r) =>
         Array.from({ length: N }, (_, c) => {
           if (variant.samurai && !isSamuraiActiveCell(r, c)) return null;
@@ -1557,7 +1749,6 @@
       while (progress) {
         progress = false;
 
-        // Tier 1: Naked Single
         for (let r = 0; r < N; r++) {
           for (let c = 0; c < N; c++) {
             if (cands[r][c]) {
@@ -1573,7 +1764,6 @@
         }
         if (progress) continue;
 
-        // Tier 1: Hidden Single
         for (const u of allUnits) {
           for (let d = 1; d <= variant.symbols.length; d++) {
             let hit = null;
@@ -1598,7 +1788,6 @@
         if (progress) continue;
         if (maxTierAllowed < 2) break;
 
-        // Tier 2: Locked Candidates (Pointing & Box-Line)
         for (const box of boxUnits) {
           for (let d = 1; d <= variant.symbols.length; d++) {
             const holders = box.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
@@ -1629,7 +1818,6 @@
           continue;
         }
 
-        // Tier 2: Naked Pair
         for (const u of allUnits) {
           const pairs = u.cells.filter(([r, c]) => cands[r][c] && cands[r][c].length === 2);
           for (let i = 0; i < pairs.length; i++) {
@@ -1660,7 +1848,6 @@
         }
         if (maxTierAllowed < 3) break;
 
-        // Tier 3: Hidden Pair
         for (const u of allUnits) {
           const posMap = new Map();
           for (let d = 1; d <= variant.symbols.length; d++) {
@@ -1688,7 +1875,6 @@
           continue;
         }
 
-        // Tier 3: X-Wing (nicht Samurai)
         if (!variant.samurai) {
           const rows = allUnits.filter(u => u.type === 'row');
           for (let d = 1; d <= variant.symbols.length; d++) {
@@ -1725,7 +1911,6 @@
         }
         if (maxTierAllowed < 4) break;
 
-        // Tier 4: Kurze Widerspruchs-Kette (Bivalue-Zellen)
         for (let r = 0; r < N && !progress; r++) {
           for (let c = 0; c < N && !progress; c++) {
             if (!cands[r][c] || cands[r][c].length !== 2) continue;
@@ -1784,6 +1969,7 @@
 
     function createNewPuzzle(variantId, difficulty) {
       clearActiveHint();
+      resetBoardZoom();
       const variant = VARIANTS[variantId];
       let solution;
 
@@ -1808,16 +1994,9 @@
       }
 
       const minClues = Math.max(Math.floor(coords.length * ratio), variant.samurai ? 115 : N + 2);
-      const maxTierByDiff = {
-        easy: 1,    // Nur Naked & Hidden Singles
-        medium: 2,  // + Pointing Pairs / Box-Line / Naked Pairs
-        hard: 3,    // + Hidden Pairs / X-Wing
-        expert: 4   // + Forcing Chains (ohne Raten!)
-      };
+      const maxTierByDiff = { easy: 1, medium: 2, hard: 3, expert: 4 };
       const allowedTier = maxTierByDiff[difficulty] || 2;
 
-      // Rückwärts bauen ("Digging Holes"): Wir entfernen nur Zahlen,
-      // wenn das Rätsel danach weiterhin 100% logisch (ohne Raten) lösbar bleibt!
       const puzzle = solution.map(row => row.slice());
       const shuffled = shuffle(coords);
       let currentClues = coords.length;
@@ -2190,9 +2369,7 @@
       return res;
     }
 
-    // Prüft auf einen einzelnen nachweisbaren Schritt auf einer gegebenen Kandidatenkarte
     function findSingleInCandMap(candMap, openCells, variant) {
-      // 1. Naked Single
       for (const cell of openCells) {
         const cands = candMap[cell.r][cell.c];
         const correctVal = gameState.solution[cell.r][cell.c];
@@ -2200,7 +2377,6 @@
           return { type: 'naked', r: cell.r, c: cell.c, val: correctVal, cands };
         }
       }
-      // 2. Hidden Single
       for (const cell of openCells) {
         const cands = candMap[cell.r][cell.c];
         const correctVal = gameState.solution[cell.r][cell.c];
@@ -2227,7 +2403,6 @@
       const variant = VARIANTS[gameState.variantId];
       const N = variant.size;
 
-      // Nutze bestehende Notizen als Ausgangspunkt, falls gültig, sonst volle legale Kandidaten
       const candMap = Array.from({ length: N }, () => Array(N).fill(null));
       const openCells = [];
 
@@ -2238,7 +2413,6 @@
             const legal = getLegalCandidates(r, c, variant);
             const userNotes = gameState.notes[r][c];
             const correctVal = gameState.solution[r][c];
-            // Wenn der Nutzer bereits passende Notizen gepflegt hat (die die Lösung enthalten), respektieren wir sie!
             const effective = (userNotes.length > 0 && userNotes.includes(correctVal) && userNotes.every(n => legal.includes(n)))
               ? userNotes.slice()
               : legal;
@@ -2257,9 +2431,6 @@
 
       const allUnits = getAllUnitsForVariant(variant);
 
-      // ======================================================================
-      // MUSTER 1: NAKED SINGLE (Einziger Kandidat in der Zelle)
-      // ======================================================================
       for (const cell of openCells) {
         const correctVal = gameState.solution[cell.r][cell.c];
         if (cell.legal.length === 1 && cell.legal[0] === correctVal) {
@@ -2296,9 +2467,6 @@
         }
       }
 
-      // ======================================================================
-      // MUSTER 2: HIDDEN SINGLE (Einziger Platz in einer Region)
-      // ======================================================================
       for (const cell of openCells) {
         const correctVal = gameState.solution[cell.r][cell.c];
         if (!cell.legal.includes(correctVal)) continue;
@@ -2337,14 +2505,9 @@
         }
       }
 
-      // ======================================================================
-      // MUSTER 3: LOCKED CANDIDATES (Pointing Pairs/Triples & Box-Line Reduction)
-      // Liefert sowohl direkte Folge-Zahlen ALS AUCH direkte Kandidaten-Ausschlüsse!
-      // ======================================================================
       const boxUnits = allUnits.filter(u => u.type === 'box');
       const lineUnits = allUnits.filter(u => u.type === 'row' || u.type === 'col');
 
-      // 3a) Pointing Pair/Triple
       for (const box of boxUnits) {
         for (let d = 1; d <= variant.symbols.length; d++) {
           const holderCells = box.cells.filter(([r, c]) => candMap[r][c] && candMap[r][c].includes(d));
@@ -2394,7 +2557,6 @@
               };
             }
 
-            // Direkter Kandidaten-Ausschluss
             const [firstTr, firstTc] = targets[0];
             return {
               action: 'eliminate',
@@ -2419,7 +2581,6 @@
         }
       }
 
-      // 3b) Box-Line Reduction
       for (const line of lineUnits) {
         for (let d = 1; d <= variant.symbols.length; d++) {
           const holderCells = line.cells.filter(([r, c]) => candMap[r][c] && candMap[r][c].includes(d));
@@ -2487,9 +2648,6 @@
         }
       }
 
-      // ======================================================================
-      // MUSTER 4: NAKED PAIR & NAKED TRIPLE
-      // ======================================================================
       for (const size of [2, 3]) {
         const subsetName = size === 2
           ? (currentLang === 'de' ? 'Paar' : 'Pair')
@@ -2570,9 +2728,6 @@
         }
       }
 
-      // ======================================================================
-      // MUSTER 5: HIDDEN PAIR & HIDDEN TRIPLE
-      // ======================================================================
       for (const size of [2, 3]) {
         const subsetName = size === 2
           ? (currentLang === 'de' ? 'Paar' : 'Pair')
@@ -2658,9 +2813,6 @@
         }
       }
 
-      // ======================================================================
-      // MUSTER 6: X-WING
-      // ======================================================================
       if (!variant.samurai) {
         const rows = allUnits.filter(u => u.type === 'row');
         const cols = allUnits.filter(u => u.type === 'col');
@@ -2800,9 +2952,6 @@
         }
       }
 
-      // ======================================================================
-      // MUSTER 7: XY-WING
-      // ======================================================================
       const bivalueCells = openCells.filter(cell => cell.cands.length === 2);
       for (const pivot of bivalueCells) {
         const [x, y] = pivot.cands;
@@ -2888,9 +3037,6 @@
         }
       }
 
-      // ======================================================================
-      // MUSTER 8: ERWEITERTE WIDERSPRUCHS-KETTE (Naked + Hidden Singles im Testlauf)
-      // ======================================================================
       const sortedForChain = openCells
         .filter(c => c.cands.length >= 2 && c.cands.length <= 5)
         .sort((a, b) => a.cands.length - b.cands.length);
@@ -2903,7 +3049,6 @@
         for (let step = 0; step < 45; step++) {
           let placedAny = false;
 
-          // 1) Naked Singles in Simulation
           for (let r = 0; r < N; r++) {
             for (let c = 0; c < N; c++) {
               if (variant.samurai && !isSamuraiActiveCell(r, c)) continue;
@@ -2933,7 +3078,6 @@
           }
           if (placedAny) continue;
 
-          // 2) Hidden Singles in Simulation
           for (const u of allUnits) {
             for (let d = 1; d <= variant.symbols.length; d++) {
               if (u.cells.some(([ur, uc]) => simBoard[ur][uc] === d)) continue;
@@ -3010,9 +3154,6 @@
         }
       }
 
-      // ======================================================================
-      // FALLBACK: Verzweigung (Bifurcation)
-      // ======================================================================
       const targetCell = gameState.selected && (!variant.samurai || isSamuraiActiveCell(gameState.selected.r, gameState.selected.c)) &&
         gameState.board[gameState.selected.r][gameState.selected.c] !== gameState.solution[gameState.selected.r][gameState.selected.c]
         ? gameState.selected
@@ -3254,25 +3395,30 @@
        6. RENDERING (Spielfeld, Animationen, Numpad, Stats, Druckansicht)
        ========================================================================== */
     function getCellSizing(variant) {
-      const vw = Math.min(window.innerWidth - 48, 760);
+      const wrapper = document.getElementById('boardWrapper');
+      const availableW = wrapper && wrapper.clientWidth > 140
+        ? wrapper.clientWidth - 10
+        : Math.min(document.documentElement.clientWidth - 36, 760);
+      const vw = Math.min(availableW, 760);
+
       if (variant.samurai) {
-        const px = Math.max(19, Math.min(31, Math.floor(vw / 21)));
-        return { cellPx: px, fontPx: Math.floor(px * 0.56), notePx: Math.max(6, Math.floor(px * 0.25)) };
+        const px = Math.max(13, Math.min(31, Math.floor(vw / 21)));
+        return { cellPx: px, fontPx: Math.max(9, Math.floor(px * 0.56)), notePx: Math.max(5, Math.floor(px * 0.25)) };
       }
       if (variant.size === 16) {
-        const px = Math.max(24, Math.min(40, Math.floor(vw / 16)));
-        return { cellPx: px, fontPx: Math.floor(px * 0.54), notePx: Math.max(7, Math.floor(px * 0.22)) };
+        const px = Math.max(17, Math.min(40, Math.floor(vw / 16)));
+        return { cellPx: px, fontPx: Math.max(10, Math.floor(px * 0.54)), notePx: Math.max(6, Math.floor(px * 0.22)) };
       }
       if (variant.size === 12) {
-        const px = Math.max(30, Math.min(48, Math.floor(vw / 12)));
-        return { cellPx: px, fontPx: Math.floor(px * 0.55), notePx: Math.max(8, Math.floor(px * 0.24)) };
+        const px = Math.max(23, Math.min(48, Math.floor(vw / 12)));
+        return { cellPx: px, fontPx: Math.max(12, Math.floor(px * 0.55)), notePx: Math.max(7, Math.floor(px * 0.24)) };
       }
       if (variant.size === 6) {
-        const px = Math.max(46, Math.min(68, Math.floor(vw / 6)));
+        const px = Math.max(40, Math.min(68, Math.floor(vw / 6)));
         return { cellPx: px, fontPx: Math.floor(px * 0.52), notePx: 11 };
       }
-      const px = Math.max(36, Math.min(56, Math.floor(vw / 9)));
-      return { cellPx: px, fontPx: Math.floor(px * 0.54), notePx: Math.max(9, Math.floor(px * 0.25)) };
+      const px = Math.max(30, Math.min(56, Math.floor(vw / 9)));
+      return { cellPx: px, fontPx: Math.floor(px * 0.54), notePx: Math.max(8, Math.floor(px * 0.25)) };
     }
 
     function buildGridDOM(containerEl, variant, sizing, isPrint = false) {
@@ -3385,7 +3531,13 @@
       const variant = VARIANTS[gameState.variantId];
       const sizing = getCellSizing(variant);
       const gridEl = document.getElementById('sudokuGrid');
+      const wrapperEl = document.getElementById('boardWrapper');
+
       buildGridDOM(gridEl, variant, sizing, false);
+      if (wrapperEl) {
+        wrapperEl.style.minHeight = `${Math.max(210, gridEl.offsetHeight + 16)}px`;
+      }
+      applyBoardTransform();
 
       if (!gameState.settings.animations) return;
 
@@ -3435,7 +3587,7 @@
 
       const count = variant.symbols.length;
       const cols = count <= 9 ? count : Math.ceil(count / 2);
-      numpad.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      numpad.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
 
       const targetTotal = variant.samurai ? 45 : variant.size;
       const counts = Array(count + 1).fill(0);
@@ -3692,7 +3844,104 @@
     }
 
     /* ==========================================================================
-       9. UI-SYNCHRONISATION, SPRACHE, THEME & TASTATUR
+       9. SPIELFELD-ZOOM (Pinch, Pan & Doppeltipp nur auf #boardWrapper)
+       ========================================================================== */
+    function setupBoardZoomGestures() {
+      const wrapper = document.getElementById('boardWrapper');
+      if (!wrapper) return;
+
+      let pinchStartDist = 0;
+      let pinchStartScale = 1;
+      let panStartX = 0;
+      let panStartY = 0;
+      let panOriginX = 0;
+      let panOriginY = 0;
+      let isPinching = false;
+      let isPanning = false;
+      let lastTapTime = 0;
+
+      function getTouchDist(t1, t2) {
+        const dx = t1.clientX - t2.clientX;
+        const dy = t1.clientY - t2.clientY;
+        return Math.hypot(dx, dy);
+      }
+
+      wrapper.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          isPinching = true;
+          isPanning = false;
+          pinchStartDist = Math.max(10, getTouchDist(e.touches[0], e.touches[1]));
+          pinchStartScale = boardZoom.scale;
+          e.preventDefault();
+        } else if (e.touches.length === 1 && boardZoom.scale > 1.02) {
+          isPinching = false;
+          isPanning = true;
+          panStartX = e.touches[0].clientX;
+          panStartY = e.touches[0].clientY;
+          panOriginX = boardZoom.panX;
+          panOriginY = boardZoom.panY;
+        }
+      }, { passive: false });
+
+      wrapper.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && isPinching) {
+          const dist = Math.max(10, getTouchDist(e.touches[0], e.touches[1]));
+          const nextScale = pinchStartScale * (dist / pinchStartDist);
+          boardZoom.scale = Math.max(boardZoom.minScale, Math.min(boardZoom.maxScale, nextScale));
+          applyBoardTransform();
+          e.preventDefault();
+        } else if (e.touches.length === 1 && isPanning && boardZoom.scale > 1.02) {
+          boardZoom.panX = panOriginX + (e.touches[0].clientX - panStartX);
+          boardZoom.panY = panOriginY + (e.touches[0].clientY - panStartY);
+          applyBoardTransform();
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      wrapper.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2) {
+          isPinching = false;
+        }
+        if (e.touches.length === 0) {
+          isPanning = false;
+          const now = Date.now();
+          if (now - lastTapTime < 280 && e.changedTouches.length === 1) {
+            if (boardZoom.scale > 1.05) {
+              resetBoardZoom();
+            } else {
+              setBoardZoom(1.55);
+            }
+          }
+          lastTapTime = now;
+        }
+      });
+
+      wrapper.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || Math.abs(e.deltaY) > 0) {
+          e.preventDefault();
+          const step = e.deltaY < 0 ? 0.15 : -0.15;
+          setBoardZoom(boardZoom.scale + step);
+        }
+      }, { passive: false });
+    }
+
+    // Verhindert nur den Multi-Touch-Zoom außerhalb des Spielfelds; normales senkrechtes Scrollen bleibt frei
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 1 && !e.target.closest('#boardWrapper')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
+      document.addEventListener(evtName, (e) => {
+        if (!e.target.closest('#boardWrapper')) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+    });
+
+    /* ==========================================================================
+       10. UI-SYNCHRONISATION, SPRACHE, THEME & TASTATUR
        ========================================================================== */
     function populateSelects() {
       const vSel = document.getElementById('variantSelect');
@@ -3905,6 +4154,7 @@
       }
     });
 
+    setupBoardZoomGestures();
     applyThemeFromStorage();
     if (!loadState()) {
       createNewPuzzle('classic9', 'medium');
