@@ -1412,6 +1412,10 @@
         playTone(659.25, 0.11, 'sine', 0.045, 0.07);
         playTone(783.99, 0.16, 'sine', 0.05, 0.14);
       },
+      digitComplete() {
+        playTone(659.25, 0.085, 'sine', 0.042, 0);
+        playTone(783.99, 0.12, 'sine', 0.046, 0.055);
+      },
       win() {
         const notes = [523.25, 659.25, 783.99, 1046.5];
         notes.forEach((n, i) => playTone(n, 0.22, 'sine', 0.055, i * 0.1));
@@ -3315,6 +3319,25 @@
                   gameState.notes[pr][pc].splice(idx, 1);
                 }
               });
+            }
+            const targetTotal = variant.samurai ? 45 : variant.size;
+            let placedDigitCount = 0;
+            for (let rr = 0; rr < variant.size; rr++) {
+              for (let cc = 0; cc < variant.size; cc++) {
+                if (gameState.board[rr][cc] === digitIdx && gameState.solution[rr][cc] === digitIdx) {
+                  placedDigitCount++;
+                }
+              }
+            }
+            const isDigitComplete = placedDigitCount >= targetTotal;
+
+            completedWaveCells = getCompletedRegionCells(r, c, variant);
+            if (completedWaveCells.size > 0) {
+              SoundFX.regionComplete();
+            } else if (isDigitComplete) {
+              SoundFX.digitComplete();
+            } else {
+              SoundFX.place();
             }
             completedWaveCells = getCompletedRegionCells(r, c, variant);
             if (completedWaveCells.size > 0) {
