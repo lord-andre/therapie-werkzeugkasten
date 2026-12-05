@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Binoxxo – Logikrätsel</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --wedge-stroke: #ffffff;
+
+      /* Symbol- & Statusfarben (Palette: vibrant) */
+      --sym-x: #2563eb;
+      --sym-x-bg: rgba(37, 99, 235, 0.12);
+      --sym-o: #e11d48;
+      --sym-o-bg: rgba(225, 29, 72, 0.12);
+      --cell-fixed-bg: #e2e8f0;
+      --cell-error-bg: rgba(239, 68, 68, 0.22);
+      --cell-error-border: #ef4444;
+      --cell-hint-border: #10b981;
+    }
+
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #a78bfa;
+      --accent-hover: #8b5cf6;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      --wedge-stroke: #0b1120;
+
+      --sym-x: #60a5fa;
+      --sym-x-bg: rgba(96, 165, 250, 0.16);
+      --sym-o: #fb7185;
+      --sym-o-bg: rgba(251, 113, 133, 0.16);
+      --cell-fixed-bg: #1e293b;
+      --cell-error-bg: rgba(248, 113, 113, 0.24);
+      --cell-error-border: #f87171;
+      --cell-hint-border: #34d399;
+    }
+
+    /* Farbschema: Sanft & Harmonisch */
+    body.palette-calm {
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --sym-x: #0284c7;
+      --sym-x-bg: rgba(2, 132, 199, 0.12);
+      --sym-o: #d97706;
+      --sym-o-bg: rgba(217, 119, 6, 0.12);
+    }
+    body.dark-mode.palette-calm {
+      --accent: #2dd4bf;
+      --accent-hover: #14b8a6;
+      --sym-x: #38bdf8;
+      --sym-x-bg: rgba(56, 189, 248, 0.16);
+      --sym-o: #fbbf24;
+      --sym-o-bg: rgba(251, 191, 36, 0.16);
+    }
+
+    /* Farbschema: Kontrast / Mono */
+    body.palette-mono {
+      --accent: #475569;
+      --accent-hover: #334155;
+      --sym-x: #0f172a;
+      --sym-x-bg: rgba(15, 23, 42, 0.10);
+      --sym-o: #475569;
+      --sym-o-bg: rgba(71, 85, 105, 0.10);
+    }
+    body.dark-mode.palette-mono {
+      --accent: #94a3b8;
+      --accent-hover: #cbd5e1;
+      --sym-x: #f8fafc;
+      --sym-x-bg: rgba(248, 250, 252, 0.14);
+      --sym-o: #cbd5e1;
+      --sym-o-bg: rgba(203, 213, 225, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overscroll-behavior-y: contain;
+      touch-action: manipulation;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Header gemäß Leitfaden (ohne Suchfeld, Rad & Drucken) */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: calc(0.55rem + env(safe-area-inset-top, 0px)) 0.9rem 0.55rem 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.38rem 0.6rem;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:active {
+      transform: scale(0.97);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    select, button.ctrl-btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.42rem 0.65rem;
+      min-height: 36px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    button.ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    button.ctrl-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.ctrl-btn.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Filter- / Größen-Leiste (.focus-bar) */
+    .focus-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .focus-group {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .focus-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 0.15rem;
+    }
+
+    .focus-pill {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+      min-height: 32px;
+      transition: all 0.15s ease;
+    }
+
+    .focus-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .timer-box {
+      font-variant-numeric: tabular-nums;
+      background: var(--bg-subtle);
+      padding: 0.28rem 0.6rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    /* Einspaltige Hauptbühne (ohne rechte Sidebar) */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0.7rem 0.85rem 1.1rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+    }
+
+    /* Zählerleiste über dem Spielfeld */
+    .counters-bar {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.45rem 0.85rem;
+      box-shadow: var(--shadow);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .sym-stat {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .sym-badge-x {
+      color: var(--sym-x);
+      background: var(--sym-x-bg);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    .sym-badge-o {
+      color: var(--sym-o);
+      background: var(--sym-o-bg);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    /* Spielfeld-Container */
+    .board-wrapper {
+      width: 100%;
+      max-width: min(92vw, 470px);
+      aspect-ratio: 1 / 1;
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      gap: 4px;
+    }
+
+    .cell {
+      position: relative;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.1s ease, border-color 0.1s ease, transform 0.08s ease;
+      padding: 0;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .cell:active:not(.fixed) {
+      transform: scale(0.93);
+    }
+
+    .cell.selected {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 2.5px var(--accent);
+      z-index: 2;
+    }
+
+    .cell.fixed {
+      background: var(--cell-fixed-bg);
+      cursor: default;
+    }
+
+    .cell.fixed::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      opacity: 0.55;
+    }
+
+    .cell.val-X {
+      color: var(--sym-x);
+      background: var(--sym-x-bg);
+    }
+
+    .cell.val-O {
+      color: var(--sym-o);
+      background: var(--sym-o-bg);
+    }
+
+    .cell.fixed.val-X,
+    .cell.fixed.val-O {
+      background: var(--cell-fixed-bg);
+    }
+
+    .cell.error {
+      background: var(--cell-error-bg) !important;
+      border-color: var(--cell-error-border) !important;
+      animation: shake 0.28s ease;
+    }
+
+    .cell.hint-highlight {
+      border: 2.5px solid var(--cell-hint-border) !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    /* Direkte Symbol-Auswahl-Palette (X / O / Radierer) für fehlerfreie Eingabe */
+    .input-pad {
+      width: 100%;
+      max-width: 500px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.85fr;
+      gap: 0.55rem;
+    }
+
+    .pad-btn {
+      font-family: inherit;
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      min-height: 54px;
+      padding: 0.45rem 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .pad-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pad-btn .pad-sym {
+      font-size: 1.45rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .pad-btn .pad-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .pad-btn.pad-x .pad-sym { color: var(--sym-x); }
+    .pad-btn.pad-o .pad-sym { color: var(--sym-o); }
+    .pad-btn.pad-erase .pad-sym { color: var(--text-muted); font-size: 1.25rem; }
+
+    .pad-btn.active-tool {
+      border-color: var(--accent);
+      background: var(--bg-subtle);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .pad-btn.pad-x.active-tool {
+      border-color: var(--sym-x);
+      background: var(--sym-x-bg);
+      box-shadow: 0 0 0 2px var(--sym-x);
+    }
+    .pad-btn.pad-o.active-tool {
+      border-color: var(--sym-o);
+      background: var(--sym-o-bg);
+      box-shadow: 0 0 0 2px var(--sym-o);
+    }
+
+    /* Hinweis-Banner */
+    .hint-banner {
+      width: 100%;
+      max-width: 500px;
+      min-height: 40px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.83rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .hint-banner.active-hint {
+      border-color: var(--cell-hint-border);
+      color: var(--text-main);
+    }
+
+    /* Untere Touch-Aktionsleiste */
+    .action-dock {
+      width: 100%;
+      max-width: 500px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.45rem;
+    }
+
+    .dock-btn {
+      font-family: inherit;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.55rem 0.35rem;
+      min-height: 48px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.18rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.95);
+    }
+
+    .dock-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .dock-icon {
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    /* Modals (Regeln & Sieg) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.35rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+      color: var(--text-main);
+    }
+
+    .modal-card h2 {
+      margin: 0 0 0.75rem 0;
+      font-size: 1.25rem;
+    }
+
+    .modal-card ul {
+      margin: 0 0 1.25rem 0;
+      padding-left: 1.25rem;
+      line-height: 1.55;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .modal-card li {
+      margin-bottom: 0.45rem;
+    }
+
+    .modal-card li strong {
+      color: var(--text-main);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 420px) {
+      header {
+        padding-left: 0.65rem;
+        padding-right: 0.65rem;
+      }
+      .badge {
+        display: none;
+      }
+      h1 {
+        font-size: 1.05rem;
+      }
+    }
+  </style>
+</head>
+<body class="dark-mode">
+
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+      <h1 data-i18n="appTitle">Binoxxo</h1>
+      <span class="badge" id="gridBadge">8×8 · Logik</span>
+    </div>
+
+    <div class="controls">
+      <select id="paletteSelect" aria-label="Farbschema" data-i18n-title="paletteTitle">
+        <option value="vibrant" data-i18n="palVibrant">Lebendig</option>
+        <option value="calm" data-i18n="palCalm">Sanft</option>
+        <option value="mono" data-i18n="palMono">Kontrast</option>
+      </select>
+
+      <button class="ctrl-btn primary" id="newGameBtn" data-i18n="newGame">🎲 Neu</button>
+      <button class="ctrl-btn" id="resetBoardBtn" data-i18n="resetBoard" title="Aktuelles Rätsel zurücksetzen">⟲</button>
+      <button class="ctrl-btn" id="soundToggle" aria-label="Ton an/aus">🔊</button>
+      <button class="ctrl-btn" id="rulesBtn" data-i18n="rulesBtn">?</button>
+      <button class="ctrl-btn" id="langToggle" aria-label="Sprache wechseln">EN</button>
+      <button class="ctrl-btn" id="themeToggle" aria-label="Farbmodus wechseln">☀️</button>
+    </div>
+  </header>
+
+  <div class="focus-bar">
+    <div class="focus-group" role="group" aria-label="Spielfeldgröße">
+      <span class="focus-label" data-i18n="sizeLabel">Größe:</span>
+      <button class="focus-pill" data-size="6">6×6</button>
+      <button class="focus-pill active" data-size="8">8×8</button>
+      <button class="focus-pill" data-size="10">10×10</button>
+    </div>
+
+    <div class="status-strip">
+      <span id="progressText">0 / 64</span>
+      <span class="timer-box" id="timerDisplay">00:00</span>
+    </div>
+  </div>
+
+  <main>
+    <div class="counters-bar">
+      <div class="sym-stat">
+        <span class="sym-badge-x">X</span>
+        <span id="countX">0 / 32</span>
+      </div>
+      <div class="sym-stat" style="color: var(--text-muted); font-size: 0.78rem;" data-i18n="modeHint">
+        Direktwahl unten
+      </div>
+      <div class="sym-stat">
+        <span id="countO">0 / 32</span>
+        <span class="sym-badge-o">O</span>
+      </div>
+    </div>
+
+    <div class="board-wrapper">
+      <div class="board-grid" id="boardGrid" role="grid" aria-label="Binoxxo Spielfeld"></div>
+    </div>
+
+    <!-- Direkte X / O / Löschen Auswahlknöpfe -->
+    <div class="input-pad" role="group" aria-label="Symbol wählen">
+      <button type="button" class="pad-btn pad-x active-tool" id="btnSelectX" aria-pressed="true">
+        <span class="pad-sym">X</span>
+        <span class="pad-label" data-i18n="placeX">Setze X</span>
+      </button>
+      <button type="button" class="pad-btn pad-o" id="btnSelectO" aria-pressed="false">
+        <span class="pad-sym">O</span>
+        <span class="pad-label" data-i18n="placeO">Setze O</span>
+      </button>
+      <button type="button" class="pad-btn pad-erase" id="btnSelectErase" aria-pressed="false">
+        <span class="pad-sym">⌫</span>
+        <span class="pad-label" data-i18n="eraseCell">Leer</span>
+      </button>
+    </div>
+
+    <div class="hint-banner" id="hintBanner">
+      <span id="hintText" data-i18n="defaultStatus">Wähle X oder O und tippe auf ein freies Feld.</span>
+    </div>
+
+    <div class="action-dock">
+      <button class="dock-btn" id="undoBtn" disabled>
+        <span class="dock-icon">↩️</span>
+        <span data-i18n="undo">Zurück</span>
+      </button>
+      <button class="dock-btn" id="hintBtn">
+        <span class="dock-icon">💡</span>
+        <span data-i18n="hint">Hinweis</span>
+      </button>
+      <button class="dock-btn" id="checkBtn">
+        <span class="dock-icon">✓</span>
+        <span data-i18n="check">Prüfen</span>
+      </button>
+      <button class="dock-btn" id="autoNoteBtn">
+        <span class="dock-icon">⚡</span>
+        <span data-i18n="autoStep">Logik-Zug</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Regeln Modal -->
+  <div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 data-i18n="rulesTitle">Spielregeln – Binoxxo</h2>
+      <ul>
+        <li data-i18n="rule1"><strong>Maximal zwei Gleiche:</strong> Es dürfen niemals mehr als zwei X oder zwei O direkt nebeneinander oder untereinander stehen.</li>
+        <li data-i18n="rule2"><strong>Gleichgewicht:</strong> In jeder Zeile und jeder Spalte müssen am Ende exakt gleich viele X und O stehen.</li>
+        <li data-i18n="rule3"><strong>Einzigartigkeit:</strong> Alle Zeilen sind voneinander verschieden, und alle Spalten sind voneinander verschieden.</li>
+        <li data-i18n="rule4"><strong>Steuerung:</strong> Wähle unten <strong>X</strong>, <strong>O</strong> oder <strong>Leer</strong> als aktives Werkzeug – ein Tipp auf ein Feld setzt genau dieses Symbol (nochmaliges Tippen auf dasselbe Symbol leert das Feld wieder).</li>
+      </ul>
+      <div class="modal-actions">
+        <button class="ctrl-btn primary" id="closeRulesBtn" data-i18n="gotIt">Verstanden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sieg Modal -->
+  <div class="modal-backdrop" id="winModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 data-i18n="winTitle">🎉 Rätsel gelöst!</h2>
+      <p id="winSummary" style="color: var(--text-muted); line-height: 1.5; margin-bottom: 1.25rem;"></p>
+      <div class="modal-actions">
+        <button class="ctrl-btn" id="closeWinBtn" data-i18n="close">Schließen</button>
+        <button class="ctrl-btn primary" id="winNewGameBtn" data-i18n="nextPuzzle">Nächstes Rätsel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+       * 1. KONSTANTEN, STORAGE, SOUND-ENGINE & ANDROID-BRIDGE
+       * ===================================================================== */
+      const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+      const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+      const PALETTE_STORAGE_KEY = 'binoxxo_palette';
+      const SOUND_STORAGE_KEY = 'binoxxo_sound_enabled';
+      const STATE_STORAGE_KEY = 'binoxxo_saved_game_v1';
+
+      let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+      let soundEnabled = localStorage.getItem(SOUND_STORAGE_KEY) !== 'false';
+
+      // Web Audio API Synthesizer (keine externen Audio-Dateien nötig, offline-ready)
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playSound(type) {
+        if (!soundEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+
+        if (type === 'placeX') {
+          // Klarer, leicht höherer Plopp-Ton für X
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.065);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'placeO') {
+          // Wärmerer, runder Ton für O
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.075);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'erase') {
+          // Leises Wischen / Entfernen
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(170, now + 0.055);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.065);
+        } else if (type === 'select') {
+          // Dezenter UI-Klick beim Umschalten von X/O
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(760, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.035);
+        } else if (type === 'error') {
+          // Sanfter Doppel-Brummton bei Regelverstoß
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(165, now);
+          osc.frequency.setValueAtTime(140, now + 0.09);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        } else if (type === 'hint') {
+          // Freundlicher Zweiklang für Hinweis
+          [587.33, 880].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            const t = now + idx * 0.07;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.1, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.15);
+          });
+        } else if (type === 'win') {
+          // Aufsteigender Dur-Akkord (C5 - E5 - G5 - C6)
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            const t = now + idx * 0.09;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.14, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.34);
+          });
+        }
+      }
+
+      // Android WebView / APK Bridge Helper
+      function triggerHaptic(ms = 12) {
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === 'function') {
+            window.AndroidBridge.vibrate(ms);
+          } else if (navigator.vibrate) {
+            navigator.vibrate(ms);
+          }
+        } catch (_) {}
+      }
+
+      function notifyAndroidWin(payload) {
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.onGameWon === 'function') {
+            window.AndroidBridge.onGameWon(JSON.stringify(payload));
+          }
+        } catch (_) {}
+      }
+
+      /* =====================================================================
+       * 2. I18N TEXTE (DE / EN)
+       * ===================================================================== */
+      const UI_TEXT = {
+        de: {
+          backLink: '← Übersicht',
+          appTitle: 'Binoxxo',
+          badgeText: '{n}×{n} · Logik',
+          paletteTitle: 'Farbschema wählen',
+          palVibrant: 'Lebendig',
+          palCalm: 'Sanft',
+          palMono: 'Kontrast',
+          newGame: '🎲 Neu',
+          resetBoard: '⟲',
+          rulesBtn: '?',
+          sizeLabel: 'Größe:',
+          modeHint: 'Direktwahl unten',
+          placeX: 'Setze X',
+          placeO: 'Setze O',
+          eraseCell: 'Leer',
+          defaultStatus: 'Wähle X oder O und tippe auf ein freies Feld.',
+          undo: 'Zurück',
+          hint: 'Hinweis',
+          check: 'Prüfen',
+          autoStep: 'Logik-Zug',
+          rulesTitle: 'Spielregeln – Binoxxo',
+          rule1: '<strong>Maximal zwei Gleiche:</strong> Es dürfen niemals mehr als zwei X oder zwei O direkt nebeneinander oder untereinander stehen.',
+          rule2: '<strong>Gleichgewicht:</strong> In jeder Zeile und jeder Spalte müssen am Ende exakt gleich viele X und O stehen.',
+          rule3: '<strong>Einzigartigkeit:</strong> Alle Zeilen sind voneinander verschieden, und alle Spalten sind voneinander verschieden.',
+          rule4: '<strong>Steuerung:</strong> Wähle unten <strong>X</strong>, <strong>O</strong> oder <strong>Leer</strong> als aktives Werkzeug – ein Tipp auf ein Feld setzt genau dieses Symbol (nochmaliges Tippen auf dasselbe Symbol leert das Feld wieder).',
+          gotIt: 'Verstanden',
+          winTitle: '🎉 Rätsel gelöst!',
+          winSummary: 'Du hast das {n}×{n}-Binoxxo in {time} fehlerfrei gelöst!',
+          close: 'Schließen',
+          nextPuzzle: 'Nächstes Rätsel',
+          errThree: 'Regelverstoß: Mehr als zwei gleiche Symbole in Folge.',
+          errCount: 'Regelverstoß: Zu viele {sym} in einer Zeile oder Spalte (max. {max}).',
+          errDup: 'Regelverstoß: Zwei identische Zeilen oder Spalten.',
+          checkOk: 'Alles bisher fehlerfrei! Weiter so.',
+          hintPair: 'Hinweis: Zwei gleiche Nachbarn ({sym}{sym}) schließen das dritte Feld ein.',
+          hintSandwich: 'Hinweis: Zwischen zwei {sym} (X_X oder O_O) muss das Gegenteil stehen.',
+          hintBalance: 'Hinweis: In dieser Zeile/Spalte sind bereits alle {max} {sym} gesetzt.',
+          hintUnique: 'Hinweis: Um eine doppelte Zeile/Spalte zu vermeiden, ist dieses Feld eindeutig.',
+          hintFallback: 'Hinweis: Dieses Feld lässt sich aus der Gesamtkombination ableiten.',
+          noHintNeeded: 'Das Spielfeld ist bereits vollständig!'
+        },
+        en: {
+          backLink: '← Overview',
+          appTitle: 'Binoxxo',
+          badgeText: '{n}×{n} · Logic',
+          paletteTitle: 'Select color palette',
+          palVibrant: 'Vibrant',
+          palCalm: 'Calm',
+          palMono: 'Contrast',
+          newGame: '🎲 New',
+          resetBoard: '⟲',
+          rulesBtn: '?',
+          sizeLabel: 'Size:',
+          modeHint: 'Select tool below',
+          placeX: 'Place X',
+          placeO: 'Place O',
+          eraseCell: 'Clear',
+          defaultStatus: 'Select X or O below and tap an empty cell.',
+          undo: 'Undo',
+          hint: 'Hint',
+          check: 'Check',
+          autoStep: 'Logic Step',
+          rulesTitle: 'Rules – Binoxxo',
+          rule1: '<strong>Max two adjacent:</strong> Never place more than two X or two O directly next to each other horizontally or vertically.',
+          rule2: '<strong>Equal count:</strong> Every row and every column must contain an equal number of X and O.',
+          rule3: '<strong>Uniqueness:</strong> All rows must be unique, and all columns must be unique.',
+          rule4: '<strong>Controls:</strong> Choose <strong>X</strong>, <strong>O</strong>, or <strong>Clear</strong> below – tapping any cell places that exact symbol (tapping the same symbol again clears it).',
+          gotIt: 'Got it',
+          winTitle: '🎉 Puzzle Solved!',
+          winSummary: 'You solved the {n}×{n} Binoxxo in {time} with zero mistakes!',
+          close: 'Close',
+          nextPuzzle: 'Next Puzzle',
+          errThree: 'Rule violation: More than two identical symbols in a row.',
+          errCount: 'Rule violation: Too many {sym} in a row or column (max {max}).',
+          errDup: 'Rule violation: Two identical rows or columns.',
+          checkOk: 'No mistakes found so far! Keep going.',
+          hintPair: 'Hint: Two adjacent {sym}{sym} block the neighboring cell.',
+          hintSandwich: 'Hint: Between two {sym} (X_X or O_O), the opposite symbol must go.',
+          hintBalance: 'Hint: All {max} {sym} are already placed in this row or column.',
+          hintUnique: 'Hint: Only one choice prevents a duplicate row or column.',
+          hintFallback: 'Hint: This cell can be deduced from the remaining combinations.',
+          noHintNeeded: 'The board is already complete!'
+        }
+      };
+
+      function tr(key, params = {}) {
+        let text = (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+        for (const [k, v] of Object.entries(params)) {
+          text = text.replaceAll(`{${k}}`, v);
+        }
+        return text;
+      }
+
+      /* =====================================================================
+       * 3. SPIELZUSTAND & LOGIK-ENGINE
+       * ===================================================================== */
+      let size = 8;
+      let solution = []; // 2D Array: 'X' | 'O'
+      let puzzle = [];   // 2D Array: 'X' | 'O' | '' (Vorgaben)
+      let board = [];    // 2D Array: 'X' | 'O' | '' (aktueller Stand)
+      let history = [];  // Undo-Stack: [{r, c, prev, next}]
+      let errors = new Set();
+      let hintCell = null;
+      let activeTool = 'X'; // 'X' | 'O' | '' (Direktwahl-Werkzeug)
+      let selectedCell = null; // {r, c} für Tastatursteuerung
+      let currentStatusKey = 'defaultStatus';
+      let currentStatusParams = {};
+      let isHintHighlight = false;
+      let elapsedSeconds = 0;
+      let timerInterval = null;
+      let gameWon = false;
+
+      function generateValidLines(n) {
+        const half = n / 2;
+        const results = [];
+        const current = new Array(n);
+
+        function backtrack(idx, xCnt, oCnt) {
+          if (idx === n) {
+            results.push(current.slice());
+            return;
+          }
+          if (xCnt < half) {
+            if (!(idx >= 2 && current[idx - 1] === 'X' && current[idx - 2] === 'X')) {
+              current[idx] = 'X';
+              backtrack(idx + 1, xCnt + 1, oCnt);
+            }
+          }
+          if (oCnt < half) {
+            if (!(idx >= 2 && current[idx - 1] === 'O' && current[idx - 2] === 'O')) {
+              current[idx] = 'O';
+              backtrack(idx + 1, xCnt, oCnt + 1);
+            }
+          }
+        }
+        backtrack(0, 0, 0);
+        return results;
+      }
+
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function generateCompleteGrid(n) {
+        const half = n / 2;
+        const validLines = generateValidLines(n);
+        const grid = [];
+        const usedRowKeys = new Set();
+
+        function solveRow(r) {
+          if (r === n) {
+            const colKeys = new Set();
+            for (let c = 0; c < n; c++) {
+              let colStr = '';
+              for (let row = 0; row < n; row++) colStr += grid[row][c];
+              if (colKeys.has(colStr)) return false;
+              colKeys.add(colStr);
+            }
+            return true;
+          }
+
+          const candidates = shuffle(validLines.slice());
+          for (const line of candidates) {
+            const rowKey = line.join('');
+            if (usedRowKeys.has(rowKey)) continue;
+
+            let ok = true;
+            for (let c = 0; c < n; c++) {
+              const val = line[c];
+              if (r >= 2 && grid[r - 1][c] === val && grid[r - 2][c] === val) {
+                ok = false;
+                break;
+              }
+              let count = val === 'X' ? 1 : 0;
+              let oCount = val === 'O' ? 1 : 0;
+              for (let prev = 0; prev < r; prev++) {
+                if (grid[prev][c] === 'X') count++;
+                else oCount++;
+              }
+              if (count > half || oCount > half) {
+                ok = false;
+                break;
+              }
+            }
+
+            if (!ok) continue;
+
+            grid.push(line);
+            usedRowKeys.add(rowKey);
+            if (solveRow(r + 1)) return true;
+            grid.pop();
+            usedRowKeys.delete(rowKey);
+          }
+          return false;
+        }
+
+        solveRow(0);
+        return grid;
+      }
+
+      function canSolveLogically(testGrid) {
+        const n = testGrid.length;
+        const half = n / 2;
+        const g = testGrid.map(row => row.slice());
+        let progress = true;
+
+        while (progress) {
+          progress = false;
+
+          for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+              if (g[r][c] !== '') continue;
+              let forced = null;
+
+              if (c >= 2 && g[r][c - 1] && g[r][c - 1] === g[r][c - 2]) forced = g[r][c - 1] === 'X' ? 'O' : 'X';
+              if (!forced && c <= n - 3 && g[r][c + 1] && g[r][c + 1] === g[r][c + 2]) forced = g[r][c + 1] === 'X' ? 'O' : 'X';
+              if (!forced && c >= 1 && c <= n - 2 && g[r][c - 1] && g[r][c - 1] === g[r][c + 1]) forced = g[r][c - 1] === 'X' ? 'O' : 'X';
+
+              if (!forced && r >= 2 && g[r - 1][c] && g[r - 1][c] === g[r - 2][c]) forced = g[r - 1][c] === 'X' ? 'O' : 'X';
+              if (!forced && r <= n - 3 && g[r + 1][c] && g[r + 1][c] === g[r + 2][c]) forced = g[r + 1][c] === 'X' ? 'O' : 'X';
+              if (!forced && r >= 1 && r <= n - 2 && g[r - 1][c] && g[r - 1][c] === g[r + 1][c]) forced = g[r - 1][c] === 'X' ? 'O' : 'X';
+
+              if (forced) {
+                g[r][c] = forced;
+                progress = true;
+              }
+            }
+          }
+
+          for (let i = 0; i < n; i++) {
+            let rx = 0, ro = 0;
+            for (let c = 0; c < n; c++) {
+              if (g[i][c] === 'X') rx++;
+              else if (g[i][c] === 'O') ro++;
+            }
+            if (rx === half && ro < half) {
+              for (let c = 0; c < n; c++) if (g[i][c] === '') { g[i][c] = 'O'; progress = true; }
+            } else if (ro === half && rx < half) {
+              for (let c = 0; c < n; c++) if (g[i][c] === '') { g[i][c] = 'X'; progress = true; }
+            }
+
+            let cx = 0, co = 0;
+            for (let r = 0; r < n; r++) {
+              if (g[r][i] === 'X') cx++;
+              else if (g[r][i] === 'O') co++;
+            }
+            if (cx === half && co < half) {
+              for (let r = 0; r < n; r++) if (g[r][i] === '') { g[r][i] = 'O'; progress = true; }
+            } else if (co === half && cx < half) {
+              for (let r = 0; r < n; r++) if (g[r][i] === '') { g[r][i] = 'X'; progress = true; }
+            }
+          }
+        }
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (g[r][c] === '') return false;
+          }
+        }
+        return true;
+      }
+
+      function createPuzzle(n) {
+        const sol = generateCompleteGrid(n);
+        const puz = sol.map(row => row.slice());
+        const coords = [];
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            coords.push([r, c]);
+          }
+        }
+        shuffle(coords);
+
+        for (const [r, c] of coords) {
+          const backup = puz[r][c];
+          puz[r][c] = '';
+          if (!canSolveLogically(puz)) {
+            puz[r][c] = backup;
+          }
+        }
+        return { sol, puz };
+      }
+
+      /* =====================================================================
+       * 4. REGELPRÜFUNG & LOGIK-HINWEISE
+       * ===================================================================== */
+      function validateBoard(showStatusOnClean = false, playErrorFeedback = true) {
+        errors.clear();
+        const half = size / 2;
+        let firstErrorKey = null;
+        let firstErrorParams = {};
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const val = board[r][c];
+            if (!val) continue;
+            if (c <= size - 3 && board[r][c + 1] === val && board[r][c + 2] === val) {
+              errors.add(`${r},${c}`);
+              errors.add(`${r},${c + 1}`);
+              errors.add(`${r},${c + 2}`);
+              if (!firstErrorKey) firstErrorKey = 'errThree';
+            }
+            if (r <= size - 3 && board[r + 1][c] === val && board[r + 2][c] === val) {
+              errors.add(`${r},${c}`);
+              errors.add(`${r + 1},${c}`);
+              errors.add(`${r + 2},${c}`);
+              if (!firstErrorKey) firstErrorKey = 'errThree';
+            }
+          }
+        }
+
+        for (let i = 0; i < size; i++) {
+          let rx = 0, ro = 0;
+          for (let c = 0; c < size; c++) {
+            if (board[i][c] === 'X') rx++;
+            else if (board[i][c] === 'O') ro++;
+          }
+          if (rx > half || ro > half) {
+            const badSym = rx > half ? 'X' : 'O';
+            for (let c = 0; c < size; c++) if (board[i][c] === badSym) errors.add(`${i},${c}`);
+            if (!firstErrorKey) {
+              firstErrorKey = 'errCount';
+              firstErrorParams = { sym: badSym, max: half };
+            }
+          }
+
+          let cx = 0, co = 0;
+          for (let r = 0; r < size; r++) {
+            if (board[r][i] === 'X') cx++;
+            else if (board[r][i] === 'O') co++;
+          }
+          if (cx > half || co > half) {
+            const badSym = cx > half ? 'X' : 'O';
+            for (let r = 0; r < size; r++) if (board[r][i] === badSym) errors.add(`${r},${i}`);
+            if (!firstErrorKey) {
+              firstErrorKey = 'errCount';
+              firstErrorParams = { sym: badSym, max: half };
+            }
+          }
+        }
+
+        const fullRows = new Map();
+        for (let r = 0; r < size; r++) {
+          if (!board[r].includes('')) {
+            const key = board[r].join('');
+            if (fullRows.has(key)) {
+              const prevR = fullRows.get(key);
+              for (let c = 0; c < size; c++) {
+                errors.add(`${prevR},${c}`);
+                errors.add(`${r},${c}`);
+              }
+              if (!firstErrorKey) firstErrorKey = 'errDup';
+            } else {
+              fullRows.set(key, r);
+            }
+          }
+        }
+
+        const fullCols = new Map();
+        for (let c = 0; c < size; c++) {
+          let colStr = '';
+          let complete = true;
+          for (let r = 0; r < size; r++) {
+            if (!board[r][c]) complete = false;
+            colStr += board[r][c];
+          }
+          if (complete) {
+            if (fullCols.has(colStr)) {
+              const prevC = fullCols.get(colStr);
+              for (let r = 0; r < size; r++) {
+                errors.add(`${r},${prevC}`);
+                errors.add(`${r},${c}`);
+              }
+              if (!firstErrorKey) firstErrorKey = 'errDup';
+            } else {
+              fullCols.set(colStr, c);
+            }
+          }
+        }
+
+        if (firstErrorKey) {
+          setStatus(firstErrorKey, firstErrorParams, false);
+          if (playErrorFeedback) {
+            triggerHaptic(35);
+            playSound('error');
+          }
+          return false;
+        }
+
+        if (showStatusOnClean) {
+          setStatus('checkOk', {}, true);
+          playSound('hint');
+        }
+        return true;
+      }
+
+      function findNextLogicalMove() {
+        const half = size / 2;
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (board[r][c] !== '' && board[r][c] !== solution[r][c]) {
+              return { r, c, val: solution[r][c], reasonKey: 'hintFallback', params: {} };
+            }
+          }
+        }
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (board[r][c] !== '') continue;
+
+            if (c >= 2 && board[r][c - 1] && board[r][c - 1] === board[r][c - 2]) {
+              const s = board[r][c - 1];
+              return { r, c, val: s === 'X' ? 'O' : 'X', reasonKey: 'hintPair', params: { sym: s } };
+            }
+            if (c <= size - 3 && board[r][c + 1] && board[r][c + 1] === board[r][c + 2]) {
+              const s = board[r][c + 1];
+              return { r, c, val: s === 'X' ? 'O' : 'X', reasonKey: 'hintPair', params: { sym: s } };
+            }
+            if (r >= 2 && board[r - 1][c] && board[r - 1][c] === board[r - 2][c]) {
+              const s = board[r - 1][c];
+              return { r, c, val: s === 'X' ? 'O' : 'X', reasonKey: 'hintPair', params: { sym: s } };
+            }
+            if (r <= size - 3 && board[r + 1][c] && board[r + 1][c] === board[r + 2][c]) {
+              const s = board[r + 1][c];
+              return { r, c, val: s === 'X' ? 'O' : 'X', reasonKey: 'hintPair', params: { sym: s } };
+            }
+            if (c >= 1 && c <= size - 2 && board[r][c - 1] && board[r][c - 1] === board[r][c + 1]) {
+              const s = board[r][c - 1];
+              return { r, c, val: s === 'X' ? 'O' : 'X', reasonKey: 'hintSandwich', params: { sym: s } };
+            }
+            if (r >= 1 && r <= size - 2 && board[r - 1][c] && board[r - 1][c] === board[r + 1][c]) {
+              const s = board[r - 1][c];
+              return { r, c, val: s === 'X' ? 'O' : 'X', reasonKey: 'hintSandwich', params: { sym: s } };
+            }
+          }
+        }
+
+        for (let r = 0; r < size; r++) {
+          let rx = 0, ro = 0;
+          for (let c = 0; c < size; c++) {
+            if (board[r][c] === 'X') rx++;
+            else if (board[r][c] === 'O') ro++;
+          }
+          if (rx === half || ro === half) {
+            const fullSym = rx === half ? 'X' : 'O';
+            const fillSym = rx === half ? 'O' : 'X';
+            for (let c = 0; c < size; c++) {
+              if (board[r][c] === '') {
+                return { r, c, val: fillSym, reasonKey: 'hintBalance', params: { sym: fullSym, max: half } };
+              }
+            }
+          }
+        }
+
+        for (let c = 0; c < size; c++) {
+          let cx = 0, co = 0;
+          for (let r = 0; r < size; r++) {
+            if (board[r][c] === 'X') cx++;
+            else if (board[r][c] === 'O') co++;
+          }
+          if (cx === half || co === half) {
+            const fullSym = cx === half ? 'X' : 'O';
+            const fillSym = cx === half ? 'O' : 'X';
+            for (let r = 0; r < size; r++) {
+              if (board[r][c] === '') {
+                return { r, c, val: fillSym, reasonKey: 'hintBalance', params: { sym: fullSym, max: half } };
+              }
+            }
+          }
+        }
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (board[r][c] === '') {
+              return { r, c, val: solution[r][c], reasonKey: 'hintFallback', params: {} };
+            }
+          }
+        }
+        return null;
+      }
+
+      /* =====================================================================
+       * 5. DIREKTWAHL-WERKZEUG (X / O / LEER), RENDERING & PERSISTENZ
+       * ===================================================================== */
+      const boardGridEl = document.getElementById('boardGrid');
+      const hintBannerEl = document.getElementById('hintBanner');
+      const hintTextEl = document.getElementById('hintText');
+      const undoBtnEl = document.getElementById('undoBtn');
+
+      const btnSelectX = document.getElementById('btnSelectX');
+      const btnSelectO = document.getElementById('btnSelectO');
+      const btnSelectErase = document.getElementById('btnSelectErase');
+
+      function setActiveTool(tool, withFeedback = true) {
+        activeTool = tool;
+        btnSelectX.classList.toggle('active-tool', tool === 'X');
+        btnSelectO.classList.toggle('active-tool', tool === 'O');
+        btnSelectErase.classList.toggle('active-tool', tool === '');
+
+        btnSelectX.setAttribute('aria-pressed', tool === 'X');
+        btnSelectO.setAttribute('aria-pressed', tool === 'O');
+        btnSelectErase.setAttribute('aria-pressed', tool === '');
+
+        if (withFeedback) {
+          triggerHaptic(8);
+          playSound('select');
+        }
+      }
+
+      function setStatus(key, params = {}, highlight = false) {
+        currentStatusKey = key;
+        currentStatusParams = params;
+        isHintHighlight = highlight;
+        hintTextEl.textContent = tr(key, params);
+        hintBannerEl.classList.toggle('active-hint', highlight);
+      }
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function startTimer() {
+        stopTimer();
+        timerInterval = setInterval(() => {
+          if (!gameWon && !document.hidden) {
+            elapsedSeconds++;
+            document.getElementById('timerDisplay').textContent = formatTime(elapsedSeconds);
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function saveGameState() {
+        try {
+          const data = {
+            size,
+            solution,
+            puzzle,
+            board,
+            history,
+            elapsedSeconds,
+            gameWon
+          };
+          localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(data));
+        } catch (_) {}
+      }
+
+      function loadSavedGameState() {
+        try {
+          const raw = localStorage.getItem(STATE_STORAGE_KEY);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (!data || ![6, 8, 10].includes(data.size) || !Array.isArray(data.board)) return false;
+          size = data.size;
+          solution = data.solution;
+          puzzle = data.puzzle;
+          board = data.board;
+          history = Array.isArray(data.history) ? data.history : [];
+          elapsedSeconds = Number(data.elapsedSeconds) || 0;
+          gameWon = Boolean(data.gameWon);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function updateCountersAndMeta() {
+        const total = size * size;
+        const halfTotal = total / 2;
+        let filled = 0, xTotal = 0, oTotal = 0;
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (board[r][c] === 'X') { filled++; xTotal++; }
+            else if (board[r][c] === 'O') { filled++; oTotal++; }
+          }
+        }
+
+        document.getElementById('gridBadge').textContent = tr('badgeText', { n: size });
+        document.getElementById('progressText').textContent = `${filled} / ${total}`;
+        document.getElementById('countX').textContent = `${xTotal} / ${halfTotal}`;
+        document.getElementById('countO').textContent = `${oTotal} / ${halfTotal}`;
+        document.getElementById('timerDisplay').textContent = formatTime(elapsedSeconds);
+        undoBtnEl.disabled = history.length === 0 || gameWon;
+
+        document.querySelectorAll('.focus-pill[data-size]').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.size) === size);
+        });
+      }
+
+      function renderBoard() {
+        boardGridEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+        boardGridEl.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+        boardGridEl.innerHTML = '';
+
+        const fontSize = size === 6 ? '1.75rem' : size === 8 ? '1.45rem' : '1.15rem';
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cell';
+            btn.style.fontSize = fontSize;
+            btn.setAttribute('role', 'gridcell');
+
+            const val = board[r][c];
+            const isFixed = puzzle[r][c] !== '';
+
+            if (isFixed) btn.classList.add('fixed');
+            if (val === 'X') btn.classList.add('val-X');
+            if (val === 'O') btn.classList.add('val-O');
+            if (errors.has(`${r},${c}`)) btn.classList.add('error');
+            if (hintCell && hintCell.r === r && hintCell.c === c) {
+              btn.classList.add('hint-highlight');
+            }
+            if (selectedCell && selectedCell.r === r && selectedCell.c === c) {
+              btn.classList.add('selected');
+            }
+
+            btn.textContent = val;
+            btn.ariaLabel = `R${r + 1} C${c + 1}: ${val || '-'}`;
+
+            btn.addEventListener('click', () => {
+              selectedCell = { r, c };
+              if (!isFixed) {
+                applySymbolToCell(r, c, activeTool);
+              } else {
+                renderBoard();
+              }
+            });
+            boardGridEl.appendChild(btn);
+          }
+        }
+
+        updateCountersAndMeta();
+      }
+
+      function checkWinCondition() {
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (board[r][c] === '') return false;
+          }
+        }
+        if (!validateBoard(false, false)) return false;
+
+        gameWon = true;
+        stopTimer();
+        triggerHaptic(50);
+        playSound('win');
+        const timeStr = formatTime(elapsedSeconds);
+        document.getElementById('winSummary').textContent = tr('winSummary', { n: size, time: timeStr });
+        openModal('winModal');
+        notifyAndroidWin({ size, elapsedSeconds, time: timeStr });
+        saveGameState();
+        return true;
+      }
+
+      // Setzt gezielt das gewählte Symbol (kein blindes Durchschalten mehr!)
+      function applySymbolToCell(r, c, chosenTool) {
+        if (gameWon || puzzle[r][c] !== '') return;
+
+        const prev = board[r][c];
+        // Wenn das gleiche Symbol schon drinsteht, leert ein erneuter Tipp das Feld wieder
+        const next = (chosenTool === '') ? '' : (prev === chosenTool ? '' : chosenTool);
+
+        if (prev === next) {
+          renderBoard();
+          return;
+        }
+
+        board[r][c] = next;
+        history.push({ r, c, prev, next });
+        hintCell = null;
+        triggerHaptic(10);
+
+        const valid = validateBoard(false, true);
+        if (valid) {
+          if (next === 'X') playSound('placeX');
+          else if (next === 'O') playSound('placeO');
+          else playSound('erase');
+
+          if (isHintHighlight) {
+            setStatus('defaultStatus', {}, false);
+          }
+        }
+
+        renderBoard();
+        saveGameState();
+        checkWinCondition();
+      }
+
+      function startNewGame(newSize = size) {
+        size = newSize;
+        const { sol, puz } = createPuzzle(size);
+        solution = sol;
+        puzzle = puz;
+        board = puz.map(row => row.slice());
+        history = [];
+        errors.clear();
+        hintCell = null;
+        selectedCell = null;
+        gameWon = false;
+        elapsedSeconds = 0;
+
+        setStatus('defaultStatus', {}, false);
+        renderBoard();
+        startTimer();
+        saveGameState();
+      }
+
+      /* =====================================================================
+       * 6. THEME, PALETTE, SOUND, SPRACHE & MODALS
+       * ===================================================================== */
+      function applyLanguageUI() {
+        document.documentElement.lang = currentLang;
+        document.title = `${tr('appTitle')} – Logikrätsel`;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (key.startsWith('rule')) {
+            el.innerHTML = tr(key);
+          } else {
+            el.textContent = tr(key);
+          }
+        });
+
+        document.querySelectorAll('[data-i18n-title]').forEach(el => {
+          el.title = tr(el.getAttribute('data-i18n-title'));
+        });
+
+        document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+        setStatus(currentStatusKey, currentStatusParams, isHintHighlight);
+        updateCountersAndMeta();
+      }
+
+      function applyTheme(isDark) {
+        document.body.classList.toggle('dark-mode', isDark);
+        document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0b1120' : '#f8fafc');
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+      }
+
+      function applyPalette(pal) {
+        document.body.classList.remove('palette-calm', 'palette-mono');
+        if (pal === 'calm') document.body.classList.add('palette-calm');
+        if (pal === 'mono') document.body.classList.add('palette-mono');
+        document.getElementById('paletteSelect').value = pal;
+        localStorage.setItem(PALETTE_STORAGE_KEY, pal);
+      }
+
+      function applySoundUI() {
+        document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+        localStorage.setItem(SOUND_STORAGE_KEY, soundEnabled ? 'true' : 'false');
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el.classList.contains('open')) {
+          el.classList.add('open');
+          try { window.history.pushState({ modal: id }, ''); } catch (_) {}
+        }
+      }
+
+      function closeAllModals(fromPopState = false) {
+        const anyOpen = document.querySelector('.modal-backdrop.open');
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+        if (anyOpen && !fromPopState && window.history.state && window.history.state.modal) {
+          try { window.history.back(); } catch (_) {}
+        }
+      }
+
+      window.addEventListener('popstate', () => {
+        closeAllModals(true);
+      });
+
+      /* =====================================================================
+       * 7. EVENT-LISTENER, TASTATUR & INITIALISIERUNG
+       * ===================================================================== */
+      btnSelectX.addEventListener('click', () => setActiveTool('X', true));
+      btnSelectO.addEventListener('click', () => setActiveTool('O', true));
+      btnSelectErase.addEventListener('click', () => setActiveTool('', true));
+
+      // Tastatursteuerung (Pfeiltasten + X / O / Entf — bewusst KEINE Leertaste zum Durchschalten!)
+      document.addEventListener('keydown', (e) => {
+        if (document.querySelector('.modal-backdrop.open')) {
+          if (e.key === 'Escape') closeAllModals();
+          return;
+        }
+        const key = e.key.toLowerCase();
+        if (key === 'x') {
+          setActiveTool('X', true);
+          if (selectedCell) applySymbolToCell(selectedCell.r, selectedCell.c, 'X');
+        } else if (key === 'o') {
+          setActiveTool('O', true);
+          if (selectedCell) applySymbolToCell(selectedCell.r, selectedCell.c, 'O');
+        } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {
+          setActiveTool('', true);
+          if (selectedCell) applySymbolToCell(selectedCell.r, selectedCell.c, '');
+        } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault();
+          if (!selectedCell) selectedCell = { r: 0, c: 0 };
+          else {
+            if (e.key === 'ArrowUp') selectedCell.r = (selectedCell.r - 1 + size) % size;
+            if (e.key === 'ArrowDown') selectedCell.r = (selectedCell.r + 1) % size;
+            if (e.key === 'ArrowLeft') selectedCell.c = (selectedCell.c - 1 + size) % size;
+            if (e.key === 'ArrowRight') selectedCell.c = (selectedCell.c + 1) % size;
+          }
+          renderBoard();
+        }
+      });
+
+      document.getElementById('soundToggle').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        applySoundUI();
+        if (soundEnabled) playSound('select');
+      });
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        applyTheme(!document.body.classList.contains('dark-mode'));
+        triggerHaptic(10);
+        playSound('select');
+      });
+
+      document.getElementById('langToggle').addEventListener('click', () => {
+        currentLang = currentLang === 'de' ? 'en' : 'de';
+        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+        applyLanguageUI();
+        triggerHaptic(10);
+        playSound('select');
+      });
+
+      document.getElementById('paletteSelect').addEventListener('change', (e) => {
+        applyPalette(e.target.value);
+        playSound('select');
+      });
+
+      document.getElementById('newGameBtn').addEventListener('click', () => {
+        triggerHaptic(15);
+        playSound('select');
+        startNewGame(size);
+      });
+
+      document.getElementById('resetBoardBtn').addEventListener('click', () => {
+        triggerHaptic(15);
+        playSound('erase');
+        board = puzzle.map(row => row.slice());
+        history = [];
+        errors.clear();
+        hintCell = null;
+        gameWon = false;
+        elapsedSeconds = 0;
+        setStatus('defaultStatus', {}, false);
+        renderBoard();
+        startTimer();
+        saveGameState();
+      });
+
+      document.querySelectorAll('.focus-pill[data-size]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const newSize = Number(btn.dataset.size);
+          if (newSize !== size) {
+            triggerHaptic(12);
+            playSound('select');
+            startNewGame(newSize);
+          }
+        });
+      });
+
+      document.getElementById('undoBtn').addEventListener('click', () => {
+        if (history.length === 0 || gameWon) return;
+        const last = history.pop();
+        board[last.r][last.c] = last.prev;
+        hintCell = null;
+        triggerHaptic(10);
+        playSound('erase');
+        if (validateBoard(false, false)) {
+          setStatus('defaultStatus', {}, false);
+        }
+        renderBoard();
+        saveGameState();
+      });
+
+      document.getElementById('hintBtn').addEventListener('click', () => {
+        if (gameWon) return;
+        const move = findNextLogicalMove();
+        if (!move) {
+          setStatus('noHintNeeded', {}, false);
+          return;
+        }
+        hintCell = { r: move.r, c: move.c };
+        setStatus(move.reasonKey, move.params, true);
+        triggerHaptic(15);
+        playSound('hint');
+        renderBoard();
+      });
+
+      document.getElementById('checkBtn').addEventListener('click', () => {
+        triggerHaptic(12);
+        validateBoard(true, true);
+        renderBoard();
+      });
+
+      document.getElementById('autoNoteBtn').addEventListener('click', () => {
+        if (gameWon) return;
+        const move = findNextLogicalMove();
+        if (!move) return;
+        const prev = board[move.r][move.c];
+        board[move.r][move.c] = move.val;
+        history.push({ r: move.r, c: move.c, prev, next: move.val });
+        hintCell = { r: move.r, c: move.c };
+        setStatus(move.reasonKey, move.params, true);
+        triggerHaptic(18);
+        if (validateBoard(false, true)) {
+          playSound(move.val === 'X' ? 'placeX' : 'placeO');
+        }
+        renderBoard();
+        saveGameState();
+        checkWinCondition();
+      });
+
+      document.getElementById('rulesBtn').addEventListener('click', () => {
+        playSound('select');
+        openModal('rulesModal');
+      });
+      document.getElementById('closeRulesBtn').addEventListener('click', () => closeAllModals());
+      document.getElementById('closeWinBtn').addEventListener('click', () => closeAllModals());
+      document.getElementById('winNewGameBtn').addEventListener('click', () => {
+        closeAllModals();
+        startNewGame(size);
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeAllModals();
+        });
+      });
+
+      // Bootstrapping
+      applySoundUI();
+      setActiveTool('X', false);
+
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      applyTheme(savedTheme ? savedTheme === 'dark' : true);
+
+      const savedPalette = localStorage.getItem(PALETTE_STORAGE_KEY) || 'vibrant';
+      applyPalette(savedPalette);
+
+      if (loadSavedGameState()) {
+        applyLanguageUI();
+        validateBoard(false, false);
+        renderBoard();
+        if (!gameWon) startTimer();
+      } else {
+        applyLanguageUI();
+        startNewGame(8);
+      }
+    })();
+  </script>
+</body>
+</html>
