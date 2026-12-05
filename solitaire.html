@@ -35,15 +35,55 @@
     --shadow-card: 0 3px 8px rgba(0, 0, 0, 0.35);
     --shadow-drag: 0 14px 28px rgba(0, 0, 0, 0.55);
 
-    /* Responsive sizing */
+    /* Responsive sizing (width AND height constrained so landscape never overflows) */
     --gap: clamp(4px, 1.1vw, 12px);
     --board-max: 960px;
-    --card-w: min(calc((100vw - 24px - 6 * var(--gap)) / 7), calc((var(--board-max) - 6 * var(--gap)) / 7));
+    --header-h: 52px;
+    --avail-w: calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    --avail-h: calc(100dvh - var(--header-h) - 28px - env(safe-area-inset-bottom, 0px));
+    --card-w-by-w: min(calc((var(--avail-w) - 6 * var(--gap)) / 7), calc((var(--board-max) - 6 * var(--gap)) / 7));
+    /* Vertical budget: 2 card rows + gap + ~11 stacked card offsets (~2.5 card heights total) */
+    --card-w-by-h: calc((var(--avail-h) - 18px) / 4.35);
+    --card-w: max(36px, min(var(--card-w-by-w), var(--card-w-by-h)));
     --card-h: calc(var(--card-w) * 1.4);
     --card-radius: clamp(4px, calc(var(--card-w) * 0.08), 10px);
-    --offset-down: clamp(8px, calc(var(--card-h) * 0.12), 18px);
-    --offset-up: clamp(18px, calc(var(--card-h) * 0.23), 34px);
-    --waste-offset: clamp(12px, calc(var(--card-w) * 0.24), 26px);
+    --offset-down: clamp(6px, calc(var(--card-h) * 0.115), 18px);
+    --offset-up: clamp(15px, calc(var(--card-h) * 0.225), 34px);
+    --waste-offset: clamp(11px, calc(var(--card-w) * 0.24), 26px);
+  }
+
+  @media (orientation: landscape) and (max-height: 560px) {
+    :root {
+      --header-h: 40px;
+      --gap: clamp(4px, 0.9vw, 10px);
+      --avail-h: calc(100dvh - var(--header-h) - 14px - env(safe-area-inset-bottom, 0px));
+      --card-w-by-h: calc((var(--avail-h) - 10px) / 3.95);
+      --offset-down: clamp(5px, calc(var(--card-h) * 0.095), 12px);
+      --offset-up: clamp(13px, calc(var(--card-h) * 0.195), 24px);
+    }
+    header {
+      padding: 4px 10px;
+    }
+    .brand {
+      font-size: 0.9rem;
+    }
+    .stat-label {
+      display: none;
+    }
+    .stat-val {
+      font-size: 0.85rem;
+    }
+    button {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+    }
+    main {
+      padding-top: 6px !important;
+      padding-bottom: 16px !important;
+    }
+    .top-row {
+      margin-bottom: 8px !important;
+    }
   }
 
   [data-theme="light"] {
@@ -71,13 +111,16 @@
   html, body {
     margin: 0;
     padding: 0;
-    min-height: 100vh;
+    min-height: 100dvh;
     background: var(--bg-felt);
     background-image: var(--bg-felt-grad);
     color: var(--text-main);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     overflow-x: hidden;
     touch-action: manipulation;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   /* Top Toolbar */
@@ -298,18 +341,23 @@
     justify-content: space-between;
     line-height: 1;
     font-weight: 800;
-    font-size: clamp(0.78rem, calc(var(--card-w) * 0.21), 1.35rem);
+    font-size: clamp(0.76rem, calc(var(--card-w) * 0.21), 1.35rem);
+  }
+
+  /* In right-handed mode, flip corner order so rank/suit sit on the right edge (visible when fanned left!) without upside-down text */
+  [data-hand="right"] .card-top {
+    flex-direction: row-reverse;
   }
 
   .card-suit-small {
-    font-size: clamp(0.75rem, calc(var(--card-w) * 0.19), 1.2rem);
+    font-size: clamp(0.72rem, calc(var(--card-w) * 0.19), 1.2rem);
   }
 
   .card-center {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: clamp(1.3rem, calc(var(--card-w) * 0.48), 3.1rem);
+    font-size: clamp(1.2rem, calc(var(--card-w) * 0.46), 3.1rem);
     line-height: 1;
     flex: 1;
   }
@@ -320,17 +368,21 @@
     justify-content: space-between;
     line-height: 1;
     font-weight: 800;
-    font-size: clamp(0.72rem, calc(var(--card-w) * 0.17), 1.05rem);
+    font-size: clamp(0.7rem, calc(var(--card-w) * 0.17), 1.05rem);
     transform: rotate(180deg);
   }
 
-  @media (max-width: 520px) {
+  [data-hand="right"] .card-bottom {
+    flex-direction: row-reverse;
+  }
+
+  @media (max-width: 520px), (orientation: landscape) and (max-height: 560px) {
     .card-bottom {
       display: none;
     }
     .card-top {
-      justify-content: center;
-      gap: 2px;
+      justify-content: space-between;
+      gap: 1px;
     }
   }
 
@@ -517,6 +569,9 @@
     <button id="btn-sound" title="Ton an/aus">
       <span id="sound-icon">🔊</span>
     </button>
+    <button id="btn-fullscreen" title="Vollbild an/aus (F)">
+      <span id="fullscreen-icon">⛶</span>
+    </button>
     <button id="btn-theme" title="Hell/Dunkel wechseln">
       <span id="theme-icon">☀️</span>
     </button>
@@ -647,6 +702,7 @@
       bestTime: "Bestzeit",
       bestScore: "Highscore",
       noHint: "Kein direkter Zug gefunden – Stapel ziehen!",
+      fsUnsupported: "Vollbild wird in diesem Browser nicht unterstützt (Tipp: 'Zum Home-Bildschirm' nutzen).",
       confirmNew: "Laufende Partie abbrechen und neues Spiel starten?",
       confirmRestart: "Aktuelle Partie von vorn beginnen?",
       confirmResetStats: "Alle Statistiken wirklich löschen?",
@@ -678,6 +734,7 @@
       bestTime: "Best Time",
       bestScore: "Best Score",
       noHint: "No obvious move – draw from stock!",
+      fsUnsupported: "Fullscreen is blocked by this browser (tip: use 'Add to Home Screen').",
       confirmNew: "Abandon current game and start a new one?",
       confirmRestart: "Restart the current deal from the beginning?",
       confirmResetStats: "Reset all saved statistics?",
@@ -1230,13 +1287,19 @@
       const pile = state.tableau[target.index];
       if (pile.length === 0) return baseRect;
       const { offsetDown, offsetUp } = getProbeOffsets();
+      const maxColHeight = Math.max(220, window.innerHeight - baseRect.top - 16);
+      const rawStackHeight = pile.reduce((sum, item) => sum + (item.faceUp ? offsetUp : offsetDown), 0);
+      const cardHeightApprox = baseRect.width * 1.4 || 90;
+      const availableStackSpace = Math.max(40, maxColHeight - cardHeightApprox);
+      const scaleFactor = rawStackHeight > availableStackSpace ? (availableStackSpace / rawStackHeight) : 1;
+
       let topOffset = 0;
       for (const c of pile) {
-        topOffset += c.faceUp ? offsetUp : offsetDown;
+        topOffset += (c.faceUp ? offsetUp : offsetDown) * scaleFactor;
       }
       return {
         left: baseRect.left,
-        top: baseRect.top + topOffset,
+        top: baseRect.top + Math.round(topOffset),
         width: baseRect.width,
         height: baseRect.height
       };
@@ -1504,15 +1567,26 @@
       const offsetUp = probe.getBoundingClientRect().height || 24;
       document.body.removeChild(probe);
 
+      // Compress vertical spacing slightly if a column grows very tall relative to viewport
+      const maxColHeight = Math.max(220, window.innerHeight - colEl.getBoundingClientRect().top - 16);
+      const rawStackHeight = pile.reduce((sum, item, i) => {
+        if (i === pile.length - 1) return sum;
+        return sum + (item.faceUp ? offsetUp : offsetDown);
+      }, 0);
+      const cardHeightApprox = colEl.getBoundingClientRect().width * 1.4 || 90;
+      const availableStackSpace = Math.max(40, maxColHeight - cardHeightApprox);
+      const scaleFactor = rawStackHeight > availableStackSpace ? (availableStackSpace / rawStackHeight) : 1;
+
       pile.forEach((card, idx) => {
         const cardEl = createCardElement(card, { pile: "tableau", index: c, cardIndex: idx });
-        cardEl.style.top = `${currentTopPx}px`;
+        cardEl.style.top = `${Math.round(currentTopPx)}px`;
         cardEl.style.zIndex = idx + 1;
         colEl.appendChild(cardEl);
-        currentTopPx += card.faceUp ? offsetUp : offsetDown;
+        const step = card.faceUp ? offsetUp : offsetDown;
+        currentTopPx += step * scaleFactor;
       });
 
-      colEl.style.minHeight = `calc(var(--card-h) + ${Math.max(0, currentTopPx - offsetUp)}px)`;
+      colEl.style.minHeight = `calc(var(--card-h) + ${Math.max(0, Math.round(currentTopPx - offsetUp * scaleFactor))}px)`;
     }
 
     // Auto-complete banner
@@ -1914,6 +1988,47 @@
     if (state) renderAll();
   });
 
+  function updateFullscreenIcon() {
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    const iconEl = document.getElementById("fullscreen-icon");
+    if (iconEl) iconEl.textContent = isFs ? "🗗" : "⛶";
+  }
+
+  async function toggleFullscreen() {
+    const docEl = document.documentElement;
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    try {
+      if (!isFs) {
+        if (docEl.requestFullscreen) {
+          await docEl.requestFullscreen({ navigationUI: "hide" });
+        } else if (docEl.webkitRequestFullscreen) {
+          await docEl.webkitRequestFullscreen();
+        } else {
+          showToast(I18N[settings.lang].fsUnsupported);
+        }
+      } else {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          await document.webkitExitFullscreen();
+        }
+      }
+    } catch {
+      showToast(I18N[settings.lang].fsUnsupported);
+    }
+    updateFullscreenIcon();
+  }
+
+  document.getElementById("btn-fullscreen").addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", () => {
+    updateFullscreenIcon();
+    renderAll();
+  });
+  document.addEventListener("webkitfullscreenchange", () => {
+    updateFullscreenIcon();
+    renderAll();
+  });
+
   document.getElementById("btn-theme").addEventListener("click", () => {
     settings.theme = settings.theme === "dark" ? "light" : "dark";
     saveJSON(STORAGE_KEYS.SETTINGS, settings);
@@ -1949,6 +2064,7 @@
       const k = e.key.toLowerCase();
       if (k === "z") undoMove();
       if (k === "h") document.getElementById("btn-hint").click();
+      if (k === "f") toggleFullscreen();
       if (k === "d" || k === " ") {
         e.preventDefault();
         drawFromStock();
@@ -1957,6 +2073,7 @@
   });
 
   window.addEventListener("resize", () => renderAll());
+  window.addEventListener("orientationchange", () => setTimeout(() => renderAll(), 120));
 
   /* =========================================================================
    * 7. INITIALIZATION
