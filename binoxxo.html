@@ -787,7 +787,7 @@
           osc.stop(now + 0.035);
         } else if (type === 'rowChime') {
           // Sanfter, glockenartiger Chime beim Fertigstellen einer Reihe/Spalte
-          const notes = [659.25, 987.77, 1318.51]; // E5 - B5 - E6
+          const notes = [659.25, 987.77]; // E5 - B5 - E6
           notes.forEach((freq, idx) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
@@ -1550,6 +1550,24 @@
         });
       }
 
+      let suppressClicksUntil = 0;
+
+      // Globaler Capture-Filter blockiert das synthetische click/contextmenu nach einem Touch-Long-Press,
+      // auch wenn das Board zwischenzeitlich per innerHTML neu gerendert wurde.
+      boardGridEl.addEventListener('click', (e) => {
+        if (Date.now() < suppressClicksUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      boardGridEl.addEventListener('contextmenu', (e) => {
+        if (Date.now() < suppressClicksUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
       function renderBoard() {
         boardGridEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
         boardGridEl.style.gridTemplateRows = `repeat(${size}, 1fr)`;
@@ -1585,7 +1603,6 @@
             // Touch Long-Press & Maus Rechtsklick für den jeweils anderen Spielstein
             let pressTimer = null;
             let longPressTriggered = false;
-            let skipNextClick = false;
 
             const clearPressTimer = () => {
               if (pressTimer) {
@@ -1597,11 +1614,10 @@
             btn.addEventListener('pointerdown', (e) => {
               if (e.pointerType === 'mouse' && e.button !== 0) return;
               longPressTriggered = false;
-              skipNextClick = false;
               clearPressTimer();
               pressTimer = setTimeout(() => {
                 longPressTriggered = true;
-                skipNextClick = true;
+                suppressClicksUntil = Date.now() + 700;
                 selectedCell = { r, c };
                 if (!isFixed) {
                   applySymbolToCell(r, c, getOppositeTool(activeTool));
@@ -1614,6 +1630,7 @@
             btn.addEventListener('pointerup', (e) => {
               clearPressTimer();
               if (longPressTriggered) {
+                suppressClicksUntil = Date.now() + 450;
                 e.preventDefault();
               }
             });
@@ -1623,8 +1640,7 @@
             // Normaler Klick / kurzer Tipp
             btn.addEventListener('click', (e) => {
               clearPressTimer();
-              if (skipNextClick || longPressTriggered) {
-                skipNextClick = false;
+              if (longPressTriggered || Date.now() < suppressClicksUntil) {
                 longPressTriggered = false;
                 e.preventDefault();
                 e.stopPropagation();
@@ -1638,15 +1654,15 @@
               }
             });
 
-            // Rechtsklick mit der Maus & Android-Long-Press-Contextmenu abfangen
+            // Rechtsklick mit der Maus setzt den anderen Spielstein
             btn.addEventListener('contextmenu', (e) => {
               e.preventDefault();
               clearPressTimer();
-              if (longPressTriggered || skipNextClick) {
+              if (longPressTriggered || Date.now() < suppressClicksUntil) {
                 longPressTriggered = false;
                 return;
               }
-              skipNextClick = true;
+              suppressClicksUntil = Date.now() + 300;
               selectedCell = { r, c };
               if (!isFixed) {
                 applySymbolToCell(r, c, getOppositeTool(activeTool));
