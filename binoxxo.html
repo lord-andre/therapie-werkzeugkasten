@@ -787,7 +787,7 @@
           osc.stop(now + 0.035);
         } else if (type === 'rowChime') {
           // Sanfter, glockenartiger Chime beim Fertigstellen einer Reihe/Spalte
-          const notes = [659.25, 987.77]; // E5 - B5 - E6
+          const notes = [659.25, 987.77, 1318.51]; // E5 - B5 - E6
           notes.forEach((freq, idx) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
@@ -898,7 +898,8 @@
           errThree: 'Regelverstoß: Mehr als zwei gleiche Symbole in Folge.',
           errCount: 'Regelverstoß: Zu viele {sym} in einer Zeile oder Spalte (max. {max}).',
           errDup: 'Regelverstoß: Zwei identische Zeilen oder Spalten.',
-          checkOk: 'Alles bisher fehlerfrei! Weiter so.',
+          errWrong: '{count} falsche(s) Feld(er) im Vergleich zur Lösung markiert.',
+          checkOk: 'Alle gesetzten Steine stimmen mit der Lösung überein!',
           hintPair: 'Hinweis: Zwei gleiche Nachbarn ({sym}{sym}) schließen das dritte Feld ein.',
           hintSandwich: 'Hinweis: Zwischen zwei {sym} (X_X oder O_O) muss das Gegenteil stehen.',
           hintBalance: 'Hinweis: In dieser Zeile/Spalte sind bereits alle {max} {sym} gesetzt.',
@@ -936,7 +937,8 @@
           errThree: 'Rule violation: More than two identical symbols in a row.',
           errCount: 'Rule violation: Too many {sym} in a row or column (max {max}).',
           errDup: 'Rule violation: Two identical rows or columns.',
-          checkOk: 'No mistakes found so far! Keep going.',
+          errWrong: '{count} incorrect cell(s) compared to the solution highlighted.',
+          checkOk: 'All placed symbols match the solution!',
           hintPair: 'Hint: Two adjacent {sym}{sym} block the neighboring cell.',
           hintSandwich: 'Hint: Between two {sym} (X_X or O_O), the opposite symbol must go.',
           hintBalance: 'Hint: All {max} {sym} are already placed in this row or column.',
@@ -1319,6 +1321,32 @@
         return true;
       }
 
+      function checkAgainstSolution() {
+        errors.clear();
+        let wrongCount = 0;
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const val = board[r][c];
+            if (val !== '' && val !== solution[r][c]) {
+              errors.add(`${r},${c}`);
+              wrongCount++;
+            }
+          }
+        }
+
+        if (wrongCount > 0) {
+          setStatus('errWrong', { count: wrongCount }, false);
+          triggerHaptic(35);
+          playSound('error');
+          return false;
+        }
+
+        setStatus('checkOk', {}, true);
+        playSound('hint');
+        return true;
+      }
+
       function findNextLogicalMove() {
         const half = size / 2;
 
@@ -1557,12 +1585,23 @@
             // Touch Long-Press & Maus Rechtsklick für den jeweils anderen Spielstein
             let pressTimer = null;
             let longPressTriggered = false;
+            let skipNextClick = false;
+
+            const clearPressTimer = () => {
+              if (pressTimer) {
+                clearTimeout(pressTimer);
+                pressTimer = null;
+              }
+            };
 
             btn.addEventListener('pointerdown', (e) => {
               if (e.pointerType === 'mouse' && e.button !== 0) return;
               longPressTriggered = false;
+              skipNextClick = false;
+              clearPressTimer();
               pressTimer = setTimeout(() => {
                 longPressTriggered = true;
+                skipNextClick = true;
                 selectedCell = { r, c };
                 if (!isFixed) {
                   applySymbolToCell(r, c, getOppositeTool(activeTool));
@@ -1572,22 +1611,23 @@
               }, 380);
             });
 
-            const clearPressTimer = () => {
-              if (pressTimer) {
-                clearTimeout(pressTimer);
-                pressTimer = null;
+            btn.addEventListener('pointerup', (e) => {
+              clearPressTimer();
+              if (longPressTriggered) {
+                e.preventDefault();
               }
-            };
-
-            btn.addEventListener('pointerup', clearPressTimer);
+            });
             btn.addEventListener('pointerleave', clearPressTimer);
             btn.addEventListener('pointercancel', clearPressTimer);
 
             // Normaler Klick / kurzer Tipp
             btn.addEventListener('click', (e) => {
-              if (longPressTriggered) {
+              clearPressTimer();
+              if (skipNextClick || longPressTriggered) {
+                skipNextClick = false;
                 longPressTriggered = false;
                 e.preventDefault();
+                e.stopPropagation();
                 return;
               }
               selectedCell = { r, c };
@@ -1598,14 +1638,15 @@
               }
             });
 
-            // Rechtsklick mit der Maus setzt den anderen Spielstein
+            // Rechtsklick mit der Maus & Android-Long-Press-Contextmenu abfangen
             btn.addEventListener('contextmenu', (e) => {
               e.preventDefault();
               clearPressTimer();
-              if (longPressTriggered) {
+              if (longPressTriggered || skipNextClick) {
                 longPressTriggered = false;
                 return;
               }
+              skipNextClick = true;
               selectedCell = { r, c };
               if (!isFixed) {
                 applySymbolToCell(r, c, getOppositeTool(activeTool));
@@ -1879,7 +1920,7 @@
 
       document.getElementById('checkBtn').addEventListener('click', () => {
         triggerHaptic(12);
-        validateBoard(true, true);
+        checkAgainstSolution();
         renderBoard();
       });
 
