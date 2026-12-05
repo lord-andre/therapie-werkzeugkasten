@@ -20,7 +20,7 @@
       --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
       --wedge-stroke: #ffffff;
 
-      /* Symbol- & Statusfarben (Palette: vibrant) */
+      /* Symbol- & Statusfarben (Lebendig als Standard) */
       --sym-x: #2563eb;
       --sym-x-bg: rgba(37, 99, 235, 0.12);
       --sym-o: #e11d48;
@@ -53,47 +53,12 @@
       --cell-hint-border: #34d399;
     }
 
-    /* Farbschema: Sanft & Harmonisch */
-    body.palette-calm {
-      --accent: #0d9488;
-      --accent-hover: #0f766e;
-      --sym-x: #0284c7;
-      --sym-x-bg: rgba(2, 132, 199, 0.12);
-      --sym-o: #d97706;
-      --sym-o-bg: rgba(217, 119, 6, 0.12);
-    }
-    body.dark-mode.palette-calm {
-      --accent: #2dd4bf;
-      --accent-hover: #14b8a6;
-      --sym-x: #38bdf8;
-      --sym-x-bg: rgba(56, 189, 248, 0.16);
-      --sym-o: #fbbf24;
-      --sym-o-bg: rgba(251, 191, 36, 0.16);
-    }
-
-    /* Farbschema: Kontrast / Mono */
-    body.palette-mono {
-      --accent: #475569;
-      --accent-hover: #334155;
-      --sym-x: #0f172a;
-      --sym-x-bg: rgba(15, 23, 42, 0.10);
-      --sym-o: #475569;
-      --sym-o-bg: rgba(71, 85, 105, 0.10);
-    }
-    body.dark-mode.palette-mono {
-      --accent: #94a3b8;
-      --accent-hover: #cbd5e1;
-      --sym-x: #f8fafc;
-      --sym-x-bg: rgba(248, 250, 252, 0.14);
-      --sym-o: #cbd5e1;
-      --sym-o-bg: rgba(203, 213, 225, 0.12);
-    }
-
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     html, body {
@@ -114,7 +79,7 @@
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    /* Header gemäß Leitfaden (ohne Suchfeld, Rad & Drucken) */
+    /* Header gemäß Leitfaden (ohne Farbauswahl, Suchfeld, Rad & Drucken) */
     header {
       position: sticky;
       top: 0;
@@ -177,7 +142,7 @@
       flex-wrap: wrap;
     }
 
-    select, button.ctrl-btn {
+    button.ctrl-btn {
       font-family: inherit;
       font-size: 0.84rem;
       font-weight: 600;
@@ -273,7 +238,7 @@
       color: var(--text-main);
     }
 
-    /* Einspaltige Hauptbühne (ohne rechte Sidebar) */
+    /* Einspaltige Hauptbühne */
     main {
       flex: 1;
       width: 100%;
@@ -421,7 +386,7 @@
       75% { transform: translateX(3px); }
     }
 
-    /* Direkte Symbol-Auswahl-Palette (X / O / Radierer) für fehlerfreie Eingabe */
+    /* Direkte Symbol-Auswahl-Palette (X / O / Radierer) */
     .input-pad {
       width: 100%;
       max-width: 500px;
@@ -627,12 +592,6 @@
     </div>
 
     <div class="controls">
-      <select id="paletteSelect" aria-label="Farbschema" data-i18n-title="paletteTitle">
-        <option value="vibrant" data-i18n="palVibrant">Lebendig</option>
-        <option value="calm" data-i18n="palCalm">Sanft</option>
-        <option value="mono" data-i18n="palMono">Kontrast</option>
-      </select>
-
       <button class="ctrl-btn primary" id="newGameBtn" data-i18n="newGame">🎲 Neu</button>
       <button class="ctrl-btn" id="resetBoardBtn" data-i18n="resetBoard" title="Aktuelles Rätsel zurücksetzen">⟲</button>
       <button class="ctrl-btn" id="soundToggle" aria-label="Ton an/aus">🔊</button>
@@ -663,7 +622,7 @@
         <span id="countX">0 / 32</span>
       </div>
       <div class="sym-stat" style="color: var(--text-muted); font-size: 0.78rem;" data-i18n="modeHint">
-        Direktwahl unten
+        Rechtsklick / Halten = Gegenstein
       </div>
       <div class="sym-stat">
         <span id="countO">0 / 32</span>
@@ -692,7 +651,7 @@
     </div>
 
     <div class="hint-banner" id="hintBanner">
-      <span id="hintText" data-i18n="defaultStatus">Wähle X oder O und tippe auf ein freies Feld.</span>
+      <span id="hintText" data-i18n="defaultStatus">Wähle X oder O – Rechtsklick / langes Drücken setzt den anderen Stein.</span>
     </div>
 
     <div class="action-dock">
@@ -723,7 +682,7 @@
         <li data-i18n="rule1"><strong>Maximal zwei Gleiche:</strong> Es dürfen niemals mehr als zwei X oder zwei O direkt nebeneinander oder untereinander stehen.</li>
         <li data-i18n="rule2"><strong>Gleichgewicht:</strong> In jeder Zeile und jeder Spalte müssen am Ende exakt gleich viele X und O stehen.</li>
         <li data-i18n="rule3"><strong>Einzigartigkeit:</strong> Alle Zeilen sind voneinander verschieden, und alle Spalten sind voneinander verschieden.</li>
-        <li data-i18n="rule4"><strong>Steuerung:</strong> Wähle unten <strong>X</strong>, <strong>O</strong> oder <strong>Leer</strong> als aktives Werkzeug – ein Tipp auf ein Feld setzt genau dieses Symbol (nochmaliges Tippen auf dasselbe Symbol leert das Feld wieder).</li>
+        <li data-i18n="rule4"><strong>Steuerung:</strong> Wähle unten <strong>X</strong> oder <strong>O</strong>. Ein normaler Klick/Tipp setzt den gewählten Stein, ein <strong>Rechtsklick</strong> (bzw. <strong>langes Drücken</strong> auf Touchscreens) setzt direkt den jeweils anderen Stein.</li>
       </ul>
       <div class="modal-actions">
         <button class="ctrl-btn primary" id="closeRulesBtn" data-i18n="gotIt">Verstanden</button>
@@ -752,7 +711,6 @@
        * ===================================================================== */
       const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
       const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
-      const PALETTE_STORAGE_KEY = 'binoxxo_palette';
       const SOUND_STORAGE_KEY = 'binoxxo_sound_enabled';
       const STATE_STORAGE_KEY = 'binoxxo_saved_game_v1';
 
@@ -781,7 +739,6 @@
         const now = ctx.currentTime;
 
         if (type === 'placeX') {
-          // Klarer, leicht höherer Plopp-Ton für X
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'triangle';
@@ -794,7 +751,6 @@
           osc.start(now);
           osc.stop(now + 0.08);
         } else if (type === 'placeO') {
-          // Wärmerer, runder Ton für O
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
@@ -807,7 +763,6 @@
           osc.start(now);
           osc.stop(now + 0.09);
         } else if (type === 'erase') {
-          // Leises Wischen / Entfernen
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
@@ -820,7 +775,6 @@
           osc.start(now);
           osc.stop(now + 0.065);
         } else if (type === 'select') {
-          // Dezenter UI-Klick beim Umschalten von X/O
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
@@ -831,8 +785,23 @@
           gain.connect(ctx.destination);
           osc.start(now);
           osc.stop(now + 0.035);
+        } else if (type === 'rowChime') {
+          // Sanfter, glockenartiger Chime beim Fertigstellen einer Reihe/Spalte
+          const notes = [659.25, 987.77]; // E5 - B5 - E6
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            const t = now + idx * 0.055;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.09, t);
+            gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.36);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.38);
+          });
         } else if (type === 'error') {
-          // Sanfter Doppel-Brummton bei Regelverstoß
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sawtooth';
@@ -845,7 +814,6 @@
           osc.start(now);
           osc.stop(now + 0.2);
         } else if (type === 'hint') {
-          // Freundlicher Zweiklang für Hinweis
           [587.33, 880].forEach((freq, idx) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
@@ -860,7 +828,6 @@
             osc.stop(t + 0.15);
           });
         } else if (type === 'win') {
-          // Aufsteigender Dur-Akkord (C5 - E5 - G5 - C6)
           const notes = [523.25, 659.25, 783.99, 1046.5];
           notes.forEach((freq, idx) => {
             const osc = ctx.createOscillator();
@@ -905,19 +872,15 @@
           backLink: '← Übersicht',
           appTitle: 'Binoxxo',
           badgeText: '{n}×{n} · Logik',
-          paletteTitle: 'Farbschema wählen',
-          palVibrant: 'Lebendig',
-          palCalm: 'Sanft',
-          palMono: 'Kontrast',
           newGame: '🎲 Neu',
           resetBoard: '⟲',
           rulesBtn: '?',
           sizeLabel: 'Größe:',
-          modeHint: 'Direktwahl unten',
+          modeHint: 'Rechtsklick / Halten = Gegenstein',
           placeX: 'Setze X',
           placeO: 'Setze O',
           eraseCell: 'Leer',
-          defaultStatus: 'Wähle X oder O und tippe auf ein freies Feld.',
+          defaultStatus: 'Wähle X oder O – Rechtsklick / langes Drücken setzt den anderen Stein.',
           undo: 'Zurück',
           hint: 'Hinweis',
           check: 'Prüfen',
@@ -926,7 +889,7 @@
           rule1: '<strong>Maximal zwei Gleiche:</strong> Es dürfen niemals mehr als zwei X oder zwei O direkt nebeneinander oder untereinander stehen.',
           rule2: '<strong>Gleichgewicht:</strong> In jeder Zeile und jeder Spalte müssen am Ende exakt gleich viele X und O stehen.',
           rule3: '<strong>Einzigartigkeit:</strong> Alle Zeilen sind voneinander verschieden, und alle Spalten sind voneinander verschieden.',
-          rule4: '<strong>Steuerung:</strong> Wähle unten <strong>X</strong>, <strong>O</strong> oder <strong>Leer</strong> als aktives Werkzeug – ein Tipp auf ein Feld setzt genau dieses Symbol (nochmaliges Tippen auf dasselbe Symbol leert das Feld wieder).',
+          rule4: '<strong>Steuerung:</strong> Wähle unten <strong>X</strong> oder <strong>O</strong>. Ein normaler Klick/Tipp setzt den gewählten Stein, ein <strong>Rechtsklick</strong> (bzw. <strong>langes Drücken</strong> auf Touchscreens) setzt direkt den jeweils anderen Stein.',
           gotIt: 'Verstanden',
           winTitle: '🎉 Rätsel gelöst!',
           winSummary: 'Du hast das {n}×{n}-Binoxxo in {time} fehlerfrei gelöst!',
@@ -947,19 +910,15 @@
           backLink: '← Overview',
           appTitle: 'Binoxxo',
           badgeText: '{n}×{n} · Logic',
-          paletteTitle: 'Select color palette',
-          palVibrant: 'Vibrant',
-          palCalm: 'Calm',
-          palMono: 'Contrast',
           newGame: '🎲 New',
           resetBoard: '⟲',
           rulesBtn: '?',
           sizeLabel: 'Size:',
-          modeHint: 'Select tool below',
+          modeHint: 'Right-click / Hold = Opposite',
           placeX: 'Place X',
           placeO: 'Place O',
           eraseCell: 'Clear',
-          defaultStatus: 'Select X or O below and tap an empty cell.',
+          defaultStatus: 'Select X or O – right-click / long-press places the opposite stone.',
           undo: 'Undo',
           hint: 'Hint',
           check: 'Check',
@@ -968,7 +927,7 @@
           rule1: '<strong>Max two adjacent:</strong> Never place more than two X or two O directly next to each other horizontally or vertically.',
           rule2: '<strong>Equal count:</strong> Every row and every column must contain an equal number of X and O.',
           rule3: '<strong>Uniqueness:</strong> All rows must be unique, and all columns must be unique.',
-          rule4: '<strong>Controls:</strong> Choose <strong>X</strong>, <strong>O</strong>, or <strong>Clear</strong> below – tapping any cell places that exact symbol (tapping the same symbol again clears it).',
+          rule4: '<strong>Controls:</strong> Select <strong>X</strong> or <strong>O</strong> below. A normal click/tap places the selected stone, while a <strong>right-click</strong> (or <strong>long-press</strong> on touchscreens) directly places the opposite stone.',
           gotIt: 'Got it',
           winTitle: '🎉 Puzzle Solved!',
           winSummary: 'You solved the {n}×{n} Binoxxo in {time} with zero mistakes!',
@@ -999,20 +958,78 @@
        * 3. SPIELZUSTAND & LOGIK-ENGINE
        * ===================================================================== */
       let size = 8;
-      let solution = []; // 2D Array: 'X' | 'O'
-      let puzzle = [];   // 2D Array: 'X' | 'O' | '' (Vorgaben)
-      let board = [];    // 2D Array: 'X' | 'O' | '' (aktueller Stand)
-      let history = [];  // Undo-Stack: [{r, c, prev, next}]
+      let solution = [];
+      let puzzle = [];
+      let board = [];
+      let history = [];
       let errors = new Set();
       let hintCell = null;
-      let activeTool = 'X'; // 'X' | 'O' | '' (Direktwahl-Werkzeug)
-      let selectedCell = null; // {r, c} für Tastatursteuerung
+      let activeTool = 'X'; // 'X' | 'O' | ''
+      let selectedCell = null;
       let currentStatusKey = 'defaultStatus';
       let currentStatusParams = {};
       let isHintHighlight = false;
       let elapsedSeconds = 0;
       let timerInterval = null;
       let gameWon = false;
+
+      // Liefert den jeweils anderen Spielstein für Rechtsklick / Long-Press
+      function getOppositeTool(tool) {
+        if (tool === 'X') return 'O';
+        if (tool === 'O') return 'X';
+        return 'O'; // Falls Radierer aktiv war, setzt Rechtsklick/Halten O
+      }
+
+      function isRowValidAndComplete(r) {
+        const half = size / 2;
+        let xCnt = 0, oCnt = 0;
+        for (let c = 0; c < size; c++) {
+          const val = board[r][c];
+          if (!val) return false;
+          if (val === 'X') xCnt++;
+          else oCnt++;
+          if (c >= 2 && board[r][c - 1] === val && board[r][c - 2] === val) return false;
+        }
+        if (xCnt !== half || oCnt !== half) return false;
+
+        // Prüfen, ob keine andere vollständige Zeile identisch ist
+        const rowStr = board[r].join('');
+        for (let other = 0; other < size; other++) {
+          if (other !== r && !board[other].includes('') && board[other].join('') === rowStr) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function isColValidAndComplete(c) {
+        const half = size / 2;
+        let xCnt = 0, oCnt = 0;
+        const colArr = [];
+
+        for (let r = 0; r < size; r++) {
+          const val = board[r][c];
+          if (!val) return false;
+          colArr.push(val);
+          if (val === 'X') xCnt++;
+          else oCnt++;
+          if (r >= 2 && board[r - 1][c] === val && board[r - 2][c] === val) return false;
+        }
+        if (xCnt !== half || oCnt !== half) return false;
+
+        const colStr = colArr.join('');
+        for (let other = 0; other < size; other++) {
+          if (other === c) continue;
+          let otherComplete = true;
+          let otherStr = '';
+          for (let r = 0; r < size; r++) {
+            if (!board[r][other]) { otherComplete = false; break; }
+            otherStr += board[r][other];
+          }
+          if (otherComplete && otherStr === colStr) return false;
+        }
+        return true;
+      }
 
       function generateValidLines(n) {
         const half = n / 2;
@@ -1537,7 +1554,42 @@
             btn.textContent = val;
             btn.ariaLabel = `R${r + 1} C${c + 1}: ${val || '-'}`;
 
-            btn.addEventListener('click', () => {
+            // Touch Long-Press & Maus Rechtsklick für den jeweils anderen Spielstein
+            let pressTimer = null;
+            let longPressTriggered = false;
+
+            btn.addEventListener('pointerdown', (e) => {
+              if (e.pointerType === 'mouse' && e.button !== 0) return;
+              longPressTriggered = false;
+              pressTimer = setTimeout(() => {
+                longPressTriggered = true;
+                selectedCell = { r, c };
+                if (!isFixed) {
+                  applySymbolToCell(r, c, getOppositeTool(activeTool));
+                } else {
+                  renderBoard();
+                }
+              }, 380);
+            });
+
+            const clearPressTimer = () => {
+              if (pressTimer) {
+                clearTimeout(pressTimer);
+                pressTimer = null;
+              }
+            };
+
+            btn.addEventListener('pointerup', clearPressTimer);
+            btn.addEventListener('pointerleave', clearPressTimer);
+            btn.addEventListener('pointercancel', clearPressTimer);
+
+            // Normaler Klick / kurzer Tipp
+            btn.addEventListener('click', (e) => {
+              if (longPressTriggered) {
+                longPressTriggered = false;
+                e.preventDefault();
+                return;
+              }
               selectedCell = { r, c };
               if (!isFixed) {
                 applySymbolToCell(r, c, activeTool);
@@ -1545,6 +1597,23 @@
                 renderBoard();
               }
             });
+
+            // Rechtsklick mit der Maus setzt den anderen Spielstein
+            btn.addEventListener('contextmenu', (e) => {
+              e.preventDefault();
+              clearPressTimer();
+              if (longPressTriggered) {
+                longPressTriggered = false;
+                return;
+              }
+              selectedCell = { r, c };
+              if (!isFixed) {
+                applySymbolToCell(r, c, getOppositeTool(activeTool));
+              } else {
+                renderBoard();
+              }
+            });
+
             boardGridEl.appendChild(btn);
           }
         }
@@ -1572,12 +1641,10 @@
         return true;
       }
 
-      // Setzt gezielt das gewählte Symbol (kein blindes Durchschalten mehr!)
       function applySymbolToCell(r, c, chosenTool) {
         if (gameWon || puzzle[r][c] !== '') return;
 
         const prev = board[r][c];
-        // Wenn das gleiche Symbol schon drinsteht, leert ein erneuter Tipp das Feld wieder
         const next = (chosenTool === '') ? '' : (prev === chosenTool ? '' : chosenTool);
 
         if (prev === next) {
@@ -1585,16 +1652,31 @@
           return;
         }
 
+        const wasRowComplete = isRowValidAndComplete(r);
+        const wasColComplete = isColValidAndComplete(c);
+
         board[r][c] = next;
         history.push({ r, c, prev, next });
         hintCell = null;
         triggerHaptic(10);
 
         const valid = validateBoard(false, true);
+        const isLineNowComplete = next !== '' && (
+          (!wasRowComplete && isRowValidAndComplete(r)) ||
+          (!wasColComplete && isColValidAndComplete(c))
+        );
+
         if (valid) {
-          if (next === 'X') playSound('placeX');
-          else if (next === 'O') playSound('placeO');
-          else playSound('erase');
+          if (isLineNowComplete) {
+            playSound('rowChime');
+            triggerHaptic(22);
+          } else if (next === 'X') {
+            playSound('placeX');
+          } else if (next === 'O') {
+            playSound('placeO');
+          } else {
+            playSound('erase');
+          }
 
           if (isHintHighlight) {
             setStatus('defaultStatus', {}, false);
@@ -1626,7 +1708,7 @@
       }
 
       /* =====================================================================
-       * 6. THEME, PALETTE, SOUND, SPRACHE & MODALS
+       * 6. THEME, SOUND, SPRACHE & MODALS
        * ===================================================================== */
       function applyLanguageUI() {
         document.documentElement.lang = currentLang;
@@ -1641,10 +1723,6 @@
           }
         });
 
-        document.querySelectorAll('[data-i18n-title]').forEach(el => {
-          el.title = tr(el.getAttribute('data-i18n-title'));
-        });
-
         document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
         setStatus(currentStatusKey, currentStatusParams, isHintHighlight);
         updateCountersAndMeta();
@@ -1656,14 +1734,6 @@
         const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0b1120' : '#f8fafc');
         localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
-      }
-
-      function applyPalette(pal) {
-        document.body.classList.remove('palette-calm', 'palette-mono');
-        if (pal === 'calm') document.body.classList.add('palette-calm');
-        if (pal === 'mono') document.body.classList.add('palette-mono');
-        document.getElementById('paletteSelect').value = pal;
-        localStorage.setItem(PALETTE_STORAGE_KEY, pal);
       }
 
       function applySoundUI() {
@@ -1698,7 +1768,7 @@
       btnSelectO.addEventListener('click', () => setActiveTool('O', true));
       btnSelectErase.addEventListener('click', () => setActiveTool('', true));
 
-      // Tastatursteuerung (Pfeiltasten + X / O / Entf — bewusst KEINE Leertaste zum Durchschalten!)
+      // Tastatursteuerung (Pfeiltasten + X / O / Entf — keine Leertaste zum Durchschalten)
       document.addEventListener('keydown', (e) => {
         if (document.querySelector('.modal-backdrop.open')) {
           if (e.key === 'Escape') closeAllModals();
@@ -1744,11 +1814,6 @@
         localStorage.setItem(LANG_STORAGE_KEY, currentLang);
         applyLanguageUI();
         triggerHaptic(10);
-        playSound('select');
-      });
-
-      document.getElementById('paletteSelect').addEventListener('change', (e) => {
-        applyPalette(e.target.value);
         playSound('select');
       });
 
@@ -1822,6 +1887,8 @@
         if (gameWon) return;
         const move = findNextLogicalMove();
         if (!move) return;
+        const wasRowComplete = isRowValidAndComplete(move.r);
+        const wasColComplete = isColValidAndComplete(move.c);
         const prev = board[move.r][move.c];
         board[move.r][move.c] = move.val;
         history.push({ r: move.r, c: move.c, prev, next: move.val });
@@ -1829,7 +1896,12 @@
         setStatus(move.reasonKey, move.params, true);
         triggerHaptic(18);
         if (validateBoard(false, true)) {
-          playSound(move.val === 'X' ? 'placeX' : 'placeO');
+          if ((!wasRowComplete && isRowValidAndComplete(move.r)) ||
+              (!wasColComplete && isColValidAndComplete(move.c))) {
+            playSound('rowChime');
+          } else {
+            playSound(move.val === 'X' ? 'placeX' : 'placeO');
+          }
         }
         renderBoard();
         saveGameState();
@@ -1859,9 +1931,6 @@
 
       const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
       applyTheme(savedTheme ? savedTheme === 'dark' : true);
-
-      const savedPalette = localStorage.getItem(PALETTE_STORAGE_KEY) || 'vibrant';
-      applyPalette(savedPalette);
 
       if (loadSavedGameState()) {
         applyLanguageUI();
