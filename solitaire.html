@@ -192,6 +192,15 @@
     margin-bottom: clamp(14px, 2.5vw, 24px);
   }
 
+  /* Right-handed layout: Foundations left (cols 1-4), Spacer (col 5), Waste (col 6), Stock (col 7) */
+  [data-hand="right"] .top-row #foundation-0 { grid-column: 1; grid-row: 1; }
+  [data-hand="right"] .top-row #foundation-1 { grid-column: 2; grid-row: 1; }
+  [data-hand="right"] .top-row #foundation-2 { grid-column: 3; grid-row: 1; }
+  [data-hand="right"] .top-row #foundation-3 { grid-column: 4; grid-row: 1; }
+  [data-hand="right"] .top-row .top-spacer   { grid-column: 5; grid-row: 1; }
+  [data-hand="right"] .top-row #waste-pile   { grid-column: 6; grid-row: 1; }
+  [data-hand="right"] .top-row #stock-pile   { grid-column: 7; grid-row: 1; }
+
   .tableau-row {
     display: grid;
     grid-template-columns: repeat(7, var(--card-w));
@@ -499,6 +508,9 @@
     <button id="btn-draw-mode" title="Kartenziehung wechseln">
       <span id="draw-mode-label">1 Karte</span>
     </button>
+    <button id="btn-hand" title="Stapel links / rechts tauschen">
+      <span id="hand-icon">🤚</span><span id="hand-label">Links</span>
+    </button>
     <button id="btn-stats" title="Statistiken">
       <span>📊</span>
     </button>
@@ -521,7 +533,7 @@
     <div class="pile" id="waste-pile" data-pile="waste">
       <div class="slot-outline"></div>
     </div>
-    <div></div>
+    <div class="top-spacer"></div>
     <div class="pile foundation" id="foundation-0" data-pile="foundation" data-index="0">
       <div class="slot-outline">♠</div>
     </div>
@@ -620,6 +632,8 @@
       hint: "Tipp",
       draw1: "1 Karte",
       draw3: "3 Karten",
+      handLeft: "Links",
+      handRight: "Rechts",
       autoReady: "Alle Karten offen!",
       autoComplete: "Auto-Lösen",
       statsTitle: "Statistiken",
@@ -649,6 +663,8 @@
       hint: "Hint",
       draw1: "Draw 1",
       draw3: "Draw 3",
+      handLeft: "Left",
+      handRight: "Right",
       autoReady: "All cards revealed!",
       autoComplete: "Auto-Complete",
       statsTitle: "Statistics",
@@ -769,7 +785,8 @@
     theme: "dark",
     lang: "de",
     drawCount: 1,
-    sound: true
+    sound: true,
+    hand: "left"
   });
 
   let stats = loadJSON(STORAGE_KEYS.STATS, {
@@ -889,6 +906,7 @@
     autoCompleting = false;
     persistGame();
     renderAll();
+    animateDeal();
   }
 
   function restartCurrentDeal() {
@@ -905,6 +923,7 @@
     autoCompleting = false;
     persistGame();
     renderAll();
+    animateDeal();
   }
 
   function pushHistory() {
@@ -1292,6 +1311,87 @@
     return true;
   }
 
+  let dealGeneration = 0;
+
+  function animateDeal() {
+    const gen = ++dealGeneration;
+    animLayer.innerHTML = "";
+
+    const stockEl = document.getElementById("stock-pile");
+    if (!stockEl) return;
+    const stockRect = stockEl.getBoundingClientRect();
+
+    // Collect all 28 tableau cards in traditional dealing order (round-robin per row)
+    const dealQueue = [];
+    for (let row = 0; row < 7; row++) {
+      for (let col = row; col < 7; col++) {
+        const colEl = document.getElementById(`tableau-${col}`);
+        if (!colEl) continue;
+        const cardEl = colEl.querySelector(`.card[data-card-index="${row}"]`);
+        if (!cardEl) continue;
+        dealQueue.push({
+          cardEl,
+          destRect: cardEl.getBoundingClientRect(),
+          zIndex: row * 7 + col + 1
+        });
+      }
+    }
+
+    // Hide real tableau cards initially until each card lands
+    dealQueue.forEach(item => {
+      item.cardEl.style.visibility = "hidden";
+    });
+
+    const staggerMs = 24;
+    const flightDuration = 230;
+
+    dealQueue.forEach((item, stepIdx) => {
+      const delay = stepIdx * staggerMs;
+      setTimeout(() => {
+        if (gen !== dealGeneration) return;
+
+        // Subtle paper flick every 2nd card so 28 cards sound crisp without clipping
+        if (stepIdx % 2 === 0) {
+          SoundFX.pickup();
+        }
+
+        const flyer = item.cardEl.cloneNode(true);
+        flyer.style.visibility = "visible";
+        flyer.style.position = "fixed";
+        flyer.style.left = `${stockRect.left}px`;
+        flyer.style.top = `${stockRect.top}px`;
+        flyer.style.width = `${stockRect.width}px`;
+        flyer.style.height = `${stockRect.height}px`;
+        flyer.style.zIndex = String(100 + item.zIndex);
+        flyer.style.willChange = "transform";
+
+        animLayer.appendChild(flyer);
+
+        const dx = item.destRect.left - stockRect.left;
+        const dy = item.destRect.top - stockRect.top;
+
+        const anim = flyer.animate(
+          [
+            { transform: "translate3d(0px, 0px, 0) scale(0.96)" },
+            { transform: `translate3d(${dx}px, ${dy}px, 0) scale(1)` }
+          ],
+          {
+            duration: flightDuration,
+            easing: "cubic-bezier(0.2, 0.85, 0.3, 1)",
+            fill: "forwards"
+          }
+        );
+
+        anim.onfinish = () => {
+          flyer.remove();
+          if (gen === dealGeneration && item.cardEl.isConnected) {
+            item.cardEl.style.visibility = "visible";
+          }
+        };
+      }, delay);
+    });
+  }
+
   function formatTime(sec) {
     const m = Math.floor(sec / 60);
     const s = sec % 60;
@@ -1360,11 +1460,12 @@
     wasteEl.innerHTML = `<div class="slot-outline"></div>`;
     const visibleWasteCount = Math.min(3, state.waste.length);
     const startIdx = state.waste.length - visibleWasteCount;
+    const fanDir = settings.hand === "right" ? -1 : 1;
     for (let i = 0; i < visibleWasteCount; i++) {
       const actualIdx = startIdx + i;
       const card = state.waste[actualIdx];
       const cardEl = createCardElement(card, { pile: "waste", index: 0, cardIndex: actualIdx });
-      cardEl.style.left = `calc(${i} * var(--waste-offset))`;
+      cardEl.style.left = `calc(${i * fanDir} * var(--waste-offset))`;
       cardEl.style.zIndex = i + 1;
       if (actualIdx !== state.waste.length - 1) {
         cardEl.style.cursor = "default";
@@ -1700,6 +1801,13 @@
     document.getElementById("theme-icon").textContent = settings.theme === "dark" ? "☀️" : "🌙";
   }
 
+  function applyHand() {
+    const hand = settings.hand === "right" ? "right" : "left";
+    document.documentElement.setAttribute("data-hand", hand);
+    const t = I18N[settings.lang];
+    document.getElementById("hand-label").textContent = hand === "right" ? t.handRight : t.handLeft;
+  }
+
   function applyLang() {
     const t = I18N[settings.lang];
     document.documentElement.lang = settings.lang;
@@ -1711,6 +1819,7 @@
     if (state) {
       document.getElementById("draw-mode-label").textContent = settings.drawCount === 1 ? t.draw1 : t.draw3;
     }
+    applyHand();
   }
 
   function renderStatsGrid(containerId) {
@@ -1798,6 +1907,13 @@
     saveJSON(STORAGE_KEYS.SETTINGS, settings);
   });
 
+  document.getElementById("btn-hand").addEventListener("click", () => {
+    settings.hand = settings.hand === "left" ? "right" : "left";
+    saveJSON(STORAGE_KEYS.SETTINGS, settings);
+    applyHand();
+    if (state) renderAll();
+  });
+
   document.getElementById("btn-theme").addEventListener("click", () => {
     settings.theme = settings.theme === "dark" ? "light" : "dark";
     saveJSON(STORAGE_KEYS.SETTINGS, settings);
@@ -1846,6 +1962,7 @@
    * 7. INITIALIZATION
    * ========================================================================= */
   applyTheme();
+  applyHand();
   document.getElementById("sound-icon").textContent = settings.sound ? "🔊" : "🔇";
   applyLang();
 
