@@ -8,7 +8,7 @@
   let dragCtx = null;
   let lastClickTime = 0;
   let lastClickCardId = null;
-  let flightSeq = 0;
+  const flyingSlots = new Set();
 
   function ensureStyles() {
     if (document.getElementById(STYLE_ID)) return;
@@ -115,6 +115,10 @@
         height: 100%;
         cursor: pointer;
       }
+      .ff-cell .card.ff-in-flight {
+        visibility: hidden;
+        pointer-events: none;
+      }
       .ff-cell .card.hint-highlight {
         outline: 3px solid #f59e0b;
         box-shadow: 0 0 12px rgba(245, 158, 11, 0.8);
@@ -129,8 +133,9 @@
         position: fixed;
         z-index: 9999;
         pointer-events: none;
-        will-change: transform, opacity;
-        transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+        opacity: 1 !important;
+        will-change: transform;
+        transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
       }
     `;
     document.head.appendChild(style);
@@ -145,13 +150,18 @@
     return card.rank === 1 ? 15 : card.rank;
   }
 
-  function cloneCard(card) {
-    return card ? { ...card, faceUp: true } : null;
-  }
-
-  function drawFaceUpCard(card) {
+  function enrichCard(card) {
     if (!card) return null;
-    return { ...card, faceUp: true };
+    const color =
+      card.color ||
+      (utils.SUIT_COLORS && utils.SUIT_COLORS[card.suit]) ||
+      (card.suit === "hearts" || card.suit === "diamonds" ? "red" : "black");
+    return {
+      ...card,
+      id: card.id || cardKey(card),
+      color,
+      faceUp: true
+    };
   }
 
   function cloneStateCore(st) {
@@ -161,8 +171,8 @@
       seconds: st.seconds,
       won: st.won,
       countedLoss: st.countedLoss,
-      grid: st.grid.map(cloneCard),
-      stock: st.stock.map(cloneCard),
+      grid: st.grid.map(enrichCard),
+      stock: st.stock.map(enrichCard),
       discarded: st.discarded,
       selectedIds: [...st.selectedIds],
       hintIds: [...st.hintIds]
@@ -206,17 +216,17 @@
   }
 
   function spawnDiscardFlight(card, fromIndex, staggerIndex) {
-    if (!card) return;
+    const fullCard = enrichCard(card);
+    if (!fullCard) return;
     const container = getAnimContainer();
     const fromRect = getSlotRect(fromIndex);
     const toRect = getPileRect("discard");
-    const ghost = utils.createCardFaceDOM({ ...card, faceUp: true });
-    ghost.classList.add("ff-fly-card");
+
+    const ghost = utils.createCardFaceDOM(fullCard, { extraClass: "ff-fly-card" });
     ghost.style.left = `${fromRect.left}px`;
     ghost.style.top = `${fromRect.top}px`;
     ghost.style.width = `${fromRect.width}px`;
     ghost.style.height = `${fromRect.height}px`;
-    ghost.style.opacity = "1";
     ghost.style.transform = "translate3d(0, 0, 0) scale(1)";
     container.appendChild(ghost);
 
@@ -226,24 +236,29 @@
 
     setTimeout(() => {
       requestAnimationFrame(() => {
-        ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.75)`;
-        ghost.style.opacity = "0.15";
+        ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.85)`;
       });
     }, delay);
 
     setTimeout(() => {
       ghost.remove();
-    }, delay + 250);
+    }, delay + 260);
   }
 
   function spawnDealFlight(card, toIndex, staggerIndex) {
-    if (!card) return;
+    const fullCard = enrichCard(card);
+    if (!fullCard) return;
+
+    flyingSlots.add(toIndex);
+    const root = host.boardRoot || document;
+    const targetCard = root.querySelector(`.ff-grid .ff-cell[data-index="${toIndex}"] .card`);
+    if (targetCard) targetCard.classList.add("ff-in-flight");
+
     const container = getAnimContainer();
     const fromRect = getPileRect("stock");
     const toRect = getSlotRect(toIndex);
-    const ghost = utils.createCardFaceDOM({ ...card, faceUp: true });
-    ghost.classList.add("ff-fly-card");
 
+    const ghost = utils.createCardFaceDOM(fullCard, { extraClass: "ff-fly-card" });
     const startDx = fromRect.left - toRect.left;
     const startDy = fromRect.top - toRect.top;
 
@@ -251,20 +266,23 @@
     ghost.style.top = `${toRect.top}px`;
     ghost.style.width = `${toRect.width}px`;
     ghost.style.height = `${toRect.height}px`;
-    ghost.style.opacity = "0.65";
-    ghost.style.transform = `translate3d(${startDx}px, ${startDy}px, 0) scale(0.85)`;
+    ghost.style.transform = `translate3d(${startDx}px, ${startDy}px, 0) scale(0.88)`;
     container.appendChild(ghost);
 
-    const delay = staggerIndex * 25;
+    const delay = staggerIndex * 28;
     setTimeout(() => {
       requestAnimationFrame(() => {
         ghost.style.transform = "translate3d(0, 0, 0) scale(1)";
-        ghost.style.opacity = "1";
       });
     }, delay);
 
     setTimeout(() => {
       ghost.remove();
+      flyingSlots.delete(toIndex);
+      const landedCard = (host.boardRoot || document).querySelector(
+        `.ff-grid .ff-cell[data-index="${toIndex}"] .card`
+      );
+      if (landedCard) landedCard.classList.remove("ff-in-flight");
     }, delay + 250);
   }
 
@@ -300,7 +318,7 @@
     const refilled = [];
     for (let i = 0; i < st.grid.length; i++) {
       if (!st.grid[i] && st.stock.length > 0) {
-        const drawn = drawFaceUpCard(st.stock.pop());
+        const drawn = enrichCard(st.stock.pop());
         st.grid[i] = drawn;
         refilled.push({ index: i, card: drawn });
       }
@@ -332,7 +350,7 @@
     const removedEntries = [];
     for (let i = 0; i < st.grid.length; i++) {
       if (st.grid[i] && idsToRemove.includes(cardKey(st.grid[i]))) {
-        removedEntries.push({ index: i, card: cloneCard(st.grid[i]) });
+        removedEntries.push({ index: i, card: enrichCard(st.grid[i]) });
         st.grid[i] = null;
         st.discarded += 1;
       }
@@ -343,6 +361,8 @@
     st.moves += 1;
     st.score += scoreGain;
     const refilled = refillEmptySlots(st);
+    refilled.forEach((entry) => flyingSlots.add(entry.index));
+
     host.SoundFX.foundation(Math.min(st.moves, 8));
     checkEndConditions(st);
     host.persistCurrentGame();
@@ -352,7 +372,7 @@
       spawnDiscardFlight(entry.card, entry.index, i);
     });
     refilled.forEach((entry, i) => {
-      spawnDealFlight(entry.card, entry.index, i + removedEntries.length);
+      spawnDealFlight(entry.card, entry.index, i + 1);
     });
   }
 
@@ -383,6 +403,8 @@
     }
     st.history.push(cloneStateCore(st));
     const refilled = refillEmptySlots(st);
+    refilled.forEach((entry) => flyingSlots.add(entry.index));
+
     st.selectedIds = [];
     st.hintIds = [];
     st.moves += 1;
@@ -454,7 +476,8 @@
     supportsDrawMode: false,
 
     createInitialState() {
-      const deck = utils.shuffleDeck(utils.createDeck()).map((c) => ({ ...c, faceUp: true }));
+      flyingSlots.clear();
+      const deck = utils.shuffleDeck(utils.createDeck()).map(enrichCard);
       const grid = deck.slice(0, GRID_SIZE);
       const stock = deck.slice(GRID_SIZE);
       return {
@@ -479,8 +502,8 @@
         seconds: st.seconds,
         won: st.won,
         countedLoss: st.countedLoss,
-        grid: st.grid.map(cloneCard),
-        stock: st.stock.map(cloneCard),
+        grid: st.grid.map(enrichCard),
+        stock: st.stock.map(enrichCard),
         discarded: st.discarded,
         selectedIds: [...st.selectedIds],
         hintIds: [...st.hintIds],
@@ -489,6 +512,7 @@
     },
 
     restoreFromSnapshot(snap) {
+      flyingSlots.clear();
       return {
         score: snap.score ?? 0,
         moves: snap.moves ?? 0,
@@ -496,8 +520,8 @@
         history: [],
         won: false,
         countedLoss: false,
-        grid: (snap.grid || []).map(cloneCard),
-        stock: (snap.stock || []).map(cloneCard),
+        grid: (snap.grid || []).map(enrichCard),
+        stock: (snap.stock || []).map(enrichCard),
         discarded: snap.discarded ?? 0,
         selectedIds: [],
         hintIds: []
@@ -506,13 +530,14 @@
 
     undo(st) {
       if (!st || !st.history || st.history.length === 0) return;
+      flyingSlots.clear();
       const prev = st.history.pop();
       st.score = prev.score;
       st.moves = prev.moves;
       st.won = prev.won;
       st.countedLoss = prev.countedLoss;
-      st.grid = prev.grid.map(cloneCard);
-      st.stock = prev.stock.map(cloneCard);
+      st.grid = prev.grid.map(enrichCard);
+      st.stock = prev.stock.map(enrichCard);
       st.discarded = prev.discarded;
       st.selectedIds = [...prev.selectedIds];
       st.hintIds = [];
@@ -552,7 +577,6 @@
     },
 
     animateDeal() {
-      flightSeq += 1;
       const root = host.boardRoot || document;
       const cells = root.querySelectorAll(".ff-grid .ff-cell");
       cells.forEach((cell, idx) => {
@@ -562,7 +586,7 @@
         const suit = parts[0];
         const rank = Number(parts.slice(1).join("-"));
         if (suit && !Number.isNaN(rank)) {
-          spawnDealFlight({ suit, rank, faceUp: true }, idx, idx);
+          spawnDealFlight({ suit, rank }, idx, idx);
         }
       });
     },
@@ -585,7 +609,7 @@
       stockSlot.dataset.action = "stock";
       if (st.stock.length > 0) {
         const backCard = utils.createCardFaceDOM(
-          { ...st.stock[st.stock.length - 1], faceUp: false },
+          { ...enrichCard(st.stock[st.stock.length - 1]), faceUp: false },
           { extraClass: "ff-stock-top" }
         );
         stockSlot.appendChild(backCard);
@@ -636,10 +660,11 @@
 
         const card = st.grid[i];
         if (card) {
-          const faceUpCard = { ...card, faceUp: true };
+          const faceUpCard = enrichCard(card);
           const id = cardKey(faceUpCard);
           const isSelected = st.selectedIds.includes(id);
           const isHint = st.hintIds.includes(id);
+          const isInFlight = flyingSlots.has(i);
           const isDraggingSource = dragCtx && dragCtx.active && dragCtx.cardId === id;
           const isDropTarget =
             dragCtx &&
@@ -648,6 +673,7 @@
             dragCtx.cardId !== id;
 
           const classes = [];
+          if (isInFlight) classes.push("ff-in-flight");
           if (isHint) classes.push("hint-highlight");
           if (isDropTarget) classes.push("drop-target");
           if (isDraggingSource) classes.push("dragging-source");
