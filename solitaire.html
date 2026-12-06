@@ -1353,7 +1353,13 @@
       return null;
     }
 
+    const inFlightCardIds = new Set();
+
     function animateCardMove(st, source, target, duration = 210) {
+      const cardsToMove = getSourceCards(st, source);
+      if (!cardsToMove || cardsToMove.length === 0) return false;
+      if (cardsToMove.some(c => inFlightCardIds.has(c.id))) return false;
+
       const pileEl = document.getElementById(
         source.pile === "waste" ? "waste-pile" : `${source.pile}-${source.index}`
       );
@@ -1367,6 +1373,8 @@
       });
 
       if (movingEls.length === 0) return executeMove(st, source, target);
+
+      cardsToMove.forEach(c => inFlightCardIds.add(c.id));
 
       const startRect = movingEls[0].getBoundingClientRect();
       const baseTop = movingEls[0].offsetTop;
@@ -1405,6 +1413,7 @@
 
       anim.onfinish = () => {
         flightGroup.remove();
+        cardsToMove.forEach(c => inFlightCardIds.delete(c.id));
         executeMove(st, source, target);
       };
       return true;
@@ -1499,38 +1508,88 @@
       autoCompleting = false;
     }
 
-    function showHint(st) {
-      if (st.waste.length > 0) {
-        const wCard = st.waste[st.waste.length - 1];
-        const fIdx = findValidFoundationFor(st, wCard);
-        if (fIdx !== -1) return highlightHint(st, { pile: "waste", index: 0, cardIndex: st.waste.length - 1 }, { pile: "foundation", index: fIdx });
+    function findAnyBoardMove(simSt) {
+      if (simSt.waste.length > 0) {
+        const wCard = simSt.waste[simSt.waste.length - 1];
+        const fIdx = findValidFoundationFor(simSt, wCard);
+        if (fIdx !== -1) {
+          return { from: { pile: "waste", index: 0, cardIndex: simSt.waste.length - 1 }, to: { pile: "foundation", index: fIdx } };
+        }
         for (let c = 0; c < 7; c++) {
-          if (canMoveToTableau(st, [wCard], c)) {
-            return highlightHint(st, { pile: "waste", index: 0, cardIndex: st.waste.length - 1 }, { pile: "tableau", index: c });
+          if (canMoveToTableau(simSt, [wCard], c)) {
+            return { from: { pile: "waste", index: 0, cardIndex: simSt.waste.length - 1 }, to: { pile: "tableau", index: c } };
           }
         }
       }
       for (let c = 0; c < 7; c++) {
-        const col = st.tableau[c];
+        const col = simSt.tableau[c];
         if (!col.length) continue;
-        const fIdx = findValidFoundationFor(st, col[col.length - 1]);
+        const fIdx = findValidFoundationFor(simSt, col[col.length - 1]);
         if (fIdx !== -1) {
-          return highlightHint(st, { pile: "tableau", index: c, cardIndex: col.length - 1 }, { pile: "foundation", index: fIdx });
+          return { from: { pile: "tableau", index: c, cardIndex: col.length - 1 }, to: { pile: "foundation", index: fIdx } };
         }
       }
       for (let c = 0; c < 7; c++) {
-        const col = st.tableau[c];
+        const col = simSt.tableau[c];
         const firstUp = col.findIndex(card => card.faceUp);
         if (firstUp === -1) continue;
         const stack = col.slice(firstUp);
         if (firstUp === 0 && stack[0].rank === 13) continue;
         for (let target = 0; target < 7; target++) {
-          if (target !== c && canMoveToTableau(st, stack, target)) {
-            return highlightHint(st, { pile: "tableau", index: c, cardIndex: firstUp }, { pile: "tableau", index: target });
+          if (target !== c && canMoveToTableau(simSt, stack, target)) {
+            return { from: { pile: "tableau", index: c, cardIndex: firstUp }, to: { pile: "tableau", index: target } };
           }
         }
       }
-      showToast(I18N[settings.lang].noHint);
+      return null;
+    }
+
+    function simulateDrawStep(simSt) {
+      if (simSt.stock.length === 0) {
+        if (simSt.waste.length === 0) return false;
+        while (simSt.waste.length > 0) {
+          const c = simSt.waste.pop();
+          c.faceUp = false;
+          simSt.stock.push(c);
+        }
+        return true;
+      }
+      const n = Math.min(simSt.drawCount || 1, simSt.stock.length);
+      for (let i = 0; i < n; i++) {
+        const c = simSt.stock.pop();
+        c.faceUp = true;
+        simSt.waste.push(c);
+      }
+      return true;
+    }
+
+    function showHint(st) {
+      const sim = cloneSnapshot(st);
+      const maxSteps = sim.stock.length + sim.waste.length + 10;
+      let steps = 0;
+      let drewAny = false;
+
+      while (steps <= maxSteps) {
+        const move = findAnyBoardMove(sim);
+        if (move) {
+          if (drewAny) {
+            const stockEl = document.getElementById("stock-pile");
+            if (stockEl) {
+              stockEl.classList.add("drop-target");
+              setTimeout(() => stockEl.classList.remove("drop-target"), 950);
+            }
+            showToast(I18N[settings.lang].noHint);
+            return;
+          }
+          return highlightHint(st, move.from, move.to);
+        }
+        const ok = simulateDrawStep(sim);
+        if (!ok) break;
+        drewAny = true;
+        steps += 1;
+      }
+
+      showToast(I18N[settings.lang].noMovesLeft);
     }
 
     function highlightHint(st, from, to) {
@@ -1621,7 +1680,8 @@
           });
           cardEl.style.top = `${Math.round(currentTopPx)}px`;
           cardEl.style.zIndex = idx + 1;
-          colEl.appendChild(cardEl);
+          if (inFlightCardIds.has(card.id)) cardEl.style.visibility = "hidden";
+        colEl.appendChild(cardEl);
           currentTopPx += (card.faceUp ? offsetUp : offsetDown) * scaleFactor;
         });
 
@@ -1667,6 +1727,8 @@
         return;
       }
 
+      if (inFlightCardIds.has(cardEl.dataset.cardId)) return;
+
       const pile = cardEl.dataset.pile;
       const index = Number(cardEl.dataset.index || 0);
       const cardIndex = Number(cardEl.dataset.cardIndex || 0);
@@ -1675,7 +1737,7 @@
 
       const source = { pile, index, cardIndex };
       const cards = getSourceCards(st, source);
-      if (!cards || !cards.length) return;
+      if (!cards || !cards.length || cards.some(c => inFlightCardIds.has(c.id))) return;
 
       const rect = cardEl.getBoundingClientRect();
       dragCtx = {
@@ -1756,8 +1818,9 @@
 
         if (isDouble) {
           st.selected = null;
-          handleSmartAutoMove(st, ctx.source);
-          renderHost();
+          if (!handleSmartAutoMove(st, ctx.source)) {
+            renderHost();
+          }
           return;
         }
 
@@ -1802,20 +1865,15 @@
       if (!cardEl || cardEl.classList.contains("face-down")) return;
       e.preventDefault();
       if (st.won || autoCompleting) return;
+      if (inFlightCardIds.has(cardEl.dataset.cardId)) return;
       const source = {
         pile: cardEl.dataset.pile,
         index: Number(cardEl.dataset.index || 0),
         cardIndex: Number(cardEl.dataset.cardIndex || 0)
       };
       if (source.pile === "waste" && source.cardIndex !== st.waste.length - 1) return;
-      const cards = getSourceCards(st, source);
-      if (cards && cards.length === 1) {
-        const fIdx = findValidFoundationFor(st, cards[0]);
-        if (fIdx !== -1) {
-          st.selected = null;
-          animateCardMove(st, source, { pile: "foundation", index: fIdx });
-        }
-      }
+      st.selected = null;
+      handleSmartAutoMove(st, source);
     }
 
     function onKeyDown(k, st) {
@@ -2115,29 +2173,44 @@
       });
     }
 
+    function findPyramidMatchIdx(nodes, topCard) {
+      if (!topCard) return -1;
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        if (!nodes[i].removed && isNodeExposed(nodes, i) && isAdjacentRank(nodes[i].card.rank, topCard.rank)) {
+          return i;
+        }
+      }
+      return -1;
+    }
+
     function showHint(st) {
       const topWaste = st.waste[st.waste.length - 1];
       if (!topWaste) return;
-      for (let i = st.nodes.length - 1; i >= 0; i--) {
-        if (!st.nodes[i].removed && isNodeExposed(st.nodes, i) && isAdjacentRank(st.nodes[i].card.rank, topWaste.rank)) {
-          const el = boardRoot.querySelector(`.card[data-tp-idx="${i}"]`);
-          if (el) {
-            el.classList.add("hint-highlight");
-            setTimeout(() => el.classList.remove("hint-highlight"), 950);
+      if (findPyramidMatchIdx(st.nodes, topWaste) !== -1) {
+        for (let i = st.nodes.length - 1; i >= 0; i--) {
+          if (!st.nodes[i].removed && isNodeExposed(st.nodes, i) && isAdjacentRank(st.nodes[i].card.rank, topWaste.rank)) {
+            const el = boardRoot.querySelector(`.card[data-tp-idx="${i}"]`);
+            if (el) {
+              el.classList.add("hint-highlight");
+              setTimeout(() => el.classList.remove("hint-highlight"), 950);
+            }
+            return;
           }
+        }
+      }
+      // Check remaining stock cards in draw order
+      for (let s = st.stock.length - 1; s >= 0; s--) {
+        if (findPyramidMatchIdx(st.nodes, st.stock[s]) !== -1) {
+          const stockEl = document.getElementById("tp-stock-pile");
+          if (stockEl) {
+            stockEl.classList.add("drop-target");
+            setTimeout(() => stockEl.classList.remove("drop-target"), 950);
+          }
+          showToast(I18N[settings.lang].noHint);
           return;
         }
       }
-      if (st.stock.length > 0) {
-        const stockEl = document.getElementById("tp-stock-pile");
-        if (stockEl) {
-          stockEl.classList.add("drop-target");
-          setTimeout(() => stockEl.classList.remove("drop-target"), 950);
-        }
-        showToast(I18N[settings.lang].noHint);
-      } else {
-        showToast(I18N[settings.lang].noMovesLeft);
-      }
+      showToast(I18N[settings.lang].noMovesLeft);
     }
 
     function renderBoard(root, st) {
@@ -2247,7 +2320,7 @@
    * ========================================================================= */
   const EXTERNAL_GAME_SCRIPTS = [
     // "engine-freecell.js",
-    "fifteens.js"
+    // "engine-spider.js"
   ];
 
   const ENGINES = {
