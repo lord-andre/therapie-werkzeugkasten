@@ -2704,6 +2704,17 @@
     // ==========================================================================
     // 3. WEB AUDIO SYNTHESIZER, REGEN-, GEWITTER- & NATUR-ENGINE
     // ==========================================================================
+    // Änderungen gegenüber der alten Version (Regen-Realismus, weiterhin ohne Samples):
+    //  - Noise-Buffer: 8 s lang, Enden per Equal-Power-Crossfade loopbar, zufälliger Startoffset
+    //  - Regenbett in Stereo (zwei unabhängige Zweige L/R) statt Mono
+    //  - Tropfen: vorgerenderte synthetische Blasen-Resonanz (Minnaert, Frequenz steigt beim Ausklingen)
+    //    statt Noise-Burst + fallender Sinus; Größenverteilung: viele kleine, wenige große Tropfen
+    //  - Poisson-Timing (exponentielle Abstände) mit Lookahead über audioCtx.currentTime
+    //  - Zwei Tropfenebenen (Nahschicht + dichte, leise Mittelschicht), nah/fern-Unterscheidung
+    //  - Synthetischer Hall (Convolver mit selbst erzeugter Impulsantwort), auch für Donner
+    //  - Wind/Intensität des Regens driftet zufällig statt per periodischer Sinus-LFO
+    // Externe Abhängigkeiten wie vorher: MELODIEN, KLANG_PRESETS, NOTE_FREQS,
+    // loadRainConfigFromStorage, loadThunderConfigFromStorage, loadNatureConfigFromStorage
     class LoungeSynthesizerEngine {
       constructor() {
         this.audioCtx = null;
@@ -2718,24 +2729,40 @@
         this.isMuted = false;
         this.volume = 0.35;
 
+        // Hall (gemeinsam für Regen, Donner)
+        this.reverbIn = null;
+        this.reverbConvolver = null;
+        this.reverbOut = null;
+
         // Regen-Engine-Zustand
         this.isRaining = false;
         this.rainConfig = loadRainConfigFromStorage();
         this.rainMasterGain = null;
-        this.rainBrownGain = null;
-        this.rainPinkGain = null;
-        this.rainWhiteGain = null;
-        this.rainFilterNode = null;
-        this.rainWindLfo = null;
+        this.rainDriftGain = null;
+        this.rainMerger = null;
+        this.rainChannels = [];
         this.rainWindGain = null;
+        this.rainReverbSend = null;
+        this.dropReverbSend = null;
+        this.rainDriftSrc = null;
+        this.rainDriftIntensity = null;
+        this.rainDriftTimer = null;
+        this.rainDriftValue = 0;
+        this.rainRateMod = 0;
         this.rainDropTimer = null;
+        this.nextDropTime = 0;
+        this.nextMidTime = 0;
+        this.dropBuffers = null;
         this.rainSources = [];
 
         // Gewitter- & Donner-Zustand
         this.thunderConfig = loadThunderConfigFromStorage();
         this.isThundering = Boolean(this.thunderConfig.enabled);
         this.thunderTimer = null;
+        this.thunderBus = null;
+        this.thunderStrikeTimers = new Set();
         this.noiseBuffers = null;
+        this.noiseLoopEnd = 0;
         this.onThunderStrike = null;
 
         // Natur-Engine-Zustand (Waldwind, Bach & Vogelstimmen)
@@ -2797,13 +2824,76 @@
           this.masterGain.connect(this.analyser);
           this.analyser.connect(this.audioCtx.destination);
 
+          this.setupReverb();
+
           this.applySoundPreset(this.currentSong.klang, true);
+        }
+      }
+
+      // ----------------------------------------------------------------------
+      // Synthetischer Hall: Convolver mit selbst erzeugter Impulsantwort
+      // ----------------------------------------------------------------------
+      createReverbIR(seconds = 1.9, decay = 3) {
+        const sr = this.audioCtx.sampleRate;
+        const len = Math.floor(sr * seconds);
+        const buf = this.audioCtx.createBuffer(2, len, sr);
+        for (let c = 0; c < 2; c++) {
+          const d = buf.getChannelData(c);
+          for (let i = 0; i < len; i++) {
+            d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+          }
+        }
+        return buf;
+      }
+
+      setupReverb() {
+        if (this.reverbIn) return;
+        this.reverbIn = this.audioCtx.createGain();
+
+        const reverbLowpass = this.audioCtx.createBiquadFilter();
+        reverbLowpass.type = "lowpass";
+        reverbLowpass.frequency.setValueAtTime(5200, this.audioCtx.currentTime);
+        reverbLowpass.Q.setValueAtTime(0.5, this.audioCtx.currentTime);
+
+        this.reverbConvolver = this.audioCtx.createConvolver();
+        this.reverbConvolver.buffer = this.createReverbIR(1.9, 3);
+
+        this.reverbOut = this.audioCtx.createGain();
+        this.reverbOut.gain.setValueAtTime(1, this.audioCtx.currentTime);
+
+        this.reverbIn.connect(reverbLowpass);
+        reverbLowpass.connect(this.reverbConvolver);
+        this.reverbConvolver.connect(this.reverbOut);
+        this.reverbOut.connect(this.analyser);
+      }
+
+      sendToReverb(node, amount) {
+        if (!this.reverbIn || !node) return;
+        const send = this.audioCtx.createGain();
+        send.gain.setValueAtTime(amount, this.audioCtx.currentTime);
+        node.connect(send);
+        send.connect(this.reverbIn);
+      }
+
+      // ----------------------------------------------------------------------
+      // Noise-Buffer (loopbar) und Helfer
+      // ----------------------------------------------------------------------
+      makeLoopable(data, fade) {
+        // Equal-Power-Crossfade: Anfang wird mit dem Ende (vor loopEnd) überblendet,
+        // damit am Loop-Punkt keine Unstetigkeit entsteht.
+        const n = data.length;
+        for (let i = 0; i < fade; i++) {
+          const t = i / fade;
+          const a = Math.sin(t * Math.PI / 2);
+          const b = Math.cos(t * Math.PI / 2);
+          data[i] = data[i] * a + data[n - fade + i] * b;
         }
       }
 
       createNoiseBuffers() {
         const sampleRate = this.audioCtx.sampleRate;
-        const length = sampleRate * 3;
+        const fade = Math.floor(sampleRate * 0.5);
+        const length = Math.floor(sampleRate * 8) + fade;
 
         const whiteBuffer = this.audioCtx.createBuffer(1, length, sampleRate);
         const pinkBuffer = this.audioCtx.createBuffer(1, length, sampleRate);
@@ -2833,13 +2923,90 @@
           brownData[i] = lastOut * 2.4;
         }
 
+        this.makeLoopable(whiteData, fade);
+        this.makeLoopable(pinkData, fade);
+        this.makeLoopable(brownData, fade);
+
+        this.noiseLoopEnd = (length - fade) / sampleRate;
+
         return { whiteBuffer, pinkBuffer, brownBuffer };
       }
 
+      // Erzeugt eine geloopte Rauschquelle mit zufälligem Startoffset und startet sie sofort.
+      // Verbunden wird sie vom Aufrufer danach.
+      createLoopedNoiseSource(buffer, when) {
+        const src = this.audioCtx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        src.loopStart = 0;
+        src.loopEnd = this.noiseLoopEnd;
+        const startAt = when === undefined ? this.audioCtx.currentTime : when;
+        src.start(startAt, Math.random() * this.noiseLoopEnd);
+        return src;
+      }
+
+      // ----------------------------------------------------------------------
+      // Tropfen-Buffer: synthetische Blasen-Resonanz + kurzer Aufprallklick
+      // (Minnaert: f0 ~ 3/r, Dämpfung nach van den Doel, Frequenz steigt beim Ausklingen)
+      // ----------------------------------------------------------------------
+      createDropBuffers() {
+        const sr = this.audioCtx.sampleRate;
+        const variants = 16;
+        const buffers = [];
+
+        for (let k = 0; k < variants; k++) {
+          const size = k / (variants - 1);                       // 0 = kleiner, 1 = großer Tropfen
+          const f0 = 5600 * Math.pow(1200 / 5600, size);
+          const dampScale = 0.55;                                // kleiner = länger klingende "Pings"
+          const d = (0.043 * f0 + 0.0014 * Math.pow(f0, 1.5)) * dampScale;
+          const durSec = Math.min(0.16, 6 / d + 0.02);
+          const len = Math.max(64, Math.floor(sr * durSec));
+
+          const buf = this.audioCtx.createBuffer(1, len, sr);
+          const data = buf.getChannelData(0);
+
+          const clickLen = Math.max(8, Math.floor(sr * (0.004 + 0.006 * size)));
+          let phase = 0;
+          let prevWhite = 0;
+          let peak = 0.0001;
+
+          for (let i = 0; i < len; i++) {
+            const t = i / sr;
+            const freq = f0 * (1 + 0.1 * d * t);                 // Frequenz steigt leicht an
+            phase += (2 * Math.PI * freq) / sr;
+
+            const attack = Math.min(1, t / 0.0006);
+            const tone = Math.sin(phase) * Math.exp(-d * t) * attack;
+
+            const white = Math.random() * 2 - 1;
+            const highpassed = white - prevWhite;                // grobes Highpass für den Klick
+            prevWhite = white;
+            const click = i < clickLen * 6 ? highpassed * 0.5 * Math.exp(-(i / clickLen) * 5) : 0;
+
+            const v = tone * 0.8 + click * 0.35;
+            data[i] = v;
+            const av = Math.abs(v);
+            if (av > peak) peak = av;
+          }
+
+          const norm = 1 / peak;
+          for (let i = 0; i < len; i++) data[i] *= norm;
+
+          buffers.push(buf);
+        }
+        return buffers;
+      }
+
+      // ----------------------------------------------------------------------
+      // Regen
+      // ----------------------------------------------------------------------
       setupRainGraph() {
         if (this.rainMasterGain) return;
         if (!this.noiseBuffers) {
           this.noiseBuffers = this.createNoiseBuffers();
+        }
+        if (!this.dropBuffers) {
+          this.dropBuffers = this.createDropBuffers();
         }
         const buffers = this.noiseBuffers;
         const now = this.audioCtx.currentTime;
@@ -2847,41 +3014,68 @@
         this.rainMasterGain = this.audioCtx.createGain();
         this.rainMasterGain.gain.setValueAtTime(0.0001, now);
 
-        this.rainFilterNode = this.audioCtx.createBiquadFilter();
-        this.rainFilterNode.type = "lowpass";
-        this.rainFilterNode.Q.setValueAtTime(0.45, now);
+        // Zwischenstufe für leichte Intensitätsschwankung (Basis 1, Drift moduliert darauf)
+        this.rainDriftGain = this.audioCtx.createGain();
+        this.rainDriftGain.gain.setValueAtTime(1, now);
 
-        this.rainWindLfo = this.audioCtx.createOscillator();
-        this.rainWindLfo.type = "sine";
-        this.rainWindLfo.frequency.setValueAtTime(0.055, now);
+        this.rainMerger = this.audioCtx.createChannelMerger(2);
+        this.rainMerger.connect(this.rainDriftGain);
+        this.rainDriftGain.connect(this.rainMasterGain);
+        this.rainMasterGain.connect(this.analyser);
 
+        // Hall-Sends
+        this.rainReverbSend = this.audioCtx.createGain();
+        this.rainReverbSend.gain.setValueAtTime(0.16, now);
+        this.rainMasterGain.connect(this.rainReverbSend);
+        this.rainReverbSend.connect(this.reverbIn);
+
+        this.dropReverbSend = this.audioCtx.createGain();
+        this.dropReverbSend.gain.setValueAtTime(0.35, now);
+        this.dropReverbSend.connect(this.reverbIn);
+
+        // Wind-Modulation der Filterfrequenz: Tiefe in Hz, Signal = zufälliger Drift
         this.rainWindGain = this.audioCtx.createGain();
         this.rainWindGain.gain.setValueAtTime(0, now);
 
-        this.rainWindLfo.connect(this.rainWindGain);
-        this.rainWindGain.connect(this.rainFilterNode.frequency);
-        this.rainWindLfo.start(now);
+        // Zwei unabhängige Zweige (L/R) -> Stereobreite
+        this.rainChannels = [];
+        for (let ch = 0; ch < 2; ch++) {
+          const filter = this.audioCtx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.Q.setValueAtTime(0.45, now);
+          this.rainWindGain.connect(filter.frequency);
 
-        this.rainBrownGain = this.audioCtx.createGain();
-        this.rainPinkGain = this.audioCtx.createGain();
-        this.rainWhiteGain = this.audioCtx.createGain();
+          const brown = this.audioCtx.createGain();
+          const pink = this.audioCtx.createGain();
+          const white = this.audioCtx.createGain();
 
-        const attachNoise = (buffer, gainNode) => {
-          const src = this.audioCtx.createBufferSource();
-          src.buffer = buffer;
-          src.loop = true;
-          src.connect(gainNode);
-          gainNode.connect(this.rainFilterNode);
-          src.start(now);
-          this.rainSources.push(src);
-        };
+          const attach = (buffer, gainNode) => {
+            const src = this.createLoopedNoiseSource(buffer, now);
+            src.connect(gainNode);
+            gainNode.connect(filter);
+            this.rainSources.push(src);
+          };
+          attach(buffers.brownBuffer, brown);
+          attach(buffers.pinkBuffer, pink);
+          attach(buffers.whiteBuffer, white);
 
-        attachNoise(buffers.brownBuffer, this.rainBrownGain);
-        attachNoise(buffers.pinkBuffer, this.rainPinkGain);
-        attachNoise(buffers.whiteBuffer, this.rainWhiteGain);
+          filter.connect(this.rainMerger, 0, ch);
+          this.rainChannels.push({ filter, brown, pink, white });
+        }
 
-        this.rainFilterNode.connect(this.rainMasterGain);
-        this.rainMasterGain.connect(this.analyser);
+        // Zufälliger Drift (Böen) als Modulationsquelle
+        if (this.audioCtx.createConstantSource) {
+          this.rainDriftSrc = this.audioCtx.createConstantSource();
+          this.rainDriftSrc.offset.setValueAtTime(0, now);
+          this.rainDriftSrc.connect(this.rainWindGain);
+
+          this.rainDriftIntensity = this.audioCtx.createGain();
+          this.rainDriftIntensity.gain.setValueAtTime(0.1, now);       // +-10 % Lautstärke
+          this.rainDriftSrc.connect(this.rainDriftIntensity);
+          this.rainDriftIntensity.connect(this.rainDriftGain.gain);
+
+          this.rainDriftSrc.start(now);
+        }
 
         this.applyRainParameters(true);
       }
@@ -2897,11 +3091,13 @@
         const whiteWeight = Math.max(0, (c - 0.35) * 1.25);
         const pinkWeight = Math.max(0.2, 1 - Math.abs(c - 0.45) * 1.35);
 
-        this.rainBrownGain.gain.setTargetAtTime(brownWeight * 0.8, now, ramp);
-        this.rainPinkGain.gain.setTargetAtTime(pinkWeight * 0.85, now, ramp);
-        this.rainWhiteGain.gain.setTargetAtTime(whiteWeight * 0.55, now, ramp);
+        for (const ch of this.rainChannels) {
+          ch.brown.gain.setTargetAtTime(brownWeight * 0.8, now, ramp);
+          ch.pink.gain.setTargetAtTime(pinkWeight * 0.85, now, ramp);
+          ch.white.gain.setTargetAtTime(whiteWeight * 0.55, now, ramp);
+          ch.filter.frequency.setTargetAtTime(cfg.filterFreq, now, ramp);
+        }
 
-        this.rainFilterNode.frequency.setTargetAtTime(cfg.filterFreq, now, ramp);
         const windDepth = (cfg.wind / 100) * (cfg.filterFreq * 0.12);
         this.rainWindGain.gain.setTargetAtTime(windDepth, now, ramp);
 
@@ -2941,6 +3137,9 @@
         this.rainMasterGain.gain.setValueAtTime(Math.max(0.0001, this.rainMasterGain.gain.value), now);
         this.rainMasterGain.gain.exponentialRampToValueAtTime(targetVol, now + 0.8);
 
+        this.nextDropTime = now;
+        this.nextMidTime = now;
+        this.startRainDrift();
         this.scheduleNextRaindrop();
       }
 
@@ -2952,6 +3151,10 @@
           clearTimeout(this.rainDropTimer);
           this.rainDropTimer = null;
         }
+        if (this.rainDriftTimer) {
+          clearTimeout(this.rainDriftTimer);
+          this.rainDriftTimer = null;
+        }
 
         const now = this.audioCtx.currentTime;
         this.rainMasterGain.gain.cancelScheduledValues(now);
@@ -2959,84 +3162,112 @@
         this.rainMasterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
       }
 
+      // Zufälliger Drift: alle paar Sekunden ein neuer Zielwert in [-1, 1], weich angefahren.
+      startRainDrift() {
+        if (this.rainDriftTimer) clearTimeout(this.rainDriftTimer);
+        const step = () => {
+          if (!this.isRaining || !this.audioCtx) return;
+          this.rainDriftValue = Math.random() * 2 - 1;
+          if (this.rainDriftSrc) {
+            this.rainDriftSrc.offset.setTargetAtTime(this.rainDriftValue, this.audioCtx.currentTime, 1.4);
+          }
+          this.rainDriftTimer = setTimeout(step, 2500 + Math.random() * 4000);
+        };
+        step();
+      }
+
+      // Poisson-Prozess: exponentialverteilte Abstände, geplant im Audio-Zeitraster (Lookahead).
       scheduleNextRaindrop() {
-        if (!this.isRaining) return;
+        if (!this.isRaining || !this.audioCtx) return;
+        const ctx = this.audioCtx;
+        const now = ctx.currentTime;
         const rate = this.rainConfig.dropRate;
 
         if (rate <= 2) {
-          this.rainDropTimer = setTimeout(() => this.scheduleNextRaindrop(), 450);
+          this.nextDropTime = now;
+          this.nextMidTime = now;
+          this.rainDropTimer = setTimeout(() => this.scheduleNextRaindrop(), 200);
           return;
         }
 
-        this.triggerRaindrop();
+        // Rate schwankt weich mit dem Drift (+-18 %)
+        this.rainRateMod += (this.rainDriftValue - this.rainRateMod) * 0.05;
+        const intensity = 1 + 0.18 * this.rainRateMod;
 
-        const minDelay = Math.max(25, 420 - rate * 3.8);
-        const jitter = Math.random() * (650 - rate * 5.2);
-        this.rainDropTimer = setTimeout(() => this.scheduleNextRaindrop(), minDelay + Math.max(15, jitter));
-      }
+        const mainPerSec = (1.5 + rate * 0.6) * intensity;      // Nahschicht
+        const midPerSec = mainPerSec * 0.9;                     // dichte, leise Mittelschicht
+        const horizon = now + 0.25;
 
-      triggerRaindrop() {
-        if (!this.audioCtx || !this.isRaining || this.isMuted) return;
+        if (this.nextDropTime < now - 0.1) this.nextDropTime = now;
+        if (this.nextMidTime < now - 0.1) this.nextMidTime = now;
 
-        const now = this.audioCtx.currentTime;
-        const pitchNorm = this.rainConfig.dropPitch / 100;
-        const volumeNorm = this.rainConfig.volume / 100;
-
-        const baseFreq = 900 + pitchNorm * 2600 + (Math.random() - 0.5) * 900;
-        const panPos = (Math.random() * 1.6) - 0.8;
-        const panner = this.audioCtx.createStereoPanner
-          ? this.audioCtx.createStereoPanner()
-          : null;
-
-        const dropSrc = this.audioCtx.createBufferSource();
-        dropSrc.buffer = this.noiseBuffers.whiteBuffer;
-
-        const dropFilter = this.audioCtx.createBiquadFilter();
-        dropFilter.type = "bandpass";
-        dropFilter.frequency.setValueAtTime(baseFreq, now);
-        dropFilter.Q.setValueAtTime(0.65 + Math.random() * 0.65, now);
-
-        const dropGain = this.audioCtx.createGain();
-        const noiseDur = 0.018 + Math.random() * 0.035;
-        const noiseAmp = (0.004 + Math.random() * 0.008) * volumeNorm;
-
-        dropGain.gain.setValueAtTime(0.0001, now);
-        dropGain.gain.linearRampToValueAtTime(Math.max(0.0002, noiseAmp), now + 0.003);
-        dropGain.gain.exponentialRampToValueAtTime(0.0001, now + noiseDur);
-
-        const osc = this.audioCtx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(baseFreq * (1.12 + Math.random() * 0.12), now);
-        osc.frequency.exponentialRampToValueAtTime(baseFreq, now + 0.035);
-
-        const toneGain = this.audioCtx.createGain();
-        const toneAmp = (0.0015 + Math.random() * 0.003) * volumeNorm;
-        toneGain.gain.setValueAtTime(0.0001, now);
-        toneGain.gain.linearRampToValueAtTime(Math.max(0.0002, toneAmp), now + 0.004);
-        toneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
-
-        if (panner) {
-          panner.pan.setValueAtTime(panPos, now);
-          dropSrc.connect(dropFilter);
-          dropFilter.connect(dropGain);
-          dropGain.connect(panner);
-          osc.connect(toneGain);
-          toneGain.connect(panner);
-          panner.connect(this.analyser);
-        } else {
-          dropSrc.connect(dropFilter);
-          dropFilter.connect(dropGain);
-          dropGain.connect(this.analyser);
-          osc.connect(toneGain);
-          toneGain.connect(this.analyser);
+        while (this.nextDropTime < horizon) {
+          this.triggerRaindrop(Math.max(this.nextDropTime, now), 0);
+          this.nextDropTime += -Math.log(1 - Math.random()) / mainPerSec;
+        }
+        while (this.nextMidTime < horizon) {
+          this.triggerRaindrop(Math.max(this.nextMidTime, now), 1);
+          this.nextMidTime += -Math.log(1 - Math.random()) / midPerSec;
         }
 
-        const bufferOffset = Math.random() * 2.8;
-        dropSrc.start(now, bufferOffset, noiseDur);
-        osc.start(now);
-        osc.stop(now + 0.085);
+        this.rainDropTimer = setTimeout(() => this.scheduleNextRaindrop(), 60);
       }
 
+      // layer 0 = Nahschicht (teils nah/hell, teils fern/dumpf), layer 1 = Mittelschicht (klein, leise)
+      triggerRaindrop(when, layer = 0) {
+        if (!this.audioCtx || !this.isRaining || this.isMuted || !this.dropBuffers) return;
+
+        const ctx = this.audioCtx;
+        const t = Math.max(when === undefined ? ctx.currentTime : when, ctx.currentTime);
+        const volumeNorm = this.rainConfig.volume / 100;
+        const pitchNorm = this.rainConfig.dropPitch / 100;
+        const variants = this.dropBuffers.length;
+
+        // Viele kleine, wenige große Tropfen
+        const sizeBias = layer === 0 ? 1 : 0.6;
+        const idx = Math.min(variants - 1, Math.floor(Math.pow(Math.random(), 2.2) * variants * sizeBias));
+        const sizeNorm = idx / (variants - 1);
+
+        const near = layer === 0 && Math.random() < 0.2;
+        const distance = near
+          ? 1
+          : (layer === 0 ? 0.35 + Math.random() * 0.35 : 0.18 + Math.random() * 0.22);
+        const amp = (0.005 + sizeNorm * 0.02) * volumeNorm * distance * (near ? 1.5 : 1);
+
+        const src = ctx.createBufferSource();
+        src.buffer = this.dropBuffers[idx];
+        src.playbackRate.setValueAtTime((0.5 + pitchNorm * 1.3) * (0.88 + Math.random() * 0.24), t);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(Math.max(0.0002, amp), t);
+        src.connect(gain);
+
+        let tail = gain;
+        if (layer === 0 && !near) {
+          const lp = ctx.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.setValueAtTime(2200 + Math.random() * 3800, t);
+          tail.connect(lp);
+          tail = lp;
+        }
+
+        if (ctx.createStereoPanner) {
+          const panner = ctx.createStereoPanner();
+          panner.pan.setValueAtTime((Math.random() * 1.7) - 0.85, t);
+          tail.connect(panner);
+          panner.connect(this.analyser);
+          panner.connect(this.dropReverbSend);
+        } else {
+          tail.connect(this.analyser);
+          tail.connect(this.dropReverbSend);
+        }
+
+        src.start(t);
+      }
+
+      // ----------------------------------------------------------------------
+      // Gewitter
+      // ----------------------------------------------------------------------
       updateThunderConfig(partialConfig) {
         this.thunderConfig = { ...this.thunderConfig, ...partialConfig };
         if (this.isThundering && partialConfig.intervalSec !== undefined) {
@@ -3074,6 +3305,14 @@
           clearTimeout(this.thunderTimer);
           this.thunderTimer = null;
         }
+        this.thunderStrikeTimers.forEach((id) => clearTimeout(id));
+        this.thunderStrikeTimers.clear();
+        if (this.audioCtx && this.thunderBus) {
+          const now = this.audioCtx.currentTime;
+          this.thunderBus.gain.cancelScheduledValues(now);
+          this.thunderBus.gain.setValueAtTime(this.thunderBus.gain.value, now);
+          this.thunderBus.gain.setTargetAtTime(0, now, 0.12);
+        }
       }
 
       scheduleNextThunder() {
@@ -3085,6 +3324,17 @@
           this.triggerThunder();
           this.scheduleNextThunder();
         }, nextDelay);
+      }
+
+      // Gemeinsamer Donner-Bus: alles (inkl. Hallsend) läuft hier durch, damit stopThunder() sofort leise schalten kann.
+      getThunderBus() {
+        if (!this.thunderBus) {
+          this.thunderBus = this.audioCtx.createGain();
+          this.thunderBus.gain.setValueAtTime(1, this.audioCtx.currentTime);
+          this.thunderBus.connect(this.analyser);
+          this.sendToReverb(this.thunderBus, 0.3);
+        }
+        return this.thunderBus;
       }
 
       async triggerThunder() {
@@ -3100,6 +3350,10 @@
 
         const cfg = this.thunderConfig;
         const baseNow = this.audioCtx.currentTime;
+        const thunderBus = this.getThunderBus();
+        thunderBus.gain.cancelScheduledValues(baseNow);
+        thunderBus.gain.setValueAtTime(thunderBus.gain.value, baseNow);
+        thunderBus.gain.setTargetAtTime(1, baseNow, 0.01);
         const baseDur = Math.max(1.8, cfg.durationSec);
         const basePeakGain = Math.max(0.001, (cfg.volume / 100) * 0.78);
 
@@ -3126,9 +3380,8 @@
           const strokeGainVal = basePeakGain * strokeScale;
           const strokePan = Math.max(-0.9, Math.min(0.9, basePan + (Math.random() - 0.5) * 0.35));
 
-          const rumbleSrc = this.audioCtx.createBufferSource();
-          rumbleSrc.buffer = this.noiseBuffers.brownBuffer;
-          rumbleSrc.loop = true;
+          // Rumpeln: geloopter Brown-Noise, bereits gestartet (Offset zufällig)
+          const rumbleSrc = this.createLoopedNoiseSource(this.noiseBuffers.brownBuffer, strokeStart);
 
           const rumbleFilter = this.audioCtx.createBiquadFilter();
           rumbleFilter.type = "lowpass";
@@ -3217,22 +3470,21 @@
             crackGain.connect(panner);
             subOsc.connect(subGain);
             subGain.connect(panner);
-            panner.connect(this.analyser);
+            panner.connect(thunderBus);
           } else {
             rumbleSrc.connect(rumbleFilter);
             rumbleFilter.connect(rumbleGain);
-            rumbleGain.connect(this.analyser);
+            rumbleGain.connect(thunderBus);
             crackSrc.connect(crackFilter);
             crackFilter.connect(crackGain);
-            crackGain.connect(this.analyser);
+            crackGain.connect(thunderBus);
             subOsc.connect(subGain);
-            subGain.connect(this.analyser);
+            subGain.connect(thunderBus);
           }
 
-          rumbleSrc.start(strokeStart);
           rumbleSrc.stop(strokeStart + strokeDur + 0.1);
 
-          const crackOffset = Math.random() * 2.5;
+          const crackOffset = Math.random() * Math.max(0.1, this.noiseLoopEnd - 0.5);
           crackSrc.start(strokeStart, crackOffset, crackDur + 0.03);
 
           subOsc.start(strokeStart);
@@ -3240,17 +3492,22 @@
 
           if (typeof this.onThunderStrike === "function") {
             const delayMs = Math.round(offsetSec * 1000);
-            setTimeout(() => {
+            const strikeTimerId = setTimeout(() => {
+              this.thunderStrikeTimers.delete(strikeTimerId);
               if (typeof this.onThunderStrike === "function") {
                 this.onThunderStrike();
               }
             }, delayMs);
+            this.thunderStrikeTimers.add(strikeTimerId);
           }
 
           offsetSec += 0.16 + Math.random() * 0.78;
         }
       }
 
+      // ----------------------------------------------------------------------
+      // Natur (Waldwind, Bach, Vögel)
+      // ----------------------------------------------------------------------
       setupNatureGraph() {
         if (this.natureMasterGain) return;
         if (!this.noiseBuffers) {
@@ -3268,13 +3525,8 @@
         this.natureWindFilter.frequency.setValueAtTime(460, now);
         this.natureWindFilter.Q.setValueAtTime(1.15, now);
 
-        const windPinkSrc = this.audioCtx.createBufferSource();
-        windPinkSrc.buffer = this.noiseBuffers.pinkBuffer;
-        windPinkSrc.loop = true;
-
-        const windBrownSrc = this.audioCtx.createBufferSource();
-        windBrownSrc.buffer = this.noiseBuffers.brownBuffer;
-        windBrownSrc.loop = true;
+        const windPinkSrc = this.createLoopedNoiseSource(this.noiseBuffers.pinkBuffer, now);
+        const windBrownSrc = this.createLoopedNoiseSource(this.noiseBuffers.brownBuffer, now);
 
         windPinkSrc.connect(this.natureWindFilter);
         windBrownSrc.connect(this.natureWindFilter);
@@ -3296,8 +3548,6 @@
         this.natureWindLfo2.connect(this.natureWindLfoGain);
         this.natureWindLfoGain.connect(this.natureWindFilter.frequency);
 
-        windPinkSrc.start(now);
-        windBrownSrc.start(now);
         this.natureWindLfo1.start(now);
         this.natureWindLfo2.start(now);
         this.natureSources.push(windPinkSrc, windBrownSrc);
@@ -3314,13 +3564,8 @@
         this.natureStreamFilter2.frequency.setValueAtTime(1900, now);
         this.natureStreamFilter2.Q.setValueAtTime(0.5, now);
 
-        const streamPinkSrc = this.audioCtx.createBufferSource();
-        streamPinkSrc.buffer = this.noiseBuffers.pinkBuffer;
-        streamPinkSrc.loop = true;
-
-        const streamWhiteSrc = this.audioCtx.createBufferSource();
-        streamWhiteSrc.buffer = this.noiseBuffers.whiteBuffer;
-        streamWhiteSrc.loop = true;
+        const streamPinkSrc = this.createLoopedNoiseSource(this.noiseBuffers.pinkBuffer, now);
+        const streamWhiteSrc = this.createLoopedNoiseSource(this.noiseBuffers.whiteBuffer, now);
 
         const streamWhiteTrim = this.audioCtx.createGain();
         streamWhiteTrim.gain.setValueAtTime(0.09, now);
@@ -3343,8 +3588,6 @@
         this.natureStreamLfo.connect(this.natureStreamLfoGain);
         this.natureStreamLfoGain.connect(this.natureStreamFilter2.frequency);
 
-        streamPinkSrc.start(now);
-        streamWhiteSrc.start(now);
         this.natureStreamLfo.start(now);
         this.natureSources.push(streamPinkSrc, streamWhiteSrc);
 
@@ -3518,6 +3761,9 @@
         }
       }
 
+      // ----------------------------------------------------------------------
+      // Synth / Sequencer (unverändert)
+      // ----------------------------------------------------------------------
       applySoundPreset(klangKey, immediate = false) {
         if (!this.audioCtx) return;
         const preset = KLANG_PRESETS[klangKey] || KLANG_PRESETS.pad;
@@ -3795,6 +4041,7 @@
         this.schedulerTimer = setTimeout(() => this.tick(), stepDurationSec * 1000);
       }
     }
+
 
 
     // ==========================================================================
