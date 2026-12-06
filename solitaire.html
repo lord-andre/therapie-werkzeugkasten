@@ -654,8 +654,11 @@
   </div>
 
   <div class="controls">
-    <button id="btn-new" class="primary" title="Neues Spiel">
-      <span>＋</span><span data-i18n="newGame">Neu</span>
+    <button id="btn-new-random" class="primary" title="Neues Zufallsspiel">
+      <span>🎲</span><span data-i18n="newRandom">Neu Zufall</span>
+    </button>
+    <button id="btn-new-winnable" class="primary" title="Neues gewinnbares Spiel (mit Zeitlimit)">
+      <span>✨</span><span data-i18n="newWinnable">Neu Gewinnbar</span>
     </button>
     <button id="btn-restart" title="Aktuelles Deck neu starten">
       <span>↺</span><span data-i18n="restart">Neustart</span>
@@ -705,6 +708,10 @@
       <span id="stats-modal-title" data-i18n="statsTitle">Statistiken</span>
       <button class="close-modal" data-close="modal-stats">✕</button>
     </h2>
+    <div class="game-switcher" id="stats-mode-switcher" style="margin-bottom: 10px;">
+      <button type="button" id="stats-tab-random" data-stats-mode="random" class="active" data-i18n="modeRandom">Zufall</button>
+      <button type="button" id="stats-tab-winnable" data-stats-mode="winnable" data-i18n="modeWinnable">Gewinnbar</button>
+    </div>
     <div class="stats-grid" id="stats-content"></div>
     <div class="modal-actions">
       <button id="btn-reset-stats" data-i18n="resetStats">Zurücksetzen</button>
@@ -748,6 +755,7 @@
     SETTINGS: "cardhub_v1_settings",
     GAME_PREFIX: "cardhub_v1_game_",
     STATS_PREFIX: "cardhub_v1_stats_",
+    WINNABLE_STATS_PREFIX: "cardhub_v1_stats_winnable_",
     LEGACY_KLONDIKE_GAME: "klondike_standalone_v1_game",
     LEGACY_KLONDIKE_STATS: "klondike_standalone_v1_stats"
   };
@@ -757,7 +765,11 @@
       score: "Punkte",
       moves: "Züge",
       time: "Zeit",
-      newGame: "Neu",
+      newRandom: "Neu Zufall",
+      newWinnable: "Neu Gewinnbar",
+      modeRandom: "Zufall",
+      modeWinnable: "Gewinnbar",
+      winnableTimeout: "Zeitlimit erreicht – zufälliger Deal gestartet.",
       restart: "Neustart",
       undo: "Zurück",
       hint: "Tipp",
@@ -784,13 +796,17 @@
       confirmNew: "Laufende Partie abbrechen und neues Spiel starten?",
       confirmRestart: "Aktuelle Partie von vorn beginnen?",
       confirmResetStats: "Alle Statistiken für diesen Modus wirklich löschen?",
-      winMsg: (m, t, s) => `Partie in ${m} Zügen, ${t} und mit ${s} Punkten gelöst.`
+      winMsg: (m, t, s, modeLabel = "") => `Partie${modeLabel ? " (" + modeLabel + ")" : ""} in ${m} Zügen, ${t} und mit ${s} Punkten gelöst.`
     },
     en: {
       score: "Score",
       moves: "Moves",
       time: "Time",
-      newGame: "New",
+      newRandom: "New Random",
+      newWinnable: "New Winnable",
+      modeRandom: "Random",
+      modeWinnable: "Winnable",
+      winnableTimeout: "Time limit reached – random deal started.",
       restart: "Restart",
       undo: "Undo",
       hint: "Hint",
@@ -817,7 +833,7 @@
       confirmNew: "Abandon current game and start a new one?",
       confirmRestart: "Restart the current deal from the beginning?",
       confirmResetStats: "Reset all saved statistics for this game?",
-      winMsg: (m, t, s) => `Solved in ${m} moves, ${t} with ${s} points.`
+      winMsg: (m, t, s, modeLabel = "") => `Solved${modeLabel ? " (" + modeLabel + ")" : ""} in ${m} moves, ${t} with ${s} points.`
     }
   };
 
@@ -1011,17 +1027,21 @@
     bestScore: 0
   };
 
-  function getStats(gameId) {
-    const key = STORAGE_KEYS.STATS_PREFIX + gameId;
+  function statsKeyFor(gameId, isWinnable = false) {
+    return (isWinnable ? STORAGE_KEYS.WINNABLE_STATS_PREFIX : STORAGE_KEYS.STATS_PREFIX) + gameId;
+  }
+
+  function getStats(gameId, isWinnable = false) {
+    const key = statsKeyFor(gameId, isWinnable);
     const existing = localStorage.getItem(key);
-    if (!existing && gameId === "klondike") {
+    if (!existing && !isWinnable && gameId === "klondike") {
       return loadJSON(STORAGE_KEYS.LEGACY_KLONDIKE_STATS, { ...DEFAULT_STATS });
     }
     return loadJSON(key, { ...DEFAULT_STATS });
   }
 
-  function saveStats(gameId, data) {
-    saveJSON(STORAGE_KEYS.STATS_PREFIX + gameId, data);
+  function saveStats(gameId, data, isWinnable = false) {
+    saveJSON(statsKeyFor(gameId, isWinnable), data);
   }
 
   let activeEngine = null;
@@ -1042,14 +1062,19 @@
     });
   }
 
+  function isWinnableSession() {
+    return Boolean(state && state.winnableMode);
+  }
+
   function recordLossIfInProgress() {
     if (!activeEngine || !state) return;
     if (state.moves > 0 && !state.won && !state.countedLoss) {
       state.countedLoss = true;
-      const st = getStats(activeEngine.id);
+      const winnable = isWinnableSession();
+      const st = getStats(activeEngine.id, winnable);
       st.played += 1;
       st.currentStreak = 0;
-      saveStats(activeEngine.id, st);
+      saveStats(activeEngine.id, st, winnable);
     }
   }
 
@@ -1059,7 +1084,8 @@
     autoCompleting = false;
     state.score += timeBonus;
 
-    const st = getStats(activeEngine.id);
+    const winnable = isWinnableSession();
+    const st = getStats(activeEngine.id, winnable);
     st.played += 1;
     st.won += 1;
     st.currentStreak += 1;
@@ -1068,7 +1094,7 @@
       st.bestTime = state.seconds;
     }
     st.bestScore = Math.max(st.bestScore, state.score);
-    saveStats(activeEngine.id, st);
+    saveStats(activeEngine.id, st, winnable);
 
     SoundFX.win();
     persistCurrentGame();
@@ -1136,6 +1162,178 @@
         won: false,
         countedLoss: false
       };
+    }
+
+    function isKlondikeSolvableWithinBudget(initSt, totalBudgetMs = 650, perCandidateBudgetMs = 45) {
+      const startTotal = performance.now();
+
+      function keyOf(s) {
+        const f = s.foundations.map(p => p.length).join(",");
+        const w = s.waste.map(c => c.id).join(",");
+        const stPile = s.stock.map(c => c.id).join(",");
+        const t = s.tableau.map(col => col.map(c => `${c.id}${c.faceUp ? "1" : "0"}`).join(".")).join("|");
+        return `${f}#${w}#${stPile}#${t}#${s.cycles}`;
+      }
+
+      function scoreOf(s) {
+        const fSum = s.foundations.reduce((a, p) => a + p.length, 0);
+        const upCnt = s.tableau.reduce((a, col) => a + col.filter(c => c.faceUp).length, 0);
+        const emptyCols = s.tableau.reduce((a, col) => a + (col.length === 0 ? 1 : 0), 0);
+        return fSum * 28 + upCnt * 3 + emptyCols * 5 - s.stock.length * 0.4;
+      }
+
+      function cloneSim(s) {
+        return {
+          stock: s.stock.map(c => ({ ...c })),
+          waste: s.waste.map(c => ({ ...c })),
+          foundations: s.foundations.map(p => p.map(c => ({ ...c }))),
+          tableau: s.tableau.map(col => col.map(c => ({ ...c }))),
+          drawCount: s.drawCount,
+          cycles: s.cycles
+        };
+      }
+
+      function checkCandidate(cand) {
+        const t0 = performance.now();
+        const root = { ...cloneSim(cand), cycles: 0 };
+        const visited = new Set([keyOf(root)]);
+        const queue = [{ s: root, prio: scoreOf(root) }];
+        let steps = 0;
+
+        while (queue.length > 0 && steps < 2200) {
+          if (steps % 40 === 0 && (performance.now() - t0 > perCandidateBudgetMs || performance.now() - startTotal > totalBudgetMs)) {
+            return false;
+          }
+          let bestIdx = 0;
+          for (let i = 1; i < queue.length; i++) {
+            if (queue[i].prio > queue[bestIdx].prio) bestIdx = i;
+          }
+          const { s: cur } = queue.splice(bestIdx, 1)[0];
+          steps++;
+
+          if (cur.foundations.reduce((a, p) => a + p.length, 0) === 52) {
+            return true;
+          }
+
+          const candidates = [];
+
+          if (cur.waste.length > 0) {
+            const wc = cur.waste[cur.waste.length - 1];
+            for (let f = 0; f < 4; f++) {
+              if (canMoveToFoundation(cur, wc, f)) {
+                const ns = cloneSim(cur);
+                ns.waste.pop();
+                ns.foundations[f].push({ ...wc });
+                candidates.push({ s: ns, bonus: 32 });
+              }
+            }
+          }
+
+          for (let c = 0; c < 7; c++) {
+            const col = cur.tableau[c];
+            if (!col.length) continue;
+            const tc = col[col.length - 1];
+            for (let f = 0; f < 4; f++) {
+              if (canMoveToFoundation(cur, tc, f)) {
+                const ns = cloneSim(cur);
+                ns.tableau[c].pop();
+                let reveals = false;
+                if (ns.tableau[c].length && !ns.tableau[c][ns.tableau[c].length - 1].faceUp) {
+                  ns.tableau[c][ns.tableau[c].length - 1].faceUp = true;
+                  reveals = true;
+                }
+                ns.foundations[f].push({ ...tc });
+                candidates.push({ s: ns, bonus: 30 + (reveals ? 16 : 0) });
+              }
+            }
+          }
+
+          for (let c = 0; c < 7; c++) {
+            const col = cur.tableau[c];
+            const firstUp = col.findIndex(card => card.faceUp);
+            if (firstUp === -1) continue;
+            for (let idx = firstUp; idx < col.length; idx++) {
+              const stack = col.slice(idx);
+              if (idx === 0 && stack[0].rank === 13) continue;
+              for (let target = 0; target < 7; target++) {
+                if (target === c) continue;
+                if (canMoveToTableau(cur, stack, target)) {
+                  if (!cur.tableau[target].length && idx === 0) continue;
+                  const ns = cloneSim(cur);
+                  const moved = ns.tableau[c].splice(idx);
+                  let reveals = false;
+                  if (ns.tableau[c].length && !ns.tableau[c][ns.tableau[c].length - 1].faceUp) {
+                    ns.tableau[c][ns.tableau[c].length - 1].faceUp = true;
+                    reveals = true;
+                  }
+                  ns.tableau[target].push(...moved.map(x => ({ ...x })));
+                  candidates.push({ s: ns, bonus: 12 + (reveals ? 18 : 0) });
+                }
+              }
+            }
+          }
+
+          if (cur.waste.length > 0) {
+            const wc = cur.waste[cur.waste.length - 1];
+            for (let target = 0; target < 7; target++) {
+              if (canMoveToTableau(cur, [wc], target)) {
+                const ns = cloneSim(cur);
+                ns.waste.pop();
+                ns.tableau[target].push({ ...wc });
+                candidates.push({ s: ns, bonus: 15 });
+              }
+            }
+          }
+
+          if (cur.stock.length > 0 || (cur.waste.length > 0 && cur.cycles < 3)) {
+            const ns = cloneSim(cur);
+            if (ns.stock.length === 0) {
+              while (ns.waste.length > 0) {
+                const c = ns.waste.pop();
+                c.faceUp = false;
+                ns.stock.push(c);
+              }
+              ns.cycles += 1;
+            } else {
+              const n = Math.min(ns.drawCount || 1, ns.stock.length);
+              for (let i = 0; i < n; i++) {
+                const c = ns.stock.pop();
+                c.faceUp = true;
+                ns.waste.push(c);
+              }
+            }
+            candidates.push({ s: ns, bonus: 4 });
+          }
+
+          for (const item of candidates) {
+            const k = keyOf(item.s);
+            if (!visited.has(k)) {
+              visited.add(k);
+              queue.push({ s: item.s, prio: scoreOf(item.s) + item.bonus });
+              if (queue.length > 260) {
+                queue.sort((a, b) => b.prio - a.prio);
+                queue.length = 180;
+              }
+            }
+          }
+        }
+        return false;
+      }
+
+      let lastCandidate = initSt;
+      while (performance.now() - startTotal < totalBudgetMs) {
+        if (checkCandidate(lastCandidate)) {
+          return { state: lastCandidate, proven: true };
+        }
+        lastCandidate = createInitialState();
+      }
+      return { state: lastCandidate, proven: false };
+    }
+
+    function createWinnableInitialState() {
+      const base = createInitialState();
+      const res = isKlondikeSolvableWithinBudget(base, 650, 45);
+      return { ...res.state, winnableMode: true, winnableProven: res.proven };
     }
 
     function restoreFromSnapshot(snap) {
@@ -1885,6 +2083,7 @@
       name: "Klondike",
       supportsDrawMode: true,
       createInitialState,
+      createWinnableInitialState,
       cloneSnapshot,
       restoreFromSnapshot,
       undo,
@@ -1997,6 +2196,68 @@
         won: false,
         countedLoss: false
       };
+    }
+
+    function isTriPeaksSolvableWithinBudget(initSt, totalBudgetMs = 500) {
+      const startTotal = performance.now();
+
+      function checkCandidate(cand) {
+        const t0 = performance.now();
+        function search(nodes, stock, wasteTop, depth) {
+          if (nodes.every(n => n.removed)) return true;
+          if (depth > 85 || performance.now() - t0 > 35 || performance.now() - startTotal > totalBudgetMs) {
+            return false;
+          }
+
+          const playableIndices = [];
+          for (let i = 0; i < nodes.length; i++) {
+            if (!nodes[i].removed && isNodeExposed(nodes, i) && isAdjacentRank(nodes[i].card.rank, wasteTop.rank)) {
+              playableIndices.push(i);
+            }
+          }
+
+          playableIndices.sort((a, b) => nodes[b].row - nodes[a].row);
+
+          for (const idx of playableIndices) {
+            const nextNodes = nodes.map((n, i) => i === idx
+              ? { ...n, removed: true, card: { ...n.card, faceUp: true } }
+              : { ...n, card: { ...n.card } }
+            );
+            refreshRevealed(nextNodes);
+            if (search(nextNodes, stock, nodes[idx].card, depth + 1)) {
+              return true;
+            }
+          }
+
+          if (stock.length > 0) {
+            const nextStock = stock.slice(0, -1);
+            const drawn = { ...stock[stock.length - 1], faceUp: true };
+            if (search(nodes, nextStock, drawn, depth + 1)) {
+              return true;
+            }
+          }
+
+          return false;
+        }
+
+        const topWaste = cand.waste[cand.waste.length - 1];
+        return search(cand.nodes, cand.stock, topWaste, 0);
+      }
+
+      let lastCandidate = initSt;
+      while (performance.now() - startTotal < totalBudgetMs) {
+        if (checkCandidate(lastCandidate)) {
+          return { state: lastCandidate, proven: true };
+        }
+        lastCandidate = createInitialState();
+      }
+      return { state: lastCandidate, proven: false };
+    }
+
+    function createWinnableInitialState() {
+      const base = createInitialState();
+      const res = isTriPeaksSolvableWithinBudget(base, 500);
+      return { ...res.state, winnableMode: true, winnableProven: res.proven };
     }
 
     function restoreFromSnapshot(snap) {
@@ -2291,6 +2552,7 @@
       name: "Tri Peaks",
       supportsDrawMode: false,
       createInitialState,
+      createWinnableInitialState,
       cloneSnapshot,
       restoreFromSnapshot,
       undo,
@@ -2313,14 +2575,14 @@
    * Trage hier einfach den Dateinamen weiterer Spiel-JS-Dateien ein, z. B.:
    *   const EXTERNAL_GAME_SCRIPTS = [
    *     "engine-freecell.js",
-   *     "fifteens.js"
+   *     "engine-spider.js"
    *   ];
    * Jede JS-Datei registriert sich über:
    *   window.CardGameHub.registerEngine({ id: "freecell", name: "FreeCell", ... })
    * ========================================================================= */
   const EXTERNAL_GAME_SCRIPTS = [
     // "engine-freecell.js",
-   "fifteens.js"
+    "fifteens.js"
   ];
 
   const ENGINES = {
@@ -2451,10 +2713,17 @@
     }
   }
 
-  function startNewGame(countLoss = true) {
+  function startNewGame(countLoss = true, { winnable = false } = {}) {
     if (!activeEngine) return;
     if (countLoss) recordLossIfInProgress();
-    state = activeEngine.createInitialState();
+    if (winnable && typeof activeEngine.createWinnableInitialState === "function") {
+      state = activeEngine.createWinnableInitialState();
+      if (state.winnableProven === false) {
+        showToast(I18N[settings.lang].winnableTimeout);
+      }
+    } else {
+      state = activeEngine.createInitialState();
+    }
     initialDealSnapshot = activeEngine.cloneSnapshot(state);
     autoCompleting = false;
     persistCurrentGame();
@@ -2536,9 +2805,17 @@
     if (activeEngine && state) renderHost();
   }
 
-  function renderStatsGrid(containerId) {
+  let statsModalMode = "random";
+
+  function syncStatsTabs() {
+    document.querySelectorAll("#stats-mode-switcher button").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.statsMode === statsModalMode);
+    });
+  }
+
+  function renderStatsGrid(containerId, isWinnable = false) {
     const t = I18N[settings.lang];
-    const st = getStats(activeEngine.id);
+    const st = getStats(activeEngine.id, isWinnable);
     const winRate = st.played > 0 ? Math.round((st.won / st.played) * 100) : 0;
     const bestTimeStr = st.bestTime !== null ? formatTime(st.bestTime) : "–";
 
@@ -2554,24 +2831,34 @@
 
   function showWinModal() {
     const t = I18N[settings.lang];
+    const modeLabel = isWinnableSession() ? t.modeWinnable : t.modeRandom;
     document.getElementById("win-summary").textContent = t.winMsg(
       state.moves,
       formatTime(state.seconds),
-      state.score
+      state.score,
+      modeLabel
     );
-    renderStatsGrid("win-stats-content");
+    renderStatsGrid("win-stats-content", isWinnableSession());
     document.getElementById("modal-win").classList.add("open");
   }
 
 
 
   // Toolbar Bindings
-  document.getElementById("btn-new").addEventListener("click", () => {
+  document.getElementById("btn-new-random").addEventListener("click", () => {
     const t = I18N[settings.lang];
     if (state && state.moves > 0 && !state.won) {
       if (!confirm(t.confirmNew)) return;
     }
-    startNewGame(true);
+    startNewGame(true, { winnable: false });
+  });
+
+  document.getElementById("btn-new-winnable").addEventListener("click", () => {
+    const t = I18N[settings.lang];
+    if (state && state.moves > 0 && !state.won) {
+      if (!confirm(t.confirmNew)) return;
+    }
+    startNewGame(true, { winnable: true });
   });
 
   document.getElementById("btn-restart").addEventListener("click", () => {
@@ -2606,15 +2893,26 @@
 
   document.getElementById("btn-stats").addEventListener("click", () => {
     const t = I18N[settings.lang];
+    statsModalMode = isWinnableSession() ? "winnable" : "random";
+    syncStatsTabs();
     document.getElementById("stats-modal-title").textContent = `${t.statsTitle} – ${activeEngine.name}`;
-    renderStatsGrid("stats-content");
+    renderStatsGrid("stats-content", statsModalMode === "winnable");
     document.getElementById("modal-stats").classList.add("open");
+  });
+
+  document.querySelectorAll("#stats-mode-switcher button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      statsModalMode = btn.dataset.statsMode === "winnable" ? "winnable" : "random";
+      syncStatsTabs();
+      renderStatsGrid("stats-content", statsModalMode === "winnable");
+    });
   });
 
   document.getElementById("btn-reset-stats").addEventListener("click", () => {
     if (!confirm(I18N[settings.lang].confirmResetStats)) return;
-    saveStats(activeEngine.id, { ...DEFAULT_STATS });
-    renderStatsGrid("stats-content");
+    const isWinTab = statsModalMode === "winnable";
+    saveStats(activeEngine.id, { ...DEFAULT_STATS }, isWinTab);
+    renderStatsGrid("stats-content", isWinTab);
   });
 
   document.getElementById("btn-sound").addEventListener("click", () => {

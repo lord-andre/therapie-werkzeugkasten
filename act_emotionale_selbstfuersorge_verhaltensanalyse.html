@@ -58,7 +58,6 @@
     min-height: 100vh;
   }
 
-  /* Header nach System-Architektur */
   header {
     position: sticky;
     top: 0;
@@ -150,7 +149,6 @@
     min-width: 36px;
   }
 
-  /* Einspaltige Hauptbühne (ohne rechte Sidebar) */
   main {
     max-width: 1240px;
     margin: 0 auto;
@@ -275,7 +273,7 @@
 
   .input-row input {
     flex: 1;
-    min-width: 180px;
+    min-width: 150px;
   }
 
   .btn-primary {
@@ -350,18 +348,6 @@
     color: var(--accent);
   }
 
-  .chip-btn.away-chip.active {
-    border-color: var(--away-color);
-    background-color: var(--away-soft);
-    color: var(--away-color);
-  }
-
-  .chip-btn.toward-chip.active {
-    border-color: var(--toward-color);
-    background-color: var(--toward-soft);
-    color: var(--toward-color);
-  }
-
   .step-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -412,6 +398,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 0.4rem;
+    overflow-wrap: anywhere;
   }
 
   .remove-mini {
@@ -421,6 +408,7 @@
     cursor: pointer;
     font-size: 0.85rem;
     padding: 0 0.2rem;
+    flex-shrink: 0;
   }
 
   .remove-mini:hover {
@@ -736,6 +724,63 @@
       .replace(/"/g, '&quot;');
   }
 
+  // Hilfsfunktion für sauberen Zeilenumbruch innerhalb von SVG-Kästen (verhindert Abschneiden)
+  function wrapSvgText(text, maxCharsPerLine, maxLines) {
+    const clean = String(text || '').trim().replace(/\s+/g, ' ');
+    if (!clean) return [''];
+    const words = clean.split(' ');
+    const lines = [];
+    let currentLine = '';
+
+    for (let i = 0; i < words.length; i++) {
+      let word = words[i];
+      // Falls ein einzelnes überlanges Wort länger als die Kastenbreite ist, sauber trennen
+      while (word.length > maxCharsPerLine) {
+        if (currentLine) {
+          lines.push(currentLine);
+          currentLine = '';
+          if (lines.length >= maxLines) break;
+        }
+        lines.push(word.slice(0, maxCharsPerLine - 1) + '–');
+        word = word.slice(maxCharsPerLine - 1);
+        if (lines.length >= maxLines) break;
+      }
+      if (lines.length >= maxLines) break;
+      if (!word) continue;
+
+      const candidate = currentLine ? currentLine + ' ' + word : word;
+      if (candidate.length <= maxCharsPerLine) {
+        currentLine = candidate;
+      } else {
+        if (currentLine) lines.push(currentLine);
+        currentLine = word;
+        if (lines.length >= maxLines) break;
+      }
+    }
+
+    if (currentLine && lines.length < maxLines) {
+      lines.push(currentLine);
+    }
+
+    // Falls der Text noch länger als maxLines ist, letzte Zeile mit Auslassungspunkten abschließen
+    const joinedLength = lines.join(' ').length;
+    if (joinedLength < clean.length && lines.length === maxLines) {
+      let last = lines[maxLines - 1];
+      if (last.length > maxCharsPerLine - 1) {
+        last = last.slice(0, maxCharsPerLine - 1);
+      }
+      lines[maxLines - 1] = last.replace(/[–\s]+$/, '') + '…';
+    }
+
+    return lines;
+  }
+
+  function renderMultilineSvgText(lines, x, startY, lineHeight, attrs) {
+    return lines.map((line, idx) =>
+      `<text x="${x}" y="${startY + idx * lineHeight}" ${attrs}>${escapeXml(line)}</text>`
+    ).join('');
+  }
+
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
@@ -877,10 +922,8 @@
     container.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" class="interactive-graphic" role="img" aria-label="${tr('mod1Title')}">
         <rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="var(--bg-panel)"/>
-        <!-- Verbindungslinien im Dreieck -->
         <polygon points="270,108 184,224 356,224" fill="none" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 4"/>
         ${circlesMarkup}
-        <!-- Zentrum -->
         <g class="comp-node" data-comp-key="center" style="cursor:pointer;">
           <circle cx="270" cy="182" r="42" fill="var(--bg-panel)" stroke="${isCenterSel ? '#8b5cf6' : 'var(--accent)'}" stroke-width="${isCenterSel ? 3.4 : 2}"/>
           <text x="270" y="179" text-anchor="middle" font-size="8.5" font-weight="800" fill="var(--text-main)">${centerLabel1}</text>
@@ -943,7 +986,7 @@
   ];
 
   let activeObstacleId = 'shame';
-  let activeChoiceFocus = 'fork'; // 'trigger' | 'fork' | 'away' | 'toward' | 'obstacle'
+  let activeChoiceFocus = 'fork';
 
   function renderObstacleChips() {
     const container = document.getElementById('obstacleChips');
@@ -999,13 +1042,19 @@
     renderMoveLists();
 
     const container = document.getElementById('choiceGraphicContainer');
-    const W = 560, H = 355;
+    const W = 580, H = 390;
 
-    const trigTxt = (triggerSituation[currentLang] || triggerSituation.de).slice(0, 38);
-    const awaySample = (awayMoves[0] ? (awayMoves[0][currentLang] || awayMoves[0].de) : '').slice(0, 26);
-    const towardSample = (towardMoves[0] ? (towardMoves[0][currentLang] || towardMoves[0].de) : '').slice(0, 26);
+    const rawTrigger = triggerSituation[currentLang] || triggerSituation.de;
+    const rawAway = awayMoves[0] ? (awayMoves[0][currentLang] || awayMoves[0].de) : '';
+    const rawToward = towardMoves[0] ? (towardMoves[0][currentLang] || towardMoves[0].de) : '';
     const obObj = OBSTACLES.find(o => o.id === activeObstacleId) || OBSTACLES[0];
-    const obLabel = (obObj.label[currentLang] || obObj.label.de).replace(/^🪝\s*/, '').slice(0, 26);
+    const rawObstacle = (obObj.label[currentLang] || obObj.label.de).replace(/^🪝\s*/, '');
+
+    // Mehrzeilige Texte passend zur jeweiligen Kastenbreite umbrechen
+    const awayLines = wrapSvgText(`„${rawAway}“`, 34, 2);
+    const towardLines = wrapSvgText(`„${rawToward}“`, 34, 2);
+    const obstacleLines = wrapSvgText(rawObstacle, 25, 2);
+    const triggerLines = wrapSvgText(rawTrigger, 48, 2);
 
     const lblAway = currentLang === 'de' ? 'AWAY-MOVES (VERMEIDUNG)' : 'AWAY MOVES (AVOIDANCE)';
     const lblAwaySub = currentLang === 'de' ? 'Weg von Werten · Kurzfristiger Schutz' : 'Away from values · Short-term relief';
@@ -1015,59 +1064,93 @@
     const lblTrigTitle = currentLang === 'de' ? 'AUSLÖSESITUATION' : 'TRIGGER SITUATION';
     const lblHookTitle = currentLang === 'de' ? 'HINDERNIS / HAKEN' : 'OBSTACLE / HOOK';
 
+    const awayTextSvg = renderMultilineSvgText(
+      awayLines,
+      132,
+      awayLines.length > 1 ? 66 : 72,
+      11.5,
+      'text-anchor="middle" font-size="8.4" font-weight="700" fill="var(--text-main)"'
+    );
+
+    const towardTextSvg = renderMultilineSvgText(
+      towardLines,
+      448,
+      towardLines.length > 1 ? 66 : 72,
+      11.5,
+      'text-anchor="middle" font-size="8.4" font-weight="700" fill="var(--text-main)"'
+    );
+
+    const obstacleTextSvg = renderMultilineSvgText(
+      obstacleLines,
+      113,
+      obstacleLines.length > 1 ? 208 : 215,
+      11.5,
+      'text-anchor="middle" font-size="8.4" font-weight="700" fill="var(--text-main)"'
+    );
+
+    const triggerTextSvg = renderMultilineSvgText(
+      triggerLines,
+      290,
+      triggerLines.length > 1 ? 334 : 341,
+      12,
+      'text-anchor="middle" font-size="8.7" font-weight="700" fill="var(--text-main)"'
+    );
+
     container.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" class="interactive-graphic" role="img" aria-label="${tr('mod2Title')}">
         <rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="var(--bg-panel)"/>
 
-        <!-- Pfade von der Gabelung (280, 195) nach oben links (Away) und oben rechts (Toward) -->
-        <path d="M 280 282 L 280 198" stroke="var(--text-muted)" stroke-width="5" stroke-linecap="round"/>
-        <!-- Away-Pfeil (links oben) -->
-        <path d="M 280 198 Q 225 145 142 96" fill="none" stroke="var(--away-color)" stroke-width="5.5" stroke-linecap="round"/>
-        <polygon points="130,89 152,90 141,108" fill="var(--away-color)"/>
-        <!-- Toward-Pfeil (rechts oben) -->
-        <path d="M 280 198 Q 335 145 418 96" fill="none" stroke="var(--toward-color)" stroke-width="5.5" stroke-linecap="round"/>
-        <polygon points="430,89 419,108 408,90" fill="var(--toward-color)"/>
+        <!-- Stamm von Auslöser zur Gabelung -->
+        <path d="M 290 298 L 290 212" stroke="var(--text-muted)" stroke-width="5" stroke-linecap="round"/>
 
-        <!-- Away-Box oben links -->
+        <!-- Away-Pfeil (links oben) -->
+        <path d="M 290 212 Q 232 158 148 110" fill="none" stroke="var(--away-color)" stroke-width="5.5" stroke-linecap="round"/>
+        <polygon points="136,103 158,104 147,122" fill="var(--away-color)"/>
+
+        <!-- Toward-Pfeil (rechts oben) -->
+        <path d="M 290 212 Q 348 158 432 110" fill="none" stroke="var(--toward-color)" stroke-width="5.5" stroke-linecap="round"/>
+        <polygon points="444,103 433,122 422,104" fill="var(--toward-color)"/>
+
+        <!-- Away-Box oben links (höher & breiter für vollständige Sätze) -->
         <g class="cp-zone" data-zone="away" style="cursor:pointer;">
-          <rect x="18" y="18" width="222" height="68" rx="11"
+          <rect x="14" y="14" width="236" height="82" rx="11"
                 fill="var(--away-soft)" stroke="var(--away-color)" stroke-width="${activeChoiceFocus === 'away' ? 3 : 1.6}"/>
-          <text x="129" y="38" text-anchor="middle" font-size="9" font-weight="800" fill="var(--away-color)">${lblAway}</text>
-          <text x="129" y="53" text-anchor="middle" font-size="8" font-weight="600" fill="var(--text-muted)">${lblAwaySub}</text>
-          <text x="129" y="70" text-anchor="middle" font-size="8.4" font-weight="700" fill="var(--text-main)">„${escapeXml(awaySample)}“</text>
+          <text x="132" y="34" text-anchor="middle" font-size="9" font-weight="800" fill="var(--away-color)">${lblAway}</text>
+          <text x="132" y="49" text-anchor="middle" font-size="7.9" font-weight="600" fill="var(--text-muted)">${lblAwaySub}</text>
+          ${awayTextSvg}
         </g>
 
-        <!-- Toward-Box oben rechts -->
+        <!-- Toward-Box oben rechts (höher & breiter für vollständige Sätze) -->
         <g class="cp-zone" data-zone="toward" style="cursor:pointer;">
-          <rect x="320" y="18" width="222" height="68" rx="11"
+          <rect x="330" y="14" width="236" height="82" rx="11"
                 fill="var(--toward-soft)" stroke="var(--toward-color)" stroke-width="${activeChoiceFocus === 'toward' ? 3 : 1.6}"/>
-          <text x="431" y="38" text-anchor="middle" font-size="9" font-weight="800" fill="var(--toward-color)">${lblToward}</text>
-          <text x="431" y="53" text-anchor="middle" font-size="8" font-weight="600" fill="var(--text-muted)">${lblTowardSub}</text>
-          <text x="431" y="70" text-anchor="middle" font-size="8.4" font-weight="700" fill="var(--text-main)">„${escapeXml(towardSample)}“</text>
+          <text x="448" y="34" text-anchor="middle" font-size="9" font-weight="800" fill="var(--toward-color)">${lblToward}</text>
+          <text x="448" y="49" text-anchor="middle" font-size="7.9" font-weight="600" fill="var(--text-muted)">${lblTowardSub}</text>
+          ${towardTextSvg}
         </g>
 
         <!-- Hindernis-Check links neben der Gabelung -->
         <g class="cp-zone" data-zone="obstacle" style="cursor:pointer;">
-          <rect x="18" y="166" width="186" height="58" rx="10"
+          <rect x="14" y="172" width="198" height="68" rx="10"
                 fill="var(--bg-subtle)" stroke="${activeChoiceFocus === 'obstacle' ? 'var(--accent)' : 'var(--border)'}" stroke-width="${activeChoiceFocus === 'obstacle' ? 2.5 : 1.4}"/>
-          <text x="111" y="186" text-anchor="middle" font-size="8.2" font-weight="800" fill="var(--accent)">${lblHookTitle}</text>
-          <text x="111" y="205" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--text-main)">${escapeXml(obLabel)}</text>
-          <line x1="204" y1="196" x2="236" y2="196" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="113" y="191" text-anchor="middle" font-size="8.2" font-weight="800" fill="var(--accent)">${lblHookTitle}</text>
+          ${obstacleTextSvg}
+          <line x1="212" y1="212" x2="246" y2="212" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/>
         </g>
 
         <!-- Entscheidungspunkt (Zentrum) -->
         <g class="cp-zone" data-zone="fork" style="cursor:pointer;">
-          <circle cx="280" cy="196" r="42" fill="var(--bg-panel)" stroke="var(--accent)" stroke-width="3"/>
-          <text x="280" y="193" text-anchor="middle" font-size="8.6" font-weight="800" fill="var(--accent)">${lblFork}</text>
-          <text x="280" y="206" text-anchor="middle" font-size="7.6" font-weight="600" fill="var(--text-muted)">${currentLang === 'de' ? 'Innehalten' : 'Pause here'}</text>
+          <circle cx="290" cy="212" r="42" fill="var(--bg-panel)" stroke="var(--accent)" stroke-width="3"/>
+          <text x="290" y="209" text-anchor="middle" font-size="8.6" font-weight="800" fill="var(--accent)">${lblFork}</text>
+          <text x="290" y="222" text-anchor="middle" font-size="7.6" font-weight="600" fill="var(--text-muted)">${currentLang === 'de' ? 'Innehalten' : 'Pause here'}</text>
         </g>
 
-        <!-- Auslösesituation unten -->
+        <!-- Auslösesituation unten (breiter & zweizeilig) -->
         <g class="cp-zone" data-zone="trigger" style="cursor:pointer;">
-          <rect x="135" y="280" width="290" height="58" rx="11"
+          <rect x="105" y="298" width="370" height="72" rx="11"
                 fill="var(--bg-subtle)" stroke="${activeChoiceFocus === 'trigger' ? 'var(--accent)' : 'var(--border)'}" stroke-width="${activeChoiceFocus === 'trigger' ? 2.6 : 1.5}"/>
-          <text x="280" y="300" text-anchor="middle" font-size="8.2" font-weight="800" fill="var(--accent)">${lblTrigTitle}</text>
-          <text x="280" y="318" text-anchor="middle" font-size="8.8" font-weight="700" fill="var(--text-main)">${escapeXml(trigTxt)}</text>
+          <text x="290" y="317" text-anchor="middle" font-size="8.2" font-weight="800" fill="var(--accent)">${lblTrigTitle}</text>
+          ${triggerTextSvg}
         </g>
       </svg>
     `;
@@ -1164,6 +1247,10 @@
     showToast(tr('toastTriggerSet'));
   });
 
+  document.getElementById('triggerInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('setTriggerBtn').click();
+  });
+
   document.getElementById('addAwayBtn').addEventListener('click', () => {
     const inp = document.getElementById('awayInput');
     const val = inp.value.trim();
@@ -1174,6 +1261,10 @@
     renderChoicePoint();
   });
 
+  document.getElementById('awayInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('addAwayBtn').click();
+  });
+
   document.getElementById('addTowardBtn').addEventListener('click', () => {
     const inp = document.getElementById('towardInput');
     const val = inp.value.trim();
@@ -1182,6 +1273,10 @@
     if (towardMoves.length > 4) towardMoves.pop();
     inp.value = '';
     renderChoicePoint();
+  });
+
+  document.getElementById('towardInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('addTowardBtn').click();
   });
 
   document.getElementById('langToggle').addEventListener('click', () => {
