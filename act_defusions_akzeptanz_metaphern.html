@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Defusions- & Akzeptanz-Metaphern – ACT Werkzeugkasten</title>
+<style>
+  :root {
+    --bg-app: #f8fafc;
+    --bg-panel: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+    --accent-soft: rgba(2, 132, 199, 0.11);
+    --river-water: #bae6fd;
+    --river-deep: #38bdf8;
+    --river-bank: #dcfce7;
+    --leaf-fill: #fef08a;
+    --leaf-stroke: #ca8a04;
+    --road-fill: #cbd5e1;
+    --bus-body: #0284c7;
+    --monster-fill: #475569;
+    --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  body.dark-mode {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-subtle: #1e293b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #38bdf8;
+    --accent-hover: #7dd3fc;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --river-water: #0c4a6e;
+    --river-deep: #0284c7;
+    --river-bank: #064e3b;
+    --leaf-fill: #854d0e;
+    --leaf-stroke: #facc15;
+    --road-fill: #334155;
+    --bus-body: #0284c7;
+    --monster-fill: #334155;
+    --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.28);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    line-height: 1.55;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    min-height: 100vh;
+  }
+
+  /* Header nach System-Architektur */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+  }
+
+  .back-link:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+  }
+
+  h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
+    background-color: var(--accent-soft);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid rgba(2, 132, 199, 0.25);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-ctrl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-main);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.4rem 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-ctrl:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-ctrl.icon-only {
+    padding: 0.4rem 0.6rem;
+    min-width: 36px;
+  }
+
+  /* Einspaltige Hauptbühne (ohne rechte Sidebar) */
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .intro-banner {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .intro-banner h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.35rem;
+    color: var(--accent);
+  }
+
+  .intro-banner p {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    max-width: 82ch;
+  }
+
+  /* Modul-Karten */
+  .module-card {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .module-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .module-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+  }
+
+  .module-header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .module-header p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-top: 0.25rem;
+    max-width: 78ch;
+  }
+
+  .split-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 0.85fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .split-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .graphic-frame {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .interactive-graphic {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .input-row input, .input-row select {
+    font-family: inherit;
+    font-size: 0.88rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-panel);
+    color: var(--text-main);
+  }
+
+  .input-row input {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .btn-primary {
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    background-color: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.55rem 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  body.dark-mode .btn-primary {
+    color: #082f49;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--accent-hover);
+  }
+
+  .info-box {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    font-size: 0.9rem;
+  }
+
+  .info-box h3 {
+    font-size: 0.98rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .info-box p {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+
+  .accent-callout {
+    background-color: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 0.7rem 0.9rem;
+    border-radius: 0 10px 10px 0;
+    font-size: 0.88rem;
+  }
+
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .chip-btn {
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.4rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-subtle);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .chip-btn:hover, .chip-btn.active {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Slider Styling */
+  .slider-block {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background-color: var(--text-main);
+    color: var(--bg-panel);
+    padding: 0.65rem 1rem;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: all 0.2s ease;
+    z-index: 999;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Druckbereich (nur beim Drucken sichtbar) */
+  .print-only {
+    display: none;
+  }
+
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+
+    header, main, .toast {
+      display: none !important;
+    }
+
+    .print-only {
+      display: block !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+
+    .print-header {
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 4mm;
+      margin-bottom: 6mm;
+    }
+
+    .print-header h1 {
+      font-size: 16pt;
+      color: #0f172a;
+    }
+
+    .print-header p {
+      font-size: 9.5pt;
+      color: #475569;
+    }
+
+    .print-section {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4mm;
+      margin-bottom: 5mm;
+      break-inside: avoid;
+    }
+
+    .print-section h2 {
+      font-size: 11pt;
+      color: #0284c7;
+      margin-bottom: 2mm;
+    }
+
+    .print-section p, .print-section li {
+      font-size: 9pt;
+      line-height: 1.42;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+    <h1 data-i18n="appTitle">Vertiefende Defusions- &amp; Akzeptanz-Metaphern</h1>
+    <span class="badge" data-i18n="badgeText">ACT Praxis-Szenen · Fluss · Bus · Tauziehen</span>
+  </div>
+  <div class="controls">
+    <button class="btn-ctrl" id="resetZoomBtn" data-i18n="resetBtn" title="Szenen zurücksetzen">⟲ Gesamtansicht</button>
+    <button class="btn-ctrl" id="printBtn" data-i18n="printBtn" title="A4-Arbeitsblatt drucken">🖨️ Drucken</button>
+    <button class="btn-ctrl icon-only" id="langToggle" title="Sprache wechseln">EN</button>
+    <button class="btn-ctrl icon-only" id="themeToggle" title="Farbschema wechseln">🌙</button>
+  </div>
+</header>
+
+<main>
+  <!-- Einführung -->
+  <section class="intro-banner">
+    <h2 data-i18n="introHeading">Bildhafte Anker für den Akutfall: Abstand gewinnen ohne inneren Kampf</h2>
+    <p data-i18n="introBody">
+      Wenn schwierige Gedanken und Gefühle laut werden, helfen bildhafte ACT-Metaphern dabei, sofort aus dem Autopiloten auszusteigen. Statt Gedanken zu bekämpfen oder ihnen blind zu folgen, übst du hier szenisch das Beobachten, Mitnehmen auf Wertekurs und bewusste Loslassen des Seils.
+    </p>
+  </section>
+
+  <!-- Modul 1: Blätter auf dem Fluss -->
+  <section class="module-card">
+    <div class="module-header">
+      <div>
+        <span class="module-tag" data-i18n="mod1Tag">Metapher 1 · Achtsamkeit &amp; Defusion</span>
+        <h2 data-i18n="mod1Title">Blätter auf dem Fluss (Leaves on a Stream)</h2>
+        <p data-i18n="mod1Desc">
+          Setze jeden auftauchenden Gedanken auf ein Blatt und beobachte vom Ufer aus, wie die Strömung es vorbeiträgt. Klicke auf ein treibendes Blatt, wenn du dich kurz darin verhakt hast, um es sanft wieder in die Strömung zurückzugeben.
+        </p>
+      </div>
+    </div>
+
+    <div class="split-layout">
+      <div class="graphic-frame">
+        <div id="riverGraphicContainer" style="width: 100%;"></div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.45rem; text-align: center;" data-i18n="riverHint">
+          Klicke auf ein Blatt im Fluss, um zwischen „Festhalten / Verhaken“ und „Sanft weiterziehen lassen“ umzuschalten.
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="input-row">
+          <input type="text" id="leafInput" data-i18n-placeholder="leafPlaceholder" placeholder="Gedanken auf ein neues Blatt schreiben…">
+          <button class="btn-primary" id="addLeafBtn" data-i18n="addLeafBtn">🍃 Auf Blatt setzen</button>
+        </div>
+
+        <div class="pill-list" id="leafPresetList"></div>
+
+        <div class="slider-block">
+          <div class="slider-header">
+            <span data-i18n="flowSpeedLabel">Strömungsgeschwindigkeit</span>
+            <span id="flowSpeedVal">1.0×</span>
+          </div>
+          <input type="range" id="flowSpeedSlider" min="0.3" max="2.2" step="0.1" value="1.0">
+        </div>
+
+        <div class="accent-callout" id="riverStatusBox">
+          Du sitzt ruhig am Ufer. Gedanken kommen als Blätter ins Blickfeld und ziehen in ihrem eigenen Tempo weiter.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modul 2: Busfahrer-Metapher -->
+  <section class="module-card">
+    <div class="module-header">
+      <div>
+        <span class="module-tag" data-i18n="mod2Tag">Metapher 2 · Akzeptanz &amp; Wertekurs</span>
+        <h2 data-i18n="mod2Title">Die Busfahrer-Metapher (Passengers on the Bus)</h2>
+        <p data-i18n="mod2Desc">
+          Du sitzt am Steuer deines Lebensbusses. Hinten sitzen lautstarke Fahrgäste (Selbstzweifel, Angst, Ärger), die dir drohen oder Befehle rufen. Klicke auf einen Fahrgast, um seine Botschaft zu hören – und entscheide dennoch selbst, auf welcher Route der Bus fährt.
+        </p>
+      </div>
+    </div>
+
+    <div class="split-layout">
+      <div class="graphic-frame">
+        <div id="busGraphicContainer" style="width: 100%;"></div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.45rem; text-align: center;" data-i18n="busHint">
+          Klicke auf einen Fahrgast im Bus oder auf das Ziel-Schild vorne am Bus.
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="info-box" id="passengerInspector">
+          <h3 id="passTitle">Fahrgast: „Der Kritiker“</h3>
+          <p id="passQuote">„Fahr bloß nicht weiter in Richtung deiner Werte – du wirst dich blamieren!“</p>
+        </div>
+
+        <div class="input-row">
+          <input type="text" id="valueCourseInput" data-i18n-placeholder="valueCoursePlaceholder" placeholder="Dein Wertekurs (z. B. Verbundenheit, Mut, Ehrlichkeit)…">
+          <button class="btn-primary" id="setCourseBtn" data-i18n="setCourseBtn">🧭 Kurs setzen</button>
+        </div>
+
+        <div class="input-row">
+          <input type="text" id="newPassengerInput" data-i18n-placeholder="newPassengerPlaceholder" placeholder="Eigenen inneren Fahrgast benennen…">
+          <button class="btn-ctrl" id="addPassengerBtn" data-i18n="addPassengerBtn">+ Fahrgast</button>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+          <button class="btn-primary" id="driveValuesBtn" data-i18n="driveValuesBtn">🚌 Auf Wertekurs weiterfahren</button>
+          <button class="btn-ctrl" id="appeaseBtn" data-i18n="appeaseBtn">🛑 Anhalten &amp; diskutieren</button>
+        </div>
+
+        <div class="accent-callout" id="busStatusBox">
+          Der Bus rollt auf Wertekurs. Die Fahrgäste dürfen meckern – aber sie halten nicht das Lenkrad.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modul 3: Tauziehen mit dem Monster -->
+  <section class="module-card">
+    <div class="module-header">
+      <div>
+        <span class="module-tag" data-i18n="mod3Tag">Metapher 3 · Kreative Hoffnungslosigkeit</span>
+        <h2 data-i18n="mod3Title">Tauziehen mit dem Monster (Tug of War)</h2>
+        <p data-i18n="mod3Desc">
+          Zwischen dir und dem Monster (deinem hartnäckigen Symptom, Schmerz oder Grübelzwang) liegt ein tiefer Abgrund. Solange du am Seil ziehst, zieht das Monster genauso stark zurück. Probiere aus, wie stark du ziehst – und was passiert, wenn du das Seil loslässt.
+        </p>
+      </div>
+    </div>
+
+    <div class="split-layout">
+      <div class="graphic-frame">
+        <div id="tugGraphicContainer" style="width: 100%;"></div>
+      </div>
+
+      <div class="side-panel">
+        <div class="input-row">
+          <input type="text" id="monsterNameInput" data-i18n-placeholder="monsterPlaceholder" placeholder="Name des Monsters (z. B. Panik, Scham, Chronischer Stress)…">
+          <button class="btn-ctrl" id="renameMonsterBtn" data-i18n="renameMonsterBtn">Benennen</button>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-header">
+            <span data-i18n="pullForceLabel">Zugkraft am Seil (Ankämpfen &amp; Kontrollieren)</span>
+            <span id="pullForceVal">75 %</span>
+          </div>
+          <input type="range" id="pullForceSlider" min="0" max="100" step="5" value="75">
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+          <button class="btn-primary" id="dropRopeBtn" data-i18n="dropRopeBtn">👐 Seil bewusst loslassen</button>
+          <button class="btn-ctrl" id="grabRopeBtn" data-i18n="grabRopeBtn">✊ Seil wieder aufnehmen</button>
+        </div>
+
+        <div class="accent-callout" id="tugStatusBox">
+          <strong>Hohe Anspannung:</strong> Je härter du ziehst, desto näher rückst du an den Abgrund. Deine Hände sind komplett am Seil gebunden.
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<!-- A4 Druckansicht -->
+<div class="print-only" id="printContainer"></div>
+
+<script>
+(function() {
+  const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+  const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+
+  let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+  let isDark = localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
+
+  const UI_TEXT = {
+    de: {
+      backLink: '← Übersicht',
+      appTitle: 'Vertiefende Defusions- & Akzeptanz-Metaphern',
+      badgeText: 'ACT Praxis-Szenen · Fluss · Bus · Tauziehen',
+      resetBtn: '⟲ Gesamtansicht',
+      printBtn: '🖨️ Drucken',
+      introHeading: 'Bildhafte Anker für den Akutfall: Abstand gewinnen ohne inneren Kampf',
+      introBody: 'Wenn schwierige Gedanken und Gefühle laut werden, helfen bildhafte ACT-Metaphern dabei, sofort aus dem Autopiloten auszusteigen. Statt Gedanken zu bekämpfen oder ihnen blind zu folgen, übst du hier szenisch das Beobachten, Mitnehmen auf Wertekurs und bewusste Loslassen des Seils.',
+      mod1Tag: 'Metapher 1 · Achtsamkeit & Defusion',
+      mod1Title: 'Blätter auf dem Fluss (Leaves on a Stream)',
+      mod1Desc: 'Setze jeden auftauchenden Gedanken auf ein Blatt und beobachte vom Ufer aus, wie die Strömung es vorbeiträgt. Klicke auf ein treibendes Blatt, wenn du dich kurz darin verhakt hast, um es sanft wieder in die Strömung zurückzugeben.',
+      riverHint: 'Klicke auf ein Blatt im Fluss, um zwischen „Festhalten / Verhaken“ und „Sanft weiterziehen lassen“ umzuschalten.',
+      leafPlaceholder: 'Gedanken auf ein neues Blatt schreiben…',
+      addLeafBtn: '🍃 Auf Blatt setzen',
+      flowSpeedLabel: 'Strömungsgeschwindigkeit',
+      mod2Tag: 'Metapher 2 · Akzeptanz & Wertekurs',
+      mod2Title: 'Die Busfahrer-Metapher (Passengers on the Bus)',
+      mod2Desc: 'Du sitzt am Steuer deines Lebensbusses. Hinten sitzen lautstarke Fahrgäste (Selbstzweifel, Angst, Ärger), die dir drohen oder Befehle rufen. Klicke auf einen Fahrgast, um seine Botschaft zu hören – und entscheide dennoch selbst, auf welcher Route der Bus fährt.',
+      busHint: 'Klicke auf einen Fahrgast im Bus oder auf das Ziel-Schild vorne am Bus.',
+      valueCoursePlaceholder: 'Dein Wertekurs (z. B. Verbundenheit, Mut, Ehrlichkeit)…',
+      setCourseBtn: '🧭 Kurs setzen',
+      newPassengerPlaceholder: 'Eigenen inneren Fahrgast benennen…',
+      addPassengerBtn: '+ Fahrgast',
+      driveValuesBtn: '🚌 Auf Wertekurs weiterfahren',
+      appeaseBtn: '🛑 Anhalten & diskutieren',
+      mod3Tag: 'Metapher 3 · Kreative Hoffnungslosigkeit',
+      mod3Title: 'Tauziehen mit dem Monster (Tug of War)',
+      mod3Desc: 'Zwischen dir und dem Monster (deinem hartnäckigen Symptom, Schmerz oder Grübelzwang) liegt ein tiefer Abgrund. Solange du am Seil ziehst, zieht das Monster genauso stark zurück. Probiere aus, wie stark du ziehst – und was passiert, wenn du das Seil loslässt.',
+      monsterPlaceholder: 'Name des Monsters (z. B. Panik, Scham, Chronischer Stress)…',
+      renameMonsterBtn: 'Benennen',
+      pullForceLabel: 'Zugkraft am Seil (Ankämpfen & Kontrollieren)',
+      dropRopeBtn: '👐 Seil bewusst loslassen',
+      grabRopeBtn: '✊ Seil wieder aufnehmen',
+      toastReset: 'Alle drei Szenen auf Standard zurückgesetzt',
+      toastLeafAdded: 'Gedanke auf ein neues Blatt gesetzt',
+      toastRopeDropped: 'Seil losgelassen! Das Monster brüllt vielleicht noch, aber du bist frei.',
+      toastBusValues: 'Du fährst weiter auf deinem Wertekurs – die Fahrgäste fahren einfach mit.',
+      toastBusStop: 'Du hast angehalten, um mit den Fahrgästen zu streiten – der Bus steht still.'
+    },
+    en: {
+      backLink: '← Overview',
+      appTitle: 'Deepening Defusion & Acceptance Metaphors',
+      badgeText: 'ACT Practice Scenes · Stream · Bus · Tug of War',
+      resetBtn: '⟲ Reset View',
+      printBtn: '🖨️ Print',
+      introHeading: 'Vivid Anchors for Acute Moments: Creating Distance Without Inner Struggle',
+      introBody: 'When difficult thoughts and feelings grow loud, vivid ACT metaphors help you step out of autopilot immediately. Instead of fighting thoughts or obeying them blindly, practice observing, driving toward your values, and dropping the rope.',
+      mod1Tag: 'Metaphor 1 · Mindfulness & Defusion',
+      mod1Title: 'Leaves on a Stream',
+      mod1Desc: 'Place each emerging thought onto a leaf and watch from the riverbank as the current carries it past. Click any floating leaf if you got hooked by it to gently release it back into the stream.',
+      riverHint: 'Click a leaf in the stream to toggle between “Hooked / Holding On” and “Gently Floating Past”.',
+      leafPlaceholder: 'Write a thought onto a new leaf…',
+      addLeafBtn: '🍃 Place on Leaf',
+      flowSpeedLabel: 'Stream Current Speed',
+      mod2Tag: 'Metaphor 2 · Acceptance & Values Course',
+      mod2Title: 'Passengers on the Bus',
+      mod2Desc: 'You are driving the bus of your life. Loud passengers in the back (self-doubt, fear, anger) shout directions or threats. Click a passenger to hear their message—and still choose which route the bus takes.',
+      busHint: 'Click a passenger inside the bus or the destination sign at the front.',
+      valueCoursePlaceholder: 'Your values direction (e.g., Connection, Courage, Honesty)…',
+      setCourseBtn: '🧭 Set Course',
+      newPassengerPlaceholder: 'Name your own inner passenger…',
+      addPassengerBtn: '+ Passenger',
+      driveValuesBtn: '🚌 Drive Toward Values',
+      appeaseBtn: '🛑 Stop & Argue',
+      mod3Tag: 'Metaphor 3 · Creative Hopelessness',
+      mod3Title: 'Tug of War with the Monster',
+      mod3Desc: 'Between you and the monster (your persistent symptom, pain, or rumination) lies a deep pit. As long as you pull the rope, the monster pulls back just as hard. Adjust your pulling force—and see what happens when you drop the rope.',
+      monsterPlaceholder: 'Name the monster (e.g., Panic, Shame, Chronic Stress)…',
+      renameMonsterBtn: 'Rename',
+      pullForceLabel: 'Pulling Force on Rope (Struggling & Controlling)',
+      dropRopeBtn: '👐 Drop the Rope',
+      grabRopeBtn: '✊ Pick Up Rope Again',
+      toastReset: 'All three scenes reset to defaults',
+      toastLeafAdded: 'Thought placed onto a new leaf',
+      toastRopeDropped: 'Rope dropped! The monster may still roar, yet your hands are free.',
+      toastBusValues: 'Driving forward toward your values—passengers simply ride along.',
+      toastBusStop: 'Stopped to argue with passengers—the bus is going nowhere.'
+    }
+  };
+
+  function tr(key) {
+    return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+  }
+
+  function escapeXml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // =========================================================
+  // MODUL 1: BLÄTTER AUF DEM FLUSS
+  // =========================================================
+  const PRESET_THOUGHTS = [
+    { de: '„Ich schaffe das nicht“', en: '“I can’t handle this”' },
+    { de: '„Was denken die anderen?“', en: '“What will others think?”' },
+    { de: '„Es muss sofort aufhören“', en: '“This must stop right now”' },
+    { de: '„Morgen wird alles schiefgehen“', en: '“Tomorrow will go wrong”' }
+  ];
+
+  let leaves = [
+    { id: 1, text: { de: '„Ich darf keinen Fehler machen“', en: '“I must not make a mistake”' }, x: 95, lane: 0, hooked: false },
+    { id: 2, text: { de: '„Warum bin ich so angespannt?“', en: '“Why am I so tense?”' }, x: 265, lane: 1, hooked: false },
+    { id: 3, text: { de: '„Ich muss das jetzt sofort lösen“', en: '“I must solve this immediately”' }, x: 420, lane: 2, hooked: false }
+  ];
+  let flowSpeed = 1.0;
+  let lastFrameTime = performance.now();
+
+  function renderPresetChips() {
+    const container = document.getElementById('leafPresetList');
+    container.innerHTML = PRESET_THOUGHTS.map((item, idx) =>
+      `<button class="chip-btn" data-preset-idx="${idx}">+ ${escapeXml(item[currentLang] || item.de)}</button>`
+    ).join('');
+
+    container.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = PRESET_THOUGHTS[Number(btn.getAttribute('data-preset-idx'))];
+        addLeaf(item);
+      });
+    });
+  }
+
+  function addLeaf(textObj) {
+    const lane = leaves.length % 3;
+    leaves.push({
+      id: Date.now() + Math.random(),
+      text: typeof textObj === 'string' ? { de: textObj, en: textObj } : textObj,
+      x: 30,
+      lane,
+      hooked: false
+    });
+    if (leaves.length > 7) leaves.shift();
+    renderRiver();
+    showToast(tr('toastLeafAdded'));
+  }
+
+  function renderRiver() {
+    const container = document.getElementById('riverGraphicContainer');
+    const W = 560, H = 310;
+    const laneY = [108, 156, 204];
+
+    const hookedLeaf = leaves.find(l => l.hooked);
+    const statusBox = document.getElementById('riverStatusBox');
+    if (hookedLeaf) {
+      const txt = hookedLeaf.text[currentLang] || hookedLeaf.text.de;
+      statusBox.innerHTML = currentLang === 'de'
+        ? `<strong>Kurz verhakt:</strong> Du hältst das Blatt <em>${escapeXml(txt)}</em> gerade fest. Klicke das Blatt im Fluss noch einmal an, um es wieder freizugeben.`
+        : `<strong>Temporarily hooked:</strong> You are holding onto the leaf <em>${escapeXml(txt)}</em>. Click the leaf in the stream again to release it.`;
+    } else {
+      statusBox.textContent = currentLang === 'de'
+        ? 'Du sitzt ruhig am Ufer. Gedanken kommen als Blätter ins Blickfeld und ziehen in ihrem eigenen Tempo weiter.'
+        : 'You sit calmly on the riverbank. Thoughts enter view as leaves and drift onward at their own pace.';
+    }
+
+    const leavesMarkup = leaves.map(l => {
+      const y = laneY[l.lane];
+      const label = (l.text[currentLang] || l.text.de).trim();
+      const boxW = Math.max(88, Math.min(188, label.length * 5.2 + 24));
+      const rx = boxW / 2;
+
+      return `
+        <g class="river-leaf-node" data-leaf-id="${l.id}" transform="translate(${l.x.toFixed(1)}, ${y})" style="cursor:pointer;">
+          ${l.hooked ? `<ellipse cx="0" cy="0" rx="${rx + 7}" ry="23" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
+          <path d="M ${-rx} 0 Q 0 -22 ${rx} 0 Q 0 22 ${-rx} 0 Z"
+                fill="var(--leaf-fill)" stroke="${l.hooked ? '#ef4444' : 'var(--leaf-stroke)'}" stroke-width="${l.hooked ? 2.4 : 1.6}"/>
+          <line x1="${-rx + 8}" y1="0" x2="${rx - 8}" y2="0" stroke="var(--leaf-stroke)" stroke-width="0.9" opacity="0.45"/>
+          <text x="0" y="3.5" text-anchor="middle" font-size="8.6" font-weight="700" fill="var(--text-main)">${escapeXml(label)}</text>
+        </g>
+      `;
+    }).join('');
+
+    const observerLabel = currentLang === 'de' ? 'DU AM UFER (BEOBACHTER)' : 'YOU ON THE BANK (OBSERVER)';
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" class="interactive-graphic" role="img" aria-label="${tr('mod1Title')}">
+        <!-- Oberes & Unteres Ufer -->
+        <rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="var(--river-bank)"/>
+        <!-- Flussbett -->
+        <path d="M 0 68 Q 140 54 280 68 T ${W} 68 L ${W} 244 Q 420 258 280 244 T 0 244 Z"
+              fill="var(--river-water)"/>
+        <!-- Strömungslinien -->
+        <path d="M 35 125 Q 160 118 290 126 T 525 124" fill="none" stroke="var(--river-deep)" stroke-width="1.5" stroke-dasharray="10 8" opacity="0.55"/>
+        <path d="M 20 182 Q 190 190 340 180 T 540 184" fill="none" stroke="var(--river-deep)" stroke-width="1.5" stroke-dasharray="12 9" opacity="0.55"/>
+
+        <!-- Beobachter-Figur ruhig am Ufer -->
+        <g transform="translate(86, 34)">
+          <circle cx="0" cy="-8" r="8" fill="var(--accent)"/>
+          <path d="M -12 14 Q 0 2 12 14 Z" fill="var(--accent)"/>
+          <text x="20" y="4" font-size="9.5" font-weight="800" letter-spacing="0.04em" fill="var(--text-main)">${observerLabel}</text>
+        </g>
+
+        <!-- Treibende Blätter -->
+        ${leavesMarkup}
+      </svg>
+    `;
+
+    container.querySelectorAll('.river-leaf-node').forEach(node => {
+      node.addEventListener('click', () => {
+        const id = Number(node.getAttribute('data-leaf-id'));
+        leaves.forEach(item => {
+          if (item.id === id) {
+            item.hooked = !item.hooked;
+          } else {
+            item.hooked = false;
+          }
+        });
+        renderRiver();
+      });
+    });
+  }
+
+  function animateRiver(now) {
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+    const laneY = [108, 156, 204];
+
+    leaves.forEach(l => {
+      if (!l.hooked) {
+        l.x += 28 * flowSpeed * dt;
+        if (l.x > 610) {
+          l.x = -55;
+        }
+        const el = document.querySelector(`.river-leaf-node[data-leaf-id="${l.id}"]`);
+        if (el) {
+          el.setAttribute('transform', `translate(${l.x.toFixed(1)}, ${laneY[l.lane]})`);
+        }
+      }
+    });
+
+    requestAnimationFrame(animateRiver);
+  }
+
+  // =========================================================
+  // MODUL 2: BUSFAHRER-METAPHER
+  // =========================================================
+  let passengers = [
+    {
+      id: 'critic',
+      name: { de: 'Der innere Kritiker', en: 'Inner Critic' },
+      quote: {
+        de: '„Bieg sofort ab! Wenn du das versuchst, wirst du scheitern und alle sehen es.“',
+        en: '“Turn around right now! If you try this, you will fail and everyone will see.”'
+      },
+      seatX: 115,
+      seatY: 98,
+      color: '#ef4444'
+    },
+    {
+      id: 'worrier',
+      name: { de: 'Katastrophen-Denker', en: 'Catastrophizer' },
+      quote: {
+        de: '„Was ist, wenn alles schiefgeht? Halt an und grüble erst drei Stunden darüber nach!“',
+        en: '“What if everything goes wrong? Stop the bus and ruminate for three hours first!”'
+      },
+      seatX: 205,
+      seatY: 98,
+      color: '#f59e0b'
+    },
+    {
+      id: 'avoider',
+      name: { de: 'Bequemlichkeits-Stimme', en: 'Comfort & Avoidance' },
+      quote: {
+        de: '„Bleib lieber stehen, hier ist es sicher. Veränderung fühlt sich unangenehm an.“',
+        en: '“Stay parked here where it’s safe. Change feels uncomfortable.”'
+      },
+      seatX: 295,
+      seatY: 98,
+      color: '#8b5cf6'
+    }
+  ];
+
+  let selectedPassengerId = 'critic';
+  let valueCourse = { de: 'Werte: Mut & Verbundenheit', en: 'Values: Courage & Connection' };
+  let busDriving = true;
+  let roadOffset = 0;
+
+  function renderBus() {
+    const container = document.getElementById('busGraphicContainer');
+    const W = 560, H = 300;
+    const activePass = passengers.find(p => p.id === selectedPassengerId) || passengers[0];
+
+    document.getElementById('passTitle').textContent = (currentLang === 'de' ? 'Fahrgast: ' : 'Passenger: ') + (activePass.name[currentLang] || activePass.name.de);
+    document.getElementById('passQuote').textContent = activePass.quote[currentLang] || activePass.quote.de;
+
+    const statusEl = document.getElementById('busStatusBox');
+    if (busDriving) {
+      statusEl.innerHTML = currentLang === 'de'
+        ? `<strong>Auf Wertekurs:</strong> Der Bus fährt in Richtung <em>${escapeXml(valueCourse.de)}</em>. Die Fahrgäste sitzen hinten und dürfen reden – du hältst das Lenkrad.`
+        : `<strong>On Values Course:</strong> The bus is heading toward <em>${escapeXml(valueCourse.en)}</em>. Passengers sit in the back and may talk—you hold the steering wheel.`;
+    } else {
+      statusEl.innerHTML = currentLang === 'de'
+        ? '<strong>Angehalten:</strong> Du diskutierst gerade mit den Fahrgästen, um sie zum Schweigen zu bringen. Solange der Bus steht, kommst du deinen Werten nicht näher.'
+        : '<strong>Stopped:</strong> You are arguing with passengers to make them quiet. While the bus is parked, you move no closer to your values.';
+    }
+
+    const passMarkup = passengers.map((p, idx) => {
+      const isSel = p.id === selectedPassengerId;
+      const seatX = 66 + idx * 92;
+      const seatY = 98;
+      const fullName = (p.name[currentLang] || p.name.de).trim();
+      const words = fullName.split(/\s+/);
+      let lines = [];
+      let cur = '';
+      words.forEach(w => {
+        if (!cur) cur = w;
+        else if ((cur + ' ' + w).length <= 14) cur += ' ' + w;
+        else { lines.push(cur); cur = w; }
+      });
+      if (cur) lines.push(cur);
+      const textLines = lines.slice(0, 2).map((ln, li) =>
+        `<text x="${seatX}" y="${seatY + 11 + li * 9.5}" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--text-main)">${escapeXml(ln)}</text>`
+      ).join('');
+
+      return `
+        <g class="bus-passenger-node" data-pass-id="${p.id}" style="cursor:pointer;">
+          <rect x="${seatX - 42}" y="${seatY - 30}" width="84" height="60" rx="9"
+                fill="var(--bg-panel)" stroke="${isSel ? 'var(--accent)' : 'var(--border)'}" stroke-width="${isSel ? 2.6 : 1.3}"/>
+          <circle cx="${seatX}" cy="${seatY - 12}" r="10" fill="${p.color}"/>
+          <text x="${seatX}" y="${seatY - 8.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">!</text>
+          ${textLines}
+        </g>
+      `;
+    }).join('');
+
+    const courseText = valueCourse[currentLang] || valueCourse.de;
+    const driverLabel = currentLang === 'de' ? 'DU AM STEUER' : 'YOU DRIVING';
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" class="interactive-graphic" role="img" aria-label="${tr('mod2Title')}">
+        <!-- Himmel & Horizont -->
+        <rect x="0" y="0" width="${W}" height="225" rx="12" fill="var(--bg-panel)"/>
+        <!-- Ziel-Schild am Horizont -->
+        <g id="courseSignTarget" transform="translate(465, 48)" style="cursor:pointer;">
+          <rect x="-4" y="24" width="8" height="44" fill="var(--text-muted)"/>
+          <rect x="-78" y="-12" width="156" height="38" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="0" y="5" text-anchor="middle" font-size="8" font-weight="700" fill="var(--accent)">${currentLang === 'de' ? 'RICHTUNG' : 'DIRECTION'}</text>
+          <text x="0" y="18" text-anchor="middle" font-size="8.6" font-weight="800" fill="var(--text-main)">${escapeXml(courseText.slice(0, 26))}</text>
+        </g>
+
+        <!-- Straße -->
+        <rect x="0" y="218" width="${W}" height="82" rx="8" fill="var(--road-fill)"/>
+        <line id="busRoadDashLine" x1="15" y1="258" x2="${W - 15}" y2="258" stroke="#ffffff" stroke-width="3" stroke-dasharray="24 18" stroke-dashoffset="${roadOffset}"/>
+
+        <!-- Bus-Karosserie -->
+        <g transform="translate(45, 76)">
+          <rect x="0" y="18" width="420" height="126" rx="18" fill="var(--bg-subtle)" stroke="var(--bus-body)" stroke-width="3"/>
+          <!-- Dach -->
+          <path d="M 18 18 L 395 18 Q 418 18 420 42 L 420 52 L 0 52 L 0 36 Q 0 18 18 18 Z" fill="var(--bus-body)"/>
+          <text x="210" y="39" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="0.05em" fill="#ffffff">
+            ${escapeXml(courseText.toUpperCase())}
+          </text>
+
+          <!-- Fahrgäste im hinteren Bereich -->
+          ${passMarkup}
+
+          <!-- Trennlinie & Fahrerplatz vorne rechts -->
+          <line x1="316" y1="54" x2="316" y2="142" stroke="var(--border)" stroke-width="2" stroke-dasharray="4 3"/>
+          <g transform="translate(366, 98)">
+            <circle cx="0" cy="-12" r="12" fill="var(--accent)"/>
+            <path d="M -16 18 Q 0 2 16 18 Z" fill="var(--accent)"/>
+            <!-- Lenkrad -->
+            <ellipse cx="18" cy="4" rx="5" ry="13" fill="none" stroke="var(--text-main)" stroke-width="2.5"/>
+            <text x="0" y="32" text-anchor="middle" font-size="8" font-weight="800" fill="var(--accent)">${driverLabel}</text>
+          </g>
+
+          <!-- Räder -->
+          <circle cx="95" cy="146" r="22" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/>
+          <circle cx="95" cy="146" r="9" fill="#cbd5e1"/>
+          <circle cx="340" cy="146" r="22" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/>
+          <circle cx="340" cy="146" r="9" fill="#cbd5e1"/>
+        </g>
+      </svg>
+    `;
+
+    container.querySelectorAll('.bus-passenger-node').forEach(node => {
+      node.addEventListener('click', () => {
+        selectedPassengerId = node.getAttribute('data-pass-id');
+        renderBus();
+      });
+    });
+    const signTarget = container.querySelector('#courseSignTarget');
+    if (signTarget) {
+      signTarget.addEventListener('click', () => {
+        const inp = document.getElementById('valueCourseInput');
+        if (inp) inp.focus();
+      });
+    }
+  }
+
+  function animateBus() {
+    if (busDriving) {
+      roadOffset = (roadOffset + 1.6) % 42;
+      const roadLine = document.getElementById('busRoadDashLine');
+      if (roadLine) {
+        roadLine.setAttribute('stroke-dashoffset', roadOffset.toFixed(1));
+      }
+    }
+    requestAnimationFrame(animateBus);
+  }
+
+  // =========================================================
+  // MODUL 3: TAUZIEHEN MIT DEM MONSTER
+  // =========================================================
+  let monsterName = { de: 'Das Symptom-Monster', en: 'The Symptom Monster' };
+  let pullForce = 75; // 0 bis 100
+  let ropeDropped = false;
+
+  function renderTugOfWar() {
+    const container = document.getElementById('tugGraphicContainer');
+    const W = 560, H = 300;
+    const effectivePull = ropeDropped ? 0 : pullForce;
+    document.getElementById('pullForceVal').textContent = `${effectivePull} %`;
+
+    // Je stärker gezogen wird, desto näher rutscht die Person an den Abgrund (x=220)
+    const personX = ropeDropped ? 115 : (130 + (effectivePull / 100) * 68);
+    const monsterX = ropeDropped ? 435 : (420 - (effectivePull / 100) * 55);
+    const leanAngle = ropeDropped ? 0 : -(effectivePull / 100) * 22;
+
+    const statusBox = document.getElementById('tugStatusBox');
+    if (ropeDropped) {
+      statusBox.innerHTML = currentLang === 'de'
+        ? `<strong>Seil losgelassen:</strong> Das Monster (${escapeXml(monsterName.de)}) steht noch auf der anderen Seite der Schlucht – aber du verschwendest keine Kraft mehr im Tauziehen und hast beide Hände frei für dein Leben.`
+        : `<strong>Rope dropped:</strong> The monster (${escapeXml(monsterName.en)}) is still across the pit—yet you no longer waste strength in tug-of-war and both hands are free for your life.`;
+    } else if (effectivePull >= 60) {
+      statusBox.innerHTML = currentLang === 'de'
+        ? `<strong>Hohe Zugkraft (${effectivePull} %):</strong> Je härter du ziehst, desto stärker zieht <em>${escapeXml(monsterName.de)}</em> zurück – und desto näher rutschst du an den Abgrund.`
+        : `<strong>High pulling force (${effectivePull}%):</strong> The harder you pull, the harder <em>${escapeXml(monsterName.en)}</em> pulls back—dragging you closer to the pit.`;
+    } else {
+      statusBox.innerHTML = currentLang === 'de'
+        ? `<strong>Leichtes Ziehen (${effectivePull} %):</strong> Du spürst den Widerstand am Seil. Was würde passieren, wenn du es ganz fallen lässt?`
+        : `<strong>Light pulling (${effectivePull}%):</strong> You still feel tension on the rope. What would happen if you let it drop completely?`;
+    }
+
+    const pitLabel = currentLang === 'de' ? 'ABGRUND DER ERSCHÖPFUNG' : 'PIT OF EXHAUSTION';
+    const youLabel = currentLang === 'de' ? 'DU' : 'YOU';
+    const mLabel = monsterName[currentLang] || monsterName.de;
+
+    // Seil-Pfad: gespannt oder am Boden liegend
+    const ropeMarkup = ropeDropped
+      ? `<path d="M ${personX + 26} 214 Q 185 218 205 215" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+         <path d="M 355 215 Q 385 218 ${monsterX - 30} 214" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>`
+      : `<line x1="${personX + 12}" y1="168" x2="${monsterX - 24}" y2="168" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/>`;
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" class="interactive-graphic" role="img" aria-label="${tr('mod3Title')}">
+        <rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="var(--bg-panel)"/>
+
+        <!-- Linkes Plateau (Du) -->
+        <path d="M 0 215 L 215 215 L 230 300 L 0 300 Z" fill="var(--bg-subtle)" stroke="var(--border)" stroke-width="1.5"/>
+        <!-- Rechtes Plateau (Monster) -->
+        <path d="M 345 215 L ${W} 215 L ${W} 300 L 330 300 Z" fill="var(--bg-subtle)" stroke="var(--border)" stroke-width="1.5"/>
+
+        <!-- Abgrund in der Mitte -->
+        <polygon points="215,215 345,215 330,300 230,300" fill="#0f172a" opacity="0.88"/>
+        <text x="280" y="264" text-anchor="middle" font-size="8.2" font-weight="700" fill="#94a3b8">${pitLabel}</text>
+
+        <!-- Seil -->
+        ${ropeMarkup}
+
+        <!-- Person links -->
+        <g transform="translate(${personX}, 215) rotate(${leanAngle})">
+          <circle cx="0" cy="-64" r="12" fill="var(--accent)"/>
+          <line x1="0" y1="-52" x2="0" y2="-22" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+          <!-- Beine -->
+          <line x1="0" y1="-22" x2="-12" y2="0" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="0" y1="-22" x2="14" y2="0" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Arme -->
+          <line x1="0" y1="-44" x2="${ropeDropped ? -14 : 18}" y2="${ropeDropped ? -26 : -47}" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+          <text x="0" y="-84" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--accent)">${youLabel}</text>
+        </g>
+
+        <!-- Monster rechts -->
+        <g transform="translate(${monsterX}, 215)">
+          <rect x="-32" y="-78" width="64" height="78" rx="18" fill="var(--monster-fill)"/>
+          <!-- Hörner & Augen -->
+          <polygon points="-24,-76 -30,-94 -12,-78" fill="var(--monster-fill)"/>
+          <polygon points="24,-76 30,-94 12,-78" fill="var(--monster-fill)"/>
+          <circle cx="-12" cy="-54" r="5" fill="#f87171"/>
+          <circle cx="12" cy="-54" r="5" fill="#f87171"/>
+          <path d="M -14 -34 Q 0 -42 14 -34" fill="none" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="0" y="-102" text-anchor="middle" font-size="9.2" font-weight="800" fill="var(--text-main)">${escapeXml(mLabel)}</text>
+        </g>
+      </svg>
+    `;
+  }
+
+  // Sprache & Theme anwenden
+  function applyLanguageUI() {
+    document.documentElement.lang = currentLang;
+    document.title = `${tr('appTitle')} – ACT`;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (UI_TEXT[currentLang][key]) {
+        el.innerHTML = UI_TEXT[currentLang][key];
+      }
+    });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (UI_TEXT[currentLang][key]) {
+        el.setAttribute('placeholder', UI_TEXT[currentLang][key]);
+      }
+    });
+
+    document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+    renderPresetChips();
+    renderRiver();
+    renderBus();
+    renderTugOfWar();
+  }
+
+  function applyThemeUI() {
+    document.body.classList.toggle('dark-mode', isDark);
+    document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+  }
+
+  // A4 Druckansicht aufbauen
+  function preparePrintView() {
+    const printEl = document.getElementById('printContainer');
+    const isDe = currentLang === 'de';
+    const leafItems = leaves.map(l => `<li>${escapeXml(l.text[currentLang] || l.text.de)}</li>`).join('');
+    const passItems = passengers.map(p =>
+      `<li><strong>${escapeXml(p.name[currentLang] || p.name.de)}:</strong> ${escapeXml(p.quote[currentLang] || p.quote.de)}</li>`
+    ).join('');
+
+    printEl.innerHTML = `
+      <div class="print-header">
+        <h1>${tr('appTitle')}</h1>
+        <p>${isDe ? 'ACT-Übungsblatt · Blätter auf dem Fluss · Busfahrer-Metapher · Tauziehen mit dem Monster' : 'ACT Worksheet · Leaves on a Stream · Passengers on the Bus · Tug of War'}</p>
+      </div>
+      <div class="print-section">
+        <h2>1. ${tr('mod1Title')}</h2>
+        <p>${isDe ? 'Aktuelle Gedanken-Blätter auf dem Fluss:' : 'Current thought leaves on the stream:'}</p>
+        <ul style="margin-top: 2mm; padding-left: 5mm;">${leafItems}</ul>
+      </div>
+      <div class="print-section">
+        <h2>2. ${tr('mod2Title')}</h2>
+        <p><strong>${isDe ? 'Gewählter Wertekurs:' : 'Chosen Values Direction:'}</strong> ${escapeXml(valueCourse[currentLang] || valueCourse.de)}</p>
+        <ul style="margin-top: 2mm; padding-left: 5mm;">${passItems}</ul>
+      </div>
+      <div class="print-section">
+        <h2>3. ${tr('mod3Title')}</h2>
+        <p><strong>${isDe ? 'Benanntes Monster:' : 'Named Monster:'}</strong> ${escapeXml(monsterName[currentLang] || monsterName.de)} · <strong>${isDe ? 'Status:' : 'Status:'}</strong> ${ropeDropped ? (isDe ? 'Seil bewusst losgelassen (Hände frei)' : 'Rope dropped (hands free)') : (isDe ? `Zugkraft ${pullForce} %` : `Pulling force ${pullForce}%`)}</p>
+      </div>
+    `;
+  }
+
+  // Event-Listener
+  document.getElementById('addLeafBtn').addEventListener('click', () => {
+    const inp = document.getElementById('leafInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    addLeaf(val);
+    inp.value = '';
+  });
+
+  document.getElementById('leafInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('addLeafBtn').click();
+  });
+
+  document.getElementById('flowSpeedSlider').addEventListener('input', (e) => {
+    flowSpeed = parseFloat(e.target.value);
+    document.getElementById('flowSpeedVal').textContent = `${flowSpeed.toFixed(1)}×`;
+  });
+
+  document.getElementById('setCourseBtn').addEventListener('click', () => {
+    const inp = document.getElementById('valueCourseInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    valueCourse = { de: val, en: val };
+    busDriving = true;
+    inp.value = '';
+    renderBus();
+    showToast(tr('toastBusValues'));
+  });
+
+  document.getElementById('addPassengerBtn').addEventListener('click', () => {
+    const inp = document.getElementById('newPassengerInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    const newId = 'pass_' + Date.now();
+    const slotX = 115 + (passengers.length % 3) * 90;
+    passengers.push({
+      id: newId,
+      name: { de: val, en: val },
+      quote: {
+        de: `„${val} meldet sich lautstark von den hinteren Sitzen – darf aber einfach mitfahren.“`,
+        en: `“${val} speaks up loudly from the back seats—yet may simply ride along.”`
+      },
+      seatX: slotX,
+      seatY: 98,
+      color: '#0d9488'
+    });
+    if (passengers.length > 3) passengers.shift();
+    passengers.forEach((p, i) => { p.seatX = 115 + i * 90; });
+    selectedPassengerId = newId;
+    inp.value = '';
+    renderBus();
+  });
+
+  document.getElementById('driveValuesBtn').addEventListener('click', () => {
+    busDriving = true;
+    renderBus();
+    showToast(tr('toastBusValues'));
+  });
+
+  document.getElementById('appeaseBtn').addEventListener('click', () => {
+    busDriving = false;
+    renderBus();
+    showToast(tr('toastBusStop'));
+  });
+
+  document.getElementById('renameMonsterBtn').addEventListener('click', () => {
+    const inp = document.getElementById('monsterNameInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    monsterName = { de: val, en: val };
+    inp.value = '';
+    renderTugOfWar();
+  });
+
+  document.getElementById('pullForceSlider').addEventListener('input', (e) => {
+    pullForce = parseInt(e.target.value, 10);
+    ropeDropped = pullForce === 0;
+    renderTugOfWar();
+  });
+
+  document.getElementById('dropRopeBtn').addEventListener('click', () => {
+    ropeDropped = true;
+    pullForce = 0;
+    document.getElementById('pullForceSlider').value = 0;
+    renderTugOfWar();
+    showToast(tr('toastRopeDropped'));
+  });
+
+  document.getElementById('grabRopeBtn').addEventListener('click', () => {
+    ropeDropped = false;
+    pullForce = 70;
+    document.getElementById('pullForceSlider').value = 70;
+    renderTugOfWar();
+  });
+
+  document.getElementById('langToggle').addEventListener('click', () => {
+    currentLang = currentLang === 'de' ? 'en' : 'de';
+    localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    applyLanguageUI();
+  });
+
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    isDark = !isDark;
+    localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+    applyThemeUI();
+  });
+
+  document.getElementById('resetZoomBtn').addEventListener('click', () => {
+    flowSpeed = 1.0;
+    document.getElementById('flowSpeedSlider').value = 1.0;
+    document.getElementById('flowSpeedVal').textContent = '1.0×';
+    leaves.forEach(l => l.hooked = false);
+    busDriving = true;
+    ropeDropped = false;
+    pullForce = 75;
+    document.getElementById('pullForceSlider').value = 75;
+    renderRiver();
+    renderBus();
+    renderTugOfWar();
+    showToast(tr('toastReset'));
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => {
+    preparePrintView();
+    window.print();
+  });
+
+  window.addEventListener('beforeprint', preparePrintView);
+
+  // Initialisierung
+  applyThemeUI();
+  applyLanguageUI();
+  requestAnimationFrame(animateRiver);
+  requestAnimationFrame(animateBus);
+})();
+</script>
+</body>
+</html>

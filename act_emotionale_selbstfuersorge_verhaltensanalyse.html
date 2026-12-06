@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emotionale Selbstfürsorge &amp; Verhaltensanalyse – ACT Werkzeugkasten</title>
+<style>
+  :root {
+    --bg-app: #f8fafc;
+    --bg-panel: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+    --accent-soft: rgba(2, 132, 199, 0.11);
+    --compassion-warm: #f59e0b;
+    --compassion-soft: rgba(245, 158, 11, 0.14);
+    --toward-color: #10b981;
+    --toward-soft: rgba(16, 185, 129, 0.14);
+    --away-color: #ef4444;
+    --away-soft: rgba(239, 68, 68, 0.13);
+    --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  body.dark-mode {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-subtle: #1e293b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #38bdf8;
+    --accent-hover: #7dd3fc;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --compassion-warm: #fbbf24;
+    --compassion-soft: rgba(251, 191, 36, 0.15);
+    --toward-color: #34d399;
+    --toward-soft: rgba(52, 211, 153, 0.15);
+    --away-color: #f87171;
+    --away-soft: rgba(248, 113, 113, 0.15);
+    --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.28);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    line-height: 1.55;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    min-height: 100vh;
+  }
+
+  /* Header nach System-Architektur */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+  }
+
+  .back-link:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+  }
+
+  h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
+    background-color: var(--accent-soft);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid rgba(2, 132, 199, 0.25);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-ctrl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-main);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.4rem 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-ctrl:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-ctrl.icon-only {
+    padding: 0.4rem 0.6rem;
+    min-width: 36px;
+  }
+
+  /* Einspaltige Hauptbühne (ohne rechte Sidebar) */
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .intro-banner {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .intro-banner h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.35rem;
+    color: var(--accent);
+  }
+
+  .intro-banner p {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    max-width: 82ch;
+  }
+
+  .module-card {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .module-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .module-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+  }
+
+  .module-header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .module-header p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-top: 0.25rem;
+    max-width: 78ch;
+  }
+
+  .split-layout {
+    display: grid;
+    grid-template-columns: 1.18fr 0.85fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .split-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .graphic-frame {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .interactive-graphic {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .input-row input, .input-row textarea {
+    font-family: inherit;
+    font-size: 0.88rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-panel);
+    color: var(--text-main);
+  }
+
+  .input-row input {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .btn-primary {
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    background-color: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.55rem 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  body.dark-mode .btn-primary {
+    color: #082f49;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--accent-hover);
+  }
+
+  .info-box {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    font-size: 0.9rem;
+  }
+
+  .info-box h3 {
+    font-size: 0.98rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .info-box p {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+
+  .accent-callout {
+    background-color: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 0.75rem 0.95rem;
+    border-radius: 0 10px 10px 0;
+    font-size: 0.88rem;
+  }
+
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .chip-btn {
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.42rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-subtle);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .chip-btn:hover, .chip-btn.active {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .chip-btn.away-chip.active {
+    border-color: var(--away-color);
+    background-color: var(--away-soft);
+    color: var(--away-color);
+  }
+
+  .chip-btn.toward-chip.active {
+    border-color: var(--toward-color);
+    background-color: var(--toward-soft);
+    color: var(--toward-color);
+  }
+
+  .step-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 600px) {
+    .step-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .move-card {
+    border-radius: 12px;
+    padding: 0.85rem 0.95rem;
+    border: 1px solid var(--border);
+    background-color: var(--bg-subtle);
+  }
+
+  .move-card.away {
+    border-left: 3.5px solid var(--away-color);
+  }
+
+  .move-card.toward {
+    border-left: 3.5px solid var(--toward-color);
+  }
+
+  .move-card h4 {
+    font-size: 0.88rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .move-card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 0.45rem;
+  }
+
+  .move-card li {
+    font-size: 0.84rem;
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.35rem 0.6rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .remove-mini {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0 0.2rem;
+  }
+
+  .remove-mini:hover {
+    color: var(--away-color);
+  }
+
+  .obstacle-panel {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+  }
+
+  .obstacle-panel h4 {
+    font-size: 0.9rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background-color: var(--text-main);
+    color: var(--bg-panel);
+    padding: 0.65rem 1rem;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: all 0.2s ease;
+    z-index: 999;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Druckbereich (nur beim Drucken sichtbar) */
+  .print-only {
+    display: none;
+  }
+
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+
+    header, main, .toast {
+      display: none !important;
+    }
+
+    .print-only {
+      display: block !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+
+    .print-header {
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 4mm;
+      margin-bottom: 6mm;
+    }
+
+    .print-header h1 {
+      font-size: 16pt;
+      color: #0f172a;
+    }
+
+    .print-header p {
+      font-size: 9.5pt;
+      color: #475569;
+    }
+
+    .print-section {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4mm;
+      margin-bottom: 5mm;
+      break-inside: avoid;
+    }
+
+    .print-section h2 {
+      font-size: 11pt;
+      color: #0284c7;
+      margin-bottom: 2mm;
+    }
+
+    .print-section p, .print-section li {
+      font-size: 9pt;
+      line-height: 1.42;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+    <h1 data-i18n="appTitle">Emotionale Selbstfürsorge &amp; Verhaltensanalyse</h1>
+    <span class="badge" data-i18n="badgeText">ACT Praxis · Selbstmitgefühl · CHOICE-Point</span>
+  </div>
+  <div class="controls">
+    <button class="btn-ctrl" id="resetBtn" data-i18n="resetBtn" title="Ansicht zurücksetzen">⟲ Gesamtansicht</button>
+    <button class="btn-ctrl" id="printBtn" data-i18n="printBtn" title="A4-Arbeitsblatt drucken">🖨️ Drucken</button>
+    <button class="btn-ctrl icon-only" id="langToggle" title="Sprache wechseln">EN</button>
+    <button class="btn-ctrl icon-only" id="themeToggle" title="Farbschema wechseln">🌙</button>
+  </div>
+</header>
+
+<main>
+  <!-- Einführung -->
+  <section class="intro-banner">
+    <h2 data-i18n="introHeading">Freundliche Präsenz statt Selbstverurteilung – und klare Richtungsentscheidungen im Alltag</h2>
+    <p data-i18n="introBody">
+      Scham und harte Selbstkritik blockieren Veränderung oft stärker als das ursprüngliche Problem. Mit den drei Säulen des Selbstmitgefühls schaffst du einen warmen, stabilen Boden – und mit dem CHOICE-Point erkennst du an jeder Weggabelung, ob dein nächster Schritt dich von deinen Werten wegführt oder auf sie zu.
+    </p>
+  </section>
+
+  <!-- Modul 1: Selbstmitgefühl (Self-Compassion nach Kristin Neff / Russ Harris) -->
+  <section class="module-card">
+    <div class="module-header">
+      <div>
+        <span class="module-tag" data-i18n="mod1Tag">Säule 1 · Umgang mit Scham &amp; Selbstkritik</span>
+        <h2 data-i18n="mod1Title">Selbstmitgefühl (Self-Compassion nach Kristin Neff &amp; Russ Harris)</h2>
+        <p data-i18n="mod1Desc">
+          Klicke auf einen der drei verbundenen Bereiche im interaktiven Diagramm, um zwischen Achtsamkeit, geteilter Menschlichkeit und Selbstfreundlichkeit zu wechseln – und vergleiche die innere Stimme der Selbstkritik mit einer mitfühlenden Haltung.
+        </p>
+      </div>
+    </div>
+
+    <div class="split-layout">
+      <div class="graphic-frame">
+        <div id="compassionGraphicContainer" style="width: 100%;"></div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.45rem; text-align: center;" data-i18n="compassionHint">
+          Klicke auf einen der drei Kreise oder das Zentrum im Diagramm, um die jeweilige Selbstmitgefühls-Übung zu aktivieren.
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="pill-list" id="compassionPillList"></div>
+
+        <div class="info-box" id="compassionDetailBox">
+          <h3 id="compTitle">1. Achtsames Wahrnehmen (statt Überidentifikation)</h3>
+          <p id="compDesc">Du erkennst den Schmerz oder das Schamgefühl an, ohne dich darin zu verlieren oder es wegzudrücken: „Das hier tut gerade weh. Das ist ein Moment des Leidens.“</p>
+        </div>
+
+        <div class="input-row">
+          <input type="text" id="criticVoiceInput" data-i18n-placeholder="criticPlaceholder" placeholder="Was sagt dein innerer Kritiker gerade? (z. B. ‚Ich habe versagt‘)…">
+          <button class="btn-primary" id="transformCriticBtn" data-i18n="transformCriticBtn">💛 Mitfühlend übersetzen</button>
+        </div>
+
+        <div class="accent-callout" id="compassionReframeBox">
+          <strong>Mitfühlende Antwort (Russ Harris):</strong> „Es ist völlig menschlich, dass es sich gerade schwer anfühlt. Wie würde ich jetzt mit einem guten Freund sprechen, dem genau das passiert?“
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modul 2: CHOICE-Point (Vermeidungs- & Funktionsanalyse) -->
+  <section class="module-card">
+    <div class="module-header">
+      <div>
+        <span class="module-tag" data-i18n="mod2Tag">Säule 2 · Vermeidungs- &amp; Funktionsanalyse</span>
+        <h2 data-i18n="mod2Title">Der CHOICE-Point (Auslöser → Weggabelung → Hindernis-Check)</h2>
+        <p data-i18n="mod2Desc">
+          Der CHOICE-Point macht Verhalten im Alltag unmittelbar sichtbar: Ausgehend von einer konkreten Auslösesituation verzweigt sich dein Weg am Entscheidungspunkt in „Away-Moves“ (kurzfristige Erleichterung/Vermeidung) oder „Toward-Moves“ (Handeln im Einklang mit deinen Werten). Klicke auf die Stationen in der Grafik, um sie zu erkunden oder anzupassen.
+        </p>
+      </div>
+    </div>
+
+    <div class="split-layout">
+      <div class="graphic-frame">
+        <div id="choiceGraphicContainer" style="width: 100%;"></div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.45rem; text-align: center;" data-i18n="choiceHint">
+          Klicke in der Grafik auf „Auslöser“, „Away-Moves“, „Toward-Moves“ oder den „Hindernis-Check“.
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <!-- Auslösesituation -->
+        <div class="input-row">
+          <input type="text" id="triggerInput" data-i18n-placeholder="triggerPlaceholder" placeholder="Konkrete Auslösesituation (z. B. Kritisches Feedback im Team)…">
+          <button class="btn-primary" id="setTriggerBtn" data-i18n="setTriggerBtn">⚡ Auslöser setzen</button>
+        </div>
+
+        <!-- Away vs Toward Moves -->
+        <div class="step-grid">
+          <div class="move-card away">
+            <h4 style="color: var(--away-color);" data-i18n="awayHeading">⬅ Away-Moves (Vermeidung)</h4>
+            <div class="input-row">
+              <input type="text" id="awayInput" data-i18n-placeholder="awayPlaceholder" placeholder="z. B. Rückzug, Grübeln…">
+              <button class="btn-ctrl" id="addAwayBtn">+</button>
+            </div>
+            <ul id="awayList"></ul>
+          </div>
+
+          <div class="move-card toward">
+            <h4 style="color: var(--toward-color);" data-i18n="towardHeading">➡ Toward-Moves (Werte)</h4>
+            <div class="input-row">
+              <input type="text" id="towardInput" data-i18n-placeholder="towardPlaceholder" placeholder="z. B. Nachfragen, Atmen…">
+              <button class="btn-ctrl" id="addTowardBtn">+</button>
+            </div>
+            <ul id="towardList"></ul>
+          </div>
+        </div>
+
+        <!-- Hindernis-Check (Haken / Hooks) -->
+        <div class="obstacle-panel">
+          <h4 data-i18n="obstacleHeading">🪝 Hindernis-Check: Was zieht mich auf den Away-Pfad?</h4>
+          <div class="pill-list" id="obstacleChips"></div>
+          <p id="obstacleAdvice" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.55rem;">
+            Wähle ein typisches inneres Hindernis aus, um die passende ACT-Gegenmaßnahme einzublenden.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<!-- A4 Druckansicht -->
+<div class="print-only" id="printContainer"></div>
+
+<script>
+(function() {
+  const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+  const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+
+  let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+  let isDark = localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
+
+  const UI_TEXT = {
+    de: {
+      backLink: '← Übersicht',
+      appTitle: 'Emotionale Selbstfürsorge & Verhaltensanalyse',
+      badgeText: 'ACT Praxis · Selbstmitgefühl · CHOICE-Point',
+      resetBtn: '⟲ Gesamtansicht',
+      printBtn: '🖨️ Drucken',
+      introHeading: 'Freundliche Präsenz statt Selbstverurteilung – und klare Richtungsentscheidungen im Alltag',
+      introBody: 'Scham und harte Selbstkritik blockieren Veränderung oft stärker als das ursprüngliche Problem. Mit den drei Säulen des Selbstmitgefühls schaffst du einen warmen, stabilen Boden – und mit dem CHOICE-Point erkennst du an jeder Weggabelung, ob dein nächster Schritt dich von deinen Werten wegführt oder auf sie zu.',
+      mod1Tag: 'Säule 1 · Umgang mit Scham & Selbstkritik',
+      mod1Title: 'Selbstmitgefühl (Self-Compassion nach Kristin Neff & Russ Harris)',
+      mod1Desc: 'Klicke auf einen der drei verbundenen Bereiche im interaktiven Diagramm, um zwischen Achtsamkeit, geteilter Menschlichkeit und Selbstfreundlichkeit zu wechseln – und vergleiche die innere Stimme der Selbstkritik mit einer mitfühlenden Haltung.',
+      compassionHint: 'Klicke auf einen der drei Kreise oder das Zentrum im Diagramm, um die jeweilige Selbstmitgefühls-Übung zu aktivieren.',
+      criticPlaceholder: 'Was sagt dein innerer Kritiker gerade? (z. B. ‚Ich habe versagt‘)…',
+      transformCriticBtn: '💛 Mitfühlend übersetzen',
+      mod2Tag: 'Säule 2 · Vermeidungs- & Funktionsanalyse',
+      mod2Title: 'Der CHOICE-Point (Auslöser → Weggabelung → Hindernis-Check)',
+      mod2Desc: 'Der CHOICE-Point macht Verhalten im Alltag unmittelbar sichtbar: Ausgehend von einer konkreten Auslösesituation verzweigt sich dein Weg am Entscheidungspunkt in „Away-Moves“ (kurzfristige Erleichterung/Vermeidung) oder „Toward-Moves“ (Handeln im Einklang mit deinen Werten). Klicke auf die Stationen in der Grafik, um sie zu erkunden oder anzupassen.',
+      choiceHint: 'Klicke in der Grafik auf „Auslöser“, „Away-Moves“, „Toward-Moves“ oder den „Hindernis-Check“.',
+      triggerPlaceholder: 'Konkrete Auslösesituation (z. B. Kritisches Feedback im Team)…',
+      setTriggerBtn: '⚡ Auslöser setzen',
+      awayHeading: '⬅ Away-Moves (Vermeidung)',
+      awayPlaceholder: 'z. B. Rückzug, Grübeln…',
+      towardHeading: '➡ Toward-Moves (Werte)',
+      towardPlaceholder: 'z. B. Nachfragen, Atmen…',
+      obstacleHeading: '🪝 Hindernis-Check: Was zieht mich auf den Away-Pfad?',
+      toastReset: 'Ansicht auf Standardwerte zurückgesetzt',
+      toastTriggerSet: 'Auslösesituation im CHOICE-Point aktualisiert',
+      toastReframed: 'Selbstkritik in eine mitfühlende Antwort übersetzt'
+    },
+    en: {
+      backLink: '← Overview',
+      appTitle: 'Emotional Self-Care & Behavioral Analysis',
+      badgeText: 'ACT Practice · Self-Compassion · CHOICE Point',
+      resetBtn: '⟲ Reset View',
+      printBtn: '🖨️ Print',
+      introHeading: 'Warm Presence Instead of Self-Judgment—and Clear Directional Choices in Daily Life',
+      introBody: 'Shame and harsh self-criticism often block change more than the original problem itself. With the three pillars of self-compassion you build a warm, steady foundation—and with the CHOICE Point you recognize at every fork whether your next step moves you away from or toward your values.',
+      mod1Tag: 'Pillar 1 · Working with Shame & Self-Criticism',
+      mod1Title: 'Self-Compassion (Kristin Neff & Russ Harris)',
+      mod1Desc: 'Click any of the three interconnected spheres in the diagram to explore Mindfulness, Common Humanity, and Self-Kindness—and translate harsh self-criticism into a compassionate inner response.',
+      compassionHint: 'Click one of the three circles or the center in the diagram to activate that self-compassion practice.',
+      criticPlaceholder: 'What is your inner critic saying right now? (e.g., “I failed”)…',
+      transformCriticBtn: '💛 Translate with Compassion',
+      mod2Tag: 'Pillar 2 · Avoidance & Functional Analysis',
+      mod2Title: 'The CHOICE Point (Trigger → Fork → Obstacle Check)',
+      mod2Desc: 'The CHOICE Point makes everyday behavior immediately visible: starting from a concrete trigger situation, your path branches at the decision point into “Away Moves” (short-term relief/avoidance) or “Toward Moves” (acting in line with your values). Click the stations in the diagram to explore or customize them.',
+      choiceHint: 'Click “Trigger”, “Away Moves”, “Toward Moves”, or “Obstacle Check” inside the graphic.',
+      triggerPlaceholder: 'Concrete trigger situation (e.g., Critical feedback at work)…',
+      setTriggerBtn: '⚡ Set Trigger',
+      awayHeading: '⬅ Away Moves (Avoidance)',
+      awayPlaceholder: 'e.g., Withdrawing, ruminating…',
+      towardHeading: '➡ Toward Moves (Values)',
+      towardPlaceholder: 'e.g., Asking calmly, breathing…',
+      obstacleHeading: '🪝 Obstacle Check: What pulls me onto the Away path?',
+      toastReset: 'View reset to default examples',
+      toastTriggerSet: 'Trigger situation updated in CHOICE Point',
+      toastReframed: 'Self-criticism translated into a compassionate response'
+    }
+  };
+
+  function tr(key) {
+    return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+  }
+
+  function escapeXml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // =========================================================
+  // MODUL 1: SELBSTMITGEFÜHL (NEFF / HARRIS)
+  // =========================================================
+  const COMPASSION_PILLARS = {
+    mindfulness: {
+      label: { de: '1. Achtsamkeit', en: '1. Mindfulness' },
+      title: {
+        de: '1. Achtsames Wahrnehmen (statt Überidentifikation)',
+        en: '1. Mindful Awareness (vs. Over-Identification)'
+      },
+      desc: {
+        de: 'Du erkennst den inneren Schmerz, Scham oder Versagensangst klar an, ohne dich darin zu verstricken oder sie wegzudrücken: „Das hier tut gerade weh. Ich bemerke das Gefühl von Scham in meinem Körper.“',
+        en: 'You clearly acknowledge inner pain, shame, or fear of failure without getting tangled up in it or pushing it away: “This hurts right now. I notice the feeling of shame in my body.”'
+      },
+      prompt: {
+        de: 'Hand aufs Herz oder auf die Schulter legen, einen ruhigen Atemzug nehmen und leise benennen: „Gerade ist ein schwieriger Moment.“',
+        en: 'Place a hand on your heart or shoulder, take one steady breath, and gently name: “Right now is a difficult moment.”'
+      },
+      color: '#0284c7'
+    },
+    humanity: {
+      label: { de: '2. Geteilte Menschlichkeit', en: '2. Common Humanity' },
+      title: {
+        de: '2. Geteilte Menschlichkeit (statt Isolation)',
+        en: '2. Common Humanity (vs. Isolation)'
+      },
+      desc: {
+        de: 'Scham flüstert uns ein, wir seien die Einzigen, die Fehler machen oder überfordert sind. In Wahrheit gehören Unvollkommenheit, Scheitern und schmerzhafte Gefühle zur gemeinsamen menschlichen Erfahrung.',
+        en: 'Shame whispers that we are the only ones making mistakes or feeling overwhelmed. In truth, imperfection, setbacks, and painful emotions are part of our shared human experience.'
+      },
+      prompt: {
+        de: 'Erinnere dich: „Fehler und Zweifel gehören zum Menschsein dazu. Tausende andere Menschen fühlen sich in genau solchen Momenten ganz ähnlich.“',
+        en: 'Remind yourself: “Mistakes and self-doubt are part of being human. Thousands of other people feel much the same in moments like this.”'
+      },
+      color: '#10b981'
+    },
+    kindness: {
+      label: { de: '3. Selbstfreundlichkeit', en: '3. Self-Kindness' },
+      title: {
+        de: '3. Selbstfreundlichkeit (statt harter Selbstverurteilung)',
+        en: '3. Self-Kindness (vs. Harsh Self-Judgment)'
+      },
+      desc: {
+        de: 'Nach Russ Harris: Behandle dich selbst so warm, geduldig und unterstützend, wie du einen engen Freund behandeln würdest, der gerade gestrauchelt ist – nicht als Belohnung, sondern weil du gerade leidest.',
+        en: 'Following Russ Harris: Treat yourself with the same warmth, patience, and support you would offer a close friend who has stumbled—not as a reward, but simply because you are hurting.'
+      },
+      prompt: {
+        de: 'Frage dich: „Was brauche ich jetzt konkret, um freundlich für mich zu sorgen, während dieses Gefühl da ist?“',
+        en: 'Ask yourself: “What do I concretely need right now to care kindly for myself while this feeling is present?”'
+      },
+      color: '#f59e0b'
+    },
+    center: {
+      label: { de: '✦ Mitfühlendes Selbst', en: '✦ Compassionate Self' },
+      title: {
+        de: 'Das mitfühlende Selbst im Zentrum (ACT-Haltung)',
+        en: 'The Compassionate Self at the Center (ACT Stance)'
+      },
+      desc: {
+        de: 'Wenn Achtsamkeit (Raum geben), geteilte Menschlichkeit (Verbundenheit) und Selbstfreundlichkeit (Wärme) zusammenkommen, verliert Scham ihre lähmende Macht und konstruktives Handeln wird wieder möglich.',
+        en: 'When mindfulness (making room), common humanity (connection), and self-kindness (warmth) come together, shame loses its paralyzing grip and constructive action becomes possible again.'
+      },
+      prompt: {
+        de: 'Du musst nicht perfekt sein, um wertvoll zu sein. Du darfst dir selbst Halt geben, während du den nächsten kleinen Schritt gehst.',
+        en: 'You do not have to be flawless to be worthy. You can steady yourself with kindness as you take your next small step.'
+      },
+      color: '#8b5cf6'
+    }
+  };
+
+  let activeCompassionKey = 'mindfulness';
+  let customCriticText = '';
+
+  function renderCompassionPills() {
+    const container = document.getElementById('compassionPillList');
+    container.innerHTML = Object.keys(COMPASSION_PILLARS).map(key => {
+      const item = COMPASSION_PILLARS[key];
+      const activeCls = key === activeCompassionKey ? 'active' : '';
+      return `<button class="chip-btn ${activeCls}" data-comp-key="${key}">${escapeXml(item.label[currentLang])}</button>`;
+    }).join('');
+
+    container.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCompassionKey = btn.getAttribute('data-comp-key');
+        renderCompassionSection();
+      });
+    });
+  }
+
+  function renderCompassionSection() {
+    renderCompassionPills();
+    const item = COMPASSION_PILLARS[activeCompassionKey];
+    document.getElementById('compTitle').textContent = item.title[currentLang];
+    document.getElementById('compDesc').textContent = item.desc[currentLang];
+
+    const reframeBox = document.getElementById('compassionReframeBox');
+    if (customCriticText) {
+      reframeBox.innerHTML = currentLang === 'de'
+        ? `<strong>Kritischer Gedanke:</strong> „${escapeXml(customCriticText)}“<br><strong>Mitfühlende Übersetzung:</strong> „Ich bemerke den Gedanken, dass ich versagt habe – das schmerzt. Jeder Mensch macht Fehler. Ich darf jetzt freundlich mit mir sein und Schritt für Schritt schauen, was hilft.“`
+        : `<strong>Critical thought:</strong> “${escapeXml(customCriticText)}”<br><strong>Compassionate translation:</strong> “I notice the thought that I failed—that hurts. Every human makes mistakes. I can be kind to myself right now and see step by step what helps.”`;
+    } else {
+      reframeBox.innerHTML = `<strong>${currentLang === 'de' ? 'Praxis-Impuls:' : 'Practice Prompt:'}</strong> ${escapeXml(item.prompt[currentLang])}`;
+    }
+
+    const container = document.getElementById('compassionGraphicContainer');
+    const W = 540, H = 330;
+
+    const nodes = [
+      { key: 'mindfulness', cx: 270, cy: 108, r: 78, fill: '#0284c7', title: currentLang === 'de' ? 'ACHTSAMKEIT' : 'MINDFULNESS', sub: currentLang === 'de' ? 'Gefühl benennen' : 'Name the pain' },
+      { key: 'humanity', cx: 184, cy: 224, r: 78, fill: '#10b981', title: currentLang === 'de' ? 'MENSCHLICHKEIT' : 'COMMON HUMANITY', sub: currentLang === 'de' ? 'Nicht allein damit' : 'Not alone in this' },
+      { key: 'kindness', cx: 356, cy: 224, r: 78, fill: '#f59e0b', title: currentLang === 'de' ? 'FREUNDLICHKEIT' : 'SELF-KINDNESS', sub: currentLang === 'de' ? 'Wärme statt Härte' : 'Warmth over harshness' }
+    ];
+
+    const circlesMarkup = nodes.map(n => {
+      const isSel = activeCompassionKey === n.key;
+      return `
+        <g class="comp-node" data-comp-key="${n.key}" style="cursor:pointer;">
+          <circle cx="${n.cx}" cy="${n.cy}" r="${n.r}"
+                  fill="${n.fill}" fill-opacity="${isSel ? 0.28 : 0.13}"
+                  stroke="${n.fill}" stroke-width="${isSel ? 3.2 : 1.6}"/>
+          <text x="${n.cx}" y="${n.key === 'mindfulness' ? n.cy - 22 : n.cy + 14}" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--text-main)">${n.title}</text>
+          <text x="${n.cx}" y="${n.key === 'mindfulness' ? n.cy - 8 : n.cy + 28}" text-anchor="middle" font-size="8.2" font-weight="600" fill="var(--text-muted)">${n.sub}</text>
+        </g>
+      `;
+    }).join('');
+
+    const isCenterSel = activeCompassionKey === 'center';
+    const centerLabel1 = currentLang === 'de' ? 'SELBST-' : 'SELF-';
+    const centerLabel2 = currentLang === 'de' ? 'MITGEFÜHL' : 'COMPASSION';
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" class="interactive-graphic" role="img" aria-label="${tr('mod1Title')}">
+        <rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="var(--bg-panel)"/>
+        <!-- Verbindungslinien im Dreieck -->
+        <polygon points="270,108 184,224 356,224" fill="none" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        ${circlesMarkup}
+        <!-- Zentrum -->
+        <g class="comp-node" data-comp-key="center" style="cursor:pointer;">
+          <circle cx="270" cy="182" r="42" fill="var(--bg-panel)" stroke="${isCenterSel ? '#8b5cf6' : 'var(--accent)'}" stroke-width="${isCenterSel ? 3.4 : 2}"/>
+          <text x="270" y="179" text-anchor="middle" font-size="8.5" font-weight="800" fill="var(--text-main)">${centerLabel1}</text>
+          <text x="270" y="191" text-anchor="middle" font-size="8.5" font-weight="800" fill="var(--text-main)">${centerLabel2}</text>
+        </g>
+      </svg>
+    `;
+
+    container.querySelectorAll('.comp-node').forEach(el => {
+      el.addEventListener('click', () => {
+        activeCompassionKey = el.getAttribute('data-comp-key');
+        renderCompassionSection();
+      });
+    });
+  }
+
+  // =========================================================
+  // MODUL 2: CHOICE-POINT (VERMEIDUNGS- & FUNKTIONSANALYSE)
+  // =========================================================
+  let triggerSituation = {
+    de: 'Schwieriges Gespräch / Kritik im Alltag',
+    en: 'Difficult conversation / criticism in daily life'
+  };
+
+  let awayMoves = [
+    { de: 'Sofort rechtfertigen oder zurückziehen', en: 'Immediately justify or withdraw' },
+    { de: 'Stundenlang selbstkritisch grübeln', en: 'Ruminate self-critically for hours' }
+  ];
+
+  let towardMoves = [
+    { de: 'Kurz innehalten & Scham benennen', en: 'Pause briefly & name the shame' },
+    { de: 'Ruhig nachfragen & zuhören', en: 'Ask calmly & listen openly' }
+  ];
+
+  const OBSTACLES = [
+    {
+      id: 'perfectionism',
+      label: { de: '🪝 Perfektionismus', en: '🪝 Perfectionism' },
+      advice: {
+        de: 'Gegenmittel (Defusion): „Danke, Verstand, für den Anspruch auf 100 % Fehlerfreiheit – heute reicht ein mutiger, unperfekter Schritt.“',
+        en: 'Antidote (Defusion): “Thanks, mind, for demanding 100% flawlessness—today one courageous, imperfect step is enough.”'
+      }
+    },
+    {
+      id: 'shame',
+      label: { de: '🪝 Scham & Angst vor Bewertung', en: '🪝 Shame & Fear of Judgment' },
+      advice: {
+        de: 'Gegenmittel (Selbstmitgefühl): Hand aufs Herz, geteilte Menschlichkeit spüren und dich fragen: „Welcher Mensch möchte ich in diesem Moment sein?“',
+        en: 'Antidote (Self-Compassion): Hand on heart, connect with common humanity, and ask: “What kind of person do I want to be in this moment?”'
+      }
+    },
+    {
+      id: 'short_relief',
+      label: { de: '🪝 Drang nach sofortiger Ruhe', en: '🪝 Urge for Immediate Relief' },
+      advice: {
+        de: 'Gegenmittel (Akzeptanz): Kurzfristige Vermeidung senkt die Anspannung für 5 Minuten, verengt aber langfristig dein Leben. Gib dem Unbehagen kurz Raum.',
+        en: 'Antidote (Acceptance): Short-term avoidance lowers tension for 5 minutes but narrows your life long-term. Make brief room for discomfort.'
+      }
+    }
+  ];
+
+  let activeObstacleId = 'shame';
+  let activeChoiceFocus = 'fork'; // 'trigger' | 'fork' | 'away' | 'toward' | 'obstacle'
+
+  function renderObstacleChips() {
+    const container = document.getElementById('obstacleChips');
+    container.innerHTML = OBSTACLES.map(ob => {
+      const cls = ob.id === activeObstacleId ? 'active' : '';
+      return `<button class="chip-btn ${cls}" data-ob-id="${ob.id}">${escapeXml(ob.label[currentLang])}</button>`;
+    }).join('');
+
+    const currentOb = OBSTACLES.find(o => o.id === activeObstacleId) || OBSTACLES[0];
+    document.getElementById('obstacleAdvice').textContent = currentOb.advice[currentLang];
+
+    container.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeObstacleId = btn.getAttribute('data-ob-id');
+        activeChoiceFocus = 'obstacle';
+        renderChoicePoint();
+      });
+    });
+  }
+
+  function renderMoveLists() {
+    const awayEl = document.getElementById('awayList');
+    awayEl.innerHTML = awayMoves.map((m, idx) => `
+      <li>
+        <span>${escapeXml(m[currentLang] || m.de)}</span>
+        <button class="remove-mini" data-type="away" data-idx="${idx}" title="Entfernen">×</button>
+      </li>
+    `).join('');
+
+    const towardEl = document.getElementById('towardList');
+    towardEl.innerHTML = towardMoves.map((m, idx) => `
+      <li>
+        <span>${escapeXml(m[currentLang] || m.de)}</span>
+        <button class="remove-mini" data-type="toward" data-idx="${idx}" title="Entfernen">×</button>
+      </li>
+    `).join('');
+
+    document.querySelectorAll('.remove-mini').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-idx'));
+        if (btn.getAttribute('data-type') === 'away') {
+          if (awayMoves.length > 1) awayMoves.splice(idx, 1);
+        } else {
+          if (towardMoves.length > 1) towardMoves.splice(idx, 1);
+        }
+        renderChoicePoint();
+      });
+    });
+  }
+
+  function renderChoicePoint() {
+    renderObstacleChips();
+    renderMoveLists();
+
+    const container = document.getElementById('choiceGraphicContainer');
+    const W = 560, H = 355;
+
+    const trigTxt = (triggerSituation[currentLang] || triggerSituation.de).slice(0, 38);
+    const awaySample = (awayMoves[0] ? (awayMoves[0][currentLang] || awayMoves[0].de) : '').slice(0, 26);
+    const towardSample = (towardMoves[0] ? (towardMoves[0][currentLang] || towardMoves[0].de) : '').slice(0, 26);
+    const obObj = OBSTACLES.find(o => o.id === activeObstacleId) || OBSTACLES[0];
+    const obLabel = (obObj.label[currentLang] || obObj.label.de).replace(/^🪝\s*/, '').slice(0, 26);
+
+    const lblAway = currentLang === 'de' ? 'AWAY-MOVES (VERMEIDUNG)' : 'AWAY MOVES (AVOIDANCE)';
+    const lblAwaySub = currentLang === 'de' ? 'Weg von Werten · Kurzfristiger Schutz' : 'Away from values · Short-term relief';
+    const lblToward = currentLang === 'de' ? 'TOWARD-MOVES (WERTEKURS)' : 'TOWARD MOVES (VALUES)';
+    const lblTowardSub = currentLang === 'de' ? 'Hin zu dem, was zählt' : 'Toward what truly matters';
+    const lblFork = currentLang === 'de' ? 'CHOICE-POINT' : 'CHOICE POINT';
+    const lblTrigTitle = currentLang === 'de' ? 'AUSLÖSESITUATION' : 'TRIGGER SITUATION';
+    const lblHookTitle = currentLang === 'de' ? 'HINDERNIS / HAKEN' : 'OBSTACLE / HOOK';
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" class="interactive-graphic" role="img" aria-label="${tr('mod2Title')}">
+        <rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="var(--bg-panel)"/>
+
+        <!-- Pfade von der Gabelung (280, 195) nach oben links (Away) und oben rechts (Toward) -->
+        <path d="M 280 282 L 280 198" stroke="var(--text-muted)" stroke-width="5" stroke-linecap="round"/>
+        <!-- Away-Pfeil (links oben) -->
+        <path d="M 280 198 Q 225 145 142 96" fill="none" stroke="var(--away-color)" stroke-width="5.5" stroke-linecap="round"/>
+        <polygon points="130,89 152,90 141,108" fill="var(--away-color)"/>
+        <!-- Toward-Pfeil (rechts oben) -->
+        <path d="M 280 198 Q 335 145 418 96" fill="none" stroke="var(--toward-color)" stroke-width="5.5" stroke-linecap="round"/>
+        <polygon points="430,89 419,108 408,90" fill="var(--toward-color)"/>
+
+        <!-- Away-Box oben links -->
+        <g class="cp-zone" data-zone="away" style="cursor:pointer;">
+          <rect x="18" y="18" width="222" height="68" rx="11"
+                fill="var(--away-soft)" stroke="var(--away-color)" stroke-width="${activeChoiceFocus === 'away' ? 3 : 1.6}"/>
+          <text x="129" y="38" text-anchor="middle" font-size="9" font-weight="800" fill="var(--away-color)">${lblAway}</text>
+          <text x="129" y="53" text-anchor="middle" font-size="8" font-weight="600" fill="var(--text-muted)">${lblAwaySub}</text>
+          <text x="129" y="70" text-anchor="middle" font-size="8.4" font-weight="700" fill="var(--text-main)">„${escapeXml(awaySample)}“</text>
+        </g>
+
+        <!-- Toward-Box oben rechts -->
+        <g class="cp-zone" data-zone="toward" style="cursor:pointer;">
+          <rect x="320" y="18" width="222" height="68" rx="11"
+                fill="var(--toward-soft)" stroke="var(--toward-color)" stroke-width="${activeChoiceFocus === 'toward' ? 3 : 1.6}"/>
+          <text x="431" y="38" text-anchor="middle" font-size="9" font-weight="800" fill="var(--toward-color)">${lblToward}</text>
+          <text x="431" y="53" text-anchor="middle" font-size="8" font-weight="600" fill="var(--text-muted)">${lblTowardSub}</text>
+          <text x="431" y="70" text-anchor="middle" font-size="8.4" font-weight="700" fill="var(--text-main)">„${escapeXml(towardSample)}“</text>
+        </g>
+
+        <!-- Hindernis-Check links neben der Gabelung -->
+        <g class="cp-zone" data-zone="obstacle" style="cursor:pointer;">
+          <rect x="18" y="166" width="186" height="58" rx="10"
+                fill="var(--bg-subtle)" stroke="${activeChoiceFocus === 'obstacle' ? 'var(--accent)' : 'var(--border)'}" stroke-width="${activeChoiceFocus === 'obstacle' ? 2.5 : 1.4}"/>
+          <text x="111" y="186" text-anchor="middle" font-size="8.2" font-weight="800" fill="var(--accent)">${lblHookTitle}</text>
+          <text x="111" y="205" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--text-main)">${escapeXml(obLabel)}</text>
+          <line x1="204" y1="196" x2="236" y2="196" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/>
+        </g>
+
+        <!-- Entscheidungspunkt (Zentrum) -->
+        <g class="cp-zone" data-zone="fork" style="cursor:pointer;">
+          <circle cx="280" cy="196" r="42" fill="var(--bg-panel)" stroke="var(--accent)" stroke-width="3"/>
+          <text x="280" y="193" text-anchor="middle" font-size="8.6" font-weight="800" fill="var(--accent)">${lblFork}</text>
+          <text x="280" y="206" text-anchor="middle" font-size="7.6" font-weight="600" fill="var(--text-muted)">${currentLang === 'de' ? 'Innehalten' : 'Pause here'}</text>
+        </g>
+
+        <!-- Auslösesituation unten -->
+        <g class="cp-zone" data-zone="trigger" style="cursor:pointer;">
+          <rect x="135" y="280" width="290" height="58" rx="11"
+                fill="var(--bg-subtle)" stroke="${activeChoiceFocus === 'trigger' ? 'var(--accent)' : 'var(--border)'}" stroke-width="${activeChoiceFocus === 'trigger' ? 2.6 : 1.5}"/>
+          <text x="280" y="300" text-anchor="middle" font-size="8.2" font-weight="800" fill="var(--accent)">${lblTrigTitle}</text>
+          <text x="280" y="318" text-anchor="middle" font-size="8.8" font-weight="700" fill="var(--text-main)">${escapeXml(trigTxt)}</text>
+        </g>
+      </svg>
+    `;
+
+    container.querySelectorAll('.cp-zone').forEach(z => {
+      z.addEventListener('click', () => {
+        activeChoiceFocus = z.getAttribute('data-zone');
+        renderChoicePoint();
+        if (activeChoiceFocus === 'trigger') document.getElementById('triggerInput').focus();
+        if (activeChoiceFocus === 'away') document.getElementById('awayInput').focus();
+        if (activeChoiceFocus === 'toward') document.getElementById('towardInput').focus();
+      });
+    });
+  }
+
+  // Sprache & Theme
+  function applyLanguageUI() {
+    document.documentElement.lang = currentLang;
+    document.title = `${tr('appTitle')} – ACT`;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (UI_TEXT[currentLang][key]) {
+        el.innerHTML = UI_TEXT[currentLang][key];
+      }
+    });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (UI_TEXT[currentLang][key]) {
+        el.setAttribute('placeholder', UI_TEXT[currentLang][key]);
+      }
+    });
+
+    document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+    renderCompassionSection();
+    renderChoicePoint();
+  }
+
+  function applyThemeUI() {
+    document.body.classList.toggle('dark-mode', isDark);
+    document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+  }
+
+  function preparePrintView() {
+    const printEl = document.getElementById('printContainer');
+    const isDe = currentLang === 'de';
+    const awayHtml = awayMoves.map(m => `<li>${escapeXml(m[currentLang] || m.de)}</li>`).join('');
+    const towardHtml = towardMoves.map(m => `<li>${escapeXml(m[currentLang] || m.de)}</li>`).join('');
+
+    printEl.innerHTML = `
+      <div class="print-header">
+        <h1>${tr('appTitle')}</h1>
+        <p>${isDe ? 'ACT-Übungsblatt · Selbstmitgefühl (Neff / Harris) & CHOICE-Point Verhaltensanalyse' : 'ACT Worksheet · Self-Compassion (Neff / Harris) & CHOICE Point Analysis'}</p>
+      </div>
+      <div class="print-section">
+        <h2>1. ${tr('mod1Title')}</h2>
+        <p><strong>${COMPASSION_PILLARS[activeCompassionKey].title[currentLang]}</strong></p>
+        <p style="margin-top: 1.5mm;">${COMPASSION_PILLARS[activeCompassionKey].desc[currentLang]}</p>
+      </div>
+      <div class="print-section">
+        <h2>2. ${tr('mod2Title')}</h2>
+        <p><strong>${isDe ? 'Auslösesituation:' : 'Trigger Situation:'}</strong> ${escapeXml(triggerSituation[currentLang] || triggerSituation.de)}</p>
+        <p style="margin-top: 2mm;"><strong>Away-Moves:</strong></p>
+        <ul style="padding-left: 5mm;">${awayHtml}</ul>
+        <p style="margin-top: 2mm;"><strong>Toward-Moves:</strong></p>
+        <ul style="padding-left: 5mm;">${towardHtml}</ul>
+      </div>
+    `;
+  }
+
+  // Event-Listener
+  document.getElementById('transformCriticBtn').addEventListener('click', () => {
+    const inp = document.getElementById('criticVoiceInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    customCriticText = val;
+    inp.value = '';
+    renderCompassionSection();
+    showToast(tr('toastReframed'));
+  });
+
+  document.getElementById('criticVoiceInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('transformCriticBtn').click();
+  });
+
+  document.getElementById('setTriggerBtn').addEventListener('click', () => {
+    const inp = document.getElementById('triggerInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    triggerSituation = { de: val, en: val };
+    inp.value = '';
+    renderChoicePoint();
+    showToast(tr('toastTriggerSet'));
+  });
+
+  document.getElementById('addAwayBtn').addEventListener('click', () => {
+    const inp = document.getElementById('awayInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    awayMoves.unshift({ de: val, en: val });
+    if (awayMoves.length > 4) awayMoves.pop();
+    inp.value = '';
+    renderChoicePoint();
+  });
+
+  document.getElementById('addTowardBtn').addEventListener('click', () => {
+    const inp = document.getElementById('towardInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    towardMoves.unshift({ de: val, en: val });
+    if (towardMoves.length > 4) towardMoves.pop();
+    inp.value = '';
+    renderChoicePoint();
+  });
+
+  document.getElementById('langToggle').addEventListener('click', () => {
+    currentLang = currentLang === 'de' ? 'en' : 'de';
+    localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    applyLanguageUI();
+  });
+
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    isDark = !isDark;
+    localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+    applyThemeUI();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    activeCompassionKey = 'mindfulness';
+    customCriticText = '';
+    activeChoiceFocus = 'fork';
+    activeObstacleId = 'shame';
+    renderCompassionSection();
+    renderChoicePoint();
+    showToast(tr('toastReset'));
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => {
+    preparePrintView();
+    window.print();
+  });
+
+  window.addEventListener('beforeprint', preparePrintView);
+
+  // Initialisierung
+  applyThemeUI();
+  applyLanguageUI();
+})();
+</script>
+</body>
+</html>

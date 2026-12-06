@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selbst als Kontext (Beobachter-Selbst) – ACT Werkzeugkasten</title>
+<style>
+  :root {
+    --bg-app: #f8fafc;
+    --bg-panel: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #0d9488;
+    --accent-hover: #0f766e;
+    --accent-soft: rgba(13, 148, 136, 0.12);
+    --chess-light: #e2e8f0;
+    --chess-dark: #94a3b8;
+    --piece-white-bg: #ffffff;
+    --piece-white-stroke: #0f172a;
+    --piece-black-bg: #1e293b;
+    --piece-black-stroke: #f8fafc;
+    --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  body.dark-mode {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-subtle: #1e293b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #2dd4bf;
+    --accent-hover: #5eead4;
+    --accent-soft: rgba(45, 212, 191, 0.14);
+    --chess-light: #334155;
+    --chess-dark: #1e293b;
+    --piece-white-bg: #f8fafc;
+    --piece-white-stroke: #0f172a;
+    --piece-black-bg: #0f172a;
+    --piece-black-stroke: #cbd5e1;
+    --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    line-height: 1.55;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    min-height: 100vh;
+  }
+
+  /* Header nach System-Architektur */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+  }
+
+  .back-link:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+  }
+
+  h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
+    background-color: var(--accent-soft);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid rgba(13, 148, 136, 0.25);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-ctrl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-main);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.4rem 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-ctrl:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-ctrl.icon-only {
+    padding: 0.4rem 0.6rem;
+    min-width: 36px;
+  }
+
+  /* Einspaltige Hauptbühne (ohne rechte Sidebar) */
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .intro-banner {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  @media (max-width: 820px) {
+    .intro-banner {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .intro-banner h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.35rem;
+    color: var(--accent);
+  }
+
+  .intro-banner p {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    max-width: 78ch;
+  }
+
+  /* Modul-Karten */
+  .module-card {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .module-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .module-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+  }
+
+  .module-header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .module-header p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-top: 0.25rem;
+    max-width: 72ch;
+  }
+
+  /* Schachbrett-Sektion */
+  .chess-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 500px) 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 920px) {
+    .chess-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .graphic-frame {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .interactive-graphic {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  .chess-piece-group {
+    cursor: pointer;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  }
+
+  .chess-piece-group:hover .piece-halo {
+    opacity: 0.32;
+  }
+
+  .chess-piece-group.selected .piece-halo {
+    opacity: 0.55;
+    stroke-width: 3;
+  }
+
+  .chess-controls-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .perspective-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    background-color: var(--bg-subtle);
+    padding: 0.35rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .persp-btn {
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.6rem 0.75rem;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+
+  .persp-btn.active {
+    background-color: var(--bg-panel);
+    color: var(--accent);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+
+  .piece-inspector {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+  }
+
+  .piece-inspector-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .piece-team-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+  }
+
+  .team-light {
+    background-color: #e0f2fe;
+    color: #0369a1;
+  }
+
+  .team-dark {
+    background-color: #fee2e2;
+    color: #b91c1c;
+  }
+
+  body.dark-mode .team-light {
+    background-color: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+  }
+
+  body.dark-mode .team-dark {
+    background-color: rgba(248, 113, 113, 0.18);
+    color: #fca5a5;
+  }
+
+  .piece-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .piece-desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .board-truth-box {
+    background-color: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 0.65rem 0.85rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.88rem;
+  }
+
+  .add-thought-bar {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .add-thought-bar input {
+    flex: 1;
+    min-width: 190px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-panel);
+    color: var(--text-main);
+  }
+
+  .add-thought-bar select {
+    font-family: inherit;
+    font-size: 0.85rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-panel);
+    color: var(--text-main);
+  }
+
+  .btn-primary {
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    background-color: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.55rem 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  body.dark-mode .btn-primary {
+    color: #042f2e;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--accent-hover);
+  }
+
+  .chess-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* Deiktisches Framing Sektion */
+  .deictic-layout {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .deictic-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .deictic-node {
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .deictic-node:hover .node-ring {
+    stroke-width: 3.5;
+  }
+
+  .deictic-exercises {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .exercise-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .ex-tab {
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.45rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-subtle);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .ex-tab.active {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .exercise-box {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .exercise-prompt {
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .exercise-hint {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .exercise-box textarea {
+    width: 100%;
+    min-height: 115px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: 0.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-panel);
+    color: var(--text-main);
+    resize: vertical;
+  }
+
+  .reframe-preview {
+    background-color: var(--bg-panel);
+    border: 1px dashed var(--accent);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-size: 0.88rem;
+  }
+
+  .reframe-preview strong {
+    color: var(--accent);
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+
+  /* 3. Modul: Selbstbilder (Konzeptualisiertes Selbst vs. Beobachter) */
+  .self-shells-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+    margin-top: 0.75rem;
+  }
+
+  .shell-card {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+  }
+
+  .shell-card:hover, .shell-card.active {
+    border-color: var(--accent);
+    background-color: var(--bg-panel);
+  }
+
+  .shell-card h3 {
+    font-size: 0.96rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .shell-card p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .shell-shift {
+    margin-top: 0.65rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.84rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background-color: var(--text-main);
+    color: var(--bg-panel);
+    padding: 0.65rem 1rem;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: all 0.2s ease;
+    z-index: 999;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Druckbereich (nur beim Drucken sichtbar) */
+  .print-only {
+    display: none;
+  }
+
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+
+    header, main, .toast {
+      display: none !important;
+    }
+
+    .print-only {
+      display: block !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+
+    .print-header {
+      border-bottom: 2px solid #0d9488;
+      padding-bottom: 4mm;
+      margin-bottom: 6mm;
+    }
+
+    .print-header h1 {
+      font-size: 16pt;
+      color: #0f172a;
+    }
+
+    .print-header p {
+      font-size: 9.5pt;
+      color: #475569;
+    }
+
+    .print-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5mm;
+      margin-bottom: 6mm;
+    }
+
+    .print-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4mm;
+      break-inside: avoid;
+    }
+
+    .print-box h2 {
+      font-size: 11pt;
+      color: #0d9488;
+      margin-bottom: 2mm;
+    }
+
+    .print-box p, .print-box li {
+      font-size: 9pt;
+      line-height: 1.4;
+    }
+
+    .print-diagram-wrap {
+      text-align: center;
+      margin: 3mm 0;
+    }
+
+    .print-notes {
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 4mm;
+      margin-top: 4mm;
+      break-inside: avoid;
+    }
+
+    .print-notes h3 {
+      font-size: 10pt;
+      margin-bottom: 2mm;
+    }
+
+    .print-note-item {
+      margin-bottom: 3mm;
+      padding-bottom: 2mm;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 9pt;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a class="back-link" href="./index.html" data-i18n="backLink">← Übersicht</a>
+    <h1 data-i18n="appTitle">Selbst als Kontext (Beobachter-Selbst)</h1>
+    <span class="badge" data-i18n="badgeText">ACT Kernprozess 5 · Schachbrett &amp; Perspektivwechsel</span>
+  </div>
+  <div class="controls">
+    <button class="btn-ctrl" id="resetZoomBtn" data-i18n="resetBtn" title="Ansicht &amp; Übungen zurücksetzen">⟲ Gesamtansicht</button>
+    <button class="btn-ctrl" id="printBtn" data-i18n="printBtn" title="A4-Arbeitsblatt drucken">🖨️ Drucken</button>
+    <button class="btn-ctrl icon-only" id="langToggle" title="Sprache wechseln">EN</button>
+    <button class="btn-ctrl icon-only" id="themeToggle" title="Farbschema wechseln">🌙</button>
+  </div>
+</header>
+
+<main>
+  <!-- Einführung -->
+  <section class="intro-banner">
+    <div>
+      <h2 data-i18n="introHeading">Du bist nicht deine Gedanken – du bist der Raum, in dem sie stattfinden</h2>
+      <p data-i18n="introBody">
+        In der Akzeptanz- und Commitment-Therapie (ACT) beschreibt <strong>Selbst als Kontext</strong> das ruhige, beobachtende Bewusstsein hinter allen wechselnden Gefühlen, Rollen und Selbstbewertungen. Während Inhalte kommen und gehen, bleibt der Beobachter unversehrt.
+      </p>
+    </div>
+    <div id="skyObserverMini" style="width: 190px; max-width: 100%;"></div>
+  </section>
+
+  <!-- Modul 1: Interaktive Schachbrett-Metapher -->
+  <section class="module-card">
+    <div class="module-header">
+      <div>
+        <span class="module-tag" data-i18n="mod1Tag">Metapher 1 · Beobachter-Perspektive</span>
+        <h2 data-i18n="mod1Title">Die Schachbrett-Metapher</h2>
+        <p data-i18n="mod1Desc">
+          Auf dem Brett kämpfen „gute“ Gedanken (hell) gegen „schwierige“ Gedanken und Gefühle (dunkel). Klicke auf einzelne Figuren auf dem Brett, wechsle die Perspektive zwischen Figur und Brett oder lege eigene innere Figuren ab.
+        </p>
+      </div>
+    </div>
+
+    <div class="chess-layout">
+      <div class="graphic-frame">
+        <div id="chessGraphicContainer" style="width: 100%;"></div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;" data-i18n="chessHint">
+          Tipp: Klicke auf eine Figur auf dem Brett oder auf den Rahmen des Schachbretts selbst.
+        </div>
+      </div>
+
+      <div class="chess-controls-panel">
+        <div class="perspective-switch" role="group" aria-label="Perspektivwechsel">
+          <button class="persp-btn active" id="perspPieceBtn" data-i18n="perspPiece">♟️ Sicht einer Figur (Im Kampf)</button>
+          <button class="persp-btn" id="perspBoardBtn" data-i18n="perspBoard">⬜ Sicht des Bretts (Beobachter)</button>
+        </div>
+
+        <div class="piece-inspector" id="pieceInspector">
+          <div class="piece-inspector-header">
+            <span class="piece-title" id="inspTitle">Angst vor Scheitern</span>
+            <span class="piece-team-badge team-dark" id="inspBadge">Schwierige Figur</span>
+          </div>
+          <p class="piece-desc" id="inspDesc">
+            Diese Figur drängt dich zum Rückzug oder Grübeln. Aus Sicht der hellen Figuren muss sie um jeden Preis geschlagen werden – doch der Kampf bindet all deine Energie.
+          </p>
+          <div class="board-truth-box" id="inspBoardNote">
+            <strong>Sicht des Bretts:</strong> Das Brett trägt diese Figur mühelos. Egal ob sie vorrückt oder geschlagen wird – das Holz des Bretts wird dadurch nicht beschädigt.
+          </div>
+        </div>
+
+        <div class="add-thought-bar">
+          <input type="text" id="customPieceInput" data-i18n-placeholder="customPiecePlaceholder" placeholder="Eigenen Gedanken / eigenes Gefühl als Figur aufs Brett setzen…">
+          <select id="customPieceType">
+            <option value="dark" data-i18n="optDark">Dunkle Figur (schwierig)</option>
+            <option value="light" data-i18n="optLight">Helle Figur (hilfreich/Wunsch)</option>
+          </select>
+          <button class="btn-primary" id="addPieceBtn" data-i18n="addPieceBtn">+ Aufs Brett</button>
+        </div>
+
+        <div class="chess-actions-row">
+          <button class="btn-ctrl" id="battlePulseBtn" data-i18n="battleBtn">⚔️ Inneren Kampf beobachten</button>
+          <button class="btn-ctrl" id="stepBackBoardBtn" data-i18n="stepBackBtn">🔭 Schritt zurück zum Brett</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modul 2: Deiktisches Framing (Perspektivwechsel-Kompass) -->
+  <section class="module-card">
+    <div class="module-header">
+      <div>
+        <span class="module-tag" data-i18n="mod2Tag">Übung 2 · Deiktisches Framing (RFT)</span>
+        <h2 data-i18n="mod2Title">Perspektivwechsel-Werkzeug: Ich – Hier – Jetzt vs. Du – Dort – Damals/Morgen</h2>
+        <p data-i18n="mod2Desc">
+          Durch gezielte Verschiebung von <strong>Person (Ich / Du)</strong>, <strong>Ort (Hier / Dort)</strong> und <strong>Zeit (Jetzt / Damals / Zukunft)</strong> entsteht gesunde innere Distanz. Wähle einen Punkt im interaktiven Koordinaten-Diagramm oder eine geleitete Übung.
+        </p>
+      </div>
+    </div>
+
+    <div class="deictic-layout">
+      <div class="graphic-frame">
+        <div id="deicticGraphicContainer" style="width: 100%;"></div>
+      </div>
+
+      <div class="deictic-exercises">
+        <div class="exercise-tabs" id="exerciseTabs">
+          <button class="ex-tab active" data-ex="future" data-i18n="tabFuture">✉️ Brief aus der Zukunft</button>
+          <button class="ex-tab" data-ex="past" data-i18n="tabPast">🕰️ Blick auf das Damals-Ich</button>
+          <button class="ex-tab" data-ex="observer" data-i18n="tabObserver">👁️ Beobachter-Anker (Hier &amp; Jetzt)</button>
+        </div>
+
+        <div class="exercise-box">
+          <div class="exercise-prompt" id="exPrompt">
+            Stell dir dein Ich in 5 Jahren vor – ruhig, wohlwollend und weise. Was schreibt dieses zukünftige Du an dein heutiges Ich?
+          </div>
+          <div class="exercise-hint" id="exHint">
+            Formuliere in der Du-Form („Du steckst gerade mitten in…, aber denk daran…“), um den Perspektivwechsel zu verankern.
+          </div>
+          <textarea id="exTextarea" data-i18n-placeholder="exPlaceholder" placeholder="Schreibe hier deine Perspektivwechsel-Notiz…"></textarea>
+
+          <div class="reframe-preview" id="reframePreview">
+            <strong data-i18n="reframeLabel">Beobachter-Spiegelung:</strong>
+            <span id="reframeText">„Ich bemerke hier und jetzt den Gedanken und das Gefühl, das ich gerade aufgeschrieben habe – und ich bin derjenige, der es wahrnimmt.“</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modul 3: Konzeptualisiertes Selbst vs. Beobachter-Selbst -->
+  <section class="module-card">
+    <div class="module-header">
+      <div>
+        <span class="module-tag" data-i18n="mod3Tag">Vertiefung · Selbstbilder auflockern</span>
+        <h2 data-i18n="mod3Title">Vom „konzeptualisierten Selbst“ zum Beobachter</h2>
+        <p data-i18n="mod3Desc">
+          Starre Geschichten über uns selbst („Ich bin eben so“, „Ich darf keine Schwäche zeigen“) engen unseren Handlungsspielraum ein. Klicke auf eine typische Selbst-Etikette, um die Beobachter-Umformulierung zu aktivieren.
+        </p>
+      </div>
+    </div>
+
+    <div class="self-shells-grid" id="shellsGrid"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<!-- A4 Druckansicht -->
+<div class="print-only" id="printContainer"></div>
+
+<script>
+(function() {
+  const LANG_STORAGE_KEY = 'werkzeugkasten_lang';
+  const THEME_STORAGE_KEY = 'werkzeugkasten_theme';
+  const NOTES_STORAGE_KEY = 'act_observer_self_notes_v1';
+
+  let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'de';
+  let isDark = localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
+
+  const UI_TEXT = {
+    de: {
+      backLink: '← Übersicht',
+      appTitle: 'Selbst als Kontext (Beobachter-Selbst)',
+      badgeText: 'ACT Kernprozess 5 · Schachbrett & Perspektivwechsel',
+      resetBtn: '⟲ Gesamtansicht',
+      printBtn: '🖨️ Drucken',
+      introHeading: 'Du bist nicht deine Gedanken – du bist der Raum, in dem sie stattfinden',
+      introBody: 'In der Akzeptanz- und Commitment-Therapie (ACT) beschreibt <strong>Selbst als Kontext</strong> das ruhige, beobachtende Bewusstsein hinter allen wechselnden Gefühlen, Rollen und Selbstbewertungen. Während Inhalte kommen und gehen, bleibt der Beobachter unversehrt.',
+      mod1Tag: 'Metapher 1 · Beobachter-Perspektive',
+      mod1Title: 'Die Schachbrett-Metapher',
+      mod1Desc: 'Auf dem Brett kämpfen „gute“ Gedanken (hell) gegen „schwierige“ Gedanken und Gefühle (dunkel). Klicke auf einzelne Figuren auf dem Brett, wechsle die Perspektive zwischen Figur und Brett oder lege eigene innere Figuren ab.',
+      chessHint: 'Tipp: Klicke auf eine Figur auf dem Brett oder auf den Rahmen des Schachbretts selbst.',
+      perspPiece: '♟️ Sicht einer Figur (Im Kampf)',
+      perspBoard: '⬜ Sicht des Bretts (Beobachter)',
+      customPiecePlaceholder: 'Eigenen Gedanken / eigenes Gefühl als Figur aufs Brett setzen…',
+      optDark: 'Dunkle Figur (schwierig)',
+      optLight: 'Helle Figur (hilfreich/Wunsch)',
+      addPieceBtn: '+ Aufs Brett',
+      battleBtn: '⚔️ Inneren Kampf beobachten',
+      stepBackBtn: '🔭 Schritt zurück zum Brett',
+      teamLight: 'Helle Figur (Wunsch / Gegenargument)',
+      teamDark: 'Dunkle Figur (Sorge / Schmerz)',
+      teamBoard: 'Das Schachbrett (Beobachter-Selbst)',
+      boardPrefix: 'Sicht des Bretts: ',
+      mod2Tag: 'Übung 2 · Deiktisches Framing (RFT)',
+      mod2Title: 'Perspektivwechsel-Werkzeug: Ich – Hier – Jetzt vs. Du – Dort – Damals/Morgen',
+      mod2Desc: 'Durch gezielte Verschiebung von <strong>Person (Ich / Du)</strong>, <strong>Ort (Hier / Dort)</strong> und <strong>Zeit (Jetzt / Damals / Zukunft)</strong> entsteht gesunde innere Distanz. Wähle einen Punkt im interaktiven Koordinaten-Diagramm oder eine geleitete Übung.',
+      tabFuture: '✉️ Brief aus der Zukunft',
+      tabPast: '🕰️ Blick auf das Damals-Ich',
+      tabObserver: '👁️ Beobachter-Anker (Hier & Jetzt)',
+      exPlaceholder: 'Schreibe hier deine Perspektivwechsel-Notiz…',
+      reframeLabel: 'Beobachter-Spiegelung:',
+      mod3Tag: 'Vertiefung · Selbstbilder auflockern',
+      mod3Title: 'Vom „konzeptualisierten Selbst“ zum Beobachter',
+      mod3Desc: 'Starre Geschichten über uns selbst („Ich bin eben so“, „Ich darf keine Schwäche zeigen“) engen unseren Handlungsspielraum ein. Klicke auf eine typische Selbst-Etikette, um die Beobachter-Umformulierung zu aktivieren.',
+      toastReset: 'Ansicht auf Standard zurückgesetzt',
+      toastAdded: 'Figur auf das Schachbrett gesetzt',
+      toastBoard: 'Perspektive gewechselt: Du bist das Brett, nicht die Figuren.',
+      toastBattle: 'Die Figuren bewegen sich – das Brett bleibt völlig ruhig.',
+      skyCaption: 'Himmel (Beobachter) & Wolken (Gedanken)'
+    },
+    en: {
+      backLink: '← Overview',
+      appTitle: 'Self-as-Context (Observer Self)',
+      badgeText: 'ACT Core Process 5 · Chessboard & Perspective Shift',
+      resetBtn: '⟲ Reset View',
+      printBtn: '🖨️ Print',
+      introHeading: 'You are not your thoughts – you are the space in which they occur',
+      introBody: 'In Acceptance and Commitment Therapy (ACT), <strong>Self-as-Context</strong> describes the steady, observing awareness behind all shifting feelings, roles, and self-evaluations. While mental content comes and goes, the observer remains intact.',
+      mod1Tag: 'Metaphor 1 · Observer Perspective',
+      mod1Title: 'The Chessboard Metaphor',
+      mod1Desc: 'On the board, “helpful” thoughts (light) battle “difficult” thoughts and feelings (dark). Click pieces on the board, switch perspective between piece and board, or place your own inner pieces.',
+      chessHint: 'Tip: Click any piece on the board or the frame of the chessboard itself.',
+      perspPiece: '♟️ Piece View (In the Battle)',
+      perspBoard: '⬜ Board View (Observer)',
+      customPiecePlaceholder: 'Place your own thought or feeling onto the board…',
+      optDark: 'Dark piece (difficult)',
+      optLight: 'Light piece (helpful/wish)',
+      addPieceBtn: '+ Place on Board',
+      battleBtn: '⚔️ Observe Inner Battle',
+      stepBackBtn: '🔭 Step Back to the Board',
+      teamLight: 'Light Piece (Wish / Counter-argument)',
+      teamDark: 'Dark Piece (Worry / Pain)',
+      teamBoard: 'The Chessboard (Observer Self)',
+      boardPrefix: 'Board Perspective: ',
+      mod2Tag: 'Exercise 2 · Deictic Framing (RFT)',
+      mod2Title: 'Perspective-Shift Tool: I – Here – Now vs. You – There – Then/Tomorrow',
+      mod2Desc: 'Deliberately shifting <strong>Person (I / You)</strong>, <strong>Place (Here / There)</strong>, and <strong>Time (Now / Then / Future)</strong> creates healthy psychological distance. Select a point in the interactive diagram or a guided prompt.',
+      tabFuture: '✉️ Letter from the Future',
+      tabPast: '🕰️ Looking at Your Past Self',
+      tabObserver: '👁️ Observer Anchor (Here & Now)',
+      exPlaceholder: 'Write your perspective-shift reflection here…',
+      reframeLabel: 'Observer Reflection:',
+      mod3Tag: 'Deepening · Loosening Rigid Self-Stories',
+      mod3Title: 'From “Conceptualized Self” to Observer',
+      mod3Desc: 'Rigid stories about ourselves (“That’s just how I am”, “I must never show weakness”) narrow our choices. Click a common self-label to activate the observer reframing.',
+      toastReset: 'View reset to defaults',
+      toastAdded: 'Piece placed onto the chessboard',
+      toastBoard: 'Perspective shifted: You are the board, not the pieces.',
+      toastBattle: 'The pieces keep clashing – the board stays completely still.',
+      skyCaption: 'Sky (Observer) & Clouds (Thoughts)'
+    }
+  };
+
+  function tr(key) {
+    return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
+  }
+
+  // Daten für Schachfiguren
+  const DEFAULT_PIECES = [
+    {
+      id: 'fear_fail',
+      team: 'dark',
+      symbol: '♜',
+      row: 1,
+      col: 2,
+      title: { de: 'Angst vor Scheitern', en: 'Fear of Failure' },
+      desc: {
+        de: 'Diese Figur drängt dich zum Rückzug oder Grübeln. Aus Sicht der hellen Figuren muss sie besiegen werden – doch der Kampf bindet all deine Energie.',
+        en: 'This piece urges withdrawal or rumination. From the light pieces’ view, it must be defeated—yet fighting it consumes your energy.'
+      },
+      boardNote: {
+        de: 'Das Brett trägt diese Figur mühelos. Egal ob sie vorrückt oder steht – das Holz des Bretts wird dadurch nicht beschädigt.',
+        en: 'The board holds this piece effortlessly. Whether it advances or stays put, the wood of the board is never harmed.'
+      }
+    },
+    {
+      id: 'self_doubt',
+      team: 'dark',
+      symbol: '♞',
+      row: 2,
+      col: 4,
+      title: { de: '„Ich bin nicht gut genug“', en: '“I Am Not Good Enough”' },
+      desc: {
+        de: 'Ein altbekannter Springer, der oft unerwartet auftaucht, wenn dir etwas wichtig ist.',
+        en: 'A familiar knight that often jumps in unexpectedly whenever something matters to you.'
+      },
+      boardNote: {
+        de: 'Ein wiederkehrendes Muster auf dem Brett – aber eben nur eine Figur auf einem Feld, nicht das ganze Spielfeld.',
+        en: 'A recurring pattern on the board—yet still just one piece on one square, not the entire playing field.'
+      }
+    },
+    {
+      id: 'exhaustion',
+      team: 'dark',
+      symbol: '♟',
+      row: 2,
+      col: 1,
+      title: { de: 'Erschöpfung & Anspannung', en: 'Exhaustion & Tension' },
+      desc: {
+        de: 'Körperliche Schwere oder innere Unruhe, die signalisiert, dass gerade viel los ist.',
+        en: 'Physical heaviness or inner restlessness signaling that a lot is happening right now.'
+      },
+      boardNote: {
+        de: 'Das Brett muss die Schwere nicht wegdrücken; es bietet ihr einfach Fläche.',
+        en: 'The board does not need to push heaviness away; it simply provides space for it.'
+      }
+    },
+    {
+      id: 'perfection',
+      team: 'light',
+      symbol: '♛',
+      row: 4,
+      col: 3,
+      title: { de: '„Ich muss alles im Griff haben“', en: '“I Must Have Everything Under Control”' },
+      desc: {
+        de: 'Auch eine vermeintlich starke helle Figur ist Teil des Spiels. Wenn du dich mit ihr verschmilzt, stehst du unter Dauerstrom.',
+        en: 'Even a seemingly strong light piece is part of the game. Fusing with it keeps you under constant pressure.'
+      },
+      boardNote: {
+        de: 'Das Brett braucht keinen Sieg der hellen Dame, um vollständig und stabil zu sein.',
+        en: 'The board does not need the light queen to win in order to remain whole and steady.'
+      }
+    },
+    {
+      id: 'hope_calm',
+      team: 'light',
+      symbol: '♝',
+      row: 3,
+      col: 1,
+      title: { de: 'Wunsch nach Ruhe & Klarheit', en: 'Wish for Calm & Clarity' },
+      desc: {
+        de: 'Ein hilfreicher Impuls – solange er nicht verbissen gegen die dunklen Figuren in den Krieg zieht.',
+        en: 'A helpful impulse—as long as it does not wage a tense war against the dark pieces.'
+      },
+      boardNote: {
+        de: 'Ruhe entsteht nicht erst, wenn alle dunklen Figuren vom Brett verschwunden sind, sondern im Wechsel in die Brett-Perspektive.',
+        en: 'Calm does not require removing all dark pieces; it arises when shifting into the board’s perspective.'
+      }
+    },
+    {
+      id: 'courage_step',
+      team: 'light',
+      symbol: '♟',
+      row: 4,
+      col: 4,
+      title: { de: 'Kleiner mutiger Schritt', en: 'Small Courageous Step' },
+      desc: {
+        de: 'Eine Figur, die sich im Einklang mit deinen Werten bewegt – auch während dunkle Figuren daneben stehen.',
+        en: 'A piece moving in alignment with your values—even while dark pieces stand nearby.'
+      },
+      boardNote: {
+        de: 'Aus Sicht des Bretts ist Bewegung in Werterichtung möglich, ohne vorher das Brett leer zu räumen.',
+        en: 'From the board’s view, moving toward values is possible without clearing the board first.'
+      }
+    }
+  ];
+
+  let pieces = JSON.parse(JSON.stringify(DEFAULT_PIECES));
+  let selectedPieceId = 'fear_fail';
+  let boardPerspective = false;
+
+  // Deiktisches Framing Übungen
+  const DEICTIC_EXERCISES = {
+    future: {
+      nodeId: 'future_you',
+      prompt: {
+        de: 'Stell dir dein Ich in 5 Jahren vor – ruhig, wohlwollend und weise. Was schreibt dieses zukünftige Du (Dort & Morgen) an dein heutiges Ich (Hier & Jetzt)?',
+        en: 'Imagine yourself 5 years from now—calm, kind, and wise. What does that future You (There & Tomorrow) write to your present I (Here & Now)?'
+      },
+      hint: {
+        de: 'Nutze die Du-Form („Du steckst gerade mitten in…, aber was wirklich zählt, ist…“), um den Perspektivwechsel spürbar zu machen.',
+        en: 'Use the second-person “You” (“You are right in the middle of…, yet what truly matters is…”) to anchor the shift.'
+      },
+      defaultReframe: {
+        de: '„Ich blicke aus der Zukunft auf diesen Moment zurück: Diese Situation ist ein Kapitel meines Lebens, nicht meine gesamte Identität.“',
+        en: '“Looking back at this moment from the future: this situation is a chapter of my life, not my entire identity.”'
+      }
+    },
+    past: {
+      nodeId: 'past_you',
+      prompt: {
+        de: 'Denke an eine schwierige Phase vor 3 oder 5 Jahren („Damals & Dort“). Du hast sie überstanden und bist heute hier. Was zeigt dir das über dein beobachtendes Ich?',
+        en: 'Think of a tough period 3 or 5 years ago (“Then & There”). You lived through it and are here today. What does that show about your observing self?'
+      },
+      hint: {
+        de: 'Beachte: Deine Gedanken, Rollen und Gefühle haben sich seit damals verändert – aber der Beobachter, der damals wahrnahm, ist derselbe wie heute.',
+        en: 'Notice: Your thoughts, roles, and feelings have changed since then—yet the observer who noticed them is the same one noticing now.'
+      },
+      defaultReframe: {
+        de: '„Damals dachte ich, es geht nicht weiter. Ich war damals der Beobachter – und genau derselbe ruhige Beobachter bin ich auch hier und jetzt.“',
+        en: '“Back then I thought there was no way forward. I was the observer then—and that exact same steady observer is here right now.”'
+      }
+    },
+    observer: {
+      nodeId: 'here_now',
+      prompt: {
+        de: 'Beschreibe in 2–3 Sätzen neutral, was gerade im Raum „Ich – Hier – Jetzt“ auftaucht (Körperempfindung, ein Gedanke, ein Geräusch im Raum).',
+        en: 'Describe neutrally in 2–3 sentences what is appearing in the “I – Here – Now” space (a bodily sensation, a thought, a sound in the room).'
+      },
+      hint: {
+        de: 'Starte jeden Satz mit „Ich bemerke hier und jetzt…“, um sofort vom Inhalt auf den Kontext umzuschalten.',
+        en: 'Start each sentence with “I notice here and now…” to immediately switch from content to context.'
+      },
+      defaultReframe: {
+        de: '„Ich bemerke hier und jetzt den Gedanken und das Gefühl, das ich aufgeschrieben habe – und ich bin der Raum, der es wahrnimmt.“',
+        en: '“I notice here and now the thought and feeling I wrote down—and I am the space that perceives it.”'
+      }
+    }
+  };
+
+  let activeExercise = 'future';
+  let exerciseNotes = { future: '', past: '', observer: '' };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY) || '{}');
+    if (saved && typeof saved === 'object') {
+      exerciseNotes = { ...exerciseNotes, ...saved };
+    }
+  } catch (e) {}
+
+  // Selbstbilder (Konzeptualisiertes Selbst vs Beobachter)
+  const SELF_SHELLS = [
+    {
+      id: 'always_strong',
+      fused: { de: '„Ich muss immer stark sein und funktionieren.“', en: '“I must always be strong and keep functioning.”' },
+      desc: {
+        de: 'Ein starres Selbstkonzept, das Erschöpfung oder Unsicherheit als Bedrohung bewertet.',
+        en: 'A rigid self-concept that judges exhaustion or uncertainty as a threat.'
+      },
+      observer: {
+        de: 'Beobachter-Sicht: „Ich bemerke den alten Anspruch, stark sein zu müssen – und ich darf heute trotzdem menschlich und verletzlich sein.“',
+        en: 'Observer view: “I notice the old rule that I must be strong—and I am still allowed to be human and vulnerable today.”'
+      }
+    },
+    {
+      id: 'just_anxious',
+      fused: { de: '„Ich bin nun mal ein ängstlicher / unsicherer Mensch.“', en: '“I am just an anxious / insecure person.”' },
+      desc: {
+        de: 'Verwechselt ein wiederkehrendes Gefühl mit einem unveränderlichen Wesenskern.',
+        en: 'Confuses a recurring emotion with an unchangeable core essence.'
+      },
+      observer: {
+        de: 'Beobachter-Sicht: „Angst taucht in mir auf wie Wetter am Himmel – ich erlebe Angst, aber ich bin nicht die Angst.“',
+        en: 'Observer view: “Anxiety shows up in me like weather in the sky—I experience anxiety, yet I am not the anxiety.”'
+      }
+    },
+    {
+      id: 'broken_past',
+      fused: { de: '„Wegen meiner Vergangenheit kann ich mich nicht ändern.“', en: '“Because of my past, I cannot change.”' },
+      desc: {
+        de: 'Bindet das heutige „Hier & Jetzt“ an alte Geschichten aus dem „Damals & Dort“.',
+        en: 'Ties today’s “Here & Now” to old stories from “Then & There”.'
+      },
+      observer: {
+        de: 'Beobachter-Sicht: „Meine Geschichte erklärt, warum mein Verstand vorsichtig ist – aber hier und jetzt wähle ich meinen nächsten Schritt.“',
+        en: 'Observer view: “My history explains why my mind is cautious—yet here and now I choose my next step.”'
+      }
+    },
+    {
+      id: 'role_trap',
+      fused: { de: '„Mein Wert hängt davon ab, was ich leiste.“', en: '“My worth depends on what I achieve.”' },
+      desc: {
+        de: 'Reduziert die gesamte Person auf eine Rolle oder Messlatte.',
+        en: 'Reduces the whole person to a single role or benchmark.'
+      },
+      observer: {
+        de: 'Beobachter-Sicht: „Leistung ist eine Rolle, die ich spiele – der Beobachter dahinter ist schon vor jedem Ergebnis vollständig.“',
+        en: 'Observer view: “Achievement is a role I play—the observer behind it is already complete before any outcome.”'
+      }
+    }
+  ];
+
+  let activeShellId = 'always_strong';
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // Mini-Vektorgrafik: Himmel & Wolken (Beobachter-Metapher im Header-Banner)
+  function renderSkyObserverMini() {
+    const el = document.getElementById('skyObserverMini');
+    el.innerHTML = `
+      <svg viewBox="0 0 220 120" class="interactive-graphic" role="img" aria-label="${tr('skyCaption')}">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0d9488" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#0d9488" stop-opacity="0.04"/>
+          </linearGradient>
+        </defs>
+        <rect x="4" y="4" width="212" height="112" rx="14" fill="url(#skyGrad)" stroke="var(--border)" stroke-width="1.5"/>
+        <!-- Ruhige Sonne / Gewahrsein -->
+        <circle cx="165" cy="34" r="16" fill="var(--accent)" opacity="0.85"/>
+        <circle cx="165" cy="34" r="24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.6"/>
+        <!-- Vorbeiziehende Wolken (Gedanken) -->
+        <g opacity="0.85">
+          <path d="M32 58 Q32 45 45 45 Q52 35 66 40 Q78 40 80 52 Q90 54 88 64 L32 64 Z" fill="var(--bg-panel)" stroke="var(--text-muted)" stroke-width="1.2"/>
+          <path d="M95 84 Q95 74 106 74 Q112 66 123 70 Q133 70 134 80 Q142 82 140 90 L95 90 Z" fill="var(--bg-panel)" stroke="var(--text-muted)" stroke-width="1.2"/>
+        </g>
+        <text x="110" y="108" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--text-muted)">${tr('skyCaption')}</text>
+      </svg>
+    `;
+  }
+
+  // Interaktives Schachbrett-Diagramm
+  function renderChessboard(forceLight = false) {
+    const container = document.getElementById('chessGraphicContainer');
+    const size = 460;
+    const pad = 34;
+    const boardSize = size - pad * 2;
+    const cells = 6;
+    const cellSize = boardSize / cells;
+
+    const lightSq = forceLight ? '#e2e8f0' : 'var(--chess-light)';
+    const darkSq = forceLight ? '#94a3b8' : 'var(--chess-dark)';
+    const boardBorder = boardPerspective ? 'var(--accent)' : (forceLight ? '#475569' : 'var(--border)');
+    const boardStrokeWidth = boardPerspective ? 5 : 2.5;
+
+    let squaresMarkup = '';
+    for (let r = 0; r < cells; r++) {
+      for (let c = 0; c < cells; c++) {
+        const x = pad + c * cellSize;
+        const y = pad + r * cellSize;
+        const isDarkSq = (r + c) % 2 === 1;
+        squaresMarkup += `<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" fill="${isDarkSq ? darkSq : lightSq}" />`;
+      }
+    }
+
+    let piecesMarkup = '';
+    pieces.forEach(p => {
+      const cx = pad + (p.col + 0.5) * cellSize;
+      const cy = pad + (p.row + 0.5) * cellSize;
+      const isSelected = !boardPerspective && p.id === selectedPieceId;
+      const pieceOpacity = boardPerspective ? '0.68' : '1';
+      const fillBg = p.team === 'light'
+        ? (forceLight ? '#ffffff' : 'var(--piece-white-bg)')
+        : (forceLight ? '#1e293b' : 'var(--piece-black-bg)');
+      const strokeCol = p.team === 'light'
+        ? (forceLight ? '#0f172a' : 'var(--piece-white-stroke)')
+        : (forceLight ? '#f8fafc' : 'var(--piece-black-stroke)');
+      const textCol = p.team === 'light' ? '#0f172a' : '#f8fafc';
+      const fullLabel = (p.title[currentLang] || p.title.de).trim();
+      const words = fullLabel.split(/\s+/);
+      let lines = [];
+      let currentLine = '';
+      words.forEach(w => {
+        if (!currentLine) {
+          currentLine = w;
+        } else if ((currentLine + ' ' + w).length <= 18) {
+          currentLine += ' ' + w;
+        } else {
+          lines.push(currentLine);
+          currentLine = w;
+        }
+      });
+      if (currentLine) lines.push(currentLine);
+
+      const maxLineLen = Math.max(...lines.map(l => l.length));
+      const boxW = Math.max(64, Math.min(138, maxLineLen * 4.7 + 12));
+      const lineHeight = 9.5;
+      const boxH = lines.length * lineHeight + 5;
+      const boxY = cy + cellSize * 0.24;
+      const clampedX = Math.max(10, Math.min(size - 10 - boxW, cx - boxW / 2));
+      const textCenterX = clampedX + boxW / 2;
+
+      const textLinesMarkup = lines.map((lineStr, idx) =>
+        `<text x="${textCenterX}" y="${boxY + 10.5 + idx * lineHeight}" text-anchor="middle" font-size="7.8" font-weight="600" fill="var(--text-main)">${escapeXml(lineStr)}</text>`
+      ).join('');
+
+      piecesMarkup += `
+        <g class="chess-piece-group ${isSelected ? 'selected' : ''}" data-piece-id="${p.id}" opacity="${pieceOpacity}">
+          <circle class="piece-halo" cx="${cx}" cy="${cy}" r="${cellSize * 0.42}" fill="var(--accent)" opacity="${isSelected ? '0.35' : '0'}" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="${cx}" cy="${cy}" r="${cellSize * 0.30}" fill="${fillBg}" stroke="${isSelected ? 'var(--accent)' : strokeCol}" stroke-width="${isSelected ? 3 : 2}"/>
+          <text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="21" fill="${textCol}">${p.symbol}</text>
+          <rect x="${clampedX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="4" fill="var(--bg-panel)" opacity="0.95" stroke="${isSelected ? 'var(--accent)' : 'var(--border)'}" stroke-width="${isSelected ? 1.2 : 0.8}"/>
+          ${textLinesMarkup}
+        </g>
+      `;
+    });
+
+    const boardLabel = currentLang === 'de'
+      ? 'DAS BRETT = BEOBACHTER-SELBST (TRÄGT ALLES OHNE ZU KÄMPFEN)'
+      : 'THE BOARD = OBSERVER SELF (HOLDS EVERYTHING WITHOUT FIGHTING)';
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${size} ${size}" class="interactive-graphic" role="img" aria-label="${tr('mod1Title')}">
+        <!-- Äußerer Brett-Rahmen (klickbar für Brett-Perspektive) -->
+        <rect id="boardFrameTarget" x="8" y="8" width="${size - 16}" height="${size - 16}" rx="16"
+              fill="${boardPerspective ? 'var(--accent-soft)' : 'var(--bg-panel)'}"
+              stroke="${boardBorder}" stroke-width="${boardStrokeWidth}" style="cursor:pointer;"/>
+        <text x="${size / 2}" y="23" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="0.04em"
+              fill="${boardPerspective ? 'var(--accent)' : 'var(--text-muted)'}" style="cursor:pointer;">
+          ${boardLabel}
+        </text>
+        <g clip-path="inset(0 round 8px)">
+          ${squaresMarkup}
+        </g>
+        <rect x="${pad}" y="${pad}" width="${boardSize}" height="${boardSize}" fill="none" stroke="${boardBorder}" stroke-width="2"/>
+        ${piecesMarkup}
+      </svg>
+    `;
+
+    // Klick-Events an Figuren und Rahmen binden
+    container.querySelectorAll('.chess-piece-group').forEach(node => {
+      node.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectedPieceId = node.getAttribute('data-piece-id');
+        boardPerspective = false;
+        updateChessUI();
+      });
+    });
+
+    const frameTarget = container.querySelector('#boardFrameTarget');
+    if (frameTarget) {
+      frameTarget.addEventListener('click', () => {
+        boardPerspective = true;
+        updateChessUI();
+        showToast(tr('toastBoard'));
+      });
+    }
+  }
+
+  function updateChessUI() {
+    document.getElementById('perspPieceBtn').classList.toggle('active', !boardPerspective);
+    document.getElementById('perspBoardBtn').classList.toggle('active', boardPerspective);
+
+    const titleEl = document.getElementById('inspTitle');
+    const badgeEl = document.getElementById('inspBadge');
+    const descEl = document.getElementById('inspDesc');
+    const noteEl = document.getElementById('inspBoardNote');
+
+    if (boardPerspective) {
+      titleEl.textContent = currentLang === 'de'
+        ? 'Perspektive des Schachbretts (Beobachter-Selbst)'
+        : 'Perspective of the Chessboard (Observer Self)';
+      badgeEl.textContent = tr('teamBoard');
+      badgeEl.className = 'piece-team-badge team-light';
+      descEl.textContent = currentLang === 'de'
+        ? 'Du bist nicht die weißen Figuren und nicht die schwarzen Figuren. Du bist das Brett, das in direktem Kontakt mit allen Figuren steht, ohne selbst Partei zu ergreifen.'
+        : 'You are neither the white pieces nor the black pieces. You are the board in direct contact with every piece without taking sides.';
+      noteEl.innerHTML = `<strong>${tr('boardPrefix')}</strong>` + (currentLang === 'de'
+        ? 'Ob eine Figur gewinnt oder verliert, verändert die Substanz des Bretts nicht. Von hier aus kannst du frei entscheiden, welchen Zug du im Leben als Nächstes machst.'
+        : 'Whether a piece wins or loses never alters the substance of the board. From here, you can freely choose your next move in life.');
+    } else {
+      const piece = pieces.find(p => p.id === selectedPieceId) || pieces[0];
+      titleEl.textContent = piece.title[currentLang] || piece.title.de;
+      badgeEl.textContent = piece.team === 'light' ? tr('teamLight') : tr('teamDark');
+      badgeEl.className = 'piece-team-badge ' + (piece.team === 'light' ? 'team-light' : 'team-dark');
+      descEl.textContent = piece.desc[currentLang] || piece.desc.de;
+      noteEl.innerHTML = `<strong>${tr('boardPrefix')}</strong>${piece.boardNote[currentLang] || piece.boardNote.de}`;
+    }
+
+    renderChessboard(false);
+  }
+
+  // Deiktisches Framing Diagramm (Interaktive Vektorgrafik)
+  function renderDeicticDiagram() {
+    const container = document.getElementById('deicticGraphicContainer');
+    const labels = currentLang === 'de' ? {
+      centerTop: 'BEOBACHTER-ANKER',
+      centerMain: 'ICH · HIER · JETZT',
+      centerSub: 'Stabiles Gewahrsein',
+      pastTop: 'DAMALS & DORT',
+      pastMain: 'Früheres Du',
+      pastSub: '„Ich habe es überstanden“',
+      futureTop: 'MORGEN & DORT',
+      futureMain: 'Zukünftiges Du',
+      futureSub: '„Weiser Blick zurück“',
+      outerTop: 'VOGELPERSPEKTIVE',
+      outerSub: 'Du – Dort – Außenblick',
+      axisTime: 'Zeit-Achse (Damals ← Jetzt → Morgen)',
+      axisSpace: 'Distanz-Achse (Hier ↔ Dort)'
+    } : {
+      centerTop: 'OBSERVER ANCHOR',
+      centerMain: 'I · HERE · NOW',
+      centerSub: 'Steady Awareness',
+      pastTop: 'THEN & THERE',
+      pastMain: 'Past You',
+      pastSub: '“I lived through it”',
+      futureTop: 'TOMORROW & THERE',
+      futureMain: 'Future You',
+      futureSub: '“Wise look back”',
+      outerTop: 'BIRD’S-EYE VIEW',
+      outerSub: 'You – There – Outer View',
+      axisTime: 'Time Axis (Then ← Now → Tomorrow)',
+      axisSpace: 'Distance Axis (Here ↔ There)'
+    };
+
+    const isPast = activeExercise === 'past';
+    const isNow = activeExercise === 'observer';
+    const isFuture = activeExercise === 'future';
+
+    container.innerHTML = `
+      <svg viewBox="0 0 520 340" class="interactive-graphic" role="img" aria-label="${tr('mod2Title')}">
+        <!-- Äußerer Horizont (Beobachter-Raum) -->
+        <ellipse cx="260" cy="175" rx="242" ry="145" fill="var(--bg-panel)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="260" y="48" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="0.06em" fill="var(--text-muted)">${labels.outerTop} · ${labels.outerSub}</text>
+
+        <!-- Achsen -->
+        <line x1="48" y1="175" x2="472" y2="175" stroke="var(--border)" stroke-width="1.5"/>
+        <line x1="260" y1="62" x2="260" y2="295" stroke="var(--border)" stroke-width="1.5"/>
+        <text x="260" y="312" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">${labels.axisTime}</text>
+
+        <!-- Verbindungspfeile -->
+        <path d="M 145 175 Q 202 125 250 165" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.7"/>
+        <path d="M 375 175 Q 318 125 270 165" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.7"/>
+
+        <!-- Knoten 1: Damals & Dort -->
+        <g class="deictic-node" data-ex-target="past">
+          <circle class="node-ring" cx="105" cy="175" r="54"
+                  fill="${isPast ? 'var(--accent-soft)' : 'var(--bg-subtle)'}"
+                  stroke="${isPast ? 'var(--accent)' : 'var(--border)'}" stroke-width="${isPast ? 3 : 1.5}"/>
+          <text x="105" y="157" text-anchor="middle" font-size="8.2" font-weight="700" fill="var(--accent)">${labels.pastTop}</text>
+          <text x="105" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-main)">${labels.pastMain}</text>
+          <text x="105" y="193" text-anchor="middle" font-size="8.8" fill="var(--text-muted)">${labels.pastSub}</text>
+        </g>
+
+        <!-- Knoten 2: Zentrum Ich - Hier - Jetzt -->
+        <g class="deictic-node" data-ex-target="observer">
+          <circle class="node-ring" cx="260" cy="175" r="64"
+                  fill="${isNow ? 'var(--accent-soft)' : 'var(--bg-panel)'}"
+                  stroke="var(--accent)" stroke-width="${isNow ? 3.5 : 2}"/>
+          <text x="260" y="154" text-anchor="middle" font-size="8.2" font-weight="700" fill="var(--accent)">${labels.centerTop}</text>
+          <text x="260" y="175" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--text-main)">${labels.centerMain}</text>
+          <text x="260" y="194" text-anchor="middle" font-size="9" fill="var(--text-muted)">${labels.centerSub}</text>
+        </g>
+
+        <!-- Knoten 3: Zukunft & Dort -->
+        <g class="deictic-node" data-ex-target="future">
+          <circle class="node-ring" cx="415" cy="175" r="54"
+                  fill="${isFuture ? 'var(--accent-soft)' : 'var(--bg-subtle)'}"
+                  stroke="${isFuture ? 'var(--accent)' : 'var(--border)'}" stroke-width="${isFuture ? 3 : 1.5}"/>
+          <text x="415" y="157" text-anchor="middle" font-size="8.2" font-weight="700" fill="var(--accent)">${labels.futureTop}</text>
+          <text x="415" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-main)">${labels.futureMain}</text>
+          <text x="415" y="193" text-anchor="middle" font-size="8.8" fill="var(--text-muted)">${labels.futureSub}</text>
+        </g>
+      </svg>
+    `;
+
+    container.querySelectorAll('.deictic-node').forEach(node => {
+      node.addEventListener('click', () => {
+        activeExercise = node.getAttribute('data-ex-target');
+        updateDeicticUI();
+      });
+    });
+  }
+
+  function updateDeicticUI() {
+    document.querySelectorAll('.ex-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-ex') === activeExercise);
+    });
+
+    const ex = DEICTIC_EXERCISES[activeExercise];
+    document.getElementById('exPrompt').textContent = ex.prompt[currentLang] || ex.prompt.de;
+    document.getElementById('exHint').textContent = ex.hint[currentLang] || ex.hint.de;
+
+    const textarea = document.getElementById('exTextarea');
+    textarea.value = exerciseNotes[activeExercise] || '';
+
+    updateReframePreview();
+    renderDeicticDiagram();
+  }
+
+  function updateReframePreview() {
+    const ex = DEICTIC_EXERCISES[activeExercise];
+    const val = (exerciseNotes[activeExercise] || '').trim();
+    const reframeEl = document.getElementById('reframeText');
+
+    if (!val) {
+      reframeEl.textContent = ex.defaultReframe[currentLang] || ex.defaultReframe.de;
+    } else {
+      reframeEl.textContent = currentLang === 'de'
+        ? `„Ich (hier und jetzt) nehme wahr, was ich gerade formuliert habe: ‚${val}‘ – und ich bin der ruhige Beobachter dieser Perspektive.“`
+        : `“I (here and now) notice what I just wrote: ‘${val}’—and I am the calm observer holding this perspective.”`;
+    }
+  }
+
+  // Selbstbilder-Karten rendern
+  function renderSelfShells() {
+    const grid = document.getElementById('shellsGrid');
+    grid.innerHTML = SELF_SHELLS.map(item => {
+      const isActive = item.id === activeShellId;
+      return `
+        <div class="shell-card ${isActive ? 'active' : ''}" data-shell-id="${item.id}">
+          <h3>${item.fused[currentLang] || item.fused.de}</h3>
+          <p>${item.desc[currentLang] || item.desc.de}</p>
+          <div class="shell-shift">${item.observer[currentLang] || item.observer.de}</div>
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('.shell-card').forEach(card => {
+      card.addEventListener('click', () => {
+        activeShellId = card.getAttribute('data-shell-id');
+        renderSelfShells();
+      });
+    });
+  }
+
+  // Sprache anwenden
+  function applyLanguageUI() {
+    document.documentElement.lang = currentLang;
+    document.title = `${tr('appTitle')} – ACT`;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (UI_TEXT[currentLang][key]) {
+        el.innerHTML = UI_TEXT[currentLang][key];
+      }
+    });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (UI_TEXT[currentLang][key]) {
+        el.setAttribute('placeholder', UI_TEXT[currentLang][key]);
+      }
+    });
+
+    document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
+    renderSkyObserverMini();
+    updateChessUI();
+    updateDeicticUI();
+    renderSelfShells();
+  }
+
+  // Dark Mode anwenden
+  function applyThemeUI() {
+    document.body.classList.toggle('dark-mode', isDark);
+    document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+  }
+
+  // A4 Druckansicht aufbauen
+  function preparePrintView() {
+    const printEl = document.getElementById('printContainer');
+    const isDe = currentLang === 'de';
+    const piecesList = pieces.map(p =>
+      `<li><strong>${escapeXml(p.title[currentLang] || p.title.de)}</strong> (${p.team === 'light' ? (isDe ? 'hell' : 'light') : (isDe ? 'dunkel' : 'dark')}): ${escapeXml(p.boardNote[currentLang] || p.boardNote.de)}</li>`
+    ).join('');
+
+    const notesMarkup = Object.keys(DEICTIC_EXERCISES).map(key => {
+      const label = key === 'future' ? tr('tabFuture') : (key === 'past' ? tr('tabPast') : tr('tabObserver'));
+      const content = (exerciseNotes[key] || '').trim() || (isDe ? '(Noch keine eigene Notiz eingetragen)' : '(No personal note entered yet)');
+      return `<div class="print-note-item"><strong>${label}:</strong> ${escapeXml(content)}</div>`;
+    }).join('');
+
+    printEl.innerHTML = `
+      <div class="print-header">
+        <h1>${tr('appTitle')}</h1>
+        <p>${isDe ? 'ACT-Arbeitsblatt · Schachbrett-Metapher & Deiktischer Perspektivwechsel' : 'ACT Worksheet · Chessboard Metaphor & Deictic Perspective Shift'}</p>
+      </div>
+      <div class="print-grid">
+        <div class="print-box">
+          <h2>1. ${tr('mod1Title')}</h2>
+          <p>${isDe ? 'Das Brett trägt alle Figuren (Gedanken & Gefühle), ohne selbst Teil des Kampfes zu sein.' : 'The board holds all pieces (thoughts & feelings) without being part of the battle itself.'}</p>
+          <ul style="margin-top: 2mm; padding-left: 4mm;">${piecesList}</ul>
+        </div>
+        <div class="print-box">
+          <h2>2. ${tr('mod2Title')}</h2>
+          <p>${isDe ? 'Perspektivwechsel über Person (Ich/Du), Ort (Hier/Dort) und Zeit (Jetzt/Damals/Morgen):' : 'Shifting perspective across Person (I/You), Place (Here/There), and Time (Now/Then/Tomorrow):'}</p>
+          <ul style="margin-top: 2mm; padding-left: 4mm;">
+            <li><strong>Ich – Hier – Jetzt:</strong> ${isDe ? 'Neutrales Wahrnehmen im gegenwärtigen Raum.' : 'Neutral noticing in the present space.'}</li>
+            <li><strong>Du – Dort – Damals:</strong> ${isDe ? 'Mitgefühl und Erkenntnis aus bereits überstandenen Phasen.' : 'Compassion and insight from already weathered seasons.'}</li>
+            <li><strong>Du – Dort – Morgen:</strong> ${isDe ? 'Weiser Rückblick des zukünftigen Selbst.' : 'Wise retrospection from your future self.'}</li>
+          </ul>
+        </div>
+      </div>
+      <div class="print-notes">
+        <h3>${isDe ? 'Persönliche Perspektivwechsel-Notizen' : 'Personal Perspective-Shift Notes'}</h3>
+        ${notesMarkup}
+      </div>
+    `;
+  }
+
+  function escapeXml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Event-Listener initialisieren
+  document.getElementById('perspPieceBtn').addEventListener('click', () => {
+    boardPerspective = false;
+    updateChessUI();
+  });
+
+  document.getElementById('perspBoardBtn').addEventListener('click', () => {
+    boardPerspective = true;
+    updateChessUI();
+    showToast(tr('toastBoard'));
+  });
+
+  document.getElementById('stepBackBoardBtn').addEventListener('click', () => {
+    boardPerspective = true;
+    updateChessUI();
+    showToast(tr('toastBoard'));
+  });
+
+  document.getElementById('battlePulseBtn').addEventListener('click', () => {
+    // Bewegt zufällig 2 Figuren auf freie Felder, während das Brett stabil bleibt
+    const occupied = new Set(pieces.map(p => `${p.row},${p.col}`));
+    const movable = pieces.slice(0, 2);
+    movable.forEach(p => {
+      occupied.delete(`${p.row},${p.col}`);
+      for (let tries = 0; tries < 20; tries++) {
+        const nr = Math.floor(Math.random() * 6);
+        const nc = Math.floor(Math.random() * 6);
+        if (!occupied.has(`${nr},${nc}`)) {
+          p.row = nr;
+          p.col = nc;
+          occupied.add(`${nr},${nc}`);
+          break;
+        }
+      }
+    });
+    updateChessUI();
+    showToast(tr('toastBattle'));
+  });
+
+  document.getElementById('addPieceBtn').addEventListener('click', () => {
+    const input = document.getElementById('customPieceInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const team = document.getElementById('customPieceType').value;
+    const occupied = new Set(pieces.map(p => `${p.row},${p.col}`));
+    let placedRow = 0, placedCol = 0;
+
+    outer: for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 6; c++) {
+        if (!occupied.has(`${r},${c}`)) {
+          placedRow = r;
+          placedCol = c;
+          break outer;
+        }
+      }
+    }
+
+    const newId = 'custom_' + Date.now();
+    pieces.push({
+      id: newId,
+      team,
+      symbol: team === 'light' ? '♗' : '♟',
+      row: placedRow,
+      col: placedCol,
+      title: { de: text, en: text },
+      desc: {
+        de: `Deine gesetzte Figur „${text}“ steht jetzt sichtbar auf dem Spielfeld.`,
+        en: `Your placed piece “${text}” is now visibly standing on the board.`
+      },
+      boardNote: {
+        de: `Auch „${text}“ wird vom Brett ruhig gehalten – du musst diese Figur nicht bekämpfen, um handlungsfähig zu bleiben.`,
+        en: `Even “${text}” is calmly held by the board—you do not need to fight this piece to stay able to act.`
+      }
+    });
+
+    input.value = '';
+    selectedPieceId = newId;
+    boardPerspective = false;
+    updateChessUI();
+    showToast(tr('toastAdded'));
+  });
+
+  document.getElementById('customPieceInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      document.getElementById('addPieceBtn').click();
+    }
+  });
+
+  document.getElementById('exerciseTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.ex-tab');
+    if (!btn) return;
+    activeExercise = btn.getAttribute('data-ex');
+    updateDeicticUI();
+  });
+
+  document.getElementById('exTextarea').addEventListener('input', (e) => {
+    exerciseNotes[activeExercise] = e.target.value;
+    try {
+      localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(exerciseNotes));
+    } catch (err) {}
+    updateReframePreview();
+  });
+
+  document.getElementById('langToggle').addEventListener('click', () => {
+    currentLang = currentLang === 'de' ? 'en' : 'de';
+    localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    applyLanguageUI();
+  });
+
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    isDark = !isDark;
+    localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+    applyThemeUI();
+  });
+
+  document.getElementById('resetZoomBtn').addEventListener('click', () => {
+    pieces = JSON.parse(JSON.stringify(DEFAULT_PIECES));
+    selectedPieceId = 'fear_fail';
+    boardPerspective = false;
+    activeExercise = 'future';
+    activeShellId = 'always_strong';
+    updateChessUI();
+    updateDeicticUI();
+    renderSelfShells();
+    showToast(tr('toastReset'));
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => {
+    preparePrintView();
+    window.print();
+  });
+
+  window.addEventListener('beforeprint', preparePrintView);
+
+  // Initialisierung
+  applyThemeUI();
+  applyLanguageUI();
+})();
+</script>
+</body>
+</html>
