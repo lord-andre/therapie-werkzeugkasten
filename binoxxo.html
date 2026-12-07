@@ -609,6 +609,13 @@
       <button class="focus-pill" data-size="10">10×10</button>
     </div>
 
+    <div class="focus-group" role="group" aria-label="Schwierigkeit">
+      <span class="focus-label" data-i18n="diffLabel">Stufe:</span>
+      <button class="focus-pill" data-diff="easy" data-i18n="diffEasy">Leicht</button>
+      <button class="focus-pill active" data-diff="medium" data-i18n="diffMedium">Mittel</button>
+      <button class="focus-pill" data-diff="hard" data-i18n="diffHard">Schwer</button>
+    </div>
+
     <div class="status-strip">
       <span id="progressText">0 / 64</span>
       <span class="timer-box" id="timerDisplay">00:00</span>
@@ -871,11 +878,15 @@
         de: {
           backLink: '← Übersicht',
           appTitle: 'Binoxxo',
-          badgeText: '{n}×{n} · Logik',
+          badgeText: '{n}×{n} · {diff}',
           newGame: '🎲 Neu',
           resetBoard: '⟲',
           rulesBtn: '?',
           sizeLabel: 'Größe:',
+          diffLabel: 'Stufe:',
+          diffEasy: 'Leicht',
+          diffMedium: 'Mittel',
+          diffHard: 'Schwer',
           modeHint: 'Rechtsklick / Halten = Gegenstein',
           placeX: 'Setze X',
           placeO: 'Setze O',
@@ -910,11 +921,15 @@
         en: {
           backLink: '← Overview',
           appTitle: 'Binoxxo',
-          badgeText: '{n}×{n} · Logic',
+          badgeText: '{n}×{n} · {diff}',
           newGame: '🎲 New',
           resetBoard: '⟲',
           rulesBtn: '?',
           sizeLabel: 'Size:',
+          diffLabel: 'Level:',
+          diffEasy: 'Easy',
+          diffMedium: 'Medium',
+          diffHard: 'Hard',
           modeHint: 'Right-click / Hold = Opposite',
           placeX: 'Place X',
           placeO: 'Place O',
@@ -960,6 +975,7 @@
        * 3. SPIELZUSTAND & LOGIK-ENGINE
        * ===================================================================== */
       let size = 8;
+      let difficulty = 'medium'; // 'easy' | 'medium' | 'hard'
       let solution = [];
       let puzzle = [];
       let board = [];
@@ -1125,7 +1141,7 @@
         return grid;
       }
 
-      function canSolveLogically(testGrid) {
+      function canSolveLogically(testGrid, level = 'hard') {
         const n = testGrid.length;
         const half = n / 2;
         const g = testGrid.map(row => row.slice());
@@ -1134,6 +1150,7 @@
         while (progress) {
           progress = false;
 
+          // 1. Paar- & Sandwich-Regel (XX_ / _XX / X_X)
           for (let r = 0; r < n; r++) {
             for (let c = 0; c < n; c++) {
               if (g[r][c] !== '') continue;
@@ -1154,6 +1171,9 @@
             }
           }
 
+          if (progress) continue;
+
+          // 2. Gleichgewichts-Regel (Anzahl X/O pro Zeile/Spalte erreicht)
           for (let i = 0; i < n; i++) {
             let rx = 0, ro = 0;
             for (let c = 0; c < n; c++) {
@@ -1177,6 +1197,57 @@
               for (let r = 0; r < n; r++) if (g[r][i] === '') { g[r][i] = 'X'; progress = true; }
             }
           }
+
+          if (progress || level === 'easy') continue;
+
+          // 3. Fortgeschrittene Eindeutigkeits- & Zeilen/Spalten-Kombination (für Mittel & Schwer)
+          if (level === 'hard') {
+            // Prüfe Zeilen mit genau 2 leeren Feldern auf Duplikate mit fertigen Zeilen
+            const completeRows = new Set();
+            for (let r = 0; r < n; r++) {
+              if (!g[r].includes('')) completeRows.add(g[r].join(''));
+            }
+            for (let r = 0; r < n; r++) {
+              const emptyCols = [];
+              for (let c = 0; c < n; c++) if (g[r][c] === '') emptyCols.push(c);
+              if (emptyCols.length === 2) {
+                const [c1, c2] = emptyCols;
+                const cand1 = g[r].slice(); cand1[c1] = 'X'; cand1[c2] = 'O';
+                const cand2 = g[r].slice(); cand2[c1] = 'O'; cand2[c2] = 'X';
+                const s1 = cand1.join(''), s2 = cand2.join('');
+                const ok1 = !completeRows.has(s1) && !/(XXX|OOO)/.test(s1);
+                const ok2 = !completeRows.has(s2) && !/(XXX|OOO)/.test(s2);
+                if (ok1 && !ok2) { g[r][c1] = 'X'; g[r][c2] = 'O'; progress = true; }
+                else if (ok2 && !ok1) { g[r][c1] = 'O'; g[r][c2] = 'X'; progress = true; }
+              }
+            }
+
+            // Prüfe Spalten mit genau 2 leeren Feldern auf Duplikate mit fertigen Spalten
+            const completeCols = new Set();
+            for (let c = 0; c < n; c++) {
+              let colStr = '', full = true;
+              for (let r = 0; r < n; r++) {
+                if (!g[r][c]) { full = false; break; }
+                colStr += g[r][c];
+              }
+              if (full) completeCols.add(colStr);
+            }
+            for (let c = 0; c < n; c++) {
+              const emptyRows = [];
+              for (let r = 0; r < n; r++) if (g[r][c] === '') emptyRows.push(r);
+              if (emptyRows.length === 2) {
+                const [r1, r2] = emptyRows;
+                const colArr = g.map(row => row[c]);
+                const cand1 = colArr.slice(); cand1[r1] = 'X'; cand1[r2] = 'O';
+                const cand2 = colArr.slice(); cand2[r1] = 'O'; cand2[r2] = 'X';
+                const s1 = cand1.join(''), s2 = cand2.join('');
+                const ok1 = !completeCols.has(s1) && !/(XXX|OOO)/.test(s1);
+                const ok2 = !completeCols.has(s2) && !/(XXX|OOO)/.test(s2);
+                if (ok1 && !ok2) { g[r1][c] = 'X'; g[r2][c] = 'O'; progress = true; }
+                else if (ok2 && !ok1) { g[r1][c] = 'O'; g[r2][c] = 'X'; progress = true; }
+              }
+            }
+          }
         }
 
         for (let r = 0; r < n; r++) {
@@ -1187,9 +1258,15 @@
         return true;
       }
 
-      function createPuzzle(n) {
+      function createPuzzle(n, level = difficulty) {
         const sol = generateCompleteGrid(n);
         const puz = sol.map(row => row.slice());
+        const total = n * n;
+
+        // Ziel-Anteil der vorgegebenen Start-Steine je nach Schwierigkeitsstufe
+        const minGivenRatio = level === 'easy' ? 0.52 : level === 'medium' ? 0.38 : 0.0;
+        const minGivenCount = Math.ceil(total * minGivenRatio);
+
         const coords = [];
         for (let r = 0; r < n; r++) {
           for (let c = 0; c < n; c++) {
@@ -1198,11 +1275,15 @@
         }
         shuffle(coords);
 
+        let currentGiven = total;
         for (const [r, c] of coords) {
+          if (currentGiven <= minGivenCount) break;
           const backup = puz[r][c];
           puz[r][c] = '';
-          if (!canSolveLogically(puz)) {
+          if (!canSolveLogically(puz, level)) {
             puz[r][c] = backup;
+          } else {
+            currentGiven--;
           }
         }
         return { sol, puz };
@@ -1496,6 +1577,7 @@
         try {
           const data = {
             size,
+            difficulty,
             solution,
             puzzle,
             board,
@@ -1514,6 +1596,7 @@
           const data = JSON.parse(raw);
           if (!data || ![6, 8, 10].includes(data.size) || !Array.isArray(data.board)) return false;
           size = data.size;
+          difficulty = ['easy', 'medium', 'hard'].includes(data.difficulty) ? data.difficulty : 'medium';
           solution = data.solution;
           puzzle = data.puzzle;
           board = data.board;
@@ -1538,7 +1621,8 @@
           }
         }
 
-        document.getElementById('gridBadge').textContent = tr('badgeText', { n: size });
+        const diffKey = difficulty === 'easy' ? 'diffEasy' : difficulty === 'hard' ? 'diffHard' : 'diffMedium';
+        document.getElementById('gridBadge').textContent = tr('badgeText', { n: size, diff: tr(diffKey) });
         document.getElementById('progressText').textContent = `${filled} / ${total}`;
         document.getElementById('countX').textContent = `${xTotal} / ${halfTotal}`;
         document.getElementById('countO').textContent = `${oTotal} / ${halfTotal}`;
@@ -1547,6 +1631,9 @@
 
         document.querySelectorAll('.focus-pill[data-size]').forEach(btn => {
           btn.classList.toggle('active', Number(btn.dataset.size) === size);
+        });
+        document.querySelectorAll('.focus-pill[data-diff]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.diff === difficulty);
         });
       }
 
@@ -1745,9 +1832,10 @@
         checkWinCondition();
       }
 
-      function startNewGame(newSize = size) {
+      function startNewGame(newSize = size, newDiff = difficulty) {
         size = newSize;
-        const { sol, puz } = createPuzzle(size);
+        difficulty = newDiff;
+        const { sol, puz } = createPuzzle(size, difficulty);
         solution = sol;
         puzzle = puz;
         board = puz.map(row => row.slice());
@@ -1901,7 +1989,18 @@
           if (newSize !== size) {
             triggerHaptic(12);
             playSound('select');
-            startNewGame(newSize);
+            startNewGame(newSize, difficulty);
+          }
+        });
+      });
+
+      document.querySelectorAll('.focus-pill[data-diff]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const newDiff = btn.dataset.diff;
+          if (newDiff && newDiff !== difficulty) {
+            triggerHaptic(12);
+            playSound('select');
+            startNewGame(size, newDiff);
           }
         });
       });
