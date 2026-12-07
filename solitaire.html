@@ -182,6 +182,46 @@
     color: #fff;
   }
 
+  .more-games-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .more-games-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 175px;
+    background: var(--modal-bg);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 9px;
+    padding: 4px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 120;
+  }
+
+  .more-games-menu.open {
+    display: flex;
+  }
+
+  .more-games-menu button {
+    width: 100%;
+    justify-content: flex-start;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    padding: 6px 10px;
+    text-align: left;
+  }
+
+  .more-games-menu button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
   .stats-bar {
     display: flex;
     align-items: center;
@@ -765,6 +805,7 @@
       score: "Punkte",
       moves: "Züge",
       time: "Zeit",
+      moreGames: "Weitere Spiele",
       newRandom: "Neu Zufall",
       newWinnable: "Neu Gewinnbar",
       modeRandom: "Zufall",
@@ -802,6 +843,7 @@
       score: "Score",
       moves: "Moves",
       time: "Time",
+      moreGames: "More Games",
       newRandom: "New Random",
       newWinnable: "New Winnable",
       modeRandom: "Random",
@@ -2592,12 +2634,24 @@
     tripeaks: TriPeaksEngine
   };
 
+  function closeMoreGamesMenu() {
+    const menu = document.getElementById("more-games-menu");
+    const btn = document.getElementById("btn-more-games");
+    if (menu) menu.classList.remove("open");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
   function rebuildGameSwitcher() {
     const switcher = document.getElementById("game-switcher");
     if (!switcher) return;
     switcher.innerHTML = "";
 
-    Object.values(ENGINES).forEach(engine => {
+    const allEngines = Object.values(ENGINES);
+    const primaryEngines = allEngines.slice(0, 3);
+    const extraEngines = allEngines.slice(3);
+    const t = I18N[settings.lang] || I18N.de;
+
+    primaryEngines.forEach(engine => {
       const btn = document.createElement("button");
       btn.id = `mode-${engine.id}`;
       btn.type = "button";
@@ -2605,11 +2659,64 @@
       btn.textContent = engine.name || engine.id;
       btn.classList.toggle("active", Boolean(activeEngine && activeEngine.id === engine.id));
       btn.addEventListener("click", () => {
+        closeMoreGamesMenu();
         if (activeEngine && activeEngine.id === engine.id) return;
         switchGame(engine.id, { animate: false });
       });
       switcher.appendChild(btn);
     });
+
+    if (extraEngines.length > 0) {
+      const wrap = document.createElement("div");
+      wrap.className = "more-games-wrap";
+      wrap.id = "more-games-wrap";
+
+      const activeExtra = extraEngines.find(eng => activeEngine && activeEngine.id === eng.id);
+      const toggleBtn = document.createElement("button");
+      toggleBtn.id = "btn-more-games";
+      toggleBtn.type = "button";
+      toggleBtn.setAttribute("aria-haspopup", "menu");
+      toggleBtn.setAttribute("aria-expanded", "false");
+      toggleBtn.classList.toggle("active", Boolean(activeExtra));
+      toggleBtn.textContent = activeExtra
+        ? `${t.moreGames}: ${activeExtra.name || activeExtra.id} ▾`
+        : `${t.moreGames} ▾`;
+
+      const menu = document.createElement("div");
+      menu.id = "more-games-menu";
+      menu.className = "more-games-menu";
+      menu.setAttribute("role", "menu");
+
+      extraEngines.forEach(engine => {
+        const itemBtn = document.createElement("button");
+        itemBtn.id = `mode-${engine.id}`;
+        itemBtn.type = "button";
+        itemBtn.setAttribute("role", "menuitem");
+        itemBtn.dataset.gameBtn = engine.id;
+        itemBtn.textContent = engine.name || engine.id;
+        itemBtn.classList.toggle("active", Boolean(activeEngine && activeEngine.id === engine.id));
+        itemBtn.addEventListener("click", () => {
+          closeMoreGamesMenu();
+          if (activeEngine && activeEngine.id === engine.id) return;
+          switchGame(engine.id, { animate: false });
+        });
+        menu.appendChild(itemBtn);
+      });
+
+      toggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = menu.classList.contains("open");
+        closeMoreGamesMenu();
+        if (!isOpen) {
+          menu.classList.add("open");
+          toggleBtn.setAttribute("aria-expanded", "true");
+        }
+      });
+
+      wrap.appendChild(toggleBtn);
+      wrap.appendChild(menu);
+      switcher.appendChild(wrap);
+    }
   }
 
   function registerEngine(engine, { switchToIfSaved = false } = {}) {
@@ -2767,6 +2874,12 @@
       el.classList.remove("drop-target", "dragging-source");
     });
     renderHost();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#more-games-wrap")) {
+      closeMoreGamesMenu();
+    }
   });
 
   document.addEventListener("contextmenu", (e) => {
