@@ -5,6 +5,10 @@
   const STYLE_ID = "style-elevens";
   const GRID_SIZE = 9;
 
+  const WINNABLE_TIME_BUDGET_MS = 160;
+  const WINNABLE_MAX_DEALS = 90;
+  const SOLVER_MAX_NODES_PER_DEAL = 2600;
+
   let dragCtx = null;
   let lastClickTime = 0;
   let lastClickCardId = null;
@@ -174,6 +178,7 @@
       seconds: st.seconds,
       won: st.won,
       countedLoss: st.countedLoss,
+      winnableProven: Boolean(st.winnableProven),
       grid: st.grid.map(enrichCard),
       stock: st.stock.map(enrichCard),
       discarded: st.discarded,
@@ -181,6 +186,181 @@
       hintIds: [...st.hintIds]
     };
   }
+
+  function buildStateFromDeck(deck, winnableProven) {
+    const enriched = deck.map(enrichCard);
+    return {
+      score: 0,
+      moves: 0,
+      seconds: 0,
+      history: [],
+      won: false,
+      countedLoss: false,
+      winnableProven: Boolean(winnableProven),
+      grid: enriched.slice(0, GRID_SIZE),
+      stock: enriched.slice(GRID_SIZE),
+      discarded: 0,
+      selectedIds: [],
+      hintIds: []
+    };
+  }
+
+  // --- Solver für Elevens (Prüfung auf gewinnbare Auslage innerhalb eines Budgets) ---
+
+  function listAllValidMovesForGrid(grid) {
+    const moves = [];
+    const seenPairs = new Set();
+
+    for (let i = 0; i < grid.length; i++) {
+      const a = grid[i];
+      if (!a || !isNumericCard(a)) continue;
+      for (let j = i + 1; j < grid.length; j++) {
+        const b = grid[j];
+        if (!b || !isNumericCard(b)) continue;
+        if (a.rank + b.rank === 11) {
+          const sig = `${i}:${j}`;
+          if (!seenPairs.has(sig)) {
+            seenPairs.add(sig);
+            moves.push([i, j]);
+          }
+        }
+      }
+    }
+
+    const jacks = [];
+    const queens = [];
+    const kings = [];
+    for (let i = 0; i < grid.length; i++) {
+      const c = grid[i];
+      if (!c) continue;
+      if (c.rank === 11) jacks.push(i);
+      else if (c.rank === 12) queens.push(i);
+      else if (c.rank === 13) kings.push(i);
+    }
+
+    if (jacks.length > 0 && queens.length > 0 && kings.length > 0) {
+      // Bevorzuge ein Trio pro Rang-Kombination (alle freien Slots ziehen exakt identisch nach!)
+      moves.push([jacks[0], queens[0], kings[0]]);
+    }
+
+    return moves;
+  }
+
+  function orderMovesHeuristic(grid, moves) {
+    // 1) Trios (J+Q+K) räumt 3 Karten gleichzeitig ab und entsperrt Bildkarten-Staus
+    // 2) Paare, bei denen eine Rang-Sorte mehrfach doppelt vorkommt (Duplikate auf dem Tableau auflösen)
+    const rankCounts = new Int8Array(14);
+    for (let i = 0; i < grid.length; i++) {
+      if (grid[i]) rankCounts[grid[i].rank] += 1;
+    }
+
+    return moves.sort((mA, mB) => {
+      if (mA.length !== mB.length) return mB.length - mA.length;
+      const dupA = mA.reduce((acc, idx) => acc + rankCounts[grid[idx].rank], 0);
+      const dupB = mB.reduce((acc, idx) => acc + rankCounts[grid[idx].rank], 0);
+      return dupB - dupA;
+    });
+  }
+
+  function encodeSolverState(grid, stockLen) {
+    // Da die Reihenfolge der Plätze bei gleichem Nachziehstapel irrelevant ist,
+    // kanonisieren wir nach (suit, rank) zur Vermeidung doppelter Suchäste.
+    const tokens = [];
+    for (let i = 0; i < grid.length; i++) {
+      const c = grid[i];
+      if (c) tokens.push(`${c.suit[0]}${c.rank}`);
+    }
+    tokens.sort();
+    return `${stockLen}|${tokens.join(",")}`;
+  }
+
+  function isElevensDeckWinnable(deck, deadlineMs, maxNodes) {
+    const initialGrid = deck.slice(0, GRID_SIZE);
+    const initialStock = deck.slice(GRID_SIZE); // pop() nimmt vom Ende
+    const visited = new Set();
+    let nodes = 0;
+
+    function dfs(grid, stockLen) {
+      if (nodes >= maxNodes || performance.now() > deadlineMs) {
+        return false;
+      }
+      nodes += 1;
+
+      let activeCount = 0;
+      for (let i = 0; i < grid.length; i++) {
+        if (grid[i]) activeCount += 1;
+      }
+      if (activeCount === 0 && stockLen === 0) {
+        return true;
+      }
+
+      const key = encodeSolverState(grid, stockLen);
+      if (visited.has(key)) return false;
+      visited.add(key);
+
+      const rawMoves = listAllValidMovesForGrid(grid);
+      if (rawMoves.length === 0) return false;
+
+      const moves = orderMovesHeuristic(grid, rawMoves);
+      for (let m = 0; m < moves.length; m++) {
+        const slots = moves[m];
+        const nextGrid = grid.slice();
+        let nextStockLen = stockLen;
+
+        // Slots in aufsteigender Reihenfolge leeren und sofort aus dem Stock auffüllen
+        // (exakt wie refillEmptySlots in der Spiel-Engine!)
+        const sortedSlots = slots.slice().sort((a, b) => a - b);
+        for (let s = 0; s < sortedSlots.length; s++) {
+          const slotIdx = sortedSlots[s];
+          nextGrid[slotIdx] = null;
+        }
+        for (let i = 0; i < nextGrid.length; i++) {
+          if (!nextGrid[i] && nextStockLen > 0) {
+            nextStockLen -= 1;
+            nextGrid[i] = initialStock[nextStockLen];
+          }
+        }
+
+        if (dfs(nextGrid, nextStockLen)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    return dfs(initialGrid, initialStock.length);
+  }
+
+  function createWinnableDeck(timeBudgetMs = WINNABLE_TIME_BUDGET_MS) {
+    const start = performance.now();
+    const overallDeadline = start + Math.max(20, timeBudgetMs);
+    let fallbackDeck = null;
+
+    for (let attempt = 0; attempt < WINNABLE_MAX_DEALS; attempt++) {
+      const now = performance.now();
+      if (now >= overallDeadline) break;
+
+      const deck = utils.shuffleDeck(utils.createDeck());
+      if (!fallbackDeck) fallbackDeck = deck;
+
+      // Schneller Vorfilter: Start-Tableau muss überhaupt mindestens einen gültigen Zug besitzen
+      if (listAllValidMovesForGrid(deck.slice(0, GRID_SIZE)).length === 0) {
+        continue;
+      }
+
+      const sliceDeadline = Math.min(overallDeadline, now + 18);
+      if (isElevensDeckWinnable(deck, sliceDeadline, SOLVER_MAX_NODES_PER_DEAL)) {
+        return { deck, proven: true };
+      }
+    }
+
+    return {
+      deck: fallbackDeck || utils.shuffleDeck(utils.createDeck()),
+      proven: false
+    };
+  }
+
+  // --- Spiel-Logik & Rendering ---
 
   function getSelectedCards(st) {
     return st.selectedIds
@@ -517,25 +697,35 @@
     id: "elevens",
     name: "Elevens",
     supportsDrawMode: false,
+    supportsWinnableMode: true,
+    winnableMode: true,
 
-    createInitialState() {
+    createInitialState(options = {}) {
       flyingSlots.clear();
-      const deck = utils.shuffleDeck(utils.createDeck()).map(enrichCard);
-      const grid = deck.slice(0, GRID_SIZE);
-      const stock = deck.slice(GRID_SIZE);
-      return {
-        score: 0,
-        moves: 0,
-        seconds: 0,
-        history: [],
-        won: false,
-        countedLoss: false,
-        grid,
-        stock,
-        discarded: 0,
-        selectedIds: [],
-        hintIds: []
-      };
+      const useWinnable =
+        options.winnableMode !== undefined
+          ? Boolean(options.winnableMode)
+          : Boolean(this.winnableMode);
+
+      if (useWinnable) {
+        return this.createWinnableInitialState(options);
+      }
+      const deck = utils.shuffleDeck(utils.createDeck());
+      return buildStateFromDeck(deck, false);
+    },
+
+    createWinnableInitialState(options = {}) {
+      flyingSlots.clear();
+      const budget =
+        typeof options.timeBudgetMs === "number"
+          ? options.timeBudgetMs
+          : WINNABLE_TIME_BUDGET_MS;
+      const { deck, proven } = createWinnableDeck(budget);
+      return buildStateFromDeck(deck, proven);
+    },
+
+    isWinnableState(st) {
+      return Boolean(st && st.winnableProven);
     },
 
     cloneSnapshot(st) {
@@ -545,6 +735,7 @@
         seconds: st.seconds,
         won: st.won,
         countedLoss: st.countedLoss,
+        winnableProven: Boolean(st.winnableProven),
         grid: st.grid.map(enrichCard),
         stock: st.stock.map(enrichCard),
         discarded: st.discarded,
@@ -563,6 +754,7 @@
         history: [],
         won: false,
         countedLoss: false,
+        winnableProven: Boolean(snap.winnableProven),
         grid: (snap.grid || []).map(enrichCard),
         stock: (snap.stock || []).map(enrichCard),
         discarded: snap.discarded ?? 0,
@@ -579,6 +771,7 @@
       st.moves = prev.moves;
       st.won = prev.won;
       st.countedLoss = prev.countedLoss;
+      st.winnableProven = Boolean(prev.winnableProven);
       st.grid = prev.grid.map(enrichCard);
       st.stock = prev.stock.map(enrichCard);
       st.discarded = prev.discarded;
