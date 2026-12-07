@@ -5,6 +5,10 @@
   const STYLE_ID = "style-fifteens";
   const GRID_SIZE = 16;
 
+  const WINNABLE_TIME_BUDGET_MS = 160;
+  const WINNABLE_MAX_DEALS = 90;
+  const SOLVER_MAX_NODES_PER_DEAL = 2600;
+
   let dragCtx = null;
   let lastClickTime = 0;
   let lastClickCardId = null;
@@ -171,6 +175,7 @@
       seconds: st.seconds,
       won: st.won,
       countedLoss: st.countedLoss,
+      winnableProven: Boolean(st.winnableProven),
       grid: st.grid.map(enrichCard),
       stock: st.stock.map(enrichCard),
       discarded: st.discarded,
@@ -178,6 +183,213 @@
       hintIds: [...st.hintIds]
     };
   }
+
+  function buildStateFromDeck(deck, winnableProven) {
+    const enriched = deck.map(enrichCard);
+    return {
+      score: 0,
+      moves: 0,
+      seconds: 0,
+      history: [],
+      won: false,
+      countedLoss: false,
+      winnableProven: Boolean(winnableProven),
+      grid: enriched.slice(0, GRID_SIZE),
+      stock: enriched.slice(GRID_SIZE),
+      discarded: 0,
+      selectedIds: [],
+      hintIds: []
+    };
+  }
+
+  // --- Solver für Fifteens (Prüfung auf gewinnbare Auslage innerhalb eines Budgets) ---
+
+  function findFifteenSubsetIndices(grid) {
+    const items = [];
+    for (let i = 0; i < grid.length; i++) {
+      if (grid[i]) {
+        items.push({ idx: i, val: cardValue(grid[i]) });
+      }
+    }
+    if (items.length === 0) return null;
+
+    // Bevorzuge kompakte Züge (1 Karte = 15, dann Paare, dann 3er/4er-Kombinationen)
+    for (let targetSize = 1; targetSize <= Math.min(4, items.length); targetSize++) {
+      const chosen = [];
+
+      function search(startPos, currentSum) {
+        if (chosen.length === targetSize) {
+          return currentSum === 15 ? chosen.slice() : null;
+        }
+        if (currentSum >= 15) return null;
+
+        const remainingNeeded = targetSize - chosen.length;
+        for (let p = startPos; p <= items.length - remainingNeeded; p++) {
+          const nextSum = currentSum + items[p].val;
+          if (nextSum > 15) continue;
+          chosen.push(items[p].idx);
+          const found = search(p + 1, nextSum);
+          if (found) return found;
+          chosen.pop();
+        }
+        return null;
+      }
+
+      const result = search(0, 0);
+      if (result) return result;
+    }
+
+    return null;
+  }
+
+  function listAllValidMovesForGrid(grid) {
+    const items = [];
+    for (let i = 0; i < grid.length; i++) {
+      if (grid[i]) {
+        items.push({ idx: i, val: cardValue(grid[i]), rank: grid[i].rank });
+      }
+    }
+    if (items.length === 0) return [];
+
+    const moves = [];
+    const chosen = [];
+
+    function collect(startPos, currentSum) {
+      if (currentSum === 15 && chosen.length > 0) {
+        moves.push(chosen.slice());
+        return;
+      }
+      if (currentSum >= 15 || chosen.length >= 4) return;
+
+      for (let p = startPos; p < items.length; p++) {
+        const nextSum = currentSum + items[p].val;
+        if (nextSum <= 15) {
+          chosen.push(items[p].idx);
+          collect(p + 1, nextSum);
+          chosen.pop();
+        }
+      }
+    }
+
+    collect(0, 0);
+    return moves;
+  }
+
+  function orderMovesHeuristic(grid, moves) {
+    // 1) Mehr-Karten-Kombinationen (3-4 Karten) räumen mehrere Felder auf einmal
+    // 2) Karten mit häufigen Werten zuerst abbauen, um doppelte Werte zu lösen
+    const valCounts = new Map();
+    for (let i = 0; i < grid.length; i++) {
+      if (grid[i]) {
+        const v = cardValue(grid[i]);
+        valCounts.set(v, (valCounts.get(v) || 0) + 1);
+      }
+    }
+
+    return moves.sort((mA, mB) => {
+      if (mA.length !== mB.length) return mB.length - mA.length;
+      const dupA = mA.reduce((acc, idx) => acc + (valCounts.get(cardValue(grid[idx])) || 1), 0);
+      const dupB = mB.reduce((acc, idx) => acc + (valCounts.get(cardValue(grid[idx])) || 1), 0);
+      return dupB - dupA;
+    });
+  }
+
+  function encodeSolverState(grid, stockLen) {
+    const tokens = [];
+    for (let i = 0; i < grid.length; i++) {
+      const c = grid[i];
+      if (c) tokens.push(`${c.suit[0]}${c.rank}`);
+    }
+    tokens.sort();
+    return `${stockLen}|${tokens.join(",")}`;
+  }
+
+  function isFifteensDeckWinnable(deck, deadlineMs, maxNodes) {
+    const initialGrid = deck.slice(0, GRID_SIZE);
+    const initialStock = deck.slice(GRID_SIZE); // pop() nimmt vom Ende
+    const visited = new Set();
+    let nodes = 0;
+
+    function dfs(grid, stockLen) {
+      if (nodes >= maxNodes || performance.now() > deadlineMs) {
+        return false;
+      }
+      nodes += 1;
+
+      let activeCount = 0;
+      for (let i = 0; i < grid.length; i++) {
+        if (grid[i]) activeCount += 1;
+      }
+      if (activeCount === 0 && stockLen === 0) {
+        return true;
+      }
+
+      const key = encodeSolverState(grid, stockLen);
+      if (visited.has(key)) return false;
+      visited.add(key);
+
+      const rawMoves = listAllValidMovesForGrid(grid);
+      if (rawMoves.length === 0) return false;
+
+      const moves = orderMovesHeuristic(grid, rawMoves);
+      for (let m = 0; m < moves.length; m++) {
+        const slots = moves[m];
+        const nextGrid = grid.slice();
+        let nextStockLen = stockLen;
+
+        // Slots in aufsteigender Reihenfolge leeren und sofort aus dem Stock auffüllen
+        // (exakt wie refillEmptySlots in der Spiel-Engine!)
+        const sortedSlots = slots.slice().sort((a, b) => a - b);
+        for (let s = 0; s < sortedSlots.length; s++) {
+          nextGrid[sortedSlots[s]] = null;
+        }
+        for (let i = 0; i < nextGrid.length; i++) {
+          if (!nextGrid[i] && nextStockLen > 0) {
+            nextStockLen -= 1;
+            nextGrid[i] = initialStock[nextStockLen];
+          }
+        }
+
+        if (dfs(nextGrid, nextStockLen)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    return dfs(initialGrid, initialStock.length);
+  }
+
+  function createWinnableDeck(timeBudgetMs = WINNABLE_TIME_BUDGET_MS) {
+    const start = performance.now();
+    const overallDeadline = start + Math.max(20, timeBudgetMs);
+    let fallbackDeck = null;
+
+    for (let attempt = 0; attempt < WINNABLE_MAX_DEALS; attempt++) {
+      const now = performance.now();
+      if (now >= overallDeadline) break;
+
+      const deck = utils.shuffleDeck(utils.createDeck());
+      if (!fallbackDeck) fallbackDeck = deck;
+
+      // Schneller Vorfilter: Start-Tableau muss mindestens einen gültigen 15er-Zug besitzen
+      if (!findFifteenSubsetIndices(deck.slice(0, GRID_SIZE))) {
+        continue;
+      }
+
+      const sliceDeadline = Math.min(overallDeadline, now + 18);
+      if (isFifteensDeckWinnable(deck, sliceDeadline, SOLVER_MAX_NODES_PER_DEAL)) {
+        return { deck, proven: true };
+      }
+    }
+
+    return {
+      deck: fallbackDeck || utils.shuffleDeck(utils.createDeck()),
+      proven: false
+    };
+  }
+
+  // --- Spiel-Logik & Rendering ---
 
   function sumCards(cards) {
     return cards.reduce((acc, c) => acc + cardValue(c), 0);
@@ -287,31 +499,9 @@
   }
 
   function findValidFifteenSet(grid) {
-    const active = [];
-    for (let i = 0; i < grid.length; i++) {
-      if (grid[i]) {
-        active.push({ idx: i, card: grid[i], id: cardKey(grid[i]), val: cardValue(grid[i]) });
-      }
-    }
-    for (let i = 0; i < active.length; i++) {
-      if (active[i].val === 15) return [active[i].id];
-      for (let j = i + 1; j < active.length; j++) {
-        if (active[i].val + active[j].val === 15) {
-          return [active[i].id, active[j].id];
-        }
-        for (let k = j + 1; k < active.length; k++) {
-          if (active[i].val + active[j].val + active[k].val === 15) {
-            return [active[i].id, active[j].id, active[k].id];
-          }
-          for (let m = k + 1; m < active.length; m++) {
-            if (active[i].val + active[j].val + active[k].val + active[m].val === 15) {
-              return [active[i].id, active[j].id, active[k].id, active[m].id];
-            }
-          }
-        }
-      }
-    }
-    return null;
+    const indices = findFifteenSubsetIndices(grid);
+    if (!indices) return null;
+    return indices.map((idx) => cardKey(grid[idx]));
   }
 
   function refillEmptySlots(st) {
@@ -474,25 +664,35 @@
     id: "fifteens",
     name: "Fifteens",
     supportsDrawMode: false,
+    supportsWinnableMode: true,
+    winnableMode: true,
 
-    createInitialState() {
+    createInitialState(options = {}) {
       flyingSlots.clear();
-      const deck = utils.shuffleDeck(utils.createDeck()).map(enrichCard);
-      const grid = deck.slice(0, GRID_SIZE);
-      const stock = deck.slice(GRID_SIZE);
-      return {
-        score: 0,
-        moves: 0,
-        seconds: 0,
-        history: [],
-        won: false,
-        countedLoss: false,
-        grid,
-        stock,
-        discarded: 0,
-        selectedIds: [],
-        hintIds: []
-      };
+      const useWinnable =
+        options.winnableMode !== undefined
+          ? Boolean(options.winnableMode)
+          : Boolean(this.winnableMode);
+
+      if (useWinnable) {
+        return this.createWinnableInitialState(options);
+      }
+      const deck = utils.shuffleDeck(utils.createDeck());
+      return buildStateFromDeck(deck, false);
+    },
+
+    createWinnableInitialState(options = {}) {
+      flyingSlots.clear();
+      const budget =
+        typeof options.timeBudgetMs === "number"
+          ? options.timeBudgetMs
+          : WINNABLE_TIME_BUDGET_MS;
+      const { deck, proven } = createWinnableDeck(budget);
+      return buildStateFromDeck(deck, proven);
+    },
+
+    isWinnableState(st) {
+      return Boolean(st && st.winnableProven);
     },
 
     cloneSnapshot(st) {
@@ -502,6 +702,7 @@
         seconds: st.seconds,
         won: st.won,
         countedLoss: st.countedLoss,
+        winnableProven: Boolean(st.winnableProven),
         grid: st.grid.map(enrichCard),
         stock: st.stock.map(enrichCard),
         discarded: st.discarded,
@@ -520,6 +721,7 @@
         history: [],
         won: false,
         countedLoss: false,
+        winnableProven: Boolean(snap.winnableProven),
         grid: (snap.grid || []).map(enrichCard),
         stock: (snap.stock || []).map(enrichCard),
         discarded: snap.discarded ?? 0,
@@ -536,6 +738,7 @@
       st.moves = prev.moves;
       st.won = prev.won;
       st.countedLoss = prev.countedLoss;
+      st.winnableProven = Boolean(prev.winnableProven);
       st.grid = prev.grid.map(enrichCard);
       st.stock = prev.stock.map(enrichCard);
       st.discarded = prev.discarded;
@@ -579,6 +782,7 @@
     animateDeal() {
       const root = host.boardRoot || document;
       const cells = root.querySelectorAll(".ff-grid .ff-cell");
+      let animatedCount = 0;
       cells.forEach((cell, idx) => {
         const cardEl = cell.querySelector(".card[data-card-id]");
         if (!cardEl) return;
@@ -587,8 +791,16 @@
         const rank = Number(parts.slice(1).join("-"));
         if (suit && !Number.isNaN(rank)) {
           spawnDealFlight({ suit, rank }, idx, idx);
+          animatedCount += 1;
         }
       });
+      if (animatedCount > 0 && host.SoundFX) {
+        if (typeof host.SoundFX.card === "function") {
+          host.SoundFX.card();
+        } else if (typeof host.SoundFX.pickup === "function") {
+          host.SoundFX.pickup();
+        }
+      }
     },
 
     renderBoard(root, st) {

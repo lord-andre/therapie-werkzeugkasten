@@ -801,6 +801,7 @@
     animateDeal() {
       const root = host.boardRoot || document;
       const cells = root.querySelectorAll(".tn-grid .tn-cell");
+      let animatedCount = 0;
       cells.forEach((cell, idx) => {
         const cardEl = cell.querySelector(".card[data-card-id]");
         if (!cardEl) return;
@@ -809,8 +810,16 @@
         const rank = Number(parts.slice(1).join("-"));
         if (suit && !Number.isNaN(rank)) {
           spawnDealFlight({ suit, rank }, idx, idx);
+          animatedCount += 1;
         }
       });
+      if (animatedCount > 0 && host.SoundFX) {
+        if (typeof host.SoundFX.card === "function") {
+          host.SoundFX.card();
+        } else if (typeof host.SoundFX.pickup === "function") {
+          host.SoundFX.pickup();
+        }
+      }
     },
 
     renderBoard(root, st) {
