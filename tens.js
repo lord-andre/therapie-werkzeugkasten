@@ -537,16 +537,13 @@
     const anyOnGrid = st.grid.some(Boolean);
     if (!anyOnGrid && st.stock.length === 0) {
       if (!st.won) {
-        st.won = true;
         const timeBonus = Math.max(0, 300 - st.seconds);
-        st.score += 100 + timeBonus;
-        host.SoundFX.win();
+        st.score += 100;
         host.recordWin(timeBonus);
       }
       return;
     }
     if (!findValidTensMove(st.grid) && st.stock.length === 0 && !st.won && !st.countedLoss) {
-      st.countedLoss = true;
       host.recordLossIfInProgress();
     }
   }
