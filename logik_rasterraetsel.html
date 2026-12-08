@@ -838,9 +838,9 @@
           { value: "12", label: "12 × 12 (je 6 X & O)" }
         ],
         difficulties: [
-          { value: "easy",   label: "Leicht" },
-          { value: "medium", label: "Mittel", default: true },
-          { value: "hard",   label: "Schwer" }
+          { value: "easy",   label: "Leicht (Drillinge & Anzahl)" },
+          { value: "medium", label: "Mittel (+ Duplikat-Prüfung)", default: true },
+          { value: "hard",   label: "Schwer (+ Ausschlusslogik)" }
         ],
         rules: [
           "1. Trage in jedes Feld entweder ein X oder ein O ein.",
@@ -891,6 +891,35 @@
       2: "Paare/Linien",
       3: "Hidden/X-Wing",
       4: "Kettenlogik"
+    };
+
+    const BINOXXO_LOGICAL_CONFIG = {
+      6: {
+        easy:   { minClues: 15, maxTier: 1 },
+        medium: { minClues: 12, maxTier: 2 },
+        hard:   { minClues: 9,  maxTier: 3 }
+      },
+      8: {
+        easy:   { minClues: 26, maxTier: 1 },
+        medium: { minClues: 20, maxTier: 2 },
+        hard:   { minClues: 15, maxTier: 3 }
+      },
+      10: {
+        easy:   { minClues: 40, maxTier: 1 },
+        medium: { minClues: 31, maxTier: 2 },
+        hard:   { minClues: 24, maxTier: 3 }
+      },
+      12: {
+        easy:   { minClues: 56, maxTier: 1 },
+        medium: { minClues: 44, maxTier: 2 },
+        hard:   { minClues: 34, maxTier: 3 }
+      }
+    };
+
+    const BINOXXO_TIER_LABELS = {
+      1: "Drillinge/Anzahl",
+      2: "Duplikat-Schluss",
+      3: "Ausschlusslogik"
     };
 
     const DIFFICULTY_CONFIG = {
@@ -1779,7 +1808,7 @@
     }
 
     /* =========================================================================
-       2. BINOXXO GENERATOR (6x6, 8x8, 10x10, 12x12 — LOGISCH LÖSBAR)
+       2. BINOXXO GENERATOR (6x6, 8x8, 10x10, 12x12 — STUFENWEISE & EINDEUTIG)
        ========================================================================= */
     function generateValidLines(n) {
       const half = n / 2;
@@ -1863,69 +1892,148 @@
       return grid;
     }
 
-    function canSolveBinoxxoLogically(puzzle, n) {
+    function isBinoxxoPlacementValid(g, n, r, c, val) {
       const half = n / 2;
-      const g = puzzle.map(r => [...r]);
-      let changed = true;
 
-      while (changed) {
-        changed = false;
+      // Waagerechte Drillinge prüfen
+      if (c >= 2 && g[r][c - 1] === val && g[r][c - 2] === val) return false;
+      if (c + 2 < n && g[r][c + 1] === val && g[r][c + 2] === val) return false;
+      if (c >= 1 && c + 1 < n && g[r][c - 1] === val && g[r][c + 1] === val) return false;
 
-        for (let i = 0; i < n; i++) {
-          for (let c = 0; c < n; c++) {
-            if (g[i][c] !== null) continue;
-            if (c >= 2 && g[i][c - 1] !== null && g[i][c - 1] === g[i][c - 2]) {
-              g[i][c] = 1 - g[i][c - 1]; changed = true; continue;
-            }
-            if (c + 2 < n && g[i][c + 1] !== null && g[i][c + 1] === g[i][c + 2]) {
-              g[i][c] = 1 - g[i][c + 1]; changed = true; continue;
-            }
-            if (c >= 1 && c + 1 < n && g[i][c - 1] !== null && g[i][c - 1] === g[i][c + 1]) {
-              g[i][c] = 1 - g[i][c - 1]; changed = true; continue;
-            }
-          }
+      // Senkrechte Drillinge prüfen
+      if (r >= 2 && g[r - 1][c] === val && g[r - 2][c] === val) return false;
+      if (r + 2 < n && g[r + 1][c] === val && g[r + 2][c] === val) return false;
+      if (r >= 1 && r + 1 < n && g[r - 1][c] === val && g[r + 1][c] === val) return false;
 
-          let r0 = 0, r1 = 0;
-          for (let c = 0; c < n; c++) {
-            if (g[i][c] === 0) r0++;
-            else if (g[i][c] === 1) r1++;
-          }
-          if (r0 === half && r1 < half) {
-            for (let c = 0; c < n; c++) if (g[i][c] === null) { g[i][c] = 1; changed = true; }
-          } else if (r1 === half && r0 < half) {
-            for (let c = 0; c < n; c++) if (g[i][c] === null) { g[i][c] = 0; changed = true; }
-          }
+      // Zeilen- & Spaltenanzahl prüfen
+      let rCnt = 1;
+      let rFull = true;
+      for (let cc = 0; cc < n; cc++) {
+        if (cc === c) continue;
+        if (g[r][cc] === null) rFull = false;
+        else if (g[r][cc] === val) rCnt++;
+      }
+      if (rCnt > half) return false;
 
-          for (let r = 0; r < n; r++) {
-            if (g[r][i] !== null) continue;
-            if (r >= 2 && g[r - 1][i] !== null && g[r - 1][i] === g[r - 2][i]) {
-              g[r][i] = 1 - g[r - 1][i]; changed = true; continue;
-            }
-            if (r + 2 < n && g[r + 1][i] !== null && g[r + 1][i] === g[r + 2][i]) {
-              g[r][i] = 1 - g[r + 1][i]; changed = true; continue;
-            }
-            if (r >= 1 && r + 1 < n && g[r - 1][i] !== null && g[r - 1][i] === g[r + 1][i]) {
-              g[r][i] = 1 - g[r - 1][i]; changed = true; continue;
-            }
-          }
+      let cCnt = 1;
+      let cFull = true;
+      for (let rr = 0; rr < n; rr++) {
+        if (rr === r) continue;
+        if (g[rr][c] === null) cFull = false;
+        else if (g[rr][c] === val) cCnt++;
+      }
+      if (cCnt > half) return false;
 
-          let c0 = 0, c1 = 0;
-          for (let r = 0; r < n; r++) {
-            if (g[r][i] === 0) c0++;
-            else if (g[r][i] === 1) c1++;
+      // Vollständige Zeile auf Duplikat prüfen
+      if (rFull) {
+        let rowStr = "";
+        for (let cc = 0; cc < n; cc++) rowStr += (cc === c ? val : g[r][cc]);
+        for (let rr = 0; rr < n; rr++) {
+          if (rr === r || g[rr].includes(null)) continue;
+          if (g[rr].join("") === rowStr) return false;
+        }
+      }
+
+      // Vollständige Spalte auf Duplikat prüfen
+      if (cFull) {
+        let colStr = "";
+        for (let rr = 0; rr < n; rr++) colStr += (rr === r ? val : g[rr][c]);
+        for (let cc = 0; cc < n; cc++) {
+          if (cc === c) continue;
+          let otherStr = "", hasNull = false;
+          for (let rr = 0; rr < n; rr++) {
+            if (g[rr][cc] === null) { hasNull = true; break; }
+            otherStr += g[rr][cc];
           }
-          if (c0 === half && c1 < half) {
-            for (let r = 0; r < n; r++) if (g[r][i] === null) { g[r][i] = 1; changed = true; }
-          } else if (c1 === half && c0 < half) {
-            for (let r = 0; r < n; r++) if (g[r][i] === null) { g[r][i] = 0; changed = true; }
+          if (!hasNull && otherStr === colStr) return false;
+        }
+      }
+
+      return true;
+    }
+
+    function applyBinoxxoTier1(g, n) {
+      const half = n / 2;
+      let changed = false;
+
+      for (let i = 0; i < n; i++) {
+        // Zeile i: Drillinge verhindern
+        for (let c = 0; c < n; c++) {
+          if (g[i][c] !== null) continue;
+          if (c >= 2 && g[i][c - 1] !== null && g[i][c - 1] === g[i][c - 2]) {
+            g[i][c] = 1 - g[i][c - 1]; changed = true; continue;
+          }
+          if (c + 2 < n && g[i][c + 1] !== null && g[i][c + 1] === g[i][c + 2]) {
+            g[i][c] = 1 - g[i][c + 1]; changed = true; continue;
+          }
+          if (c >= 1 && c + 1 < n && g[i][c - 1] !== null && g[i][c - 1] === g[i][c + 1]) {
+            g[i][c] = 1 - g[i][c - 1]; changed = true; continue;
           }
         }
 
+        // Zeile i: Halbsumme erreicht -> Rest auffüllen
+        let r0 = 0, r1 = 0;
+        for (let c = 0; c < n; c++) {
+          if (g[i][c] === 0) r0++;
+          else if (g[i][c] === 1) r1++;
+        }
+        if (r0 === half && r1 < half) {
+          for (let c = 0; c < n; c++) if (g[i][c] === null) { g[i][c] = 1; changed = true; }
+        } else if (r1 === half && r0 < half) {
+          for (let c = 0; c < n; c++) if (g[i][c] === null) { g[i][c] = 0; changed = true; }
+        }
+
+        // Spalte i: Drillinge verhindern
+        for (let r = 0; r < n; r++) {
+          if (g[r][i] !== null) continue;
+          if (r >= 2 && g[r - 1][i] !== null && g[r - 1][i] === g[r - 2][i]) {
+            g[r][i] = 1 - g[r - 1][i]; changed = true; continue;
+          }
+          if (r + 2 < n && g[r + 1][i] !== null && g[r + 1][i] === g[r + 2][i]) {
+            g[r][i] = 1 - g[r + 1][i]; changed = true; continue;
+          }
+          if (r >= 1 && r + 1 < n && g[r - 1][i] !== null && g[r - 1][i] === g[r + 1][i]) {
+            g[r][i] = 1 - g[r - 1][i]; changed = true; continue;
+          }
+        }
+
+        // Spalte i: Halbsumme erreicht -> Rest auffüllen
+        let c0 = 0, c1 = 0;
+        for (let r = 0; r < n; r++) {
+          if (g[r][i] === 0) c0++;
+          else if (g[r][i] === 1) c1++;
+        }
+        if (c0 === half && c1 < half) {
+          for (let r = 0; r < n; r++) if (g[r][i] === null) { g[r][i] = 1; changed = true; }
+        } else if (c1 === half && c0 < half) {
+          for (let r = 0; r < n; r++) if (g[r][i] === null) { g[r][i] = 0; changed = true; }
+        }
+      }
+
+      return changed;
+    }
+
+    function evaluateBinoxxoLogicalSolvability(startPuzzle, solution, n, maxTierAllowed) {
+      const g = startPuzzle.map(r => [...r]);
+      let highestTier = 1;
+      let progress = true;
+
+      while (progress) {
+        progress = false;
+
+        // Stufe 1: Drillinge & Halbsummen
+        if (applyBinoxxoTier1(g, n)) {
+          progress = true;
+          continue;
+        }
+        if (maxTierAllowed < 2) break;
+
+        // Stufe 2: Duplikat-Vermeidung bei genau 2 freien Feldern in einer Zeile oder Spalte
         const fullRows = [];
         for (let r = 0; r < n; r++) {
           if (!g[r].includes(null)) fullRows.push(g[r].join(""));
         }
-        for (let r = 0; r < n; r++) {
+        for (let r = 0; r < n && !progress; r++) {
           const emptyIdx = [];
           for (let c = 0; c < n; c++) if (g[r][c] === null) emptyIdx.push(c);
           if (emptyIdx.length === 2) {
@@ -1933,12 +2041,17 @@
             const tryA0 = [...g[r]]; tryA0[cA] = 0; tryA0[cB] = 1;
             const tryA1 = [...g[r]]; tryA1[cA] = 1; tryA1[cB] = 0;
             if (fullRows.includes(tryA0.join(""))) {
-              g[r][cA] = 1; g[r][cB] = 0; changed = true;
+              g[r][cA] = 1; g[r][cB] = 0;
+              highestTier = Math.max(highestTier, 2);
+              progress = true;
             } else if (fullRows.includes(tryA1.join(""))) {
-              g[r][cA] = 0; g[r][cB] = 1; changed = true;
+              g[r][cA] = 0; g[r][cB] = 1;
+              highestTier = Math.max(highestTier, 2);
+              progress = true;
             }
           }
         }
+        if (progress) continue;
 
         const fullCols = [];
         for (let c = 0; c < n; c++) {
@@ -1949,7 +2062,7 @@
           }
           if (!hasNull) fullCols.push(s);
         }
-        for (let c = 0; c < n; c++) {
+        for (let c = 0; c < n && !progress; c++) {
           const emptyIdx = [];
           for (let r = 0; r < n; r++) if (g[r][c] === null) emptyIdx.push(r);
           if (emptyIdx.length === 2) {
@@ -1960,45 +2073,141 @@
               s1 += (r === rA ? 1 : (r === rB ? 0 : g[r][c]));
             }
             if (fullCols.includes(s0)) {
-              g[rA][c] = 1; g[rB][c] = 0; changed = true;
+              g[rA][c] = 1; g[rB][c] = 0;
+              highestTier = Math.max(highestTier, 2);
+              progress = true;
             } else if (fullCols.includes(s1)) {
-              g[rA][c] = 0; g[rB][c] = 1; changed = true;
+              g[rA][c] = 0; g[rB][c] = 1;
+              highestTier = Math.max(highestTier, 2);
+              progress = true;
+            }
+          }
+        }
+        if (progress) continue;
+        if (maxTierAllowed < 3) break;
+
+        // Stufe 3: Ausschlusslogik (1-Schritt-Widerspruch über Stufe 1 & 2)
+        for (let r = 0; r < n && !progress; r++) {
+          for (let c = 0; c < n && !progress; c++) {
+            if (g[r][c] !== null) continue;
+            const validCandidates = [];
+            for (const cand of [0, 1]) {
+              if (!isBinoxxoPlacementValid(g, n, r, c, cand)) continue;
+              const sim = g.map(row => [...row]);
+              sim[r][c] = cand;
+              let simChanged = true;
+              let steps = 0;
+              while (simChanged && steps < 12) {
+                simChanged = applyBinoxxoTier1(sim, n);
+                steps++;
+              }
+              let ok = true;
+              for (let rr = 0; rr < n && ok; rr++) {
+                for (let cc = 0; cc < n; cc++) {
+                  if (sim[rr][cc] !== null && !isBinoxxoPlacementValid(sim, n, rr, cc, sim[rr][cc])) {
+                    ok = false;
+                    break;
+                  }
+                }
+              }
+              if (ok) validCandidates.push(cand);
+            }
+            if (validCandidates.length === 0) return { solvable: false, highestTier };
+            if (validCandidates.length === 1) {
+              g[r][c] = validCandidates[0];
+              highestTier = Math.max(highestTier, 3);
+              progress = true;
             }
           }
         }
       }
 
       for (let r = 0; r < n; r++) {
-        if (g[r].includes(null)) return false;
+        for (let c = 0; c < n; c++) {
+          if (g[r][c] !== solution[r][c]) {
+            return { solvable: false, highestTier };
+          }
+        }
       }
-      return true;
+      return { solvable: true, highestTier };
+    }
+
+    function countBinoxxoSolutions(puzzle, n, limit = 2) {
+      const g = puzzle.map(r => [...r]);
+      let found = 0;
+
+      function solveRec() {
+        if (found >= limit) return;
+
+        // Alle offenen Felder suchen & das Feld mit den wenigsten gültigen Optionen wählen (MRV)
+        let bestR = -1, bestC = -1, bestOpts = null;
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (g[r][c] !== null) continue;
+            const opts = [];
+            if (isBinoxxoPlacementValid(g, n, r, c, 0)) opts.push(0);
+            if (isBinoxxoPlacementValid(g, n, r, c, 1)) opts.push(1);
+            if (opts.length === 0) return;
+            if (!bestOpts || opts.length < bestOpts.length) {
+              bestR = r;
+              bestC = c;
+              bestOpts = opts;
+              if (opts.length === 1) break;
+            }
+          }
+          if (bestOpts && bestOpts.length === 1) break;
+        }
+
+        if (bestR === -1) {
+          found++;
+          return;
+        }
+
+        for (const val of bestOpts) {
+          g[bestR][bestC] = val;
+          solveRec();
+          g[bestR][bestC] = null;
+          if (found >= limit) return;
+        }
+      }
+
+      solveRec();
+      return found;
     }
 
     function generateBinoxxo(n, difficulty) {
+      const cfg = BINOXXO_LOGICAL_CONFIG[n][difficulty] || BINOXXO_LOGICAL_CONFIG[n].medium;
       const solution = generateFullBinoxxo(n);
       const puzzle = solution.map(r => [...r]);
 
       const total = n * n;
-      const keepRatio = difficulty === "easy" ? 0.44 : (difficulty === "medium" ? 0.34 : 0.25);
-      const targetGivens = Math.max(n + 2, Math.round(total * keepRatio));
-
-      let currentGivens = total;
+      let currentClues = total;
       const coords = shuffle(
         Array.from({ length: total }, (_, idx) => [Math.floor(idx / n), idx % n])
       );
 
       for (const [r, c] of coords) {
-        if (currentGivens <= targetGivens) break;
+        if (currentClues <= cfg.minClues) break;
         const backup = puzzle[r][c];
         puzzle[r][c] = null;
-        if (!canSolveBinoxxoLogically(puzzle, n)) {
-          puzzle[r][c] = backup;
+
+        const check = evaluateBinoxxoLogicalSolvability(puzzle, solution, n, cfg.maxTier);
+        if (check.solvable && countBinoxxoSolutions(puzzle, n, 2) === 1) {
+          currentClues--;
         } else {
-          currentGivens--;
+          puzzle[r][c] = backup;
         }
       }
 
-      return { type: "binoxxo", n, puzzle, solution };
+      const finalCheck = evaluateBinoxxoLogicalSolvability(puzzle, solution, n, cfg.maxTier);
+      return {
+        type: "binoxxo",
+        n,
+        puzzle,
+        solution,
+        clues: currentClues,
+        techLabel: BINOXXO_TIER_LABELS[finalCheck.highestTier] || ""
+      };
     }
 
     function renderBinoxxoBoard(data, showSolution) {
@@ -2474,7 +2683,7 @@
 
         const header = document.createElement("div");
         header.className = "puzzle-header";
-        if (type === "sudoku") {
+        if (type === "sudoku" || type === "binoxxo") {
           header.innerHTML = `<span class="puzzle-title">${meta.name} #${i}</span><span class="puzzle-meta">${sizeBadge} &middot; ${DIFF_LABELS[difficulty]} &middot; ${puzzleData.clues} Hinweise (${puzzleData.techLabel})</span>`;
         } else {
           header.innerHTML = `<span class="puzzle-title">${meta.name} #${i}</span><span class="puzzle-meta">${sizeBadge} &middot; ${DIFF_LABELS[difficulty]}</span>`;
@@ -2514,8 +2723,8 @@
       if (type === "nonogram") {
         const modeName = nonoMode === "picture" ? "Bild-Modus" : "Zufallsmuster";
         statusText.textContent = `${count} ${count === 1 ? "Nonogramm" : "Nonogramme"} (${modeName}, ${sizeVal}×${sizeVal}, ${DIFF_LABELS[difficulty]}) in ${elapsed} ms erzeugt.`;
-      } else if (type === "sudoku") {
-        statusText.textContent = `${count} rein logisch lösbare ${meta.name}-Rätsel (${sizeVal}×${sizeVal}, ${DIFF_LABELS[difficulty]}) in ${elapsed} ms erzeugt.`;
+      } else if (type === "sudoku" || type === "binoxxo") {
+        statusText.textContent = `${count} eindeutig & rein logisch lösbare ${meta.name}-Rätsel (${sizeVal}×${sizeVal}, ${DIFF_LABELS[difficulty]}) in ${elapsed} ms erzeugt.`;
       } else {
         statusText.textContent = `${count} ${meta.name}-Rätsel (${DIFF_LABELS[difficulty]}) in ${elapsed} ms erzeugt.`;
       }
