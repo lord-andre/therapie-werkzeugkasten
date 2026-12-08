@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metroidvania Raum- & Welteditor (30×17 | 0,0 – 4,4)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom Scrollbars for clean IDE look on Windows & Linux */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 4px;
+    }
+    canvas {
+      image-rendering: pixelated;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans h-screen w-screen overflow-hidden flex flex-col">
+
+  <!-- TOP HEADER BAR -->
+  <header class="h-13 bg-slate-900 border-b border-slate-800 px-4 py-2 flex items-center justify-between gap-3 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-400 font-mono font-bold text-sm">
+        MV
+      </div>
+      <div>
+        <h1 class="text-sm font-bold tracking-wide text-slate-100 leading-tight">METROIDVANIA RAUM-EDITOR</h1>
+        <p class="text-[11px] text-slate-400 font-mono">30×17 Tiles • Welt-Grid 0,0 – 4,4</p>
+      </div>
+    </div>
+
+    <!-- QUICK TOOLBAR -->
+    <div class="flex items-center gap-1.5 bg-slate-950/70 p-1 rounded-lg border border-slate-800">
+      <button id="btnUndo" title="Rückgängig (Strg+Z)" class="px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-40 flex items-center gap-1.5 transition">
+        <span>↶</span><span class="hidden md:inline">Undo</span>
+      </button>
+      <button id="btnRedo" title="Wiederholen (Strg+Y)" class="px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-40 flex items-center gap-1.5 transition">
+        <span>↷</span><span class="hidden md:inline">Redo</span>
+      </button>
+      <div class="w-px h-5 bg-slate-800 mx-0.5"></div>
+      <button id="btnMirrorH" title="Raum horizontal spiegeln" class="px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        ⇄ Spiegeln H
+      </button>
+      <button id="btnMirrorV" title="Raum vertikal spiegeln" class="px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        ⇅ Spiegeln V
+      </button>
+      <button id="btnWallBorder" title="Außenwände (#) um Raum ziehen" class="px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        ▣ Rahmen #
+      </button>
+    </div>
+
+    <!-- IMPORT / EXPORT / RESET -->
+    <div class="flex items-center gap-2">
+      <button id="btnLinkFile" title="Spiel-Datei (.html / .js) direkt verknüpfen, um const ROOMS = {...} direkt zu lesen & zu speichern" class="px-3 py-1.5 rounded-lg bg-emerald-950/80 hover:bg-emerald-900/90 border border-emerald-700/70 text-xs font-semibold text-emerald-300 flex items-center gap-1.5 transition">
+        <span>🔗</span><span id="btnLinkFileLabel">Spiel-Datei verknüpfen</span>
+      </button>
+      <button id="btnSaveDirect" disabled title="Änderungen direkt in die verknüpfte Spiel-Datei schreiben (Strg+S)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:border-slate-700 border border-emerald-500 text-xs font-semibold text-white transition">
+        💾 Direkt speichern
+      </button>
+      <div class="w-px h-5 bg-slate-800 mx-0.5"></div>
+      <button id="btnImportOpen" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+        ↓ Import
+      </button>
+      <button id="btnExportOpen" class="px-3.5 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-xs font-semibold text-white shadow-sm shadow-orange-950 transition">
+        ↑ Export
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- LEFT SIDEBAR: 5x5 WORLD GRID & ROOM METADATA -->
+    <aside class="w-72 bg-slate-900/90 border-r border-slate-800 flex flex-col overflow-y-auto shrink-0">
+      
+      <!-- WORLD MAP 5x5 -->
+      <div class="p-3.5 border-b border-slate-800">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Weltkarte (0,0 – 4,4)</span>
+          <span id="activeRoomBadge" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 border border-orange-500/30">0,0</span>
+        </div>
+
+        <!-- 5x5 Grid Container -->
+        <div id="worldGrid" class="grid grid-cols-5 gap-1.5 bg-slate-950 p-2 rounded-xl border border-slate-800">
+          <!-- Populated via JS -->
+        </div>
+
+        <div class="mt-2.5 flex items-center justify-between gap-1.5">
+          <button id="btnDuplicateRoom" class="flex-1 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-200 border border-slate-700 transition">
+            Raum kopieren nach…
+          </button>
+          <button id="btnClearOrDeleteRoom" class="py-1.5 px-2.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-[11px] font-medium text-rose-300 border border-rose-800/50 transition">
+            Leeren / Löschen
+          </button>
+        </div>
+      </div>
+
+      <!-- ROOM METADATA -->
+      <div class="p-3.5 border-b border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Raum-Eigenschaften</span>
+          <span id="roomStatusText" class="text-[11px] text-emerald-400 font-medium">Aktiv</span>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Raumname (<code class="text-slate-300">name</code>)</label>
+          <input id="inputRoomName" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-100 focus:outline-none focus:border-orange-500" placeholder="z.B. SCHLEUSE BETA-01" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Sektor (<code class="text-slate-300">sector</code>)</label>
+          <input id="inputRoomSector" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-100 focus:outline-none focus:border-orange-500" placeholder="z.B. START-SEKTOR" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Hintergrund (<code class="text-slate-300">bg</code>)</label>
+            <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg p-1">
+              <input id="inputRoomBgColor" type="color" class="w-6 h-6 cursor-pointer rounded" />
+              <input id="inputRoomBgHex" type="text" maxlength="7" class="w-full bg-transparent text-xs font-mono text-slate-200 focus:outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Akzent (<code class="text-slate-300">accent</code>)</label>
+            <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg p-1">
+              <input id="inputRoomAccentColor" type="color" class="w-6 h-6 cursor-pointer rounded" />
+              <input id="inputRoomAccentHex" type="text" maxlength="7" class="w-full bg-transparent text-xs font-mono text-slate-200 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW & NEIGHBOR OPTIONS -->
+      <div class="p-3.5 space-y-2.5">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Ansicht & Hilfen</span>
+
+        <label class="flex items-center justify-between cursor-pointer bg-slate-950/60 p-2 rounded-lg border border-slate-800 hover:border-slate-700 transition">
+          <div>
+            <span class="text-xs font-medium text-slate-200 block">Nachbarräume anzeigen</span>
+            <span class="text-[10px] text-slate-400">2-Tile Randvorschau angrenzender Räume</span>
+          </div>
+          <input id="chkShowNeighbors" type="checkbox" checked class="w-4 h-4 accent-orange-500 rounded cursor-pointer" />
+        </label>
+
+        <label class="flex items-center justify-between cursor-pointer bg-slate-950/60 p-2 rounded-lg border border-slate-800 hover:border-slate-700 transition">
+          <div>
+            <span class="text-xs font-medium text-slate-200 block">ASCII-Zeichen einblenden</span>
+            <span class="text-[10px] text-slate-400">Buchstaben/Zahlen auf Kacheln</span>
+          </div>
+          <input id="chkShowChars" type="checkbox" checked class="w-4 h-4 accent-orange-500 rounded cursor-pointer" />
+        </label>
+
+        <label class="flex items-center justify-between cursor-pointer bg-slate-950/60 p-2 rounded-lg border border-slate-800 hover:border-slate-700 transition">
+          <div>
+            <span class="text-xs font-medium text-slate-200 block">Rasterlinien</span>
+            <span class="text-[10px] text-slate-400">30×17 Gitterlinien anzeigen</span>
+          </div>
+          <input id="chkShowGrid" type="checkbox" checked class="w-4 h-4 accent-orange-500 rounded cursor-pointer" />
+        </label>
+      </div>
+
+      <!-- SHORTCUTS INFO -->
+      <div class="mt-auto p-3.5 border-t border-slate-800 bg-slate-950/40 text-[11px] text-slate-400 space-y-1">
+        <div class="font-semibold text-slate-300 mb-1">Tastenkürzel & Maus:</div>
+        <div class="flex justify-between"><span>Linksklick</span><span class="text-slate-300">Zeichnen / Werkzeug</span></div>
+        <div class="flex justify-between"><span>Rechtsklick</span><span class="text-slate-300">Radieren (.)</span></div>
+        <div class="flex justify-between"><span>Alt + Klick</span><span class="text-slate-300">Pipette (Tile wählen)</span></div>
+        <div class="flex justify-between"><span>Strg+C / X / V</span><span class="text-slate-300">Kopieren / Ausschneiden / Einfügen</span></div>
+        <div class="flex justify-between"><span>Auswahl ziehen</span><span class="text-slate-300">Bereich direkt verschieben</span></div>
+        <div class="flex justify-between"><span>Shift + Pfeile</span><span class="text-slate-300">Auswahl um 1 Tile schieben</span></div>
+        <div class="flex justify-between"><span>Pfeiltasten</span><span class="text-slate-300">Raum wechseln</span></div>
+      </div>
+    </aside>
+
+    <!-- CENTER CANVAS AREA -->
+    <main class="flex-1 flex flex-col bg-slate-950 overflow-hidden relative">
+      
+      <!-- TOOL SELECTION BAR -->
+      <div class="bg-slate-900/70 border-b border-slate-800 px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1" id="toolButtons">
+          <button data-tool="brush" class="tool-btn px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-orange-600 text-white shadow-sm transition" title="Stift (B)">
+            <span>✏️</span><span>Stift</span>
+          </button>
+          <button data-tool="fill" class="tool-btn px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 transition" title="Fülleimer (G)">
+            <span>🪣</span><span>Füllen</span>
+          </button>
+          <button data-tool="line" class="tool-btn px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 transition" title="Linie (L)">
+            <span>╱</span><span>Linie</span>
+          </button>
+          <button data-tool="rect" class="tool-btn px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 transition" title="Rechteck (R)">
+            <span>▭</span><span>Rechteck</span>
+          </button>
+          <button data-tool="picker" class="tool-btn px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 transition" title="Pipette (I)">
+            <span>💧</span><span>Pipette</span>
+          </button>
+          <button data-tool="select" class="tool-btn px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 transition" title="Auswahl für Copy/Paste (M)">
+            <span>⬚</span><span>Auswahl</span>
+          </button>
+        </div>
+
+        <!-- SELECTION / CLIPBOARD ACTIONS -->
+        <div class="flex items-center gap-1.5">
+          <button id="btnCopySel" disabled title="Auswahl kopieren (Strg+C)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-medium text-slate-200 border border-slate-700 transition">
+            📋 Kopieren
+          </button>
+          <button id="btnCutSel" disabled title="Auswahl ausschneiden (Strg+X)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-medium text-slate-200 border border-slate-700 transition">
+            ✂️ Ausschneiden
+          </button>
+          <button id="btnPasteSel" disabled title="Aus Zwischenablage einfügen (Strg+V)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-medium text-slate-200 border border-slate-700 transition">
+            📌 Einfügen
+          </button>
+          <button id="btnDeleteSel" disabled title="Markierten Bereich mit '.' leeren (Entf)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/70 disabled:opacity-40 text-xs font-medium text-slate-200 hover:text-rose-200 border border-slate-700 transition">
+            🗑️ Leeren
+          </button>
+          <button id="btnCancelPaste" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/30 text-xs font-semibold text-amber-300 border border-amber-500/40 transition">
+            ✕ Einfügen beenden (Esc)
+          </button>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE CANVAS VIEWPORT -->
+      <div id="canvasWrapper" class="flex-1 flex items-center justify-center p-4 overflow-hidden relative">
+        <canvas id="roomCanvas" class="rounded-lg shadow-2xl border border-slate-800 cursor-crosshair"></canvas>
+
+        <!-- Empty Room Overlay Prompt -->
+        <div id="emptyRoomOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center z-10">
+          <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-md shadow-2xl">
+            <div class="text-3xl mb-2">🗺️</div>
+            <h2 class="text-base font-bold text-slate-100 mb-1">Koordinate <span id="emptyCoordLabel" class="font-mono text-orange-400">2,0</span> ist noch leer</h2>
+            <p class="text-xs text-slate-400 mb-4">Dieser Raum existiert noch nicht in <code class="text-slate-300">ROOMS</code>. Möchtest du ihn jetzt anlegen?</p>
+            <div class="flex items-center justify-center gap-2.5">
+              <button id="btnCreateEmptyRoom" class="px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-xs font-semibold text-white transition">
+                + Leeren Raum erstellen (30×17)
+              </button>
+              <button id="btnCreateWalledRoom" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">
+                + Raum mit Außenwand (#)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM STATUS BAR -->
+      <footer class="h-8 bg-slate-900 border-t border-slate-800 px-4 flex items-center justify-between text-[11px] font-mono text-slate-400 shrink-0">
+        <div class="flex items-center gap-4">
+          <span>Pos: <strong id="statusCoords" class="text-slate-200">-- , --</strong></span>
+          <span>Tile: <strong id="statusHoverTile" class="text-slate-200">-</strong></span>
+          <span id="statusSelectionInfo" class="text-sky-400 hidden">Auswahl: 0×0</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="toastMessage" class="text-emerald-400 font-sans font-medium opacity-0 transition-opacity duration-300">Gespeichert</span>
+          <span>30 × 17 Tiles</span>
+        </div>
+      </footer>
+    </main>
+
+    <!-- RIGHT SIDEBAR: TILE PALETTE WITH EDITABLE COLORS -->
+    <aside class="w-80 bg-slate-900/95 border-l border-slate-800 flex flex-col overflow-hidden shrink-0">
+      <div class="p-3.5 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Zeichen-Palette</h2>
+          <p class="text-[11px] text-slate-400">Klick = Wählen • Farbfeld = Farbe ändern</p>
+        </div>
+        <button id="btnResetColors" title="Standardfarben wiederherstellen" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 transition">
+          Reset Farben
+        </button>
+      </div>
+
+      <!-- Active Tile Indicator -->
+      <div class="px-3.5 py-2.5 bg-slate-950/70 border-b border-slate-800 flex items-center gap-3 shrink-0">
+        <div id="activeTilePreview" class="w-9 h-9 rounded-lg flex items-center justify-center font-mono font-bold text-base border border-white/20 shadow-inner">
+          #
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-bold text-slate-100 truncate" id="activeTileName">Wand / Boden</div>
+          <div class="text-[11px] font-mono text-slate-400">Zeichen: '<span id="activeTileChar" class="text-orange-400 font-bold">#</span>'</div>
+        </div>
+      </div>
+
+      <!-- Scrollable Tile List -->
+      <div id="paletteList" class="flex-1 overflow-y-auto p-2.5 space-y-1">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Add Custom Character -->
+      <div class="p-3 border-t border-slate-800 bg-slate-950/50 shrink-0">
+        <div class="text-[11px] font-semibold text-slate-400 mb-1.5">Eigenes Zeichen hinzufügen</div>
+        <div class="flex items-center gap-1.5">
+          <input id="customCharInput" type="text" maxlength="1" placeholder="Z" class="w-9 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-center text-slate-100 focus:outline-none focus:border-orange-500" />
+          <input id="customLabelInput" type="text" placeholder="Beschreibung…" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100 focus:outline-none focus:border-orange-500" />
+          <input id="customColorInput" type="color" value="#a855f7" class="w-7 h-7 rounded cursor-pointer" />
+          <button id="btnAddCustomTile" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">+</button>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- MODAL: EXPORT -->
+  <div id="exportModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-100">Räume exportieren</h3>
+          <p class="text-xs text-slate-400">Wähle zwischen deinem JS-Objekt (<code class="text-slate-300">const ROOMS = ...</code>) oder reinem JSON.</p>
+        </div>
+        <button id="btnCloseExport" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="px-5 py-2.5 bg-slate-950/60 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="tabExportJS" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-orange-600 text-white">
+            JS-Format (const ROOMS = { ... })
+          </button>
+          <button id="tabExportJSON" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">
+            Reines JSON ({ "0,0": ... })
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnCopyExport" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+            📋 In Zwischenablage kopieren
+          </button>
+          <button id="btnDownloadExport" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+            💾 Datei speichern
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 flex-1 overflow-hidden flex flex-col">
+        <textarea id="exportTextarea" readonly class="w-full h-96 flex-1 bg-slate-950 border border-slate-800 rounded-xl p-3.5 font-mono text-xs text-slate-200 focus:outline-none resize-none leading-relaxed"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT -->
+  <div id="importModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl flex flex-col shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-100">Räume importieren</h3>
+          <p class="text-xs text-slate-400">Füge deinen <code class="text-slate-300">const ROOMS = { ... }</code> Code oder ein JSON-Objekt ein.</p>
+        </div>
+        <button id="btnCloseImport" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition">
+            📂 .js / .json Datei laden
+            <input id="importFileInput" type="file" accept=".js,.json,.txt" class="hidden" />
+          </label>
+          <button id="btnLoadDemoRooms" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-amber-300 border border-slate-700 transition">
+            Beispielräume (0,0 & 1,0) wiederherstellen
+          </button>
+        </div>
+
+        <textarea id="importTextarea" placeholder="const ROOMS = { ... } oder { &quot;0,0&quot;: { ... } } hier einfügen..." class="w-full h-72 bg-slate-950 border border-slate-700 rounded-xl p-3.5 font-mono text-xs text-slate-200 focus:outline-none focus:border-orange-500 resize-none"></textarea>
+
+        <div id="importErrorBox" class="hidden p-2.5 rounded-lg bg-rose-950/70 border border-rose-700/60 text-xs text-rose-200"></div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btnCancelImport" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Abbrechen</button>
+          <button id="btnConfirmImport" class="px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-xs font-semibold text-white">Räume laden</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DUPLICATE ROOM -->
+  <div id="duplicateModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-100">Raum <span id="dupSourceLabel" class="font-mono text-orange-400">0,0</span> kopieren nach:</h3>
+        <button id="btnCloseDuplicate" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Wähle eine Ziel-Koordinate im 5×5-Grid (überschreibt ggf. den Zielraum):</p>
+      <div id="dupTargetGrid" class="grid grid-cols-5 gap-1.5 bg-slate-950 p-2 rounded-xl border border-slate-800"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM CLEAR / DELETE -->
+  <div id="deleteModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <h3 class="text-sm font-bold text-slate-100">Raum <span id="delRoomLabel" class="font-mono text-orange-400">0,0</span> bearbeiten</h3>
+      <p class="text-xs text-slate-400">Möchtest du den Raum nur mit Luft (<code class="text-slate-300">.</code>) leeren oder komplett aus der Weltkarte entfernen?</p>
+      <div class="flex flex-col gap-2">
+        <button id="btnActionClearRoom" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 text-left">
+          🧹 Inhalt leeren (30×17 mit '.' füllen)
+        </button>
+        <button id="btnActionDeleteRoom" class="w-full py-2 px-3 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-xs font-semibold text-rose-200 border border-rose-800 text-left">
+          🗑️ Raum komplett löschen (aus ROOMS entfernen)
+        </button>
+        <button id="btnCancelDelete" class="w-full py-1.5 px-3 rounded-lg text-xs text-slate-400 hover:text-slate-200">
+          Abbrechen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * METROIDVANIA ROOM & WORLD EDITOR
+     * Grid dimensions: 30 columns x 17 rows per room
+     * World coordinates: "0,0" to "4,4"
+     */
+
+    const COLS = 30;
+    const ROWS = 17;
+    const WORLD_SIZE = 5; // 0..4
+
+    const STORAGE_KEY_ROOMS = 'mv_editor_rooms_v1';
+    const STORAGE_KEY_TILES = 'mv_editor_tiles_v1';
+
+    // Default tile definitions based on user's legend + Crawler ('C') & Dropper ('Q')
+    const DEFAULT_TILE_DEFS = [
+      { char: '.', label: 'Luft / Leer', color: '#0f172a', category: 'Struktur' },
+      { char: '#', label: 'Wand / Boden', color: '#475569', category: 'Struktur' },
+      { char: '=', label: 'Einweg-Plattform', color: '#94a3b8', category: 'Struktur' },
+      { char: '<', label: 'Ein-Richtungs-Wand (Links)', color: '#64748b', category: 'Struktur' },
+      { char: '>', label: 'Ein-Richtungs-Wand (Rechts)', color: '#64748b', category: 'Struktur' },
+      { char: '^', label: 'Stacheln / Gefahr', color: '#ef4444', category: 'Gefahr' },
+      { char: '+', label: 'Doppelraum-Verbinder', color: '#14b8a6', category: 'Verbindung' },
+      { char: 'D', label: 'Sprengbare Wand (Raketen / SL)', color: '#d97706', category: 'Türen & Barrieren' },
+      { char: 'd', label: 'Respawn Block', color: '#d97706', category: 'Türen & Barrieren' },
+      { char: 'B', label: 'Blaue Tür (Blaster Lvl 2+ / SL)', color: '#3b82f6', category: 'Türen & Barrieren' },
+      { char: 'R', label: 'Rote Tür (Blaster Lvl 3+ / SL)', color: '#dc2626', category: 'Türen & Barrieren' },
+      { char: 'Y', label: 'Gelbe Tür (NUR Super-Laser 9)', color: '#eab308', category: 'Türen & Barrieren' },
+      { char: 'Z', label: 'Boss-Sperrwand', color: '#9333ea', category: 'Türen & Barrieren' },
+      { char: 'S', label: 'Speicher- & Heilterminal', color: '#10b981', category: 'Objekte' },
+      { char: 'E', label: 'Gegner: Drohne', color: '#f43f5e', category: 'Gegner' },
+      { char: 'C', label: 'Gegner: Crawler', color: '#fb7185', category: 'Gegner' },
+      { char: 'Q', label: 'Gegner: Dropper', color: '#e11d48', category: 'Gegner' },
+      { char: 'T', label: 'Gegner: Turret', color: '#e11d48', category: 'Gegner' },
+      { char: 'G', label: 'Gegner: Turret2', color: '#e11d48', category: 'Gegner' },
+      { char: 'H', label: 'Gegner: Heavy', color: '#e11d48', category: 'Gegner' },
+      { char: 'K', label: 'Gegner: Stalker', color: '#e11d48', category: 'Gegner' },
+      { char: 'P', label: 'Gegner: Shielder', color: '#e11d48', category: 'Gegner' },
+      { char: 'V', label: 'Gegner: Teleporter', color: '#e11d48', category: 'Gegner' },
+      { char: '1', label: 'Power-up: Doppelsprung', color: '#38bdf8', category: 'Power-ups' },
+      { char: '2', label: 'Power-up: Wandlauf', color: '#22d3ee', category: 'Power-ups' },
+      { char: '3', label: 'Power-up: Phase-Dash', color: '#818cf8', category: 'Power-ups' },
+      { char: '4', label: 'Power-up: Höher Springen', color: '#34d399', category: 'Power-ups' },
+      { char: '5', label: 'Power-up: Blaster Lvl 2', color: '#60a5fa', category: 'Power-ups' },
+      { char: '6', label: 'Power-up: Blaster Lvl 3', color: '#f87171', category: 'Power-ups' },
+      { char: '7', label: 'Power-up: Scattershot', color: '#fb923c', category: 'Power-ups' },
+      { char: '8', label: 'Power-up: Raketenwerfer', color: '#f97316', category: 'Power-ups' },
+      { char: '9', label: 'Power-up: Super-Laser (Lvl 4)', color: '#facc15', category: 'Power-ups' },
+      { char: '0', label: 'Power-up: Deflektor-Schild', color: '#a78bfa', category: 'Power-ups' }
+    ];
+
+    // User's initial rooms "0,0" and "1,0"
+    const INITIAL_ROOMS = {
+      "0,0": {
+        name: "SCHLEUSE BETA-01",
+        sector: "START-SEKTOR",
+        bg: "#0b111c",
+        accent: "#fb923c",
+        map: [
+          "##############################",
+          "#............................#",
+          "#.###.###.#.#.###.###..#####.#",
+          "#.#...#...#.#.#.#.#.....#.#..#",
+          "#.##..#...###.#.#.###...#.#..#",
+          "#.#...#...#.#.#.#...#...#.#..#",
+          "#.###.###.#.#.###.###..#####.#",
+          "#............................#",
+          "#............................#",
+          "#............................#",
+          "#............................#",
+          "#..............#####.........#",
+          "#....S...........#............",
+          "#...###..........#............",
+          "#................#............",
+          "############.....#....########",
+          "#############....#...#########"
+        ]
+      },
+      "1,0": {
+        name: "SPRUNG-HALLE NORD",
+        sector: "KINETIK-SEKTOR",
+        bg: "#0c1422",
+        accent: "#38bdf8",
+        map: [
+          "##############################",
+          "#..B.........................#",
+          "#1.B.....................C...#",
+          "####.C.....C............###..#",
+          "#....##...###................#",
+          "#.................C..........#",
+          "#...............#####........#",
+          "#..E.........................#",
+          "#......................C.....#",
+          "#....................#####...#",
+          "#......................C.....#",
+          "#...................C........#",
+          "...................###........",
+          ".................##.C.##......",
+          "...S..........................",
+          "############===###############",
+          "############BBB###############"
+        ]
+      }
+    };
+
+    // --- APPLICATION STATE ---
+    let tileDefs = [];
+    let rooms = {};
+    let currentCoord = "0,0";
+    let activeTile = "#";
+    let activeTool = "brush"; // brush | fill | line | rect | picker | select
+
+    // View options
+    let showNeighbors = true;
+    let showChars = true;
+    let showGrid = true;
+
+    // Undo / Redo stacks per room key: { "0,0": { undo: [], redo: [] } }
+    let historyMap = {};
+
+    // Pointer / Interaction state
+    let isDrawing = false;
+    let drawButton = 0; // 0 = left, 2 = right
+    let dragStart = null; // { x, y }
+    let dragCurrent = null; // { x, y }
+    let hoverTile = null; // { x, y }
+
+    // Selection & Clipboard state
+    let selection = null; // { x1, y1, x2, y2 } normalized
+    let clipboard = null; // 2D array of chars
+    let isPasting = false;
+
+    // Live Drag-Move state for active selection
+    let isMovingSelection = false;
+    let moveGrabOffset = null; // { dx, dy } offset from selection top-left
+    let moveTargetPos = null;  // { x, y } current top-left target while dragging
+    let floatingTiles = null;  // 2D array of chars currently lifted from the grid
+
+    // Direct File System Access state (for writing straight into user's game .html / .js)
+    let linkedFileHandle = null;
+    let linkedFileName = '';
+    let hasUnsavedFileChanges = false;
+
+    // Canvas layout metrics
+    let layout = {
+      tileSize: 28,
+      padTiles: 2,
+      offsetX: 0,
+      offsetY: 0,
+      totalCols: COLS + 4,
+      totalRows: ROWS + 4
+    };
+
+    // --- STORAGE & NORMALIZATION ---
+    function normalizeRoomsObject(rawObj) {
+      const normalized = {};
+      for (const [key, val] of Object.entries(rawObj || {})) {
+        if (!/^[0-4],[0-4]$/.test(key) || !val || typeof val !== 'object') continue;
+        const rawMap = Array.isArray(val.map) ? val.map : [];
+        const cleanMap = [];
+        for (let r = 0; r < ROWS; r++) {
+          let rowStr = typeof rawMap[r] === 'string' ? rawMap[r] : '';
+          if (rowStr.length < COLS) {
+            rowStr = rowStr.padEnd(COLS, '.');
+          } else if (rowStr.length > COLS) {
+            rowStr = rowStr.slice(0, COLS);
+          }
+          cleanMap.push(rowStr);
+        }
+        normalized[key] = {
+          name: typeof val.name === 'string' ? val.name : `RAUM ${key}`,
+          sector: typeof val.sector === 'string' ? val.sector : 'SEKTOR-01',
+          bg: /^#[0-9A-Fa-f]{6}$/.test(val.bg) ? val.bg : '#0b111c',
+          accent: /^#[0-9A-Fa-f]{6}$/.test(val.accent) ? val.accent : '#fb923c',
+          map: cleanMap
+        };
+      }
+      return normalized;
+    }
+
+    function loadTiles() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_TILES);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            tileDefs = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load saved tiles:', e);
+      }
+      tileDefs = JSON.parse(JSON.stringify(DEFAULT_TILE_DEFS));
+    }
+
+    function saveTiles() {
+      try {
+        localStorage.setItem(STORAGE_KEY_TILES, JSON.stringify(tileDefs));
+      } catch (e) {
+        console.warn('Could not save tiles:', e);
+      }
+    }
+
+    function loadRooms() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_ROOMS);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          const norm = normalizeRoomsObject(parsed);
+          if (Object.keys(norm).length > 0) {
+            rooms = norm;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load saved rooms:', e);
+      }
+      rooms = normalizeRoomsObject(JSON.parse(JSON.stringify(INITIAL_ROOMS)));
+    }
+
+    function saveRooms(silent = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY_ROOMS, JSON.stringify(rooms));
+        if (linkedFileHandle) {
+          hasUnsavedFileChanges = true;
+          updateLinkedFileUI();
+        }
+        if (!silent) showToast('Lokal gespeichert');
+      } catch (e) {
+        console.warn('Could not save rooms:', e);
+      }
+    }
+
+    // --- DIRECT FILE LINKING (READ & WRITE const ROOMS = {...} IN .HTML / .JS) ---
+    function findRoomsDeclarationSpan(sourceText) {
+      const declRegex = /(?:export\s+)?(?:const|let|var)\s+ROOMS\s*=\s*\{/g;
+      const match = declRegex.exec(sourceText);
+      if (!match) return null;
+
+      const declStart = match.index;
+      const openBraceIdx = sourceText.indexOf('{', declStart);
+      if (openBraceIdx === -1) return null;
+
+      let depth = 0;
+      let inSingle = false;
+      let inDouble = false;
+      let inTemplate = false;
+      let inLineComment = false;
+      let inBlockComment = false;
+
+      for (let i = openBraceIdx; i < sourceText.length; i++) {
+        const ch = sourceText[i];
+        const next = sourceText[i + 1];
+
+        if (inLineComment) {
+          if (ch === '\n') inLineComment = false;
+          continue;
+        }
+        if (inBlockComment) {
+          if (ch === '*' && next === '/') {
+            inBlockComment = false;
+            i++;
+          }
+          continue;
+        }
+        if (inSingle) {
+          if (ch === '\\') { i++; continue; }
+          if (ch === "'") inSingle = false;
+          continue;
+        }
+        if (inDouble) {
+          if (ch === '\\') { i++; continue; }
+          if (ch === '"') inDouble = false;
+          continue;
+        }
+        if (inTemplate) {
+          if (ch === '\\') { i++; continue; }
+          if (ch === '`') inTemplate = false;
+          continue;
+        }
+
+        if (ch === '/' && next === '/') { inLineComment = true; i++; continue; }
+        if (ch === '/' && next === '*') { inBlockComment = true; i++; continue; }
+        if (ch === "'") { inSingle = true; continue; }
+        if (ch === '"') { inDouble = true; continue; }
+        if (ch === '`') { inTemplate = true; continue; }
+
+        if (ch === '{') {
+          depth++;
+        } else if (ch === '}') {
+          depth--;
+          if (depth === 0) {
+            let endIdx = i + 1;
+            while (endIdx < sourceText.length && (sourceText[endIdx] === ' ' || sourceText[endIdx] === '\t')) {
+              endIdx++;
+            }
+            if (sourceText[endIdx] === ';') endIdx++;
+            // Detect leading indentation on the declaration line
+            const lineStart = sourceText.lastIndexOf('\n', declStart) + 1;
+            const leadingIndent = sourceText.slice(lineStart, declStart).match(/^\s*/)[0];
+            return { start: lineStart, end: endIdx, indent: leadingIndent };
+          }
+        }
+      }
+      return null;
+    }
+
+    function updateLinkedFileUI() {
+      const labelEl = document.getElementById('btnLinkFileLabel');
+      const saveBtn = document.getElementById('btnSaveDirect');
+      if (linkedFileHandle) {
+        labelEl.textContent = hasUnsavedFileChanges ? `${linkedFileName} *` : linkedFileName;
+        saveBtn.disabled = false;
+      } else {
+        labelEl.textContent = 'Spiel-Datei verknüpfen';
+        saveBtn.disabled = true;
+      }
+    }
+
+    async function linkGameFile() {
+      if (!window.showOpenFilePicker) {
+        showToast('Dein Browser unterstützt kein direktes Dateischreiben (nutze Chrome/Edge/Brave)');
+        return;
+      }
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          multiple: false,
+          types: [
+            {
+              description: 'Spiel-Datei (HTML / JavaScript)',
+              accept: {
+                'text/html': ['.html', '.htm'],
+                'application/javascript': ['.js', '.mjs', '.ts']
+              }
+            }
+          ]
+        });
+        if (!handle) return;
+
+        const file = await handle.getFile();
+        const text = await file.text();
+        const span = findRoomsDeclarationSpan(text);
+        if (!span) {
+          showToast('Fehler: Kein "const ROOMS = { ... }" in dieser Datei gefunden!');
+          return;
+        }
+
+        const rawDecl = text.slice(span.start, span.end);
+        const imported = parseImportedData(rawDecl);
+
+        linkedFileHandle = handle;
+        linkedFileName = file.name;
+        rooms = imported;
+        historyMap = {};
+        hasUnsavedFileChanges = false;
+        saveRooms(true);
+        hasUnsavedFileChanges = false;
+        updateLinkedFileUI();
+
+        const firstKey = Object.keys(rooms)[0] || '0,0';
+        selectRoom(firstKey);
+        showToast(`Verbunden mit "${file.name}" (${Object.keys(rooms).length} Räume geladen)`);
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          console.error(err);
+          showToast('Verknüpfung fehlgeschlagen: ' + err.message);
+        }
+      }
+    }
+
+    async function writeDirectlyToLinkedFile() {
+      if (!linkedFileHandle) {
+        showToast('Keine Spiel-Datei verknüpft');
+        return;
+      }
+      try {
+        const file = await linkedFileHandle.getFile();
+        const currentText = await file.text();
+        const span = findRoomsDeclarationSpan(currentText);
+        if (!span) {
+          showToast('Fehler: "const ROOMS = { ... }" wurde in der Zieldatei nicht mehr gefunden!');
+          return;
+        }
+
+        let generatedBlock = generateJSExport().replace(/\n$/, '');
+        // Adjust indentation to match the original file's indentation
+        if (span.indent !== '  ') {
+          generatedBlock = generatedBlock
+            .split('\n')
+            .map(line => line.replace(/^  /, span.indent))
+            .join('\n');
+        }
+
+        const updatedFileContent =
+          currentText.slice(0, span.start) +
+          generatedBlock +
+          currentText.slice(span.end);
+
+        const writable = await linkedFileHandle.createWritable();
+        await writable.write(updatedFileContent);
+        await writable.close();
+
+        hasUnsavedFileChanges = false;
+        updateLinkedFileUI();
+        showToast(`Direkt in "${linkedFileName}" gespeichert!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Speichern fehlgeschlagen: ' + err.message);
+      }
+    }
+
+    function getTileDef(ch) {
+      return tileDefs.find(t => t.char === ch) || { char: ch, label: `Unbekannt ('${ch}')`, color: '#ec4899', category: 'Custom' };
+    }
+
+    // --- HISTORY (UNDO / REDO) ---
+    function ensureHistory(coord) {
+      if (!historyMap[coord]) {
+        historyMap[coord] = { undo: [], redo: [] };
+      }
+      return historyMap[coord];
+    }
+
+    function pushHistory(coord) {
+      const room = rooms[coord];
+      if (!room) return;
+      const hist = ensureHistory(coord);
+      hist.undo.push([...room.map]);
+      if (hist.undo.length > 60) hist.undo.shift();
+      hist.redo = [];
+      updateUndoRedoButtons();
+    }
+
+    function undo() {
+      const room = rooms[currentCoord];
+      if (!room) return;
+      const hist = ensureHistory(currentCoord);
+      if (hist.undo.length === 0) return;
+      hist.redo.push([...room.map]);
+      room.map = hist.undo.pop();
+      saveRooms(true);
+      updateUndoRedoButtons();
+      renderCanvas();
+      showToast('Rückgängig');
+    }
+
+    function redo() {
+      const room = rooms[currentCoord];
+      if (!room) return;
+      const hist = ensureHistory(currentCoord);
+      if (hist.redo.length === 0) return;
+      hist.undo.push([...room.map]);
+      room.map = hist.redo.pop();
+      saveRooms(true);
+      updateUndoRedoButtons();
+      renderCanvas();
+      showToast('Wiederhergestellt');
+    }
+
+    function updateUndoRedoButtons() {
+      const hist = ensureHistory(currentCoord);
+      document.getElementById('btnUndo').disabled = !rooms[currentCoord] || hist.undo.length === 0;
+      document.getElementById('btnRedo').disabled = !rooms[currentCoord] || hist.redo.length === 0;
+    }
+
+    // --- WORLD GRID & ROOM MANAGEMENT ---
+    function renderWorldGrid() {
+      const gridEl = document.getElementById('worldGrid');
+      gridEl.innerHTML = '';
+
+      for (let y = 0; y < WORLD_SIZE; y++) {
+        for (let x = 0; x < WORLD_SIZE; x++) {
+          const coord = `${x},${y}`;
+          const room = rooms[coord];
+          const isActive = coord === currentCoord;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = room ? `${coord}: ${room.name} (${room.sector})` : `${coord}: Leer`;
+          btn.className = `h-11 rounded-lg border flex flex-col items-center justify-center relative transition overflow-hidden ${
+            isActive
+              ? 'border-orange-400 ring-2 ring-orange-500/40 scale-[1.03] z-10'
+              : room
+                ? 'border-slate-700 hover:border-slate-500'
+                : 'border-slate-800/80 bg-slate-950/60 hover:border-slate-700 opacity-60 hover:opacity-100'
+          }`;
+
+          if (room) {
+            btn.style.backgroundColor = room.bg;
+            const accentBar = document.createElement('span');
+            accentBar.className = 'absolute top-0 left-0 right-0 h-1';
+            accentBar.style.backgroundColor = room.accent;
+            btn.appendChild(accentBar);
+          }
+
+          const coordText = document.createElement('span');
+          coordText.className = `font-mono text-[11px] font-bold ${room ? 'text-slate-100' : 'text-slate-500'}`;
+          coordText.textContent = coord;
+          btn.appendChild(coordText);
+
+          if (room) {
+            const subText = document.createElement('span');
+            subText.className = 'text-[8px] text-slate-300/80 truncate max-w-[90%] leading-none mt-0.5';
+            subText.textContent = room.name;
+            btn.appendChild(subText);
+          }
+
+          btn.addEventListener('click', () => selectRoom(coord));
+          gridEl.appendChild(btn);
+        }
+      }
+    }
+
+    function selectRoom(coord) {
+      currentCoord = coord;
+      selection = null;
+      isPasting = false;
+      isMovingSelection = false;
+      floatingTiles = null;
+      updatePasteUI();
+      updateSelectionStatus();
+
+      document.getElementById('activeRoomBadge').textContent = coord;
+      const room = rooms[coord];
+      const emptyOverlay = document.getElementById('emptyRoomOverlay');
+      const statusText = document.getElementById('roomStatusText');
+
+      if (room) {
+        emptyOverlay.classList.add('hidden');
+        statusText.textContent = 'Aktiv';
+        statusText.className = 'text-[11px] text-emerald-400 font-medium';
+
+        document.getElementById('inputRoomName').disabled = false;
+        document.getElementById('inputRoomSector').disabled = false;
+        document.getElementById('inputRoomBgColor').disabled = false;
+        document.getElementById('inputRoomBgHex').disabled = false;
+        document.getElementById('inputRoomAccentColor').disabled = false;
+        document.getElementById('inputRoomAccentHex').disabled = false;
+
+        document.getElementById('inputRoomName').value = room.name;
+        document.getElementById('inputRoomSector').value = room.sector;
+        document.getElementById('inputRoomBgColor').value = room.bg;
+        document.getElementById('inputRoomBgHex').value = room.bg;
+        document.getElementById('inputRoomAccentColor').value = room.accent;
+        document.getElementById('inputRoomAccentHex').value = room.accent;
+      } else {
+        document.getElementById('emptyCoordLabel').textContent = coord;
+        emptyOverlay.classList.remove('hidden');
+        statusText.textContent = 'Nicht angelegt';
+        statusText.className = 'text-[11px] text-slate-500 font-medium';
+
+        document.getElementById('inputRoomName').value = '';
+        document.getElementById('inputRoomSector').value = '';
+        document.getElementById('inputRoomName').disabled = true;
+        document.getElementById('inputRoomSector').disabled = true;
+        document.getElementById('inputRoomBgColor').disabled = true;
+        document.getElementById('inputRoomBgHex').disabled = true;
+        document.getElementById('inputRoomAccentColor').disabled = true;
+        document.getElementById('inputRoomAccentHex').disabled = true;
+      }
+
+      renderWorldGrid();
+      updateUndoRedoButtons();
+      resizeCanvas();
+    }
+
+    function createRoom(coord, withWalls = false) {
+      const map = [];
+      for (let r = 0; r < ROWS; r++) {
+        if (withWalls && (r === 0 || r === ROWS - 1)) {
+          map.push('#'.repeat(COLS));
+        } else if (withWalls) {
+          map.push('#' + '.'.repeat(COLS - 2) + '#');
+        } else {
+          map.push('.'.repeat(COLS));
+        }
+      }
+      rooms[coord] = {
+        name: `SEKTOR-RAUM ${coord.replace(',', '-')}`,
+        sector: 'NEUER SEKTOR',
+        bg: '#0b111c',
+        accent: '#fb923c',
+        map
+      };
+      saveRooms();
+      selectRoom(coord);
+      showToast(`Raum ${coord} erstellt`);
+    }
+
+    // --- TILE PALETTE RENDERING ---
+    function renderPalette() {
+      const list = document.getElementById('paletteList');
+      list.innerHTML = '';
+
+      tileDefs.forEach((tile) => {
+        const isSelected = tile.char === activeTile;
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border cursor-pointer transition ${
+          isSelected
+            ? 'bg-slate-800 border-orange-500/70 shadow-xs'
+            : 'bg-slate-950/40 border-slate-800/80 hover:bg-slate-800/50 hover:border-slate-700'
+        }`;
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2.5 min-w-0 flex-1';
+
+        const swatch = document.createElement('span');
+        swatch.className = 'w-6 h-6 rounded flex items-center justify-center font-mono text-xs font-bold shrink-0 border border-white/15';
+        swatch.style.backgroundColor = tile.color;
+        swatch.style.color = getContrastColor(tile.color);
+        swatch.textContent = tile.char;
+
+        const textWrap = document.createElement('div');
+        textWrap.className = 'min-w-0 flex-1';
+
+        const title = document.createElement('div');
+        title.className = 'text-xs font-medium text-slate-200 truncate';
+        title.textContent = tile.label;
+
+        const cat = document.createElement('div');
+        cat.className = 'text-[10px] text-slate-500 font-mono';
+        cat.textContent = `${tile.category} • '${tile.char}'`;
+
+        textWrap.appendChild(title);
+        textWrap.appendChild(cat);
+        left.appendChild(swatch);
+        left.appendChild(textWrap);
+
+        // Editable Color Picker for this tile
+        const colorInput = document.createElement('input');
+        colorInput.type = 'color';
+        colorInput.value = tile.color;
+        colorInput.title = `Farbe für '${tile.char}' anpassen`;
+        colorInput.className = 'w-6 h-6 rounded cursor-pointer shrink-0 bg-transparent';
+        colorInput.addEventListener('click', (e) => e.stopPropagation());
+        colorInput.addEventListener('input', (e) => {
+          tile.color = e.target.value;
+          swatch.style.backgroundColor = tile.color;
+          swatch.style.color = getContrastColor(tile.color);
+          saveTiles();
+          updateActiveTilePreview();
+          renderCanvas();
+        });
+
+        row.addEventListener('click', () => {
+          activeTile = tile.char;
+          if (activeTool === 'picker' || activeTool === 'select') {
+            setTool('brush');
+          }
+          renderPalette();
+        });
+
+        row.appendChild(left);
+        row.appendChild(colorInput);
+        list.appendChild(row);
+      });
+
+      updateActiveTilePreview();
+    }
+
+    function updateActiveTilePreview() {
+      const def = getTileDef(activeTile);
+      const preview = document.getElementById('activeTilePreview');
+      preview.style.backgroundColor = def.color;
+      preview.style.color = getContrastColor(def.color);
+      preview.textContent = def.char;
+      document.getElementById('activeTileName').textContent = def.label;
+      document.getElementById('activeTileChar').textContent = def.char;
+    }
+
+    function getContrastColor(hex) {
+      if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return '#ffffff';
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.58 ? '#0f172a' : '#f8fafc';
+    }
+
+    // --- TOOLS & MAP MANIPULATION ---
+    function setTool(toolName) {
+      activeTool = toolName;
+      if (toolName !== 'select') {
+        selection = null;
+        isMovingSelection = false;
+        floatingTiles = null;
+        updateSelectionStatus();
+      }
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tool === toolName;
+        btn.className = isCurrent
+          ? 'tool-btn px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-orange-600 text-white shadow-sm transition'
+          : 'tool-btn px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+      });
+      renderCanvas();
+    }
+
+    function setTileInRoom(coord, x, y, ch) {
+      const room = rooms[coord];
+      if (!room || x < 0 || x >= COLS || y < 0 || y >= ROWS) return;
+      const row = room.map[y];
+      if (row[x] === ch) return;
+      room.map[y] = row.slice(0, x) + ch + row.slice(x + 1);
+    }
+
+    function floodFill(coord, startX, startY, replacementChar) {
+      const room = rooms[coord];
+      if (!room) return;
+      const targetChar = room.map[startY][startX];
+      if (targetChar === replacementChar) return;
+
+      const queue = [[startX, startY]];
+      const visited = new Set([`${startX},${startY}`]);
+
+      while (queue.length > 0) {
+        const [cx, cy] = queue.shift();
+        setTileInRoom(coord, cx, cy, replacementChar);
+
+        const neighbors = [
+          [cx + 1, cy],
+          [cx - 1, cy],
+          [cx, cy + 1],
+          [cx, cy - 1]
+        ];
+
+        for (const [nx, ny] of neighbors) {
+          const key = `${nx},${ny}`;
+          if (
+            nx >= 0 && nx < COLS &&
+            ny >= 0 && ny < ROWS &&
+            !visited.has(key) &&
+            room.map[ny][nx] === targetChar
+          ) {
+            visited.add(key);
+            queue.push([nx, ny]);
+          }
+        }
+      }
+    }
+
+    function getLinePoints(x0, y0, x1, y1) {
+      const points = [];
+      const dx = Math.abs(x1 - x0);
+      const dy = Math.abs(y1 - y0);
+      const sx = x0 < x1 ? 1 : -1;
+      const sy = y0 < y1 ? 1 : -1;
+      let err = dx - dy;
+
+      while (true) {
+        points.push({ x: x0, y: y0 });
+        if (x0 === x1 && y0 === y1) break;
+        const e2 = 2 * err;
+        if (e2 > -dy) {
+          err -= dy;
+          x0 += sx;
+        }
+        if (e2 < dx) {
+          err += dx;
+          y0 += sy;
+        }
+      }
+      return points;
+    }
+
+    function getRectPoints(x0, y0, x1, y1) {
+      const minX = Math.min(x0, x1);
+      const maxX = Math.max(x0, x1);
+      const minY = Math.min(y0, y1);
+      const maxY = Math.max(y0, y1);
+      const points = [];
+
+      for (let x = minX; x <= maxX; x++) {
+        points.push({ x, y: minY });
+        if (maxY !== minY) points.push({ x, y: maxY });
+      }
+      for (let y = minY + 1; y < maxY; y++) {
+        points.push({ x: minX, y });
+        if (maxX !== minX) points.push({ x: maxX, y });
+      }
+      return points;
+    }
+
+    function mirrorHorizontal() {
+      const room = rooms[currentCoord];
+      if (!room) return;
+      pushHistory(currentCoord);
+      room.map = room.map.map(row =>
+        row
+          .split('')
+          .reverse()
+          .map(ch => (ch === '<' ? '>' : ch === '>' ? '<' : ch))
+          .join('')
+      );
+      saveRooms(true);
+      renderCanvas();
+      showToast('Horizontal gespiegelt');
+    }
+
+    function mirrorVertical() {
+      const room = rooms[currentCoord];
+      if (!room) return;
+      pushHistory(currentCoord);
+      room.map = [...room.map].reverse();
+      saveRooms(true);
+      renderCanvas();
+      showToast('Vertikal gespiegelt');
+    }
+
+    function applyOuterWallBorder() {
+      const room = rooms[currentCoord];
+      if (!room) return;
+      pushHistory(currentCoord);
+      for (let x = 0; x < COLS; x++) {
+        setTileInRoom(currentCoord, x, 0, '#');
+        setTileInRoom(currentCoord, x, ROWS - 1, '#');
+      }
+      for (let y = 0; y < ROWS; y++) {
+        setTileInRoom(currentCoord, 0, y, '#');
+        setTileInRoom(currentCoord, COLS - 1, y, '#');
+      }
+      saveRooms(true);
+      renderCanvas();
+      showToast('Außenwand (#) gesetzt');
+    }
+
+    // --- CANVAS SIZING & RENDERING ---
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvasWrapper');
+      const canvas = document.getElementById('roomCanvas');
+      if (!wrapper || !canvas) return;
+
+      const padTiles = showNeighbors ? 2 : 0;
+      const totalCols = COLS + padTiles * 2;
+      const totalRows = ROWS + padTiles * 2;
+
+      const availW = Math.max(240, wrapper.clientWidth - 24);
+      const availH = Math.max(160, wrapper.clientHeight - 24);
+
+      const tileSize = Math.max(12, Math.floor(Math.min(availW / totalCols, availH / totalRows)));
+      const width = tileSize * totalCols;
+      const height = tileSize * totalRows;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+
+      layout = {
+        tileSize,
+        padTiles,
+        offsetX: padTiles * tileSize,
+        offsetY: padTiles * tileSize,
+        totalCols,
+        totalRows
+      };
+
+      renderCanvas();
+    }
+
+    function getCanvasTileCoords(e) {
+      const canvas = document.getElementById('roomCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      const tx = Math.floor((px - layout.offsetX) / layout.tileSize);
+      const ty = Math.floor((py - layout.offsetY) / layout.tileSize);
+
+      if (tx < 0 || tx >= COLS || ty < 0 || ty >= ROWS) return null;
+      return { x: tx, y: ty };
+    }
+
+    function drawTileAt(ch, px, py, size, alpha = 1) {
+      const canvas = document.getElementById('roomCanvas');
+      const ctx = canvas.getContext('2d');
+      const def = getTileDef(ch);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      if (ch !== '.') {
+        ctx.fillStyle = def.color;
+        ctx.fillRect(px, py, size, size);
+      }
+
+      if (showChars && ch !== '.' && size >= 14) {
+        ctx.fillStyle = getContrastColor(def.color);
+        ctx.font = `bold ${Math.max(10, Math.floor(size * 0.56))}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ch, px + size / 2, py + size / 2 + 0.5);
+      }
+
+      ctx.restore();
+    }
+
+    function renderNeighborPreview(ctx, rx, ry) {
+      const { tileSize, padTiles, offsetX, offsetY } = layout;
+      if (padTiles === 0) return;
+
+      const drawNeighborCell = (nCoord, srcX, srcY, dstX, dstY) => {
+        const nRoom = rooms[nCoord];
+        const px = offsetX + dstX * tileSize;
+        const py = offsetY + dstY * tileSize;
+        if (!nRoom) {
+          ctx.fillStyle = '#020617';
+          ctx.fillRect(px, py, tileSize, tileSize);
+          return;
+        }
+        ctx.fillStyle = nRoom.bg;
+        ctx.fillRect(px, py, tileSize, tileSize);
+        const ch = nRoom.map[srcY][srcX];
+        drawTileAt(ch, px, py, tileSize, 0.38);
+      };
+
+      // Top & Bottom neighbors
+      if (ry > 0) {
+        const topCoord = `${rx},${ry - 1}`;
+        for (let dy = 1; dy <= padTiles; dy++) {
+          for (let x = 0; x < COLS; x++) {
+            drawNeighborCell(topCoord, x, ROWS - dy, x, -dy);
+          }
+        }
+      }
+      if (ry < WORLD_SIZE - 1) {
+        const botCoord = `${rx},${ry + 1}`;
+        for (let dy = 0; dy < padTiles; dy++) {
+          for (let x = 0; x < COLS; x++) {
+            drawNeighborCell(botCoord, x, dy, x, ROWS + dy);
+          }
+        }
+      }
+
+      // Left & Right neighbors
+      if (rx > 0) {
+        const leftCoord = `${rx - 1},${ry}`;
+        for (let dx = 1; dx <= padTiles; dx++) {
+          for (let y = 0; y < ROWS; y++) {
+            drawNeighborCell(leftCoord, COLS - dx, y, -dx, y);
+          }
+        }
+      }
+      if (rx < WORLD_SIZE - 1) {
+        const rightCoord = `${rx + 1},${ry}`;
+        for (let dx = 0; dx < padTiles; dx++) {
+          for (let y = 0; y < ROWS; y++) {
+            drawNeighborCell(rightCoord, dx, y, COLS + dx, y);
+          }
+        }
+      }
+
+      // Dimming overlay for neighbor strips
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
+      ctx.fillRect(0, 0, canvasWidthCss(), offsetY);
+      ctx.fillRect(0, offsetY + ROWS * tileSize, canvasWidthCss(), offsetY);
+      ctx.fillRect(0, offsetY, offsetX, ROWS * tileSize);
+      ctx.fillRect(offsetX + COLS * tileSize, offsetY, offsetX, ROWS * tileSize);
+    }
+
+    function canvasWidthCss() {
+      return layout.totalCols * layout.tileSize;
+    }
+
+    function canvasHeightCss() {
+      return layout.totalRows * layout.tileSize;
+    }
+
+    function renderCanvas() {
+      const canvas = document.getElementById('roomCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const { tileSize, offsetX, offsetY } = layout;
+      const room = rooms[currentCoord];
+      const bgCol = room ? room.bg : '#0b111c';
+      const accentCol = room ? room.accent : '#fb923c';
+
+      // Clear full canvas
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, canvasWidthCss(), canvasHeightCss());
+
+      // 1. Render Neighboring Room Strips (if enabled)
+      const [rx, ry] = currentCoord.split(',').map(Number);
+      if (showNeighbors) {
+        renderNeighborPreview(ctx, rx, ry);
+      }
+
+      // 2. Render Active Room Background & Tiles
+      ctx.fillStyle = bgCol;
+      ctx.fillRect(offsetX, offsetY, COLS * tileSize, ROWS * tileSize);
+
+      if (room) {
+        for (let y = 0; y < ROWS; y++) {
+          const rowStr = room.map[y];
+          for (let x = 0; x < COLS; x++) {
+            const ch = rowStr[x];
+            if (ch !== '.') {
+              drawTileAt(ch, offsetX + x * tileSize, offsetY + y * tileSize, tileSize, 1);
+            }
+          }
+        }
+      }
+
+      // 3. Render Line / Rectangle Shape Preview while dragging
+      if (room && isDrawing && dragStart && dragCurrent && (activeTool === 'line' || activeTool === 'rect')) {
+        const previewChar = drawButton === 2 ? '.' : activeTile;
+        const pts = activeTool === 'line'
+          ? getLinePoints(dragStart.x, dragStart.y, dragCurrent.x, dragCurrent.y)
+          : getRectPoints(dragStart.x, dragStart.y, dragCurrent.x, dragCurrent.y);
+
+        pts.forEach(p => {
+          const px = offsetX + p.x * tileSize;
+          const py = offsetY + p.y * tileSize;
+          if (previewChar === '.') {
+            ctx.fillStyle = bgCol;
+            ctx.fillRect(px, py, tileSize, tileSize);
+          }
+          drawTileAt(previewChar, px, py, tileSize, 0.75);
+        });
+      }
+
+      // 4. Render Paste Stamp Preview
+      if (room && isPasting && clipboard && hoverTile) {
+        for (let dy = 0; dy < clipboard.length; dy++) {
+          for (let dx = 0; dx < clipboard[dy].length; dx++) {
+            const tx = hoverTile.x + dx;
+            const ty = hoverTile.y + dy;
+            if (tx >= 0 && tx < COLS && ty >= 0 && ty < ROWS) {
+              drawTileAt(clipboard[dy][dx], offsetX + tx * tileSize, offsetY + ty * tileSize, tileSize, 0.85);
+            }
+          }
+        }
+        const stampW = Math.min(clipboard[0].length, COLS - hoverTile.x) * tileSize;
+        const stampH = Math.min(clipboard.length, ROWS - hoverTile.y) * tileSize;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(offsetX + hoverTile.x * tileSize, offsetY + hoverTile.y * tileSize, stampW, stampH);
+        ctx.setLineDash([]);
+      }
+
+      // 4b. Render Floating Selection Preview while Drag-Moving
+      if (room && isMovingSelection && floatingTiles && moveTargetPos) {
+        const fH = floatingTiles.length;
+        const fW = floatingTiles[0].length;
+        for (let dy = 0; dy < fH; dy++) {
+          for (let dx = 0; dx < fW; dx++) {
+            const tx = moveTargetPos.x + dx;
+            const ty = moveTargetPos.y + dy;
+            if (tx >= 0 && tx < COLS && ty >= 0 && ty < ROWS) {
+              const ch = floatingTiles[dy][dx];
+              // Draw opaque background cell so lifted empty '.' tiles cleanly preview replacement
+              if (ch === '.') {
+                ctx.fillStyle = bgCol;
+                ctx.fillRect(offsetX + tx * tileSize, offsetY + ty * tileSize, tileSize, tileSize);
+              }
+              drawTileAt(ch, offsetX + tx * tileSize, offsetY + ty * tileSize, tileSize, 0.92);
+            }
+          }
+        }
+        const drawX = Math.max(0, moveTargetPos.x);
+        const drawY = Math.max(0, moveTargetPos.y);
+        const endX = Math.min(COLS - 1, moveTargetPos.x + fW - 1);
+        const endY = Math.min(ROWS - 1, moveTargetPos.y + fH - 1);
+        if (endX >= drawX && endY >= drawY) {
+          ctx.strokeStyle = '#fb923c';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 3]);
+          ctx.strokeRect(
+            offsetX + drawX * tileSize + 1,
+            offsetY + drawY * tileSize + 1,
+            (endX - drawX + 1) * tileSize - 2,
+            (endY - drawY + 1) * tileSize - 2
+          );
+          ctx.setLineDash([]);
+        }
+      }
+
+      // 5. Render Grid Lines (30x17)
+      if (showGrid) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x <= COLS; x++) {
+          const gx = offsetX + x * tileSize + 0.5;
+          ctx.moveTo(gx, offsetY);
+          ctx.lineTo(gx, offsetY + ROWS * tileSize);
+        }
+        for (let y = 0; y <= ROWS; y++) {
+          const gy = offsetY + y * tileSize + 0.5;
+          ctx.moveTo(offsetX, gy);
+          ctx.lineTo(offsetX + COLS * tileSize, gy);
+        }
+        ctx.stroke();
+      }
+
+      // 6. Render Active Selection Box
+      if (selection && !isMovingSelection) {
+        const sx = offsetX + selection.x1 * tileSize;
+        const sy = offsetY + selection.y1 * tileSize;
+        const sw = (selection.x2 - selection.x1 + 1) * tileSize;
+        const sh = (selection.y2 - selection.y1 + 1) * tileSize;
+
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+        ctx.fillRect(sx, sy, sw, sh);
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 3]);
+        ctx.strokeRect(sx + 1, sy + 1, sw - 2, sh - 2);
+        ctx.setLineDash([]);
+      }
+
+      // 7. Render Room Accent Border Frame
+      ctx.strokeStyle = accentCol;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(offsetX + 0.5, offsetY + 0.5, COLS * tileSize - 1, ROWS * tileSize - 1);
+
+      // 8. Hover Cursor Highlight
+      if (hoverTile && !isPasting && !isMovingSelection) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(
+          offsetX + hoverTile.x * tileSize + 1,
+          offsetY + hoverTile.y * tileSize + 1,
+          tileSize - 2,
+          tileSize - 2
+        );
+      }
+
+      ctx.restore();
+    }
+
+    // --- SELECTION, COPY & PASTE ---
+    function extractSelectionGrid(coord, sel) {
+      const room = rooms[coord];
+      if (!room || !sel) return null;
+      const subGrid = [];
+      for (let y = sel.y1; y <= sel.y2; y++) {
+        const row = [];
+        for (let x = sel.x1; x <= sel.x2; x++) {
+          row.push(room.map[y][x]);
+        }
+        subGrid.push(row);
+      }
+      return subGrid;
+    }
+
+    function clearSelectionTiles(coord, sel) {
+      for (let y = sel.y1; y <= sel.y2; y++) {
+        for (let x = sel.x1; x <= sel.x2; x++) {
+          setTileInRoom(coord, x, y, '.');
+        }
+      }
+    }
+
+    function isPointInSelection(x, y) {
+      if (!selection) return false;
+      return x >= selection.x1 && x <= selection.x2 && y >= selection.y1 && y <= selection.y2;
+    }
+
+    function copySelection() {
+      const room = rooms[currentCoord];
+      if (!room || !selection) return;
+      const subGrid = extractSelectionGrid(currentCoord, selection);
+      clipboard = subGrid;
+      updatePasteUI();
+      showToast(`Kopiert (${subGrid[0].length}×${subGrid.length})`);
+    }
+
+    function cutSelection() {
+      const room = rooms[currentCoord];
+      if (!room || !selection) return;
+      const subGrid = extractSelectionGrid(currentCoord, selection);
+      clipboard = subGrid;
+      pushHistory(currentCoord);
+      clearSelectionTiles(currentCoord, selection);
+      hoverTile = { x: selection.x1, y: selection.y1 };
+      selection = null;
+      isPasting = true;
+      saveRooms(true);
+      updateSelectionStatus();
+      renderCanvas();
+      showToast(`Ausgeschnitten (${subGrid[0].length}×${subGrid.length}) – Klicken zum Platzieren`);
+    }
+
+    function deleteSelectionContent() {
+      const room = rooms[currentCoord];
+      if (!room || !selection) return;
+      pushHistory(currentCoord);
+      clearSelectionTiles(currentCoord, selection);
+      saveRooms(true);
+      renderCanvas();
+      showToast("Markierter Bereich geleert");
+    }
+
+    function nudgeSelection(dx, dy) {
+      const room = rooms[currentCoord];
+      if (!room || !selection) return;
+      const w = selection.x2 - selection.x1 + 1;
+      const h = selection.y2 - selection.y1 + 1;
+      const newX1 = Math.max(0, Math.min(COLS - w, selection.x1 + dx));
+      const newY1 = Math.max(0, Math.min(ROWS - h, selection.y1 + dy));
+      if (newX1 === selection.x1 && newY1 === selection.y1) return;
+
+      const block = extractSelectionGrid(currentCoord, selection);
+      pushHistory(currentCoord);
+      clearSelectionTiles(currentCoord, selection);
+      for (let r = 0; r < h; r++) {
+        for (let c = 0; c < w; c++) {
+          setTileInRoom(currentCoord, newX1 + c, newY1 + r, block[r][c]);
+        }
+      }
+      selection = {
+        x1: newX1,
+        y1: newY1,
+        x2: newX1 + w - 1,
+        y2: newY1 + h - 1
+      };
+      saveRooms(true);
+      updateSelectionStatus();
+      renderCanvas();
+    }
+
+    function startPasteMode() {
+      if (!clipboard || !rooms[currentCoord]) return;
+      isPasting = true;
+      updatePasteUI();
+      renderCanvas();
+      showToast("Klicke in den Raum zum Einfügen (Esc = Abbruch)");
+    }
+
+    function stampClipboardAt(tx, ty) {
+      const room = rooms[currentCoord];
+      if (!room || !clipboard) return;
+      pushHistory(currentCoord);
+      for (let dy = 0; dy < clipboard.length; dy++) {
+        for (let dx = 0; dx < clipboard[dy].length; dx++) {
+          setTileInRoom(currentCoord, tx + dx, ty + dy, clipboard[dy][dx]);
+        }
+      }
+      // Keep selection frame around newly pasted area so it can immediately be moved/nudged
+      const endX = Math.min(COLS - 1, tx + clipboard[0].length - 1);
+      const endY = Math.min(ROWS - 1, ty + clipboard.length - 1);
+      if (endX >= tx && endY >= ty) {
+        selection = { x1: tx, y1: ty, x2: endX, y2: endY };
+      }
+      saveRooms(true);
+      updateSelectionStatus();
+      renderCanvas();
+      showToast("Eingefügt");
+    }
+
+    function updatePasteUI() {
+      document.getElementById('btnCopySel').disabled = !selection;
+      document.getElementById('btnCutSel').disabled = !selection;
+      document.getElementById('btnDeleteSel').disabled = !selection;
+      document.getElementById('btnPasteSel').disabled = !clipboard;
+      const cancelBtn = document.getElementById('btnCancelPaste');
+      if (isPasting) {
+        cancelBtn.classList.remove('hidden');
+      } else {
+        cancelBtn.classList.add('hidden');
+      }
+    }
+
+    function updateSelectionStatus() {
+      const info = document.getElementById('statusSelectionInfo');
+      if (selection) {
+        const w = selection.x2 - selection.x1 + 1;
+        const h = selection.y2 - selection.y1 + 1;
+        info.textContent = `Auswahl: ${w}×${h} (${selection.x1},${selection.y1} → ${selection.x2},${selection.y2})`;
+        info.classList.remove('hidden');
+      } else {
+        info.classList.add('hidden');
+      }
+      updatePasteUI();
+    }
+
+    // --- IMPORT / EXPORT GENERATION ---
+    function generateJSExport() {
+      let out = '  const ROOMS = {\n';
+      for (let y = 0; y < WORLD_SIZE; y++) {
+        const rowKeys = [];
+        for (let x = 0; x < WORLD_SIZE; x++) {
+          const k = `${x},${y}`;
+          if (rooms[k]) rowKeys.push(k);
+        }
+        if (rowKeys.length === 0) continue;
+
+        out += `    // -----------------------------------------------------------------------\n`;
+        out += `    // ZEILE ${y} (y = ${y})\n`;
+        out += `    // -----------------------------------------------------------------------\n`;
+
+        rowKeys.forEach((key, idx) => {
+          const r = rooms[key];
+          out += `    "${key}": {\n`;
+          out += `      name: ${JSON.stringify(r.name)},\n`;
+          out += `      sector: ${JSON.stringify(r.sector)},\n`;
+          out += `      bg: ${JSON.stringify(r.bg)},\n`;
+          out += `      accent: ${JSON.stringify(r.accent)},\n`;
+          out += `      map: [\n`;
+          r.map.forEach((line, lineIdx) => {
+            const comma = lineIdx < r.map.length - 1 ? ',' : '';
+            out += `        ${JSON.stringify(line)}${comma}\n`;
+          });
+          out += `      ]\n`;
+          out += `    },\n`;
+        });
+      }
+      // Remove trailing comma after last room entry
+      out = out.replace(/,\n$/, '\n');
+      out += '  };\n';
+      return out;
+    }
+
+    function generateJSONExport() {
+      const ordered = {};
+      for (let y = 0; y < WORLD_SIZE; y++) {
+        for (let x = 0; x < WORLD_SIZE; x++) {
+          const k = `${x},${y}`;
+          if (rooms[k]) {
+            ordered[k] = {
+              name: rooms[k].name,
+              sector: rooms[k].sector,
+              bg: rooms[k].bg,
+              accent: rooms[k].accent,
+              map: [...rooms[k].map]
+            };
+          }
+        }
+      }
+      return JSON.stringify(ordered, null, 2);
+    }
+
+    function parseImportedData(rawText) {
+      const trimmed = rawText.trim();
+      if (!trimmed) throw new Error("Das Eingabefeld ist leer.");
+
+      let parsedObj = null;
+      try {
+        parsedObj = JSON.parse(trimmed);
+      } catch (_) {
+        // Fallback: Parse JS object literal (e.g. "const ROOMS = { ... };")
+        let cleaned = trimmed
+          .replace(/^\s*(export\s+)?(const|let|var)\s+ROOMS\s*=\s*/i, '')
+          .replace(/;\s*$/, '');
+        try {
+          parsedObj = (new Function(`"use strict"; return (${cleaned});`))();
+        } catch (jsErr) {
+          throw new Error("Konnte weder als JSON noch als JS-Objekt (const ROOMS = {...}) gelesen werden: " + jsErr.message);
+        }
+      }
+
+      if (!parsedObj || typeof parsedObj !== 'object') {
+        throw new Error("Ungültige Datenstruktur.");
+      }
+
+      const normalized = normalizeRoomsObject(parsedObj);
+      if (Object.keys(normalized).length === 0) {
+        throw new Error("Keine gültigen Räume (0,0 bis 4,4) gefunden.");
+      }
+      return normalized;
+    }
+
+    // --- TOAST HELPER ---
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastMessage');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // --- INITIALIZATION & EVENT BINDINGS ---
+    function init() {
+      loadTiles();
+      loadRooms();
+
+      renderWorldGrid();
+      renderPalette();
+      selectRoom("0,0");
+
+      // Resize observer for responsive crisp canvas
+      const wrapper = document.getElementById('canvasWrapper');
+      const ro = new ResizeObserver(() => resizeCanvas());
+      ro.observe(wrapper);
+
+      // Room metadata inputs
+      document.getElementById('inputRoomName').addEventListener('input', (e) => {
+        if (!rooms[currentCoord]) return;
+        rooms[currentCoord].name = e.target.value;
+        saveRooms(true);
+        renderWorldGrid();
+      });
+
+      document.getElementById('inputRoomSector').addEventListener('input', (e) => {
+        if (!rooms[currentCoord]) return;
+        rooms[currentCoord].sector = e.target.value;
+        saveRooms(true);
+      });
+
+      const syncBgColor = (val) => {
+        if (!rooms[currentCoord] || !/^#[0-9A-Fa-f]{6}$/.test(val)) return;
+        rooms[currentCoord].bg = val;
+        document.getElementById('inputRoomBgColor').value = val;
+        document.getElementById('inputRoomBgHex').value = val;
+        saveRooms(true);
+        renderWorldGrid();
+        renderCanvas();
+      };
+      document.getElementById('inputRoomBgColor').addEventListener('input', (e) => syncBgColor(e.target.value));
+      document.getElementById('inputRoomBgHex').addEventListener('input', (e) => syncBgColor(e.target.value));
+
+      const syncAccentColor = (val) => {
+        if (!rooms[currentCoord] || !/^#[0-9A-Fa-f]{6}$/.test(val)) return;
+        rooms[currentCoord].accent = val;
+        document.getElementById('inputRoomAccentColor').value = val;
+        document.getElementById('inputRoomAccentHex').value = val;
+        saveRooms(true);
+        renderWorldGrid();
+        renderCanvas();
+      };
+      document.getElementById('inputRoomAccentColor').addEventListener('input', (e) => syncAccentColor(e.target.value));
+      document.getElementById('inputRoomAccentHex').addEventListener('input', (e) => syncAccentColor(e.target.value));
+
+      // View toggles
+      document.getElementById('chkShowNeighbors').addEventListener('change', (e) => {
+        showNeighbors = e.target.checked;
+        resizeCanvas();
+      });
+      document.getElementById('chkShowChars').addEventListener('change', (e) => {
+        showChars = e.target.checked;
+        renderCanvas();
+      });
+      document.getElementById('chkShowGrid').addEventListener('change', (e) => {
+        showGrid = e.target.checked;
+        renderCanvas();
+      });
+
+      // Empty room creation buttons
+      document.getElementById('btnCreateEmptyRoom').addEventListener('click', () => createRoom(currentCoord, false));
+      document.getElementById('btnCreateWalledRoom').addEventListener('click', () => createRoom(currentCoord, true));
+
+      // Undo / Redo / Mirror / Border buttons
+      document.getElementById('btnLinkFile').addEventListener('click', linkGameFile);
+      document.getElementById('btnSaveDirect').addEventListener('click', writeDirectlyToLinkedFile);
+      document.getElementById('btnUndo').addEventListener('click', undo);
+      document.getElementById('btnRedo').addEventListener('click', redo);
+      document.getElementById('btnMirrorH').addEventListener('click', mirrorHorizontal);
+      document.getElementById('btnMirrorV').addEventListener('click', mirrorVertical);
+      document.getElementById('btnWallBorder').addEventListener('click', applyOuterWallBorder);
+
+      // Tool buttons
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => setTool(btn.dataset.tool));
+      });
+
+      // Copy / Paste / Cut / Delete buttons
+      document.getElementById('btnCopySel').addEventListener('click', copySelection);
+      document.getElementById('btnCutSel').addEventListener('click', cutSelection);
+      document.getElementById('btnDeleteSel').addEventListener('click', deleteSelectionContent);
+      document.getElementById('btnPasteSel').addEventListener('click', startPasteMode);
+      document.getElementById('btnCancelPaste').addEventListener('click', () => {
+        isPasting = false;
+        updatePasteUI();
+        renderCanvas();
+      });
+
+      // Palette reset & custom character
+      document.getElementById('btnResetColors').addEventListener('click', () => {
+        tileDefs = JSON.parse(JSON.stringify(DEFAULT_TILE_DEFS));
+        saveTiles();
+        renderPalette();
+        renderCanvas();
+        showToast("Standardfarben wiederhergestellt");
+      });
+
+      document.getElementById('btnAddCustomTile').addEventListener('click', () => {
+        const ch = document.getElementById('customCharInput').value.trim();
+        const label = document.getElementById('customLabelInput').value.trim() || `Custom '${ch}'`;
+        const color = document.getElementById('customColorInput').value;
+        if (!ch || ch.length !== 1) {
+          showToast("Bitte genau 1 Zeichen eingeben");
+          return;
+        }
+        const existingIdx = tileDefs.findIndex(t => t.char === ch);
+        if (existingIdx >= 0) {
+          tileDefs[existingIdx] = { char: ch, label, color, category: 'Custom' };
+        } else {
+          tileDefs.push({ char: ch, label, color, category: 'Custom' });
+        }
+        document.getElementById('customCharInput').value = '';
+        document.getElementById('customLabelInput').value = '';
+        saveTiles();
+        activeTile = ch;
+        renderPalette();
+        showToast(`Zeichen '${ch}' hinzugefügt`);
+      });
+
+      // Canvas Mouse Interactions
+      const canvas = document.getElementById('roomCanvas');
+
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      canvas.addEventListener('mousedown', (e) => {
+        if (!rooms[currentCoord]) return;
+        const pos = getCanvasTileCoords(e);
+        if (!pos) return;
+
+        // Alt + Click -> Eyedropper anywhere
+        if (e.altKey) {
+          const picked = rooms[currentCoord].map[pos.y][pos.x];
+          activeTile = picked;
+          renderPalette();
+          showToast(`Pipette: '${picked}'`);
+          return;
+        }
+
+        // Handle Paste Mode Click
+        if (isPasting && clipboard) {
+          if (e.button === 0) {
+            stampClipboardAt(pos.x, pos.y);
+            if (!e.shiftKey) {
+              isPasting = false;
+              updatePasteUI();
+            }
+          } else if (e.button === 2) {
+            isPasting = false;
+            updatePasteUI();
+            renderCanvas();
+          }
+          return;
+        }
+
+        if (activeTool === 'picker') {
+          const picked = rooms[currentCoord].map[pos.y][pos.x];
+          activeTile = picked;
+          renderPalette();
+          setTool('brush');
+          return;
+        }
+
+        if (activeTool === 'fill') {
+          const targetChar = e.button === 2 ? '.' : activeTile;
+          pushHistory(currentCoord);
+          floodFill(currentCoord, pos.x, pos.y, targetChar);
+          saveRooms(true);
+          renderCanvas();
+          return;
+        }
+
+        if (activeTool === 'select') {
+          // If clicking inside an active selection with left mouse button -> lift & drag-move selection
+          if (e.button === 0 && selection && isPointInSelection(pos.x, pos.y)) {
+            pushHistory(currentCoord);
+            floatingTiles = extractSelectionGrid(currentCoord, selection);
+            clearSelectionTiles(currentCoord, selection);
+            isMovingSelection = true;
+            moveGrabOffset = { dx: pos.x - selection.x1, dy: pos.y - selection.y1 };
+            moveTargetPos = { x: selection.x1, y: selection.y1 };
+            renderCanvas();
+            return;
+          }
+
+          isDrawing = true;
+          dragStart = pos;
+          dragCurrent = pos;
+          selection = { x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y };
+          updateSelectionStatus();
+          renderCanvas();
+          return;
+        }
+
+        isDrawing = true;
+        drawButton = e.button;
+        dragStart = pos;
+        dragCurrent = pos;
+        pushHistory(currentCoord);
+
+        if (activeTool === 'brush') {
+          const charToDraw = drawButton === 2 ? '.' : activeTile;
+          setTileInRoom(currentCoord, pos.x, pos.y, charToDraw);
+          saveRooms(true);
+          renderCanvas();
+        }
+      });
+
+      canvas.addEventListener('mousemove', (e) => {
+        const pos = getCanvasTileCoords(e);
+        hoverTile = pos;
+
+        // Dynamic cursor feedback when hovering over an active selection
+        if (pos && activeTool === 'select' && !isPasting && (isMovingSelection || isPointInSelection(pos.x, pos.y))) {
+          canvas.style.cursor = 'move';
+        } else {
+          canvas.style.cursor = 'crosshair';
+        }
+
+        if (pos && rooms[currentCoord]) {
+          document.getElementById('statusCoords').textContent = `${String(pos.x).padStart(2, '0')} , ${String(pos.y).padStart(2, '0')}`;
+          const ch = rooms[currentCoord].map[pos.y][pos.x];
+          const def = getTileDef(ch);
+          document.getElementById('statusHoverTile').textContent = `'${ch}' (${def.label})`;
+        } else {
+          document.getElementById('statusCoords').textContent = '-- , --';
+          document.getElementById('statusHoverTile').textContent = '-';
+        }
+
+        // Handle live Drag-Move of a lifted selection
+        if (isMovingSelection && pos && floatingTiles && moveGrabOffset) {
+          moveTargetPos = {
+            x: pos.x - moveGrabOffset.dx,
+            y: pos.y - moveGrabOffset.dy
+          };
+          renderCanvas();
+          return;
+        }
+
+        if (isDrawing && pos && rooms[currentCoord]) {
+          dragCurrent = pos;
+          if (activeTool === 'brush') {
+            const charToDraw = drawButton === 2 ? '.' : activeTile;
+            setTileInRoom(currentCoord, pos.x, pos.y, charToDraw);
+            saveRooms(true);
+            renderCanvas();
+          } else if (activeTool === 'select') {
+            selection = {
+              x1: Math.min(dragStart.x, pos.x),
+              y1: Math.min(dragStart.y, pos.y),
+              x2: Math.max(dragStart.x, pos.x),
+              y2: Math.max(dragStart.y, pos.y)
+            };
+            updateSelectionStatus();
+            renderCanvas();
+          } else if (activeTool === 'line' || activeTool === 'rect') {
+            renderCanvas();
+          }
+        } else if (isPasting) {
+          renderCanvas();
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        // Finalize Drag-Move of lifted selection
+        if (isMovingSelection) {
+          if (rooms[currentCoord] && floatingTiles && moveTargetPos) {
+            const fH = floatingTiles.length;
+            const fW = floatingTiles[0].length;
+            for (let dy = 0; dy < fH; dy++) {
+              for (let dx = 0; dx < fW; dx++) {
+                setTileInRoom(currentCoord, moveTargetPos.x + dx, moveTargetPos.y + dy, floatingTiles[dy][dx]);
+              }
+            }
+            const newX1 = Math.max(0, Math.min(COLS - 1, moveTargetPos.x));
+            const newY1 = Math.max(0, Math.min(ROWS - 1, moveTargetPos.y));
+            const newX2 = Math.max(0, Math.min(COLS - 1, moveTargetPos.x + fW - 1));
+            const newY2 = Math.max(0, Math.min(ROWS - 1, moveTargetPos.y + fH - 1));
+            if (newX2 >= newX1 && newY2 >= newY1) {
+              selection = { x1: newX1, y1: newY1, x2: newX2, y2: newY2 };
+            } else {
+              selection = null;
+            }
+            saveRooms(true);
+            updateSelectionStatus();
+            showToast("Bereich verschoben");
+          }
+          isMovingSelection = false;
+          floatingTiles = null;
+          moveGrabOffset = null;
+          moveTargetPos = null;
+          canvas.style.cursor = 'crosshair';
+          renderCanvas();
+          return;
+        }
+
+        if (!isDrawing) return;
+        isDrawing = false;
+
+        if (rooms[currentCoord] && dragStart && dragCurrent) {
+          const charToDraw = drawButton === 2 ? '.' : activeTile;
+          if (activeTool === 'line') {
+            const pts = getLinePoints(dragStart.x, dragStart.y, dragCurrent.x, dragCurrent.y);
+            pts.forEach(p => setTileInRoom(currentCoord, p.x, p.y, charToDraw));
+            saveRooms(true);
+          } else if (activeTool === 'rect') {
+            const pts = getRectPoints(dragStart.x, dragStart.y, dragCurrent.x, dragCurrent.y);
+            pts.forEach(p => setTileInRoom(currentCoord, p.x, p.y, charToDraw));
+            saveRooms(true);
+          }
+        }
+
+        dragStart = null;
+        dragCurrent = null;
+        renderCanvas();
+      });
+
+      // Global Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement.tagName.toLowerCase();
+        if (tag === 'input' || tag === 'textarea') return;
+
+        // Direct Save to linked game file (Ctrl+S)
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          if (linkedFileHandle) {
+            writeDirectlyToLinkedFile();
+          } else {
+            linkGameFile();
+          }
+          return;
+        }
+
+        // Undo / Redo
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) redo();
+          else undo();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          redo();
+          return;
+        }
+
+        // Copy / Cut / Paste / Delete
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+          if (selection) {
+            e.preventDefault();
+            copySelection();
+          }
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'x') {
+          if (selection) {
+            e.preventDefault();
+            cutSelection();
+          }
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+          if (clipboard) {
+            e.preventDefault();
+            startPasteMode();
+          }
+          return;
+        }
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          if (selection) {
+            e.preventDefault();
+            deleteSelectionContent();
+          }
+          return;
+        }
+        if (e.key === 'Escape') {
+          isPasting = false;
+          selection = null;
+          updateSelectionStatus();
+          renderCanvas();
+          return;
+        }
+        if (e.key === 'Enter' && isPasting && clipboard && hoverTile) {
+          e.preventDefault();
+          stampClipboardAt(hoverTile.x, hoverTile.y);
+          return;
+        }
+
+        // Tool hotkeys
+        const keyLower = e.key.toLowerCase();
+        if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (keyLower === 'b') setTool('brush');
+          if (keyLower === 'g') setTool('fill');
+          if (keyLower === 'l') setTool('line');
+          if (keyLower === 'r') setTool('rect');
+          if (keyLower === 'i') setTool('picker');
+          if (keyLower === 'm') setTool('select');
+        }
+
+        // Arrow keys: Shift+Arrows nudge active selection by 1 tile; plain Arrows navigate rooms
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault();
+          if (e.shiftKey && selection) {
+            if (e.key === 'ArrowUp') nudgeSelection(0, -1);
+            if (e.key === 'ArrowDown') nudgeSelection(0, 1);
+            if (e.key === 'ArrowLeft') nudgeSelection(-1, 0);
+            if (e.key === 'ArrowRight') nudgeSelection(1, 0);
+            return;
+          }
+          if (isPasting && hoverTile) {
+            if (e.key === 'ArrowUp' && hoverTile.y > 0) hoverTile.y--;
+            if (e.key === 'ArrowDown' && hoverTile.y < ROWS - 1) hoverTile.y++;
+            if (e.key === 'ArrowLeft' && hoverTile.x > 0) hoverTile.x--;
+            if (e.key === 'ArrowRight' && hoverTile.x < COLS - 1) hoverTile.x++;
+            renderCanvas();
+            return;
+          }
+          let [rx, ry] = currentCoord.split(',').map(Number);
+          if (e.key === 'ArrowUp' && ry > 0) ry--;
+          if (e.key === 'ArrowDown' && ry < WORLD_SIZE - 1) ry++;
+          if (e.key === 'ArrowLeft' && rx > 0) rx--;
+          if (e.key === 'ArrowRight' && rx < WORLD_SIZE - 1) rx++;
+          selectRoom(`${rx},${ry}`);
+        }
+      });
+
+      // --- MODALS: EXPORT ---
+      let exportMode = 'js';
+      const exportModal = document.getElementById('exportModal');
+      const exportTextarea = document.getElementById('exportTextarea');
+
+      function refreshExportView() {
+        exportTextarea.value = exportMode === 'js' ? generateJSExport() : generateJSONExport();
+        document.getElementById('tabExportJS').className = exportMode === 'js'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-orange-600 text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
+        document.getElementById('tabExportJSON').className = exportMode === 'json'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-orange-600 text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
+      }
+
+      document.getElementById('btnExportOpen').addEventListener('click', () => {
+        refreshExportView();
+        exportModal.classList.remove('hidden');
+      });
+      document.getElementById('btnCloseExport').addEventListener('click', () => exportModal.classList.add('hidden'));
+      document.getElementById('tabExportJS').addEventListener('click', () => { exportMode = 'js'; refreshExportView(); });
+      document.getElementById('tabExportJSON').addEventListener('click', () => { exportMode = 'json'; refreshExportView(); });
+
+      document.getElementById('btnCopyExport').addEventListener('click', () => {
+        exportTextarea.select();
+        document.execCommand('copy');
+        showToast("Export in Zwischenablage kopiert!");
+      });
+
+      document.getElementById('btnDownloadExport').addEventListener('click', () => {
+        const content = exportTextarea.value;
+        const filename = exportMode === 'js' ? 'rooms.js' : 'rooms.json';
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // --- MODALS: IMPORT ---
+      const importModal = document.getElementById('importModal');
+      const importTextarea = document.getElementById('importTextarea');
+      const importErrorBox = document.getElementById('importErrorBox');
+
+      document.getElementById('btnImportOpen').addEventListener('click', () => {
+        importErrorBox.classList.add('hidden');
+        importTextarea.value = '';
+        importModal.classList.remove('hidden');
+      });
+      document.getElementById('btnCloseImport').addEventListener('click', () => importModal.classList.add('hidden'));
+      document.getElementById('btnCancelImport').addEventListener('click', () => importModal.classList.add('hidden'));
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          importTextarea.value = ev.target.result;
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnLoadDemoRooms').addEventListener('click', () => {
+        rooms = normalizeRoomsObject(JSON.parse(JSON.stringify(INITIAL_ROOMS)));
+        historyMap = {};
+        saveRooms();
+        importModal.classList.add('hidden');
+        selectRoom("0,0");
+        showToast("Beispielräume geladen");
+      });
+
+      document.getElementById('btnConfirmImport').addEventListener('click', () => {
+        try {
+          const imported = parseImportedData(importTextarea.value);
+          rooms = imported;
+          historyMap = {};
+          saveRooms();
+          importModal.classList.add('hidden');
+          const firstKey = Object.keys(rooms)[0] || "0,0";
+          selectRoom(firstKey);
+          showToast(`${Object.keys(rooms).length} Räume importiert`);
+        } catch (err) {
+          importErrorBox.textContent = err.message;
+          importErrorBox.classList.remove('hidden');
+        }
+      });
+
+      // --- MODALS: DUPLICATE ROOM ---
+      const duplicateModal = document.getElementById('duplicateModal');
+      document.getElementById('btnDuplicateRoom').addEventListener('click', () => {
+        if (!rooms[currentCoord]) return;
+        document.getElementById('dupSourceLabel').textContent = currentCoord;
+        const grid = document.getElementById('dupTargetGrid');
+        grid.innerHTML = '';
+
+        for (let y = 0; y < WORLD_SIZE; y++) {
+          for (let x = 0; x < WORLD_SIZE; x++) {
+            const targetCoord = `${x},${y}`;
+            const isSame = targetCoord === currentCoord;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.disabled = isSame;
+            btn.className = `h-10 rounded-lg font-mono text-xs font-bold border transition ${
+              isSame
+                ? 'bg-slate-900 border-slate-800 text-slate-600 cursor-not-allowed'
+                : rooms[targetCoord]
+                  ? 'bg-slate-800 hover:bg-orange-600 border-slate-600 text-slate-200 hover:text-white'
+                  : 'bg-slate-950 hover:bg-orange-600 border-slate-800 text-slate-400 hover:text-white'
+            }`;
+            btn.textContent = targetCoord;
+            btn.addEventListener('click', () => {
+              const src = rooms[currentCoord];
+              rooms[targetCoord] = {
+                name: `${src.name} (KOPIE)`,
+                sector: src.sector,
+                bg: src.bg,
+                accent: src.accent,
+                map: [...src.map]
+              };
+              saveRooms();
+              duplicateModal.classList.add('hidden');
+              selectRoom(targetCoord);
+              showToast(`Raum nach ${targetCoord} kopiert`);
+            });
+            grid.appendChild(btn);
+          }
+        }
+        duplicateModal.classList.remove('hidden');
+      });
+      document.getElementById('btnCloseDuplicate').addEventListener('click', () => duplicateModal.classList.add('hidden'));
+
+      // --- MODALS: CLEAR / DELETE ROOM ---
+      const deleteModal = document.getElementById('deleteModal');
+      document.getElementById('btnClearOrDeleteRoom').addEventListener('click', () => {
+        if (!rooms[currentCoord]) return;
+        document.getElementById('delRoomLabel').textContent = currentCoord;
+        deleteModal.classList.remove('hidden');
+      });
+      document.getElementById('btnCancelDelete').addEventListener('click', () => deleteModal.classList.add('hidden'));
+
+      document.getElementById('btnActionClearRoom').addEventListener('click', () => {
+        if (!rooms[currentCoord]) return;
+        pushHistory(currentCoord);
+        rooms[currentCoord].map = Array.from({ length: ROWS }, () => '.'.repeat(COLS));
+        saveRooms();
+        deleteModal.classList.add('hidden');
+        renderCanvas();
+        showToast("Raum geleert");
+      });
+
+      document.getElementById('btnActionDeleteRoom').addEventListener('click', () => {
+        if (!rooms[currentCoord]) return;
+        delete rooms[currentCoord];
+        delete historyMap[currentCoord];
+        saveRooms();
+        deleteModal.classList.add('hidden');
+        selectRoom(currentCoord);
+        showToast("Raum gelöscht");
+      });
+    }
+
+    // Start editor once DOM & fonts are ready
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
