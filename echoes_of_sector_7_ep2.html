@@ -28,112 +28,126 @@
     font-size: 0.8rem;
     color: #748ca6;
   }
-  /* Ausgelagerte HUD-Leiste oberhalb des Spielfelds */
   #hud-bar {
     width: 100%;
     max-width: 1024px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 0.75rem;
-    background: #0b111d;
+    background: #0a101c;
     border: 2px solid #243349;
     border-bottom: none;
-    padding: 0.45rem 0.75rem;
-    font-family: monospace;
+    padding: 0.42rem 0.75rem;
   }
   .hud-left {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    flex: 1;
-    min-width: 0;
+    gap: 0.3rem;
+    min-width: 196px;
   }
-  .hud-stats-row {
+  .hp-row {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
-    flex-wrap: wrap;
-    font-size: 0.8rem;
+    gap: 0.5rem;
+    font-family: monospace;
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: #e2e8f0;
   }
-  .hp-wrap {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-  .hp-bar-bg {
-    width: 150px;
-    height: 11px;
-    background: #1e293b;
-    border: 1px solid #334155;
+  .hp-bar-outer {
+    width: 112px;
+    height: 10px;
+    background: #172133;
+    border: 1px solid #334866;
     border-radius: 2px;
     overflow: hidden;
   }
-  #hud-hp-fill {
+  #hp-fill {
     height: 100%;
     width: 100%;
     background: #fb923c;
-    transition: width 0.1s linear, background-color 0.15s;
+    transition: width 0.12s ease-out;
   }
-  .hud-slots-row {
+  .sub-badges {
     display: flex;
     align-items: center;
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-  .slot-box {
-    min-width: 28px;
-    height: 20px;
-    padding: 0 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
+    gap: 0.65rem;
+    font-family: monospace;
+    font-size: 0.72rem;
     font-weight: bold;
-    border: 1px solid #1e293b;
-    background: rgba(10, 15, 24, 0.7);
-    color: #334155;
-    border-radius: 2px;
   }
-  .slot-box.unlocked {
-    background: rgba(18, 28, 46, 0.95);
+  .hud-center {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
   }
-  .slot-box.active {
-    border-width: 2px;
-    box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+  .move-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
   }
-  #hud-dev-badge {
-    display: none;
-    background: #3b0764;
-    border: 1px solid #c084fc;
-    color: #f3e8ff;
-    padding: 0.12rem 0.45rem;
+  .move-label {
+    font-family: monospace;
+    font-size: 0.65rem;
+    color: #748ca6;
+    letter-spacing: 0.06em;
+  }
+  .move-icons {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .move-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    font-family: monospace;
+    font-size: 0.65rem;
+    font-weight: bold;
+    color: #475569;
+  }
+  .move-slot canvas {
+    display: block;
+    background: #0d1524;
+    border: 1px solid #233247;
     border-radius: 3px;
-    font-size: 0.74rem;
-    font-weight: bold;
   }
-  #hud-dev-badge.visible {
-    display: inline-block;
+  #blaster-canvas {
+    display: block;
+    background: #0b1220;
+    border: 1px solid #2b4161;
+    border-radius: 3px;
   }
   .hud-right {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    flex-shrink: 0;
+    gap: 0.75rem;
   }
-  #hud-room-info {
+  .room-info {
     text-align: right;
-    font-size: 0.74rem;
+    font-family: monospace;
+    line-height: 1.28;
+  }
+  #hud-room-name {
+    color: #fb923c;
+    font-weight: bold;
+    font-size: 0.78rem;
+  }
+  #hud-room-sub {
     color: #94a3b8;
-    line-height: 1.35;
+    font-size: 0.69rem;
+  }
+  #hud-room-count {
+    color: #64748b;
+    font-size: 0.66rem;
   }
   #minimap-canvas {
     display: block;
-    background: #080d18;
+    background: #060a12;
     border: 1px solid #283e5c;
-    border-radius: 2px;
   }
-
   #game-wrapper {
     position: relative;
     width: 100%;
@@ -240,26 +254,40 @@
   </div>
 </div>
 
-<!-- HUD & MINIMAP AUSSERHALB DES SPIELFELDS -->
 <div id="hud-bar">
   <div class="hud-left">
-    <div class="hud-stats-row">
-      <div class="hp-wrap">
-        <span id="hud-hp-text" style="font-weight:bold;color:#e2e8f0;">INTEGRITÄT: 100%</span>
-        <div class="hp-bar-bg"><div id="hud-hp-fill"></div></div>
-      </div>
-      <span id="hud-rocket-text" style="color:#cbd5e1;">RAKETEN: GESPERRT</span>
-      <span id="hud-shield-text" style="color:#cbd5e1;">SCHILD: AUS</span>
-      <span id="hud-dev-badge">DEV: AN</span>
+    <div class="hp-row">
+      <span>INTEGRITÄT</span>
+      <div class="hp-bar-outer"><div id="hp-fill"></div></div>
+      <span id="hp-text">100%</span>
     </div>
-    <div class="hud-slots-row" id="hud-slots"></div>
+    <div class="sub-badges">
+      <span id="hud-rockets" style="color:#475569;">[8] RAK: --</span>
+      <span id="hud-shield" style="color:#475569;">[0] SCHILD: --</span>
+    </div>
   </div>
-  <div class="hud-right">
-    <div id="hud-room-info">
-      <div id="hud-room-name" style="color:#fb923c;font-weight:bold;">SCHLEUSE BETA-01</div>
-      <div id="hud-room-sector">START-SEKTOR [0,0]</div>
+
+  <div class="hud-center">
+    <div class="move-group">
+      <span class="move-label">BEWEGUNG</span>
+      <div class="move-icons">
+        <div class="move-slot" id="slot-wrap-1"><canvas id="move-icon-1" width="26" height="26"></canvas><span>1</span></div>
+        <div class="move-slot" id="slot-wrap-2"><canvas id="move-icon-2" width="26" height="26"></canvas><span>2</span></div>
+        <div class="move-slot" id="slot-wrap-3"><canvas id="move-icon-3" width="26" height="26"></canvas><span>3</span></div>
+        <div class="move-slot" id="slot-wrap-4"><canvas id="move-icon-4" width="26" height="26"></canvas><span>4</span></div>
+      </div>
     </div>
-    <canvas id="minimap-canvas" width="126" height="81"></canvas>
+    <canvas id="blaster-canvas" width="154" height="48"></canvas>
+    <span id="hud-dev-badge" style="display:none; font-family:monospace; font-size:0.72rem; font-weight:bold; color:#e879f9;">DEV</span>
+  </div>
+
+  <div class="hud-right">
+    <div class="room-info">
+      <div id="hud-room-name">SCHLEUSE BETA-01</div>
+      <div id="hud-room-sub">START-SEKTOR [0,0]</div>
+      <div id="hud-room-count">RÄUME: 1/25</div>
+    </div>
+    <canvas id="minimap-canvas" width="94" height="49"></canvas>
   </div>
 </div>
 
@@ -267,7 +295,7 @@
   <canvas id="game" width="960" height="540"></canvas>
   <div id="overlay">
     <h1>ECHOES OF SECTOR 7 — EP. 2</h1>
-    <div class="subtitle">TIEFKERN-ANLAGE BETA (5x5) — ALLE POWER-UPS WIRKEN SOFORT</div>
+    <div class="subtitle">TIEFKERN-ANLAGE BETA (5x5)</div>
     <div class="controls-grid">
       <div><span class="key">A</span> / <span class="key">D</span> oder <span class="key">◀</span> <span class="key">▶</span> — Bewegen</div>
       <div><span class="key">W</span> / <span class="key">Leertaste</span> — Springen / Doppelsprung / Wall-Jump</div>
@@ -287,24 +315,38 @@
 (() => {
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
+
+  // Externe HUD-Elemente oberhalb des Spielfelds
+  const hpFillEl = document.getElementById('hp-fill');
+  const hpTextEl = document.getElementById('hp-text');
+  const hudRocketsEl = document.getElementById('hud-rockets');
+  const hudShieldEl = document.getElementById('hud-shield');
+  const hudDevBadgeEl = document.getElementById('hud-dev-badge');
+  const hudRoomNameEl = document.getElementById('hud-room-name');
+  const hudRoomSubEl = document.getElementById('hud-room-sub');
+  const hudRoomCountEl = document.getElementById('hud-room-count');
+  const blasterCanvas = document.getElementById('blaster-canvas');
+  const blasterCtx = blasterCanvas.getContext('2d');
   const minimapCanvas = document.getElementById('minimap-canvas');
-  const mctx = minimapCanvas.getContext('2d');
+  const minimapCtx = minimapCanvas.getContext('2d');
+  const moveIconCtxs = {
+    "1": document.getElementById('move-icon-1').getContext('2d'),
+    "2": document.getElementById('move-icon-2').getContext('2d'),
+    "3": document.getElementById('move-icon-3').getContext('2d'),
+    "4": document.getElementById('move-icon-4').getContext('2d')
+  };
+  const moveSlotWraps = {
+    "1": document.getElementById('slot-wrap-1'),
+    "2": document.getElementById('slot-wrap-2'),
+    "3": document.getElementById('slot-wrap-3'),
+    "4": document.getElementById('slot-wrap-4')
+  };
 
   const overlay = document.getElementById('overlay');
   const startBtn = document.getElementById('start-btn');
   const loadBtn = document.getElementById('load-btn');
   const muteBtn = document.getElementById('mute-btn');
   const helpBtn = document.getElementById('help-btn');
-
-  // HUD DOM-Elemente
-  const hudHpText = document.getElementById('hud-hp-text');
-  const hudHpFill = document.getElementById('hud-hp-fill');
-  const hudRocketText = document.getElementById('hud-rocket-text');
-  const hudShieldText = document.getElementById('hud-shield-text');
-  const hudDevBadge = document.getElementById('hud-dev-badge');
-  const hudSlotsEl = document.getElementById('hud-slots');
-  const hudRoomName = document.getElementById('hud-room-name');
-  const hudRoomSector = document.getElementById('hud-room-sector');
 
   const W = canvas.width;   // 960
   const H = canvas.height;  // 540
@@ -318,9 +360,7 @@
   // 1. ZENTRALE GRAFIK- & SPRITE-DEFINITIONEN (LEICHT AUSTAUSCHBAR)
   // =========================================================================
   const GRAPHICS = {
-    sprites: {
-      // Platzhalter für spätere Bilddateien / Sprite-Sheets
-    },
+    sprites: {},
     palette: {
       wallFill: "#162030",
       wallStroke: "#24344d",
@@ -336,6 +376,7 @@
       doorRed: "#ff3b5c",
       doorYellow: "#facc15",
       doorBoss: "#e879f9",
+      lockBlock: "#a3e635",
       terminalBody: "#0f292e",
       terminalAccent: "#00ffaa",
       playerArmor: "#e2e8f0",
@@ -402,6 +443,23 @@
         ctx.lineTo(wx + TILE - 2, wy + TILE);
         ctx.closePath();
         ctx.fill();
+      },
+      drawLockBlock(ctx, wx, wy, pulse) {
+        ctx.fillStyle = `rgba(163, 230, 53, ${0.18 + 0.22 * pulse})`;
+        ctx.fillRect(wx, wy, TILE, TILE);
+        ctx.strokeStyle = GRAPHICS.palette.lockBlock;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(wx + 1, wy + 1, TILE - 2, TILE - 2);
+        // Stern-Symbol als Kennzeichnung
+        const cx = wx + TILE / 2, cy = wy + TILE / 2;
+        ctx.beginPath();
+        for (let k = 0; k < 4; k++) {
+          const a = k * Math.PI / 4;
+          ctx.moveTo(cx - Math.cos(a) * 8, cy - Math.sin(a) * 8);
+          ctx.lineTo(cx + Math.cos(a) * 8, cy + Math.sin(a) * 8);
+        }
+        ctx.stroke();
+        ctx.lineWidth = 1;
       },
       drawDoor(ctx, wx, wy, fillRgba, strokeColor, inset = 6, horizontal = false) {
         ctx.fillStyle = fillRgba;
@@ -556,29 +614,16 @@
     "0": { id: "deflector",   keyLabel: "0", name: "DEFLEKTOR-SCHILD",  desc: "Reflektiert 1 Schuss. Bis zu 5x stapelbar (-2s Cooldown pro Stufe).", color: "#00ffcc" }
   };
 
-  // HUD-Slot-Kästchen einmalig erzeugen
-  const slotElements = {};
-  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"].forEach(k => {
-    const div = document.createElement('div');
-    div.className = 'slot-box';
-    div.textContent = k;
-    div.title = `${POWERUP_SLOTS[k].name}: ${POWERUP_SLOTS[k].desc}`;
-    hudSlotsEl.appendChild(div);
-    slotElements[k] = div;
-  });
-
   // =========================================================================
   // 3. MODULARE GEGNER-DEFINITIONEN (ERWEITERBARES REGISTRY-SYSTEM)
   // =========================================================================
   function applyStandardShieldBounce(e, px, py) {
     const ex = e.x + e.w / 2;
-    const ey = e.y + e.h / 2;
     const dirX = ex >= px ? 1 : -1;
     const speed = Math.max(1.2, Math.abs(e.vx || 1.6));
 
     e.shieldBounceTimer = 10;
     e.shieldBounceVx = dirX * 5.2;
-    // Nach dem kurzen Rückprall läuft/fliegt der Gegner in die entgegengesetzte Richtung weiter
     e.nextVxAfterBounce = dirX * speed;
     if (typeof e.facing === "number") {
       e.facing = dirX;
@@ -600,7 +645,6 @@
     const blockedWall = ctxEnv.isBlockedX(checkCol, midRow, e.vx) ||
                         nextX < 36 || nextX + e.w > ctxEnv.cl.width - 36;
 
-    // Bodengebundene Gegner nicht über Plattformkanten hinausschieben
     const groundBound = (e.type === "heavy" || e.type === "stalker" || e.type === "shielder");
     const floorRow = Math.floor((e.y + e.h + 4) / TILE);
     const noFloorAhead = groundBound && !isFloorAt(checkCol, floorRow);
@@ -655,7 +699,7 @@
         homeY: wy + 6,
         vx: 3.2,
         vy: 0,
-        mode: 'patrol',   // 'patrol' | 'drop' | 'return'
+        mode: 'patrol',
         dropCooldown: 0,
         shieldKnockTimer: 0,
         shieldKnockVx: 0,
@@ -665,24 +709,20 @@
       }),
       onShieldHit(e, px, py) {
         const ex = e.x + e.w / 2;
-        const ey = e.y + e.h / 2;
         e.shieldKnockTimer = 11;
 
         if (e.mode === 'patrol') {
-          // Horizontaler Patrouillenflug -> kurzes Stück entgegen der aktuellen Flugrichtung zurückfliegen und Richtung wechseln
           const awayDir = (e.vx !== 0) ? -Math.sign(e.vx) : (ex >= px ? 1 : -1);
           e.shieldKnockVx = awayDir * 5.0;
           e.shieldKnockVy = 0;
           e.postKnockVx = awayDir * 3.2;
           e.postKnockVy = 0;
         } else if (e.mode === 'drop') {
-          // Im Sturzflug nach unten -> kurzes Stück nach oben zurückprallen
           e.shieldKnockVx = (ex >= px ? 1 : -1) * 1.4;
           e.shieldKnockVy = -4.6;
           e.postKnockVx = e.vx;
           e.postKnockVy = e.vy;
         } else if (e.mode === 'return') {
-          // Im Rückflug nach oben -> kurzes Stück nach unten zurückprallen
           e.shieldKnockVx = (ex >= px ? 1 : -1) * 1.4;
           e.shieldKnockVy = 4.2;
           e.postKnockVx = e.vx;
@@ -692,7 +732,6 @@
       update(e, ctxEnv) {
         if (e.dropCooldown > 0) e.dropCooldown--;
 
-        // Kurzer Rückflug nach Schildtreffer abhängig von der aktuellen Bewegungsphase
         if (e.shieldKnockTimer > 0) {
           e.shieldKnockTimer--;
 
@@ -731,7 +770,6 @@
           if (e.shieldKnockTimer <= 0) {
             e.vx = e.postKnockVx;
             if (e.mode === 'drop') {
-              // Nach kurzem Rückprall nach oben wieder in den Rückzug oder erneuten Drop übergehen
               e.mode = 'return';
               e.vy = -3.4;
               e.dropCooldown = 35;
@@ -791,7 +829,6 @@
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.lineWidth = 1;
-        // Ziel-Auge & Unterseiten-Dorn
         ctx.fillStyle = e.mode === 'drop' ? "#ff2a55" : "#fb923c";
         ctx.fillRect(cx - 4, cy - 3, 8, 6);
         ctx.beginPath();
@@ -803,7 +840,7 @@
       }
     },
 
-crawler: {
+    crawler: {
       mapChar: 'C',
       w: 22, h: 22, hp: 40, contactDmg: 15,
 
@@ -815,14 +852,10 @@ crawler: {
           vy: 0,
           speed: 1.5,
           initialized: false,
-          // Anker-Kachel, an der der Crawler haftet
           anchorCol: -1,
           anchorRow: -1,
-          // side: 0 = Oberseite (Boden), 1 = rechte Seite, 2 = Unterseite (Decke), 3 = linke Seite
           side: 0,
-          // dir: +1 = im Uhrzeigersinn um den Block, -1 = gegen den Uhrzeigersinn
           dir: Math.random() < 0.5 ? 1 : -1,
-          // Fortschritt entlang der aktuellen Blockkante in Pixeln (0 .. TILE)
           edgePos: TILE / 2,
           falling: false,
           fallVy: 0,
@@ -830,7 +863,7 @@ crawler: {
         };
       },
 
-      onShieldHit(e, px, py) {
+      onShieldHit(e, px) {
         if (e.falling) {
           const ex = e.x + e.w / 2;
           const awayX = ex >= px ? 1 : -1;
@@ -838,13 +871,11 @@ crawler: {
           e.dir = awayX > 0 ? 1 : -1;
           return;
         }
-        // Laufrichtung umkehren und kurzen Rückstoß entlang der Kante auslösen
         e.dir *= -1;
         e.shieldPushTimer = 8;
       },
 
       update(e, ctxEnv) {
-        // Kachel-Koordinatenprüfung
         const isBlock = (c, r, allowOneWay = false) => {
           if (c < 0 || c >= ctxEnv.cl.cols || r < 0 || r >= ctxEnv.cl.rows) return true;
           if (isSolidAt(c, r)) return true;
@@ -852,12 +883,6 @@ crawler: {
           return false;
         };
 
-        // Berechnet (x, y) exakt aus (anchorCol, anchorRow, side, edgePos)
-        // edgePos läuft immer im Uhrzeigersinn von 0 bis TILE entlang der Blockkante:
-        // side 0 (oben):  links -> rechts
-        // side 1 (rechts): oben -> unten
-        // side 2 (unten): rechts -> links
-        // side 3 (links): unten -> oben
         const syncPositionFromAnchor = () => {
           const bx = e.anchorCol * TILE;
           const by = e.anchorRow * TILE;
@@ -879,7 +904,6 @@ crawler: {
           }
         };
 
-        // 1. INITIALISIERUNG: Passenden Ankerblock suchen
         if (!e.initialized) {
           e.initialized = true;
           const sc = Math.floor((e.x + e.w / 2) / TILE);
@@ -898,13 +922,11 @@ crawler: {
             e.anchorCol = sc + 1; e.anchorRow = sr; e.side = 3; e.edgePos = TILE / 2;
             syncPositionFromAnchor();
           } else {
-            // In freier Luft gespawnt -> Fall-Fallback
             e.falling = true;
             e.fallVy = 0;
           }
         }
 
-        // 2. FALLBACK-MODUS: Nur aktiv, wenn der Crawler wirklich Luft unter den Füßen hat
         if (e.falling) {
           e.fallVy = Math.min(9.5, e.fallVy + 0.42);
 
@@ -948,7 +970,6 @@ crawler: {
           return;
         }
 
-        // 3. PRÜFEN, OB DER ANKERBLOCK NOCH EXISTIERT (z. B. nach Zerstörung eines d/D-Blocks)
         if (!isBlock(e.anchorCol, e.anchorRow, e.side === 0)) {
           e.falling = true;
           e.fallVy = 1.0;
@@ -956,41 +977,28 @@ crawler: {
           return;
         }
 
-        // 4. SCHRITTWEISE BEWEGUNG ENTLANG DES BLOCK-PERIMETERS
         let stepSpeed = e.speed;
         if (e.shieldPushTimer > 0) {
           e.shieldPushTimer--;
           stepSpeed = 4.2;
         }
 
-        // Nachbar-Offsets relativ zur aktuellen side:
-        // fwdTile: nächste Kachel in Laufrichtung (entlang der Oberfläche)
-        // diagTile: Innenkanten-Block schräg vor der Laufrichtung (für Stufen / Wände)
         const CW_NEIGHBORS = [
-          // side 0 (oben, läuft nach rechts)
-          { fwdC: 1, fwdR: 0,  diagC: 1,  diagR: -1 },
-          // side 1 (rechts, läuft nach unten)
-          { fwdC: 0, fwdR: 1,  diagC: 1,  diagR: 1  },
-          // side 2 (unten, läuft nach links)
-          { fwdC: -1, fwdR: 0, diagC: -1, diagR: 1  },
-          // side 3 (links, läuft nach oben)
-          { fwdC: 0, fwdR: -1, diagC: -1, diagR: -1 }
+          { fwdC: 1,  fwdR: 0,  diagC: 1,  diagR: -1 },
+          { fwdC: 0,  fwdR: 1,  diagC: 1,  diagR: 1  },
+          { fwdC: -1, fwdR: 0,  diagC: -1, diagR: 1  },
+          { fwdC: 0,  fwdR: -1, diagC: -1, diagR: -1 }
         ];
         const CCW_NEIGHBORS = [
-          // side 0 (oben, läuft nach links)
-          { fwdC: -1, fwdR: 0, diagC: -1, diagR: -1 },
-          // side 1 (rechts, läuft nach oben)
-          { fwdC: 0, fwdR: -1, diagC: 1,  diagR: -1 },
-          // side 2 (unten, läuft nach rechts)
-          { fwdC: 1, fwdR: 0,  diagC: 1,  diagR: 1  },
-          // side 3 (links, läuft nach unten)
-          { fwdC: 0, fwdR: 1,  diagC: -1, diagR: 1  }
+          { fwdC: -1, fwdR: 0,  diagC: -1, diagR: -1 },
+          { fwdC: 0,  fwdR: -1, diagC: 1,  diagR: -1 },
+          { fwdC: 1,  fwdR: 0,  diagC: 1,  diagR: 1  },
+          { fwdC: 0,  fwdR: 1,  diagC: -1, diagR: 1  }
         ];
 
         const nb = e.dir === 1 ? CW_NEIGHBORS[e.side] : CCW_NEIGHBORS[e.side];
         const nextEdgePos = e.edgePos + e.dir * stepSpeed;
 
-        // A) INNENKANTE / STUFE: Prüfen, ob vor dem Crawler auf derselben Ebene ein Block aufragt
         const innerWallCol = e.anchorCol + nb.diagC;
         const innerWallRow = e.anchorRow + nb.diagR;
         const halfSpan = e.w / 2;
@@ -1002,15 +1010,12 @@ crawler: {
 
           if (hitInner) {
             if (e.shieldPushTimer > 0) {
-              // Beim Schild-Rückstoß an der Wand stoppen, ohne hineinzuklippen
               e.edgePos = e.dir === 1 ? (TILE - halfSpan) : halfSpan;
               e.shieldPushTimer = 0;
             } else {
-              // Sauber auf die neue Wand-Kachel wechseln (90° nach innen drehen)
               e.anchorCol = innerWallCol;
               e.anchorRow = innerWallRow;
               e.side = (e.side - e.dir + 4) % 4;
-              // Startposition auf der neuen Kante direkt an der Innenecke setzen
               e.edgePos = e.dir === 1 ? halfSpan : (TILE - halfSpan);
             }
             syncPositionFromAnchor();
@@ -1018,19 +1023,16 @@ crawler: {
           }
         }
 
-        // B) KANTENENDE ERREICHT (nextEdgePos überschreitet 0 oder TILE)
         if (e.dir === 1 && nextEdgePos >= TILE) {
           const overflow = nextEdgePos - TILE;
           const nextCol = e.anchorCol + nb.fwdC;
           const nextRow = e.anchorRow + nb.fwdR;
 
           if (isBlock(nextCol, nextRow, e.side === 0)) {
-            // Nahtlos auf den nächsten Block derselben Ebene wechseln
             e.anchorCol = nextCol;
             e.anchorRow = nextRow;
             e.edgePos = overflow;
           } else {
-            // AUSSENKANTE: Kein Block mehr daneben -> um 90° um dieselbe Anker-Kachel herumgreifen!
             e.side = (e.side + 1) % 4;
             e.edgePos = Math.min(TILE - 1, overflow);
           }
@@ -1040,17 +1042,14 @@ crawler: {
           const nextRow = e.anchorRow + nb.fwdR;
 
           if (isBlock(nextCol, nextRow, e.side === 0)) {
-            // Nahtlos auf den nächsten Block derselben Ebene wechseln
             e.anchorCol = nextCol;
             e.anchorRow = nextRow;
             e.edgePos = TILE - overflow;
           } else {
-            // AUSSENKANTE: Um 90° gegen den Uhrzeigersinn um dieselbe Anker-Kachel herumgreifen!
             e.side = (e.side + 3) % 4;
             e.edgePos = Math.max(1, TILE - overflow);
           }
         } else {
-          // Normale Bewegung innerhalb der aktuellen Blockkante
           e.edgePos = nextEdgePos;
         }
 
@@ -1060,7 +1059,6 @@ crawler: {
       draw(ctx, e) {
         const cx = e.x + e.w / 2;
         const cy = e.y + e.h / 2;
-        // side: 0=oben (0°), 1=rechts (90°), 2=unten (180°), 3=links (270°)
         const rot = e.falling ? 0 : e.side * (Math.PI / 2);
 
         ctx.save();
@@ -1591,16 +1589,63 @@ crawler: {
     }
     startBGM() {
       if (this.bgmTimer) return;
-      const bassNotes = [49, 49, 58.27, 49, 43.65, 43.65, 55, 65.41];
-      const arpNotes = [196, 246.94, 293.66, 392, 293.66, 246.94, 220, 261.63];
+
+      // 32 Steps = 4 Takte (je 8 Achtelnoten pro Takt)
+      // Harmonieverlauf: | Gm | Eb | Cm | D7 (Spannungs-Turnaround) |
+      const bassNotes = [
+        // Takt 1: G-Moll (G1, Bb1)
+        49.00, 49.00, 58.27, 49.00, 49.00, 58.27, 65.41, 58.27,
+        // Takt 2: Eb-Dur (Eb1, G1, Bb1)
+        38.89, 38.89, 49.00, 38.89, 58.27, 49.00, 43.65, 38.89,
+        // Takt 3: C-Moll (C1, Eb1, G1)
+        32.70, 32.70, 38.89, 32.70, 49.00, 38.89, 43.65, 49.00,
+        // Takt 4: D-Dur / D7 (D1, F#1, A1, C2 -> zieht zurück zu G1)
+        36.71, 36.71, 46.25, 55.00, 65.41, 55.00, 46.25, 43.65
+      ];
+
+      // 16 Arpeggio-Noten (wird alle 2 Steps = pro Viertelnote gespielt -> 4 Takte)
+      const arpNotes = [
+        // Takt 1 (Gm: G3, Bb3, D4, G4)
+        196.00, 233.08, 293.66, 392.00,
+        // Takt 2 (Eb: Eb3, G3, Bb3, Eb4)
+        155.56, 196.00, 233.08, 311.13,
+        // Takt 3 (Cm: C3, Eb3, G3, C4)
+        130.81, 155.56, 196.00, 261.63,
+        // Takt 4 (D7: D3, F#3, A3, C4)
+        146.83, 185.00, 220.00, 261.63
+      ];
+
+      // Dezente Lead-Melodie (0 = Pause, spielt alle 2 Steps auf der Viertel-Zählzeit)
+      const leadNotes = [
+        // Takt 1
+        392.00, 0,      466.16, 440.00,
+        // Takt 2
+        392.00, 311.13, 349.23, 392.00,
+        // Takt 3
+        523.25, 0,      466.16, 392.00,
+        // Takt 4
+        440.00, 369.99, 440.00, 587.33
+      ];
+
       this.bgmTimer = setInterval(() => {
         if (this.muted || !this.ctx || overlay.classList.contains('hidden') === false || state.victory || state.paused) return;
+
+        // 1. Treibender Bass (jeder Step)
         const b = bassNotes[this.step % bassNotes.length];
         this.playTone(b, b * 0.98, 0.22, 'sawtooth', 0.032);
+
+        // 2. Arpeggio & Lead (jeden 2. Step)
         if (this.step % 2 === 0) {
-          const a = arpNotes[(this.step / 2) % arpNotes.length];
-          this.playTone(a, a, 0.16, 'triangle', 0.02);
+          const halfStep = this.step / 2;
+          const a = arpNotes[halfStep % arpNotes.length];
+          this.playTone(a, a, 0.18, 'triangle', 0.02);
+
+          const l = leadNotes[halfStep % leadNotes.length];
+          if (l > 0) {
+            this.playTone(l, l * 0.995, 0.34, 'sine', 0.024);
+          }
         }
+
         this.step++;
       }, 240);
     }
@@ -1610,10 +1655,6 @@ crawler: {
   // =========================================================================
   // 5. WELT-DESIGN EPISODE 2 (5x5 GRID + 2x2 MULTIRAUM)
   // =========================================================================
-  // Setze '8' (Raketen +3 max, max. 10x) oder '0' (Schild Cooldown -2s, max. 5x)
-  // direkt als Zeichen in die Räume! Türen ('B','R','Y','Z') funktionieren
-  // sowohl senkrecht als auch waagerecht (Bodenluken).
-  // 'D' = dauerhaft zerstörbare Wand | 'd' = zerstörbare Kiste (respawnt bei Raumwechsel).
   const ROOMS = {
     // -----------------------------------------------------------------------
     // ZEILE 0 (y = 0)
@@ -1852,7 +1893,7 @@ crawler: {
       bg: "#131426",
       accent: "#818cf8",
       map: [
-        "############........##########",
+        "############$$$$$$$$##########",
         "#............................#",
         "#.V.........V..............V.#",
         "#.........======.............#",
@@ -1867,8 +1908,8 @@ crawler: {
         "#............................#",
         "#............................#",
         "#...S..V.................V...#",
-        "############........##########",
-        "############========##########"
+        "############========##########",
+        "############$$$$$$$$##########"
       ]
     },
     // -----------------------------------------------------------------------
@@ -1895,7 +1936,7 @@ crawler: {
         "#.=...#......................#",
         "#............................#",
         "#..........K.................#",
-        "############........##########",
+        "############========##########",
         "############........##########"
       ]
     },
@@ -2008,8 +2049,8 @@ crawler: {
       bg: "#0a1721",
       accent: "#22d3ee",
       map: [
-        "############........##########",
-        "#............................#",
+        "############$$$$$$$$##########",
+        "#G..........................G#",
         "#...Q...................Q....#",
         "#.......====........====.....#",
         "#............................#",
@@ -2022,9 +2063,9 @@ crawler: {
         "#............................#",
         "#....K..................K....#",
         "#..#####..............#####..#",
-        "#............................#",
+        "#G..........................G#",
         "############========##########",
-        "############........##########"
+        "############$$$$$$$$##########"
       ]
     },
     "1,3": {
@@ -2047,7 +2088,7 @@ crawler: {
         "#T.....................##....#",
         "#......................##....#",
         "#..8.........................#",
-        "#.###........................#",
+        "#.###...........S............#",
         "##########DDDDD###############",
         "##########=====###############"
       ]
@@ -2072,7 +2113,7 @@ crawler: {
         "#.........................#..#",
         "#........................#...#",
         "#.......................#....#",
-        "#..K...K...............#.....#",
+        "#..KS..K...............#.....#",
         "############...#^^^^^^^#######",
         "############===###############"
       ]
@@ -2108,7 +2149,7 @@ crawler: {
       bg: "#1b0c16",
       accent: "#f43f5e",
       map: [
-        "############ZZZZZZZZ##########",
+        "############$$$$$$$$##########",
         "#............................#",
         "#......H..............H......#",
         "#....#####..........#####....#",
@@ -2188,7 +2229,7 @@ crawler: {
       map: [
         "############...###############",
         "#..........#===#.............#",
-        "#..........#...#.............#",
+        "#..........#..S#.............#",
         "#..........#..#########......#",
         "#..........#..........#......#",
         "#..........#.........K#......#",
@@ -2256,6 +2297,7 @@ crawler: {
       ]
     }
   };
+
   // =========================================================================
   // 6. MULTIRAUM-ERKENNUNG ÜBER SONDERZEICHEN '+' (BIS ZU 2x2 RÄUME)
   // =========================================================================
@@ -2348,10 +2390,10 @@ crawler: {
     openedDoors: new Set(),
     destroyedWalls: new Set(),
     tempDestroyedWalls: new Set(),
-    collectedPickups: new Set(),  // Speichert nur, welche Tile-Felder bereits eingesammelt wurden
+    collectedPickups: new Set(),
     unlockedSlots: new Set(),
-    rocketUpgrades: 0,            // Anzahl eingesammelter '8'-Felder (max. 10 -> 30 Schuss)
-    shieldLevel: 0,               // Anzahl eingesammelter '0'-Felder (max. 5 -> 2s Cooldown)
+    rocketUpgrades: 0,
+    shieldLevel: 0,
     scatterEnabled: true,
     rockets: 0,
     deflectorCooldown: 0,
@@ -2711,6 +2753,30 @@ crawler: {
     };
   }
 
+  // '*' = Kampfsperre: solide, solange noch Gegner im aktuellen Raum(-cluster) leben
+  function isRoomLocked() {
+    return state.enemies.length > 0;
+  }
+
+  function onRoomCleared() {
+    const cl = state.cluster;
+    if (!cl) return;
+    let found = false;
+    for (let r = 0; r < cl.rows; r++) {
+      for (let c = 0; c < cl.cols; c++) {
+        const info = getTileInfo(c, r);
+        if (info && info.ch === '$') {
+          found = true;
+          spawnParticles(c * TILE + TILE / 2, r * TILE + TILE / 2, GRAPHICS.palette.lockBlock, 14, 3);
+        }
+      }
+    }
+    if (found) {
+      sfx.pickup();
+      showBanner("KAMPFSPERRE DEAKTIVIERT", "Alle Gegner im Raum eliminiert", 95);
+    }
+  }
+
   function isSolidAt(col, row) {
     const info = getTileInfo(col, row);
     if (!info) return false;
@@ -2720,6 +2786,7 @@ crawler: {
     if (ch === 'd' && !state.tempDestroyedWalls.has(key)) return true;
     if ((ch === 'B' || ch === 'R' || ch === 'Y') && !state.openedDoors.has(key)) return true;
     if (ch === 'Z' && !state.midBossDefeated) return true;
+    if (ch === '$' && isRoomLocked()) return true;
     return false;
   }
 
@@ -2741,7 +2808,6 @@ crawler: {
     return isSolidAt(col, row) || isOneWayAt(col, row);
   }
 
-  // Erkennt automatisch, ob eine Tür ('B','R','Y','Z') waagerecht als Bodenluke verbaut ist
   function isHorizontalDoorAt(col, row, ch) {
     const left = getTileInfo(col - 1, row);
     const right = getTileInfo(col + 1, row);
@@ -2888,14 +2954,12 @@ crawler: {
       return;
     }
 
-    // Pause umschalten mit ESC
     if (!e.repeat && e.code === 'Escape') {
       e.preventDefault();
       togglePause();
       return;
     }
 
-    // Tastatur-Navigation im Pause-Menü
     if (state.paused) {
       if (!e.repeat) {
         if (e.code === 'ArrowUp' || e.code === 'KeyW') {
@@ -3235,7 +3299,6 @@ crawler: {
       }
     }
 
-    // Hauptwaffe
     if (mouse.down && player.fireCooldown <= 0) {
       const tier = getBlasterTier();
       const cooldowns = { 1: 20, 2: 14, 3: 11, 4: 16 };
@@ -3266,7 +3329,6 @@ crawler: {
 
     checkHazards();
 
-    // Power-ups einsammeln — '8' max. 10x (30 Schuss), '0' max. 5x (2s Cooldown)
     for (let i = state.pickups.length - 1; i >= 0; i--) {
       const p = state.pickups[i];
       if (Math.hypot(cx - p.x, cy - p.y) < 30) {
@@ -3315,7 +3377,6 @@ crawler: {
       }
     }
 
-    // Munitionsdrops einsammeln
     for (let i = state.ammoDrops.length - 1; i >= 0; i--) {
       const d = state.ammoDrops[i];
       d.vy = Math.min(6, d.vy + 0.25);
@@ -3463,9 +3524,8 @@ crawler: {
       const nextCl = getRoomCluster(nextRx, nextRy);
       player.x = (nextRx - nextCl.originX) * W + localX;
       player.y = (nextRy - nextCl.originY) * H + (H - player.h - 16);
-      // 2 Reihen (2 * TILE = 64px) Aufwärtsschub beim Raumwechsel nach oben
       const twoRowsHeight = TILE * 2;
-      player.vy = -Math.max(1.0, Math.sqrt(2 * 0.44 * twoRowsHeight) + 2.2);
+      player.vy = -Math.max(10.8, Math.sqrt(2 * 0.44 * twoRowsHeight) + 3.2);
       player.grounded = false;
       player.dashTimer = 0;
       player.coyoteTimer = 0;
@@ -3481,12 +3541,10 @@ crawler: {
     }
   }
 
-  // Öffnet sowohl senkrechte Türen als auch waagerechte Bodenluken (inkl. Raumübergängen)
   function openDoorCluster(rx, ry, localCol, localRow, doorChar) {
     const room = ROOMS[`${rx},${ry}`];
     if (!room) return;
 
-    // 1. Vertikale zusammenhängende Kacheln (klassische Tür)
     for (let dr = -3; dr <= 3; dr++) {
       const r = localRow + dr;
       if (r >= 0 && r < BASE_ROWS && room.map[r][localCol] === doorChar) {
@@ -3494,7 +3552,6 @@ crawler: {
       }
     }
 
-    // 2. Horizontale zusammenhängende Kacheln (waagerechte Bodenluke)
     for (let dc = -4; dc <= 4; dc++) {
       const c = localCol + dc;
       if (c >= 0 && c < BASE_COLS && room.map[localRow][c] === doorChar) {
@@ -3502,7 +3559,6 @@ crawler: {
       }
     }
 
-    // 3. Angrenzende Räume links / rechts (für Türen am Seitenrand)
     if (localCol === BASE_COLS - 1 && rx < GRID_W - 1) {
       const adj = ROOMS[`${rx + 1},${ry}`];
       for (let dr = -3; dr <= 3; dr++) {
@@ -3521,7 +3577,6 @@ crawler: {
       }
     }
 
-    // 4. Angrenzende Räume oben / unten (für Bodenluken am oberen/unteren Rand)
     if (localRow === BASE_ROWS - 1 && ry < GRID_H - 1) {
       const adj = ROOMS[`${rx},${ry + 1}`];
       for (let dc = -4; dc <= 4; dc++) {
@@ -3563,6 +3618,7 @@ crawler: {
         spawnAmmoDrop(e.x + e.w / 2, e.y + e.h / 2);
       }
       state.enemies.splice(idx, 1);
+      if (state.enemies.length === 0) onRoomCleared();
       return true;
     }
     return false;
@@ -3627,7 +3683,11 @@ crawler: {
         if (!b.pierce) { state.bullets.splice(i, 1); continue; }
       }
 
-      // Kleine Boxen ('d'): schon bei normalen Schüssen zerstörbar + 10s Respawn
+      if (ch === '$' && isRoomLocked()) {
+        spawnParticles(b.x, b.y, GRAPHICS.palette.lockBlock, 5, 2);
+        if (!b.pierce) { state.bullets.splice(i, 1); continue; }
+      }
+
       if (ch === 'd' && !state.tempDestroyedWalls.has(key)) {
         state.tempDestroyedWalls.add(key);
         spawnParticles(col * TILE + TILE / 2, row * TILE + TILE / 2, "#38bdf8", 10, 2.8);
@@ -3650,7 +3710,6 @@ crawler: {
         }
       }
 
-      // Große zerstörbare Blöcke ('D'): weiterhin nur mit Pierce/Explosion
       if (ch === 'D' && !state.destroyedWalls.has(key)) {
         if (b.pierce) {
           destroyDestructibleCluster(col, row);
@@ -3698,7 +3757,6 @@ crawler: {
       }
     }
 
-    // Raketen
     for (let i = state.rocketsList.length - 1; i >= 0; i--) {
       const rk = state.rocketsList[i];
       if (!rk) continue;
@@ -3740,7 +3798,6 @@ crawler: {
       }
     }
 
-    // Gegner-Projektile + Deflektor-Schild
     for (let i = state.enemyBullets.length - 1; i >= 0; i--) {
       const b = state.enemyBullets[i];
       if (!b) continue;
@@ -3836,10 +3893,7 @@ crawler: {
           if (typeof player.vx === "number") player.vx = -dirX * 3.8;
           if (typeof player.vy === "number") player.vy = -dirY * 3.2;
 
-          // Kurzes Schutzfenster (ca. 0,4s), damit der Rückstoß keinen Sofort-Treffer auslöst
           player.invuln = Math.max(player.invuln, 25);
-
-          // Schild geht ganz normal in den Cooldown
           state.deflectorCooldown = getDeflectorCooldownFrames();
           if (typeof sfx.deflect === "function") sfx.deflect();
           spawnParticles(ex, ey, "#00ffcc", 18, 3.8);
@@ -3863,7 +3917,265 @@ crawler: {
   }
 
   // =========================================================================
-  // 11. RENDERING (SPIELFELD + PAUSE-MENÜ + AUSGELAGERTE HUD & MINIMAP)
+  // 11. OBERES EXTERNES HUD (BEWEGUNGS-ICONS, MODULARER BLASTER, MINIMAP)
+  // =========================================================================
+  function drawMovementIcon(icCtx, slotKey, w, h, unlocked, color) {
+    icCtx.clearRect(0, 0, w, h);
+    icCtx.save();
+    icCtx.strokeStyle = unlocked ? color : "#334155";
+    icCtx.fillStyle = unlocked ? color : "#334155";
+    icCtx.lineWidth = 2;
+
+    const midX = w / 2;
+    const midY = h / 2;
+
+    if (slotKey === "1") {
+      // Doppelsprung: zwei übereinanderliegende Sprung-Chevrons
+      icCtx.beginPath();
+      icCtx.moveTo(midX - 6, midY + 7);
+      icCtx.lineTo(midX, midY + 1);
+      icCtx.lineTo(midX + 6, midY + 7);
+      icCtx.moveTo(midX - 6, midY - 1);
+      icCtx.lineTo(midX, midY - 7);
+      icCtx.lineTo(midX + 6, midY - 1);
+      icCtx.stroke();
+    } else if (slotKey === "2") {
+      // Wandlauf: vertikale Wand links + Wand-Abstoß-Pfeil rechts
+      icCtx.lineWidth = 2.5;
+      icCtx.beginPath();
+      icCtx.moveTo(6, 4);
+      icCtx.lineTo(6, h - 4);
+      icCtx.stroke();
+
+      icCtx.lineWidth = 1.8;
+      icCtx.beginPath();
+      icCtx.moveTo(9, midY);
+      icCtx.lineTo(w - 5, midY - 5);
+      icCtx.moveTo(w - 9, midY - 8);
+      icCtx.lineTo(w - 5, midY - 5);
+      icCtx.lineTo(w - 8, midY);
+      icCtx.stroke();
+    } else if (slotKey === "3") {
+      // Phase-Dash: Nachbild-Streifen + schneller Pfeil
+      icCtx.globalAlpha = unlocked ? 0.55 : 0.35;
+      icCtx.beginPath();
+      icCtx.moveTo(4, midY - 4); icCtx.lineTo(9, midY - 4);
+      icCtx.moveTo(6, midY + 4); icCtx.lineTo(11, midY + 4);
+      icCtx.stroke();
+
+      icCtx.globalAlpha = unlocked ? 1 : 0.45;
+      icCtx.beginPath();
+      icCtx.moveTo(11, midY - 6);
+      icCtx.lineTo(w - 5, midY);
+      icCtx.lineTo(11, midY + 6);
+      icCtx.stroke();
+    } else if (slotKey === "4") {
+      // Höher springen: Aufwärtspfeil + Schub-Linie darunter
+      icCtx.beginPath();
+      icCtx.moveTo(midX, h - 8);
+      icCtx.lineTo(midX, 4);
+      icCtx.lineTo(midX - 5, 9);
+      icCtx.moveTo(midX, 4);
+      icCtx.lineTo(midX + 5, 9);
+      icCtx.stroke();
+
+      icCtx.lineWidth = 1.5;
+      icCtx.beginPath();
+      icCtx.moveTo(midX - 6, h - 4);
+      icCtx.lineTo(midX + 6, h - 4);
+      icCtx.stroke();
+    }
+
+    icCtx.restore();
+  }
+
+  function drawModularBlasterTopHUD(tier, hasScatter, scatterActive) {
+    const w = blasterCanvas.width;
+    const h = blasterCanvas.height;
+    blasterCtx.clearRect(0, 0, w, h);
+    blasterCtx.save();
+
+    const bodyY = h * 0.56;
+    const baseX = 12;
+
+    // Griff nach unten
+    blasterCtx.fillStyle = "#64748b";
+    blasterCtx.beginPath();
+    blasterCtx.moveTo(baseX + 3, bodyY + 2);
+    blasterCtx.lineTo(baseX + 10, bodyY + 2);
+    blasterCtx.lineTo(baseX + 7, bodyY + 11);
+    blasterCtx.lineTo(baseX + 1, bodyY + 11);
+    blasterCtx.closePath();
+    blasterCtx.fill();
+
+    // Basis-Blasterkörper (Lvl 1)
+    const barrelLen = tier === 4 ? 48 : (tier === 3 ? 35 : (tier === 2 ? 27 : 20));
+    const barrelThick = tier === 4 ? 10 : (tier === 3 ? 7 : 6);
+    const bodyColor = tier === 4 ? "#f43f5e" : (tier === 3 ? "#f59e0b" : (tier === 2 ? "#00f0ff" : "#cbd5e1"));
+
+    blasterCtx.fillStyle = bodyColor;
+    blasterCtx.fillRect(baseX, bodyY - barrelThick / 2, barrelLen, barrelThick);
+
+    // Level 2 Aufsatz (vorn angefügt)
+    if (tier >= 2) {
+      const m1X = baseX + 18;
+      blasterCtx.fillStyle = "#00f0ff";
+      blasterCtx.fillRect(m1X, bodyY - 5, 8, 10);
+      blasterCtx.strokeStyle = "#e0f2fe";
+      blasterCtx.lineWidth = 1;
+      blasterCtx.strokeRect(m1X, bodyY - 5, 8, 10);
+    }
+
+    // Level 3 Aufsatz (zweiter Aufsatz davor/darauf)
+    if (tier >= 3) {
+      const m2X = baseX + 27;
+      blasterCtx.fillStyle = "#f59e0b";
+      blasterCtx.fillRect(m2X, bodyY - 6, 8, 12);
+      blasterCtx.strokeStyle = "#fef3c7";
+      blasterCtx.lineWidth = 1;
+      blasterCtx.strokeRect(m2X, bodyY - 6, 8, 12);
+    }
+
+    // Level 4 Super-Laser (dickerer & längerer Lauf mit Energiekern)
+    if (tier === 4) {
+      const railX = baseX + 18;
+      const railW = 31;
+      blasterCtx.fillStyle = "#881337";
+      blasterCtx.fillRect(railX, bodyY - 7, railW, 14);
+      blasterCtx.strokeStyle = "#fb7185";
+      blasterCtx.lineWidth = 1.4;
+      blasterCtx.strokeRect(railX, bodyY - 7, railW, 14);
+      blasterCtx.fillStyle = "#fda4af";
+      blasterCtx.fillRect(railX + 2, bodyY - 2, railW - 4, 4);
+    }
+
+    // Dreierschuss-Symbol vorne aus dem Lauf für Scattershot [7]
+    if (hasScatter) {
+      const muzzleX = baseX + barrelLen + 5;
+      const active = scatterActive;
+      blasterCtx.save();
+      blasterCtx.globalAlpha = active ? 1 : 0.35;
+      blasterCtx.strokeStyle = active ? "#c084fc" : "#64748b";
+      blasterCtx.fillStyle = active ? "#e879f9" : "#64748b";
+      blasterCtx.lineWidth = 1.8;
+
+      const fanAngles = [-0.28, 0, 0.28];
+      for (const ang of fanAngles) {
+        const x1 = muzzleX + Math.cos(ang) * 2;
+        const y1 = bodyY + Math.sin(ang) * 2;
+        const x2 = muzzleX + Math.cos(ang) * 11;
+        const y2 = bodyY + Math.sin(ang) * 11;
+        blasterCtx.beginPath();
+        blasterCtx.moveTo(x1, y1);
+        blasterCtx.lineTo(x2, y2);
+        blasterCtx.stroke();
+
+        blasterCtx.beginPath();
+        blasterCtx.arc(x2 + Math.cos(ang) * 2, y2 + Math.sin(ang) * 2, 1.8, 0, Math.PI * 2);
+        blasterCtx.fill();
+      }
+      blasterCtx.restore();
+    }
+
+    const tierLabels = { 1: "BLASTER MK.1", 2: "MK.2 +AUFSATZ", 3: "MK.3 +DOPPEL", 4: "MK.4 SUPER-LASER" };
+    blasterCtx.fillStyle = bodyColor;
+    blasterCtx.font = "bold 9px monospace";
+    blasterCtx.textAlign = "right";
+    blasterCtx.fillText(tierLabels[tier], w - 6, 11);
+
+    if (hasScatter) {
+      blasterCtx.fillStyle = scatterActive ? "#c084fc" : "#64748b";
+      blasterCtx.fillText(scatterActive ? "3X SCATTER [7]" : "3X AUS [7]", w - 6, h - 5);
+    }
+
+    blasterCtx.restore();
+  }
+
+  function updateTopHUD() {
+    // 1. Integrität, Raketen & Schild
+    const hpPct = Math.max(0, (player.hp / player.maxHp) * 100);
+    hpFillEl.style.width = `${hpPct}%`;
+    hpFillEl.style.background = state.godMode ? "#facc15" : (player.hp > 35 ? "#fb923c" : "#ff3b5c");
+    hpTextEl.textContent = state.godMode ? "GOD" : `${Math.ceil(player.hp)}%`;
+
+    const hasRockets = hasSlot("8");
+    hudRocketsEl.style.color = hasRockets ? "#fb923c" : "#475569";
+    hudRocketsEl.textContent = hasRockets ? `[8] RAK: ${state.rockets}/${getMaxRockets()}` : "[8] RAK: --";
+
+    const hasShield = hasSlot("0");
+    const shieldReady = hasShield && state.deflectorCooldown <= 0;
+    hudShieldEl.style.color = hasShield ? (shieldReady ? "#00ffcc" : "#38bdf8") : "#475569";
+    hudShieldEl.textContent = hasShield
+      ? (shieldReady ? `[0] SCHILD L${state.shieldLevel}: OK` : `[0] SCHILD: ${Math.ceil(state.deflectorCooldown / 60)}s`)
+      : "[0] SCHILD: --";
+
+    // 2. Bewegungs-Icons [1..4] + Modularer Blaster
+    ["1", "2", "3", "4"].forEach(k => {
+      const unlocked = hasSlot(k);
+      const info = POWERUP_SLOTS[k];
+      const wrap = moveSlotWraps[k];
+      const icCanvas = wrap.querySelector('canvas');
+      wrap.style.color = unlocked ? info.color : "#475569";
+      icCanvas.style.borderColor = unlocked ? info.color : "#233247";
+      icCanvas.style.background = unlocked ? "#121e30" : "#0b111c";
+      drawMovementIcon(moveIconCtxs[k], k, 26, 26, unlocked, info.color);
+    });
+
+    drawModularBlasterTopHUD(getBlasterTier(), hasSlot("7"), state.scatterEnabled);
+
+    if (state.devMode) {
+      hudDevBadgeEl.style.display = "inline";
+      hudDevBadgeEl.textContent = `DEV${state.godMode ? " [G]" : ""}${state.flyMode ? " [F]" : ""}`;
+    } else {
+      hudDevBadgeEl.style.display = "none";
+    }
+
+    // 3. Raum-Info & 5x5 Minimap
+    const room = getCurrentRoom();
+    if (room) {
+      hudRoomNameEl.textContent = room.name;
+      hudRoomSubEl.textContent = `${room.sector} [${state.rx},${state.ry}]`;
+      hudRoomCountEl.textContent = `RÄUME: ${state.visited.size}/${Object.keys(ROOMS).length}`;
+    }
+
+    const mw = minimapCanvas.width;
+    const mh = minimapCanvas.height;
+    const cellW = 18;
+    const cellH = 9;
+    minimapCtx.fillStyle = "#060a12";
+    minimapCtx.fillRect(0, 0, mw, mh);
+
+    for (let ry = 0; ry < GRID_H; ry++) {
+      for (let rx = 0; rx < GRID_W; rx++) {
+        const key = `${rx},${ry}`;
+        const cx = 2 + rx * cellW;
+        const cy = 2 + ry * cellH;
+        if (state.visited.has(key)) {
+          const isCurrent = (rx === state.rx && ry === state.ry);
+          const inActiveCluster = state.cluster && state.cluster.cells.some(c => c.rx === rx && c.ry === ry);
+          minimapCtx.fillStyle = isCurrent ? "#fb923c" : (inActiveCluster ? "#2b5482" : "#1e3a5f");
+          const padR = canLinkHorizontal(rx, ry) ? 0 : 1;
+          const padB = canLinkVertical(rx, ry) ? 0 : 1;
+          minimapCtx.fillRect(cx + 0.5, cy + 0.5, cellW - 1 - padR, cellH - 1 - padB);
+
+          if (rx === 4 && ry === 2 && !state.midBossDefeated) {
+            minimapCtx.fillStyle = "#e879f9";
+            minimapCtx.fillRect(cx + cellW / 2 - 2, cy + cellH / 2 - 2, 4, 4);
+          }
+          if (rx === 4 && ry === 4 && !state.bossDefeated) {
+            minimapCtx.fillStyle = "#ff3b5c";
+            minimapCtx.fillRect(cx + cellW / 2 - 2, cy + cellH / 2 - 2, 4, 4);
+          }
+        } else {
+          minimapCtx.fillStyle = "#0d1422";
+          minimapCtx.fillRect(cx + 0.5, cy + 0.5, cellW - 1.5, cellH - 1.5);
+        }
+      }
+    }
+  }
+
+  // =========================================================================
+  // 12. RENDERING (REINES SPIELFELD + PAUSE-MENÜ)
   // =========================================================================
   function renderPauseMenu() {
     ctx.save();
@@ -3931,7 +4243,6 @@ crawler: {
     ctx.save();
     ctx.translate(-Math.round(state.camX), -Math.round(state.camY));
 
-    // Dezentes Parallax-Gitter
     ctx.strokeStyle = "rgba(255,255,255,0.03)";
     ctx.lineWidth = 1;
     for (let x = 0; x <= cl.width; x += 64) {
@@ -4009,28 +4320,26 @@ crawler: {
             4,
             isHorizontalDoorAt(c, r, 'Z')
           );
+        } else if (ch === '$' && isRoomLocked()) {
+          GRAPHICS.tiles.drawLockBlock(ctx, wx, wy, pulse);
         }
       }
     }
 
-    // Terminals
     for (const term of state.terminals) {
       const near = Math.hypot((player.x + player.w / 2) - term.x, (player.y + player.h / 2) - term.y) < 52;
       GRAPHICS.entities.drawTerminal(ctx, term, pulse, near);
     }
 
-    // Power-up-Podeste
     for (const p of state.pickups) {
       const bob = Math.sin(Date.now() * 0.006) * 4;
       GRAPHICS.entities.drawPickup(ctx, p, bob);
     }
 
-    // Raketen-Munitionsdrops
     for (const d of state.ammoDrops) {
       GRAPHICS.entities.drawAmmoDrop(ctx, d);
     }
 
-    // Gegner über ENEMY_TYPES zeichnen
     let activeBossBar = null;
     for (const e of state.enemies) {
       const def = ENEMY_TYPES[e.type];
@@ -4047,12 +4356,10 @@ crawler: {
       }
     }
 
-    // Spieler
     const wm = getWorldMouse();
     const hasShieldReady = hasSlot("0") && state.deflectorCooldown <= 0;
     GRAPHICS.entities.drawPlayer(ctx, player, wm, getBlasterTier(), hasShieldReady, state.shieldLevel, state.flyMode, state.godMode);
 
-    // Projektile & Raketen
     for (const b of state.bullets) GRAPHICS.entities.drawBullet(ctx, b);
     for (const rk of state.rocketsList) GRAPHICS.entities.drawRocket(ctx, rk);
     for (const b of state.enemyBullets) GRAPHICS.entities.drawEnemyBullet(ctx, b);
@@ -4064,9 +4371,8 @@ crawler: {
     }
     ctx.globalAlpha = 1;
 
-    ctx.restore(); // Kamera-Transform beenden
+    ctx.restore();
 
-    // Boss-HP-Balken
     if (activeBossBar) {
       ctx.fillStyle = "rgba(0,0,0,0.75)";
       ctx.fillRect(W / 2 - 210, H - 36, 420, 14);
@@ -4078,7 +4384,6 @@ crawler: {
       ctx.fillText(activeBossBar.name, W / 2, H - 42);
     }
 
-    // Animierter Raumübergangs-Wischer
     if (state.transition) {
       const t = state.transition;
       const prog = t.timer / t.maxTimer;
@@ -4100,24 +4405,23 @@ crawler: {
       ctx.restore();
     }
 
-    // Banner (wird während aktivem Pause-Menü ausgeblendet)
     if (state.banner.timer > 0 && !state.paused) {
       state.banner.timer--;
       const alpha = Math.min(1, state.banner.timer / 25);
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = "rgba(7, 12, 22, 0.88)";
-      ctx.fillRect(W / 2 - 270, 14, 540, 52);
+      ctx.fillStyle = "rgba(7, 12, 22, 0.9)";
+      ctx.fillRect(W / 2 - 270, 14, 540, 48);
       ctx.strokeStyle = "#fb923c";
-      ctx.strokeRect(W / 2 - 270, 14, 540, 52);
+      ctx.strokeRect(W / 2 - 270, 14, 540, 48);
       ctx.fillStyle = "#fb923c";
-      ctx.font = "bold 16px monospace";
+      ctx.font = "bold 15px monospace";
       ctx.textAlign = "center";
-      ctx.fillText(state.banner.text, W / 2, 35);
+      ctx.fillText(state.banner.text, W / 2, 34);
       if (state.banner.sub) {
         ctx.fillStyle = "#cbd5e1";
         ctx.font = "12px sans-serif";
-        ctx.fillText(state.banner.sub, W / 2, 54);
+        ctx.fillText(state.banner.sub, W / 2, 52);
       }
       ctx.restore();
     }
@@ -4130,99 +4434,6 @@ crawler: {
 
     if (state.victory) {
       renderCredits();
-    }
-    updateExternalHUD();
-  }
-
-  function updateExternalHUD() {
-    const hpPct = Math.max(0, Math.ceil(player.hp));
-    hudHpText.textContent = state.godMode ? "INTEGRITÄT: GOD" : `INTEGRITÄT: ${hpPct}%`;
-    hudHpFill.style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
-    hudHpFill.style.backgroundColor = state.godMode ? "#facc15" : (player.hp > 35 ? "#fb923c" : "#ff3b5c");
-
-    hudRocketText.textContent = hasSlot("8")
-      ? `RAKETEN [MWC]: ${state.rockets}/${getMaxRockets()}`
-      : "RAKETEN: GESPERRT";
-
-    hudShieldText.textContent = hasSlot("0")
-      ? (state.deflectorCooldown <= 0
-          ? `SCHILD (LV.${state.shieldLevel}): BEREIT`
-          : `SCHILD (LV.${state.shieldLevel}): ${Math.ceil(state.deflectorCooldown / 60)}s`)
-      : "SCHILD: AUS";
-
-    if (state.devMode) {
-      hudDevBadge.classList.add('visible');
-      const flags = ["DEV: AN"];
-      if (state.godMode) flags.push("GOD[G]");
-      if (state.flyMode) flags.push("FLY[F]");
-      hudDevBadge.textContent = flags.join(" | ");
-    } else {
-      hudDevBadge.classList.remove('visible');
-    }
-
-    const tier = getBlasterTier();
-    for (const [k, el] of Object.entries(slotElements)) {
-      const info = POWERUP_SLOTS[k];
-      const unlocked = hasSlot(k);
-      const isActiveBlaster = (k === "5" && tier === 2) ||
-                              (k === "6" && tier === 3) ||
-                              (k === "9" && tier === 4);
-      const isActiveScatter = (k === "7" && unlocked && state.scatterEnabled);
-
-      if (k === "8" && state.rocketUpgrades > 1) {
-        el.textContent = `8×${state.rocketUpgrades}`;
-      } else if (k === "0" && state.shieldLevel > 1) {
-        el.textContent = `0×${state.shieldLevel}`;
-      } else {
-        el.textContent = k;
-      }
-
-      el.classList.toggle('unlocked', unlocked);
-      el.classList.toggle('active', isActiveBlaster || isActiveScatter);
-      el.style.color = unlocked ? info.color : "#334155";
-      el.style.borderColor = unlocked
-        ? ((isActiveBlaster || isActiveScatter) ? "#ffffff" : info.color)
-        : "#1e293b";
-    }
-
-    const room = getCurrentRoom();
-    if (room) {
-      hudRoomName.textContent = room.name;
-      hudRoomSector.textContent = `${room.sector} [${state.rx},${state.ry}]`;
-    }
-
-    const cellW = 24;
-    const cellH = 15;
-    const pad = 3;
-    mctx.fillStyle = "#080d18";
-    mctx.fillRect(0, 0, minimapCanvas.width, minimapCanvas.height);
-
-    for (let ry = 0; ry < GRID_H; ry++) {
-      for (let rx = 0; rx < GRID_W; rx++) {
-        const key = `${rx},${ry}`;
-        const cx = pad + rx * cellW;
-        const cy = pad + ry * cellH;
-        if (state.visited.has(key)) {
-          const isCurrent = (rx === state.rx && ry === state.ry);
-          const inActiveCluster = state.cluster && state.cluster.cells.some(c => c.rx === rx && c.ry === ry);
-          mctx.fillStyle = isCurrent ? "#fb923c" : (inActiveCluster ? "#2b5482" : "#1e3a5f");
-          const padR = canLinkHorizontal(rx, ry) ? 0 : 1;
-          const padB = canLinkVertical(rx, ry) ? 0 : 1;
-          mctx.fillRect(cx + 1, cy + 1, cellW - 1 - padR, cellH - 1 - padB);
-
-          if (rx === 4 && ry === 2 && !state.midBossDefeated) {
-            mctx.fillStyle = "#e879f9";
-            mctx.fillRect(cx + cellW / 2 - 2.5, cy + cellH / 2 - 2.5, 5, 5);
-          }
-          if (rx === 4 && ry === 4 && !state.bossDefeated) {
-            mctx.fillStyle = "#ff3b5c";
-            mctx.fillRect(cx + cellW / 2 - 2.5, cy + cellH / 2 - 2.5, 5, 5);
-          }
-        } else {
-          mctx.fillStyle = "#0d1422";
-          mctx.fillRect(cx + 1, cy + 1, cellW - 2, cellH - 2);
-        }
-      }
     }
   }
 
@@ -4277,7 +4488,7 @@ crawler: {
   }
 
   // =========================================================================
-  // 12. HAUPTSCHLEIFE
+  // 13. HAUPTSCHLEIFE
   // =========================================================================
   function loop() {
     if (overlay.classList.contains('hidden') && !state.paused) {
@@ -4305,6 +4516,7 @@ crawler: {
         }
       }
     }
+    updateTopHUD();
     render();
     requestAnimationFrame(loop);
   }
