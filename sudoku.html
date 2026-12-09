@@ -882,32 +882,160 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .tech-wrap {
+      max-width: 1640px;
+      width: 100%;
+      margin: 0.55rem auto 0;
+      padding: 0 calc(0.65rem + var(--safe-right)) 0 calc(0.65rem + var(--safe-left));
+    }
+
+    details.tech-box summary {
+      flex-wrap: wrap;
+    }
+
+    .tech-summary-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.45rem;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .tech-pill-list {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.28rem;
+      align-items: center;
+    }
+
+    .tech-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .tech-pill.tier-1 { background: rgba(22, 163, 74, 0.14); color: var(--success-text); }
+    .tech-pill.tier-2 { background: rgba(14, 165, 233, 0.14); color: #0284c7; }
+    .tech-pill.tier-3 { background: rgba(217, 119, 6, 0.15); color: #d97706; }
+    .tech-pill.tier-4,
+    .tech-pill.tier-5 { background: rgba(139, 92, 246, 0.18); color: var(--accent); }
+
+    body.dark-mode .tech-pill.tier-2 { color: #38bdf8; }
+    body.dark-mode .tech-pill.tier-3 { color: #fbbf24; }
+
+    .tech-content {
+      padding: 0.55rem 0.9rem 0.85rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.55rem 0.85rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .tech-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.48rem 0.65rem;
+    }
+
+    .tech-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .tech-item-head strong {
+      color: var(--text-main);
+      font-size: 0.82rem;
+    }
+
     .print-only { display: none; }
 
     @media print {
       @page { size: A4 portrait; margin: 12mm; }
-      body {
+      html, body {
+        width: 100%;
+        height: 100%;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
         background: #ffffff !important;
         color: #0f172a !important;
         user-select: auto;
         -webkit-user-select: auto;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
       }
-      header, .guide-wrap, main, .sidebar, .gen-overlay { display: none !important; }
+      header, .guide-wrap, .tech-wrap, main, .sidebar, .gen-overlay { display: none !important; }
       .print-only {
         display: flex !important;
         flex-direction: column;
         align-items: center;
-        gap: 6mm;
+        justify-content: space-between;
         width: 100%;
+        min-height: calc(297mm - 24mm);
+        gap: 4mm;
+        page-break-inside: avoid;
       }
       .print-header {
         text-align: center;
         border-bottom: 1px solid #cbd5e1;
         padding-bottom: 3mm;
         width: 100%;
+        flex-shrink: 0;
       }
-      .print-header h1 { font-size: 16pt; margin-bottom: 1mm; }
-      .print-header p { font-size: 10pt; color: #475569; }
+      .print-header h1 { font-size: 15pt; margin-bottom: 1mm; color: #0f172a; }
+      .print-header p { font-size: 9pt; color: #475569; }
+      .print-tech-box {
+        width: 100%;
+        margin-top: 2.5mm;
+        padding: 2.5mm 3.5mm;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #f8fafc !important;
+        text-align: left;
+      }
+      .print-tech-title {
+        font-size: 8.5pt;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 1.5mm;
+      }
+      .print-tech-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.4mm 4mm;
+      }
+      .print-tech-grid.single-col {
+        grid-template-columns: 1fr;
+      }
+      .print-tech-entry {
+        font-size: 7.6pt;
+        line-height: 1.28;
+        color: #334155;
+      }
+      .print-tech-entry strong {
+        color: #0f172a;
+      }
+      .print-board-stage {
+        flex: 1 1 auto;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .print-board {
+        margin: 0 auto !important;
+      }
       .print-board .cell {
         background: #ffffff !important;
         color: #0f172a !important;
@@ -916,6 +1044,13 @@
       .print-board .cell.user-val { color: #475569 !important; }
       .print-board .cell.diag-cell,
       .print-board .cell.hyper-cell { background: #f1f5f9 !important; }
+      .print-footer-note {
+        width: 100%;
+        text-align: center;
+        font-size: 7.5pt;
+        color: #64748b;
+        flex-shrink: 0;
+      }
     }
   </style>
 </head>
@@ -960,6 +1095,18 @@
           <span data-i18n="guideModesText">Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 und Samurai – optional rein mit Zahlen (1–12 / 1–16) statt Buchstaben. Mit zwei Fingern oder Doppeltipp zoomst du nur das Spielfeld (Doppeltipp setzt zurück). Mit Pfeiltasten, 1–9/A–G (oder zweistelligen Zahlen), N, Entf und Strg+Z steuerst du per Tastatur.</span>
         </div>
       </div>
+    </details>
+  </div>
+
+  <div class="tech-wrap">
+    <details class="guide-box tech-box" id="techDetails" open>
+      <summary>
+        <div class="tech-summary-left">
+          <span data-i18n="techBoxTitle">🧩 Techniken in diesem Sudoku:</span>
+          <span class="tech-pill-list" id="techSummaryPills"></span>
+        </div>
+      </summary>
+      <div class="tech-content" id="techContentList"></div>
     </details>
   </div>
 
@@ -1149,6 +1296,13 @@
         genSubRefine: 'Passendes Muster für Schwierigkeitsgrad suchen …',
         genStep: 'Fortschritt',
         printBtn: '🖨️ Drucken',
+        techBoxTitle: '🧩 Techniken in diesem Sudoku:',
+        printTechTitle: 'Benötigte Lösungstechniken in diesem Rätsel',
+        tier_1: 'Basis',
+        tier_2: 'Mittel',
+        tier_3: 'Schwer',
+        tier_4: 'Experte',
+        tier_5: 'Experte+',
         variantLabel: 'Variante:',
         progressLabel: 'Fortschritt:',
         winTitle: '🎉 Rätsel gelöst!',
@@ -1252,6 +1406,13 @@
         genSubRefine: 'Searching matching pattern for difficulty …',
         genStep: 'Progress',
         printBtn: '🖨️ Print',
+        techBoxTitle: '🧩 Techniques in this Sudoku:',
+        printTechTitle: 'Solving Techniques Required in This Puzzle',
+        tier_1: 'Basic',
+        tier_2: 'Medium',
+        tier_3: 'Hard',
+        tier_4: 'Expert',
+        tier_5: 'Expert+',
         variantLabel: 'Variant:',
         progressLabel: 'Progress:',
         winTitle: '🎉 Puzzle Solved!',
@@ -1420,6 +1581,182 @@
 
     const DIFFICULTIES = ['easy', 'medium', 'hard', 'expert'];
 
+    const TECHNIQUE_ORDER = [
+      'naked_single', 'hidden_single',
+      'pointing', 'box_line', 'naked_pair',
+      'hidden_pair', 'naked_triple', 'hidden_triple', 'x_wing',
+      'skyscraper', 'w_wing', 'xy_wing', 'swordfish', 'xyz_wing',
+      'forcing_chain'
+    ];
+
+    const TECHNIQUE_INFO = {
+      naked_single: {
+        tier: 1,
+        de: {
+          name: 'Naked Single (Einziger Kandidat)',
+          desc: 'In einer Zelle sind alle anderen Ziffern durch Zeile, Spalte, Block (bzw. Sonderregion) bereits belegt – es bleibt nur noch eine Zahl übrig.'
+        },
+        en: {
+          name: 'Naked Single',
+          desc: 'All other digits are already present in the cell’s row, column, box (or extra region), leaving only one possible digit.'
+        }
+      },
+      hidden_single: {
+        tier: 1,
+        de: {
+          name: 'Hidden Single (Einziger Platz)',
+          desc: 'Eine Ziffer passt innerhalb einer Zeile, Spalte oder eines Blocks nur noch in genau eine einzige freie Zelle.'
+        },
+        en: {
+          name: 'Hidden Single',
+          desc: 'Within a row, column, or box, a digit can only fit into one remaining empty cell.'
+        }
+      },
+      pointing: {
+        tier: 2,
+        de: {
+          name: 'Pointing Pair / Triple',
+          desc: 'Liegt ein Kandidat in einem Block nur entlang einer einzigen Zeile oder Spalte, kann er im restlichen Teil dieser Linie ausgeschlossen werden.'
+        },
+        en: {
+          name: 'Pointing Pair / Triple',
+          desc: 'When a candidate inside a box is restricted to a single row or column, it can be eliminated from the rest of that line.'
+        }
+      },
+      box_line: {
+        tier: 2,
+        de: {
+          name: 'Box-Line Reduction',
+          desc: 'Kommt ein Kandidat in einer Zeile oder Spalte nur innerhalb eines einzigen Blocks vor, entfällt er in allen übrigen Feldern dieses Blocks.'
+        },
+        en: {
+          name: 'Box-Line Reduction',
+          desc: 'When a candidate in a row or column only appears inside one box, it can be removed from all other cells in that box.'
+        }
+      },
+      naked_pair: {
+        tier: 2,
+        de: {
+          name: 'Naked Pair (Nacktes Paar)',
+          desc: 'Zwei Zellen derselben Einheit enthalten exakt dieselben zwei Kandidaten – diese beiden Ziffern können aus den übrigen Feldern der Einheit gestrichen werden.'
+        },
+        en: {
+          name: 'Naked Pair',
+          desc: 'Two cells in the same unit share the exact same two candidates, allowing both digits to be removed from other cells in that unit.'
+        }
+      },
+      hidden_pair: {
+        tier: 3,
+        de: {
+          name: 'Hidden Pair (Verstecktes Paar)',
+          desc: 'Zwei Ziffern kommen in einer Einheit nur noch in denselben zwei Zellen vor; alle übrigen Kandidaten in diesen beiden Feldern entfallen.'
+        },
+        en: {
+          name: 'Hidden Pair',
+          desc: 'Two digits only appear in the same two cells of a unit, so all other candidates in those two cells can be eliminated.'
+        }
+      },
+      naked_triple: {
+        tier: 3,
+        de: {
+          name: 'Naked Triple (Nacktes Triple)',
+          desc: 'Drei Zellen einer Einheit teilen sich zusammen genau drei Kandidaten, die daher in allen anderen Zellen derselben Einheit gestrichen werden.'
+        },
+        en: {
+          name: 'Naked Triple',
+          desc: 'Three cells in a unit contain only three candidates combined, eliminating those digits from the rest of the unit.'
+        }
+      },
+      hidden_triple: {
+        tier: 3,
+        de: {
+          name: 'Hidden Triple (Verstecktes Triple)',
+          desc: 'Drei Ziffern beschränken sich in einer Einheit auf genau drei Zellen, sodass alle anderen Kandidaten in diesen drei Zellen entfallen.'
+        },
+        en: {
+          name: 'Hidden Triple',
+          desc: 'Three digits are confined to the same three cells in a unit, allowing all other candidates in those cells to be removed.'
+        }
+      },
+      x_wing: {
+        tier: 3,
+        de: {
+          name: 'X-Wing',
+          desc: 'Steht ein Kandidat in zwei Zeilen nur in denselben zwei Spalten (Rechteck), kann er in den übrigen Feldern dieser Spalten gestrichen werden (und umgekehrt).'
+        },
+        en: {
+          name: 'X-Wing',
+          desc: 'When a candidate appears in only the same two columns across two rows (a rectangle), it is eliminated from the rest of those columns (and vice versa).'
+        }
+      },
+      skyscraper: {
+        tier: 4,
+        de: {
+          name: 'Skyscraper',
+          desc: 'Zwei Zeilen (oder Spalten) mit je zwei Kandidaten derselben Ziffer teilen eine Basis-Linie; gemeinsame Nachbarn der beiden versetzten Dachfelder verlieren diese Ziffer.'
+        },
+        en: {
+          name: 'Skyscraper',
+          desc: 'Two rows (or columns) with two candidates of the same digit share one aligned base; cells seeing both offset roof cells lose that digit.'
+        }
+      },
+      w_wing: {
+        tier: 4,
+        de: {
+          name: 'W-Wing',
+          desc: 'Zwei identische Zweier-Paare sind über ein starkes Paar einer ihrer Ziffern verbunden; gemeinsame Nachbarn beider Paare verlieren die jeweils andere Ziffer.'
+        },
+        en: {
+          name: 'W-Wing',
+          desc: 'Two identical bivalue cells are linked by a strong pair of one digit; common peers of both cells cannot contain the other digit.'
+        }
+      },
+      xy_wing: {
+        tier: 4,
+        de: {
+          name: 'XY-Wing (Zange)',
+          desc: 'Ein Drehpunkt [X,Y] sieht zwei Flügel [X,Z] und [Y,Z]; Z steht zwingend in einem der Flügel und entfällt in allen gemeinsamen Nachbarn beider Flügel.'
+        },
+        en: {
+          name: 'XY-Wing',
+          desc: 'A pivot [X,Y] sees two wings [X,Z] and [Y,Z]; Z must appear in one of the wings, eliminating Z from cells seeing both wings.'
+        }
+      },
+      swordfish: {
+        tier: 4,
+        de: {
+          name: 'Swordfish',
+          desc: 'Wie ein X-Wing über drei Linien: Liegt eine Ziffer in drei Zeilen auf insgesamt nur drei Spalten verteilt, entfällt sie im Rest dieser Spalten (und umgekehrt).'
+        },
+        en: {
+          name: 'Swordfish',
+          desc: 'Like an X-Wing across three lines: if a digit in three rows spans only three columns total, it is eliminated from the rest of those columns (and vice versa).'
+        }
+      },
+      xyz_wing: {
+        tier: 4,
+        de: {
+          name: 'XYZ-Wing',
+          desc: 'Ein Drehpunkt [X,Y,Z] sieht zwei Flügel [X,Z] und [Y,Z]; Z steht sicher in einem dieser drei Felder und entfällt in Zellen, die alle drei sehen.'
+        },
+        en: {
+          name: 'XYZ-Wing',
+          desc: 'A pivot [X,Y,Z] sees wings [X,Z] and [Y,Z]; Z must be in one of these three cells, eliminating Z from cells seeing all three.'
+        }
+      },
+      forcing_chain: {
+        tier: 5,
+        de: {
+          name: 'Widerspruchs-Kette (Forcing Chain)',
+          desc: 'Führt das probeweise Einsetzen eines Kandidaten über erzwungene Einzelzüge zu einem direkten Regelkonflikt, kann dieser Kandidat sicher gestrichen werden.'
+        },
+        en: {
+          name: 'Contradiction Chain (Forcing Chain)',
+          desc: 'If assuming a candidate triggers a chain of forced singles that ends in a rule conflict, that candidate can be safely eliminated.'
+        }
+      }
+    };
+
     function getSymbols(variant) {
       if (gameState && gameState.settings && gameState.settings.numbersOnly && variant.numericSymbols) {
         return variant.numericSymbols;
@@ -1525,6 +1862,7 @@
       hintsUsed: 0,
       elapsedSeconds: 0,
       solved: false,
+      techniques: [],
       settings: {
         soundEffects: true,
         animations: true,
@@ -1984,7 +2322,7 @@
           }
         }
       }
-      if (progress) return { changed: true, tier: 2, weight: 1, contradiction: false };
+      if (progress) return { changed: true, tier: 2, weight: 1, contradiction: false, technique: 'pointing' };
 
       // Tier 2b: Box-Line Reduction
       for (let lIdx = 0; lIdx < lineUnits.length; lIdx++) {
@@ -2029,7 +2367,7 @@
           }
         }
       }
-      if (progress) return { changed: true, tier: 2, weight: 1, contradiction: false };
+      if (progress) return { changed: true, tier: 2, weight: 1, contradiction: false, technique: 'box_line' };
 
       // Tier 2c: Naked Pair
       for (let uIdx = 0; uIdx < units.length; uIdx++) {
@@ -2055,7 +2393,7 @@
           }
         }
       }
-      if (progress) return { changed: true, tier: 2, weight: 1, contradiction: false };
+      if (progress) return { changed: true, tier: 2, weight: 1, contradiction: false, technique: 'naked_pair' };
       if (maxTier < 3) return { changed: false, tier: 2, weight: 0, contradiction: false };
 
       // Tier 3a: Hidden Pair
@@ -2091,7 +2429,7 @@
           }
         }
       }
-      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false };
+      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false, technique: 'hidden_pair' };
 
       // Tier 3b: Naked Triple
       for (let uIdx = 0; uIdx < units.length; uIdx++) {
@@ -2124,7 +2462,7 @@
           }
         }
       }
-      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false };
+      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false, technique: 'naked_triple' };
 
       // Tier 3c: Hidden Triple
       for (let uIdx = 0; uIdx < units.length; uIdx++) {
@@ -2168,7 +2506,7 @@
           }
         }
       }
-      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false };
+      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false, technique: 'hidden_triple' };
 
       // Tier 3d: X-Wing
       if (!isSamurai) {
@@ -2242,7 +2580,7 @@
           }
         }
       }
-      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false };
+      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false, technique: 'x_wing' };
       if (maxTier < 4) return { changed: false, tier: 3, weight: 0, contradiction: false };
 
       // Tier 4a: Skyscraper
@@ -2288,7 +2626,7 @@
           }
         }
       }
-      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false, technique: 'skyscraper' };
 
       // Tier 4b: W-Wing
       const bivalues = [];
@@ -2337,7 +2675,7 @@
           }
         }
       }
-      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false, technique: 'w_wing' };
 
       // Tier 4c: XY-Wing
       for (let p = 0; p < bivalues.length && !progress; p++) {
@@ -2374,7 +2712,7 @@
           }
         }
       }
-      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false, technique: 'xy_wing' };
 
       // Tier 4d: Swordfish
       if (!isSamurai) {
@@ -2416,7 +2754,7 @@
           }
         }
       }
-      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false, technique: 'swordfish' };
 
       // Tier 4e: XYZ-Wing
       for (let pi = 0; pi < totalCells && !progress; pi++) {
@@ -2449,7 +2787,7 @@
           }
         }
       }
-      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false, technique: 'xyz_wing' };
       if (maxTier < 5) return { changed: false, tier: 4, weight: 0, contradiction: false };
 
       // Tier 5: Widerspruchs-Kette (Forcing Chain / Nishio)
@@ -2478,7 +2816,7 @@
           }
         }
       }
-      if (progress) return { changed: true, tier: 5, weight: 4, contradiction: false };
+      if (progress) return { changed: true, tier: 5, weight: 4, contradiction: false, technique: 'forcing_chain' };
 
       return { changed: false, tier: 1, weight: 0, contradiction: false };
     }
@@ -2542,6 +2880,7 @@
       let highestTier = 1;
       let hiddenSinglesUsed = 0;
       let advancedSteps = 0;
+      const usedTechniques = new Set();
       let progress = true;
 
       while (progress && remaining > 0) {
@@ -2551,10 +2890,11 @@
         for (let idx = 0; idx < totalCells; idx++) {
           if (board[idx] === 0 && active[idx]) {
             const m = cands[idx];
-            if (m === 0) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
+            if (m === 0) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps, techniques: [] };
             if ((m & (m - 1)) === 0) {
               const d = singleBitDigit(m);
-              if (d !== sol[idx] || !placeVal(idx, d)) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
+              if (d !== sol[idx] || !placeVal(idx, d)) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps, techniques: [] };
+              usedTechniques.add('naked_single');
               progress = true;
             }
           }
@@ -2577,9 +2917,10 @@
               const idx = cells[i];
               const hit = cands[idx] & uniqueMask;
               if (hit !== 0) {
-                if ((hit & (hit - 1)) !== 0) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
+                if ((hit & (hit - 1)) !== 0) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps, techniques: [] };
                 const d = singleBitDigit(hit);
-                if (d !== sol[idx] || !placeVal(idx, d)) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
+                if (d !== sol[idx] || !placeVal(idx, d)) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps, techniques: [] };
+                usedTechniques.add('hidden_single');
                 hiddenSinglesUsed++;
                 progress = true;
               }
@@ -2592,19 +2933,22 @@
 
         // Tier 2..maxTierAllowed: Logik-Eliminierungen
         const step = applyOneLogicEliminationStep(st, board, cands, maxTierAllowed, false);
-        if (step.contradiction) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
+        if (step.contradiction) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps, techniques: [] };
         if (step.changed) {
           highestTier = Math.max(highestTier, step.tier);
           advancedSteps += step.weight;
+          if (step.technique) usedTechniques.add(step.technique);
           progress = true;
         }
       }
 
+      const orderedTechniques = TECHNIQUE_ORDER.filter(t => usedTechniques.has(t));
       return {
         solvable: remaining === 0,
         highestTier,
         hiddenSinglesUsed,
-        advancedSteps
+        advancedSteps,
+        techniques: orderedTechniques
       };
     }
 
@@ -2831,7 +3175,8 @@
             clues: currentClues,
             tier: evalState.highestTier,
             hiddenSingles: evalState.hiddenSinglesUsed,
-            advancedSteps: evalState.advancedSteps
+            advancedSteps: evalState.advancedSteps,
+            techniques: evalState.techniques || ['naked_single']
           };
         };
 
@@ -2892,7 +3237,8 @@
           mistakes: 0,
           hintsUsed: 0,
           elapsedSeconds: 0,
-          solved: false
+          solved: false,
+          techniques: Array.isArray(best.techniques) && best.techniques.length > 0 ? best.techniques : ['naked_single']
         };
 
         saveState();
@@ -5241,15 +5587,76 @@
     }
 
     /* ==========================================================================
-       8. A4-DRUCKMODUS
+       8. TECHNIK-ANZEIGE (DIGITAL & DRUCK) SOWIE A4-DRUCKMODUS
        ========================================================================== */
+    function ensurePuzzleTechniques() {
+      if (Array.isArray(gameState.techniques) && gameState.techniques.length > 0) {
+        return gameState.techniques;
+      }
+      if (!Array.isArray(gameState.puzzle) || !Array.isArray(gameState.solution) || gameState.puzzle.length === 0) {
+        return [];
+      }
+      const variant = VARIANTS[gameState.variantId];
+      if (!variant) return [];
+      const evalRes = evaluatePureLogic(gameState.puzzle, gameState.solution, variant, 5);
+      const list = (evalRes && Array.isArray(evalRes.techniques) && evalRes.techniques.length > 0)
+        ? evalRes.techniques
+        : ['naked_single'];
+      gameState.techniques = list;
+      saveState();
+      return list;
+    }
+
+    function renderTechniquesPanel() {
+      const pillsEl = document.getElementById('techSummaryPills');
+      const listEl = document.getElementById('techContentList');
+      if (!pillsEl || !listEl) return;
+
+      const techIds = ensurePuzzleTechniques();
+      pillsEl.innerHTML = techIds.map(id => {
+        const info = TECHNIQUE_INFO[id];
+        if (!info) return '';
+        return `<span class="tech-pill tier-${info.tier}">${info[currentLang].name}</span>`;
+      }).join('');
+
+      listEl.innerHTML = techIds.map(id => {
+        const info = TECHNIQUE_INFO[id];
+        if (!info) return '';
+        const tierLbl = tr(`tier_${info.tier}`);
+        return `
+          <div class="tech-item">
+            <div class="tech-item-head">
+              <strong>${info[currentLang].name}</strong>
+              <span class="tech-pill tier-${info.tier}">${tierLbl}</span>
+            </div>
+            <div>${info[currentLang].desc}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function preparePrintView() {
       const container = document.getElementById('printContainer');
       const variant = VARIANTS[gameState.variantId];
       const diffName = tr(`diff_${gameState.difficulty}`);
       const dateStr = new Date().toLocaleDateString(currentLang === 'de' ? 'de-DE' : 'en-US');
+      const techIds = ensurePuzzleTechniques();
 
-      const printCellPx = variant.samurai ? 24 : (variant.size === 16 ? 32 : (variant.size === 12 ? 42 : 52));
+      const techEntriesHtml = techIds.map(id => {
+        const info = TECHNIQUE_INFO[id];
+        if (!info) return '';
+        return `<div class="print-tech-entry"><strong>${info[currentLang].name}:</strong> ${info[currentLang].desc}</div>`;
+      }).join('');
+
+      const manyTechs = techIds.length >= 6;
+      const printCellPx = variant.samurai
+        ? (manyTechs ? 21 : 23)
+        : (variant.size === 16
+            ? (manyTechs ? 28 : 31)
+            : (variant.size === 12
+                ? (manyTechs ? 37 : 40)
+                : (variant.size === 6 ? 56 : (manyTechs ? 46 : 50))));
+
       const sizing = {
         cellPx: printCellPx,
         fontPx: Math.floor(printCellPx * 0.54),
@@ -5260,8 +5667,17 @@
         <div class="print-header">
           <h1>${variant.label[currentLang]} – ${diffName}</h1>
           <p>${tr('appTitle')} · ${tr('printFooter', { date: dateStr })}</p>
+          <div class="print-tech-box">
+            <div class="print-tech-title">${tr('printTechTitle')}</div>
+            <div class="print-tech-grid ${techIds.length <= 2 ? 'single-col' : ''}">
+              ${techEntriesHtml}
+            </div>
+          </div>
         </div>
-        <div id="printBoardMount"></div>
+        <div class="print-board-stage">
+          <div id="printBoardMount"></div>
+        </div>
+        <div class="print-footer-note">${tr('printFooter', { date: dateStr })}</div>
       `;
 
       const mount = document.getElementById('printBoardMount');
@@ -5389,6 +5805,7 @@
       document.getElementById('langToggle').textContent = currentLang === 'de' ? 'EN' : 'DE';
       populateSelects();
       renderStats();
+      renderTechniquesPanel();
       renderHistory();
       updateLockBanner();
       if (activeHint) showHintBanner();
@@ -5413,6 +5830,7 @@
       renderBoard();
       renderNumpad();
       renderStats();
+      renderTechniquesPanel();
       renderHistory();
     }
 
