@@ -886,24 +886,25 @@
 
     const SUDOKU_LOGICAL_CONFIG = {
       6: {
-        easy:   { minClues: 18, maxTier: 1 },
-        medium: { minClues: 14, maxTier: 2 },
-        hard:   { minClues: 12, maxTier: 3 },
-        expert: { minClues: 10, maxTier: 4 }
+        easy:   { targetClues: 22, floorTier: 1, maxTier: 1, maxAttempts: 8,  budgetMs: 120 },
+        medium: { targetClues: 17, floorTier: 1, maxTier: 2, maxAttempts: 18, budgetMs: 180 },
+        hard:   { targetClues: 14, floorTier: 2, maxTier: 3, maxAttempts: 30, budgetMs: 250 },
+        expert: { targetClues: 10, floorTier: 3, maxTier: 4, maxAttempts: 45, budgetMs: 350 }
       },
       9: {
-        easy:   { minClues: 42, maxTier: 1 },
-        medium: { minClues: 34, maxTier: 2 },
-        hard:   { minClues: 27, maxTier: 3 },
-        expert: { minClues: 23, maxTier: 4 }
+        easy:   { targetClues: 45, floorTier: 1, maxTier: 1, maxAttempts: 8,  budgetMs: 120 },
+        medium: { targetClues: 35, floorTier: 2, maxTier: 2, maxAttempts: 25, budgetMs: 220 },
+        hard:   { targetClues: 28, floorTier: 3, maxTier: 3, maxAttempts: 45, budgetMs: 380 },
+        expert: { targetClues: 22, floorTier: 4, maxTier: 5, maxAttempts: 70, budgetMs: 650 }
       }
     };
 
     const TIER_LABELS = {
       1: "Singles",
       2: "Paare/Linien",
-      3: "Hidden/X-Wing",
-      4: "Kettenlogik"
+      3: "Hidden/Triples/X-Wing",
+      4: "Wings/Swordfish",
+      5: "Kettenlogik"
     };
 
     const BINOXXO_LOGICAL_CONFIG = {
@@ -1670,19 +1671,35 @@
     }
 
     /* =========================================================================
-       1. SUDOKU GENERATOR (6x6 & 9x9, REIN LOGISCH LÖSBAR OHNE RATEN)
+       1. SUDOKU GENERATOR (6x6 & 9x9, BITMASKEN-ENGINE TIER 1–5, REIN LOGISCH)
        ========================================================================= */
     function getSudokuBoxDims(n) {
       return n === 6 ? { boxR: 2, boxC: 3 } : { boxR: 3, boxC: 3 };
     }
 
+    function popcount32(x) {
+      x = x - ((x >>> 1) & 0x55555555);
+      x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+      return (((x + (x >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
+    }
+
+    function singleBitDigit(mask) {
+      return 31 - Math.clz32(mask);
+    }
+
     const SUDOKU_STRUCT_CACHE = {};
-    function getSudokuStructures(n) {
+    function getSudokuStruct(n) {
       if (SUDOKU_STRUCT_CACHE[n]) return SUDOKU_STRUCT_CACHE[n];
       const { boxR, boxC } = getSudokuBoxDims(n);
+      const totalCells = n * n;
+      const fullMask = ((1 << n) - 1) << 1;
 
-      const peers = Array.from({ length: n }, (_, r) =>
-        Array.from({ length: n }, (_, c) => {
+      const peersFlat = new Array(totalCells);
+      const isPeerMatrix = new Uint8Array(totalCells * totalCells);
+
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const idx = r * n + c;
           const set = new Set();
           for (let i = 0; i < n; i++) {
             if (i !== c) set.add(r * n + i);
@@ -1692,44 +1709,93 @@
           const bc = Math.floor(c / boxC) * boxC;
           for (let dr = 0; dr < boxR; dr++) {
             for (let dc = 0; dc < boxC; dc++) {
-              const nr = br + dr;
-              const nc = bc + dc;
-              if (nr !== r || nc !== c) set.add(nr * n + nc);
+              const p = (br + dr) * n + (bc + dc);
+              if (p !== idx) set.add(p);
             }
           }
-          return Array.from(set).map(idx => [Math.floor(idx / n), idx % n]);
-        })
-      );
+          const arr = new Int32Array(set.size);
+          let k = 0;
+          set.forEach(p => {
+            arr[k++] = p;
+            isPeerMatrix[idx * totalCells + p] = 1;
+          });
+          peersFlat[idx] = arr;
+        }
+      }
 
-      const allUnits = [];
-      const boxUnits = [];
+      const units = [];
       const lineUnits = [];
+      const boxUnits = [];
 
       for (let r = 0; r < n; r++) {
-        const cells = Array.from({ length: n }, (_, c) => [r, c]);
-        const u = { type: "row", idx: r, cells };
-        allUnits.push(u);
+        const cells = new Int32Array(n);
+        for (let c = 0; c < n; c++) cells[c] = r * n + c;
+        const u = { type: "row", cells };
+        units.push(u);
         lineUnits.push(u);
       }
       for (let c = 0; c < n; c++) {
-        const cells = Array.from({ length: n }, (_, r) => [r, c]);
-        const u = { type: "col", idx: c, cells };
-        allUnits.push(u);
+        const cells = new Int32Array(n);
+        for (let r = 0; r < n; r++) cells[r] = r * n + c;
+        const u = { type: "col", cells };
+        units.push(u);
         lineUnits.push(u);
       }
       for (let br = 0; br < n; br += boxR) {
         for (let bc = 0; bc < n; bc += boxC) {
-          const cells = [];
+          const cells = new Int32Array(n);
+          let k = 0;
           for (let dr = 0; dr < boxR; dr++) {
-            for (let dc = 0; dc < boxC; dc++) cells.push([br + dr, bc + dc]);
+            for (let dc = 0; dc < boxC; dc++) cells[k++] = (br + dr) * n + (bc + dc);
           }
           const u = { type: "box", cells };
-          allUnits.push(u);
+          units.push(u);
           boxUnits.push(u);
         }
       }
 
-      SUDOKU_STRUCT_CACHE[n] = { peers, allUnits, boxUnits, lineUnits };
+      const boxCount = boxUnits.length;
+      const lineCount = lineUnits.length;
+      const cellBoxes = Array.from({ length: totalCells }, () => []);
+      const inBoxMatrix = new Uint8Array(totalCells * boxCount);
+      boxUnits.forEach((b, bIdx) => {
+        for (let i = 0; i < b.cells.length; i++) {
+          cellBoxes[b.cells[i]].push(bIdx);
+          inBoxMatrix[b.cells[i] * boxCount + bIdx] = 1;
+        }
+      });
+
+      const inLineMatrix = new Uint8Array(totalCells * lineCount);
+      lineUnits.forEach((l, li) => {
+        for (let i = 0; i < l.cells.length; i++) inLineMatrix[l.cells[i] * lineCount + li] = 1;
+      });
+
+      const boxLines = boxUnits.map(b => {
+        const res = [];
+        for (let li = 0; li < lineCount; li++) {
+          let cnt = 0;
+          for (let i = 0; i < b.cells.length; i++) if (inLineMatrix[b.cells[i] * lineCount + li]) cnt++;
+          if (cnt >= 2) res.push(li);
+        }
+        return res;
+      });
+
+      SUDOKU_STRUCT_CACHE[n] = {
+        N: n,
+        totalCells,
+        symCount: n,
+        fullMask,
+        peersFlat,
+        isPeerMatrix,
+        units,
+        boxUnits,
+        lineUnits,
+        cellBoxes,
+        inBoxMatrix,
+        lineCount,
+        inLineMatrix,
+        boxLines
+      };
       return SUDOKU_STRUCT_CACHE[n];
     }
 
@@ -1762,341 +1828,801 @@
       return rowOrder.map(r => colOrder.map(c => symMap[base[r][c] - 1]));
     }
 
+    function sudokuPlaceTrial(st, board, cands, idx, d) {
+      board[idx] = d;
+      cands[idx] = 0;
+      const clearBit = ~(1 << d);
+      const peers = st.peersFlat[idx];
+      for (let i = 0; i < peers.length; i++) {
+        const p = peers[i];
+        if (board[p] === 0) {
+          const m = cands[p] & clearBit;
+          if (m === 0) return p;
+          cands[p] = m;
+        } else if (board[p] === d) {
+          return p;
+        }
+      }
+      return -1;
+    }
+
+    function sudokuPropagateSingles(st, board, cands) {
+      const { totalCells, units, fullMask } = st;
+      for (;;) {
+        let changed = false;
+        for (let idx = 0; idx < totalCells; idx++) {
+          if (board[idx] !== 0) continue;
+          const m = cands[idx];
+          if (m === 0) return true;
+          if ((m & (m - 1)) === 0) {
+            const d = singleBitDigit(m);
+            if (sudokuPlaceTrial(st, board, cands, idx, d) >= 0) return true;
+            changed = true;
+          }
+        }
+        for (let u = 0; u < units.length; u++) {
+          const cells = units[u].cells;
+          let once = 0, twice = 0, placed = 0;
+          for (let i = 0; i < cells.length; i++) {
+            const c = cells[i];
+            if (board[c] !== 0) {
+              placed |= (1 << board[c]);
+            } else {
+              const m = cands[c];
+              twice |= (once & m);
+              once |= m;
+            }
+          }
+          if (((once | placed) & fullMask) !== fullMask) return true;
+          const uniq = once & ~twice;
+          if (uniq) {
+            for (let i = 0; i < cells.length; i++) {
+              const c = cells[i];
+              if (board[c] !== 0) continue;
+              const hit = cands[c] & uniq;
+              if (hit) {
+                if ((hit & (hit - 1)) !== 0) return true;
+                const d = singleBitDigit(hit);
+                if (sudokuPlaceTrial(st, board, cands, c, d) >= 0) return true;
+                changed = true;
+                break;
+              }
+            }
+            if (changed) break;
+          }
+        }
+        if (!changed) return false;
+      }
+    }
+
+    function applyOneSudokuElimStep(st, board, cands, maxTier) {
+      const { N, totalCells, symCount, peersFlat, isPeerMatrix, units, boxUnits, lineUnits, cellBoxes, inBoxMatrix, lineCount, inLineMatrix, boxLines } = st;
+      const boxCount = boxUnits.length;
+
+      function elimMask(idx, clearMask) {
+        const next = cands[idx] & clearMask;
+        if (next === cands[idx]) return 0;
+        if (next === 0) {
+          cands[idx] = 0;
+          return -1;
+        }
+        cands[idx] = next;
+        return 1;
+      }
+
+      if (maxTier < 2) return { changed: false, tier: 1, weight: 0, contradiction: false };
+
+      let progress = false;
+      const holderBuf = new Int32Array(16);
+
+      // Tier 2a: Pointing Pair / Triple
+      for (let bIdx = 0; bIdx < boxCount; bIdx++) {
+        const bCells = boxUnits[bIdx].cells;
+        const bl = boxLines[bIdx];
+        for (let d = 1; d <= symCount; d++) {
+          const dBit = 1 << d;
+          let hc = 0;
+          for (let i = 0; i < bCells.length; i++) {
+            if (cands[bCells[i]] & dBit) holderBuf[hc++] = bCells[i];
+          }
+          if (hc < 2) continue;
+          const clearBit = ~dBit;
+          for (let li = 0; li < bl.length; li++) {
+            const lIdx = bl[li];
+            let allIn = true;
+            for (let h = 0; h < hc; h++) {
+              if (!inLineMatrix[holderBuf[h] * lineCount + lIdx]) { allIn = false; break; }
+            }
+            if (!allIn) continue;
+            const lc = lineUnits[lIdx].cells;
+            for (let k = 0; k < lc.length; k++) {
+              const idx = lc[k];
+              if (!(cands[idx] & dBit) || inBoxMatrix[idx * boxCount + bIdx]) continue;
+              const r = elimMask(idx, clearBit);
+              if (r < 0) return { changed: false, tier: 2, weight: 0, contradiction: true };
+              if (r > 0) progress = true;
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 2, weight: 1, contradiction: false };
+
+      // Tier 2b: Box-Line Reduction
+      for (let lIdx = 0; lIdx < lineCount; lIdx++) {
+        const lCells = lineUnits[lIdx].cells;
+        for (let d = 1; d <= symCount; d++) {
+          const dBit = 1 << d;
+          let count = 0;
+          const candidateBoxes = [];
+          for (let i = 0; i < lCells.length; i++) {
+            const idx = lCells[i];
+            if (cands[idx] & dBit) {
+              count++;
+              const boxes = cellBoxes[idx];
+              for (let b = 0; b < boxes.length; b++) {
+                if (!candidateBoxes.includes(boxes[b])) candidateBoxes.push(boxes[b]);
+              }
+            }
+          }
+          if (count >= 2) {
+            for (let cb = 0; cb < candidateBoxes.length; cb++) {
+              const candB = candidateBoxes[cb];
+              let allInThisBox = true;
+              for (let i = 0; i < lCells.length; i++) {
+                const idx = lCells[i];
+                if ((cands[idx] & dBit) && !inBoxMatrix[idx * boxCount + candB]) {
+                  allInThisBox = false;
+                  break;
+                }
+              }
+              if (allInThisBox) {
+                const bCells = boxUnits[candB].cells;
+                const clearBit = ~dBit;
+                for (let i = 0; i < bCells.length; i++) {
+                  const idx = bCells[i];
+                  if (!(cands[idx] & dBit) || inLineMatrix[idx * lineCount + lIdx]) continue;
+                  const r = elimMask(idx, clearBit);
+                  if (r < 0) return { changed: false, tier: 2, weight: 0, contradiction: true };
+                  if (r > 0) progress = true;
+                }
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 2, weight: 1, contradiction: false };
+
+      // Tier 2c: Naked Pair
+      for (let uIdx = 0; uIdx < units.length; uIdx++) {
+        const cells = units[uIdx].cells;
+        for (let i = 0; i < cells.length; i++) {
+          const m1 = cands[cells[i]];
+          if (m1 === 0 || popcount32(m1) !== 2) continue;
+          for (let j = i + 1; j < cells.length; j++) {
+            if (cands[cells[j]] === m1) {
+              const clearMask = ~m1;
+              for (let k = 0; k < cells.length; k++) {
+                if (k === i || k === j) continue;
+                const idx3 = cells[k];
+                if (cands[idx3] & m1) {
+                  const r = elimMask(idx3, clearMask);
+                  if (r < 0) return { changed: false, tier: 2, weight: 0, contradiction: true };
+                  if (r > 0) progress = true;
+                }
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 2, weight: 1, contradiction: false };
+      if (maxTier < 3) return { changed: false, tier: 2, weight: 0, contradiction: false };
+
+      // Tier 3a: Hidden Pair
+      for (let uIdx = 0; uIdx < units.length; uIdx++) {
+        const cells = units[uIdx].cells;
+        const posBits = new Uint32Array(symCount + 1);
+        for (let i = 0; i < cells.length; i++) {
+          let m = cands[cells[i]];
+          while (m) {
+            const lsb = m & -m;
+            posBits[singleBitDigit(lsb)] |= (1 << i);
+            m ^= lsb;
+          }
+        }
+        for (let d1 = 1; d1 <= symCount; d1++) {
+          const p1 = posBits[d1];
+          if (popcount32(p1) !== 2) continue;
+          for (let d2 = d1 + 1; d2 <= symCount; d2++) {
+            if (posBits[d2] === p1) {
+              const keepMask = (1 << d1) | (1 << d2);
+              let tmp = p1;
+              while (tmp) {
+                const lsb = tmp & -tmp;
+                const idx = cells[singleBitDigit(lsb)];
+                if ((cands[idx] & ~keepMask) !== 0) {
+                  const r = elimMask(idx, keepMask);
+                  if (r < 0) return { changed: false, tier: 3, weight: 0, contradiction: true };
+                  if (r > 0) progress = true;
+                }
+                tmp ^= lsb;
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false };
+
+      // Tier 3b: Naked Triple
+      for (let uIdx = 0; uIdx < units.length; uIdx++) {
+        const cells = units[uIdx].cells;
+        const sub = [];
+        for (let i = 0; i < cells.length; i++) {
+          const pc = popcount32(cands[cells[i]]);
+          if (pc >= 2 && pc <= 3) sub.push(i);
+        }
+        if (sub.length < 3) continue;
+        for (let a = 0; a < sub.length; a++) {
+          const ma = cands[cells[sub[a]]];
+          for (let b = a + 1; b < sub.length; b++) {
+            const mab = ma | cands[cells[sub[b]]];
+            if (popcount32(mab) > 3) continue;
+            for (let c = b + 1; c < sub.length; c++) {
+              const mabc = mab | cands[cells[sub[c]]];
+              if (popcount32(mabc) !== 3) continue;
+              const clearMask = ~mabc;
+              for (let k = 0; k < cells.length; k++) {
+                if (k === sub[a] || k === sub[b] || k === sub[c]) continue;
+                const idx = cells[k];
+                if (cands[idx] & mabc) {
+                  const r = elimMask(idx, clearMask);
+                  if (r < 0) return { changed: false, tier: 3, weight: 0, contradiction: true };
+                  if (r > 0) progress = true;
+                }
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false };
+
+      // Tier 3c: Hidden Triple
+      for (let uIdx = 0; uIdx < units.length; uIdx++) {
+        const cells = units[uIdx].cells;
+        const posBits = new Uint32Array(symCount + 1);
+        const candDigits = [];
+        for (let i = 0; i < cells.length; i++) {
+          let m = cands[cells[i]];
+          while (m) {
+            const lsb = m & -m;
+            posBits[singleBitDigit(lsb)] |= (1 << i);
+            m ^= lsb;
+          }
+        }
+        for (let d = 1; d <= symCount; d++) {
+          const pc = popcount32(posBits[d]);
+          if (pc >= 2 && pc <= 3) candDigits.push(d);
+        }
+        if (candDigits.length < 3) continue;
+        for (let a = 0; a < candDigits.length; a++) {
+          const da = candDigits[a], pa = posBits[da];
+          for (let b = a + 1; b < candDigits.length; b++) {
+            const db = candDigits[b], pab = pa | posBits[db];
+            if (popcount32(pab) > 3) continue;
+            for (let c = b + 1; c < candDigits.length; c++) {
+              const dc = candDigits[c], pabc = pab | posBits[dc];
+              if (popcount32(pabc) !== 3) continue;
+              const keepMask = (1 << da) | (1 << db) | (1 << dc);
+              let tmp = pabc;
+              while (tmp) {
+                const lsb = tmp & -tmp;
+                const idx = cells[singleBitDigit(lsb)];
+                if ((cands[idx] & ~keepMask) !== 0) {
+                  const r = elimMask(idx, keepMask);
+                  if (r < 0) return { changed: false, tier: 3, weight: 0, contradiction: true };
+                  if (r > 0) progress = true;
+                }
+                tmp ^= lsb;
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false };
+
+      // Tier 3d: X-Wing
+      for (let d = 1; d <= symCount; d++) {
+        const dBit = 1 << d;
+        const clearBit = ~dBit;
+        const rowMask = new Uint32Array(N);
+        for (let r = 0; r < N; r++) {
+          let rm = 0;
+          const base = r * N;
+          for (let c = 0; c < N; c++) if (cands[base + c] & dBit) rm |= (1 << c);
+          if (popcount32(rm) === 2) rowMask[r] = rm;
+        }
+        for (let r1 = 0; r1 < N; r1++) {
+          const rm1 = rowMask[r1];
+          if (!rm1) continue;
+          for (let r2 = r1 + 1; r2 < N; r2++) {
+            if (rowMask[r2] === rm1) {
+              let tmp = rm1;
+              while (tmp) {
+                const lsb = tmp & -tmp;
+                const c = singleBitDigit(lsb);
+                for (let rr = 0; rr < N; rr++) {
+                  if (rr === r1 || rr === r2) continue;
+                  const idx = rr * N + c;
+                  if (cands[idx] & dBit) {
+                    const res = elimMask(idx, clearBit);
+                    if (res < 0) return { changed: false, tier: 3, weight: 0, contradiction: true };
+                    if (res > 0) progress = true;
+                  }
+                }
+                tmp ^= lsb;
+              }
+            }
+          }
+        }
+
+        const colMask = new Uint32Array(N);
+        for (let c = 0; c < N; c++) {
+          let cm = 0;
+          for (let r = 0; r < N; r++) if (cands[r * N + c] & dBit) cm |= (1 << r);
+          if (popcount32(cm) === 2) colMask[c] = cm;
+        }
+        for (let c1 = 0; c1 < N; c1++) {
+          const cm1 = colMask[c1];
+          if (!cm1) continue;
+          for (let c2 = c1 + 1; c2 < N; c2++) {
+            if (colMask[c2] === cm1) {
+              let tmp = cm1;
+              while (tmp) {
+                const lsb = tmp & -tmp;
+                const r = singleBitDigit(lsb);
+                const base = r * N;
+                for (let cc = 0; cc < N; cc++) {
+                  if (cc === c1 || cc === c2) continue;
+                  const idx = base + cc;
+                  if (cands[idx] & dBit) {
+                    const res = elimMask(idx, clearBit);
+                    if (res < 0) return { changed: false, tier: 3, weight: 0, contradiction: true };
+                    if (res > 0) progress = true;
+                  }
+                }
+                tmp ^= lsb;
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false };
+      if (maxTier < 4) return { changed: false, tier: 3, weight: 0, contradiction: false };
+
+      // Tier 4a: Skyscraper
+      for (let d = 1; d <= symCount && !progress; d++) {
+        const dBit = 1 << d;
+        const clearBit = ~dBit;
+        for (let orient = 0; orient < 2 && !progress; orient++) {
+          const at = (i, j) => (orient === 0 ? i * N + j : j * N + i);
+          const pairs = [];
+          for (let i = 0; i < N; i++) {
+            let p1 = -1, p2 = -1, cnt = 0;
+            for (let j = 0; j < N; j++) {
+              if (cands[at(i, j)] & dBit) {
+                if (cnt === 0) p1 = j;
+                else if (cnt === 1) p2 = j;
+                cnt++;
+              }
+            }
+            if (cnt === 2) pairs.push([i, p1, p2]);
+          }
+          for (let a = 0; a < pairs.length && !progress; a++) {
+            for (let b = a + 1; b < pairs.length && !progress; b++) {
+              const [i1, a1, a2] = pairs[a];
+              const [i2, b1, b2] = pairs[b];
+              let roof1 = -1, roof2 = -1;
+              if (a1 === b1 && a2 !== b2) { roof1 = at(i1, a2); roof2 = at(i2, b2); }
+              else if (a1 === b2 && a2 !== b1) { roof1 = at(i1, a2); roof2 = at(i2, b1); }
+              else if (a2 === b1 && a1 !== b2) { roof1 = at(i1, a1); roof2 = at(i2, b2); }
+              else if (a2 === b2 && a1 !== b1) { roof1 = at(i1, a1); roof2 = at(i2, b1); }
+              if (roof1 < 0) continue;
+              const r1Peers = peersFlat[roof1];
+              for (let k = 0; k < r1Peers.length; k++) {
+                const t = r1Peers[k];
+                if (t !== roof2 && (cands[t] & dBit) && isPeerMatrix[roof2 * totalCells + t]) {
+                  const res = elimMask(t, clearBit);
+                  if (res < 0) return { changed: false, tier: 4, weight: 0, contradiction: true };
+                  if (res > 0) progress = true;
+                }
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+
+      // Tier 4b: W-Wing
+      const bivalues = [];
+      for (let idx = 0; idx < totalCells; idx++) {
+        if (board[idx] === 0 && popcount32(cands[idx]) === 2) bivalues.push(idx);
+      }
+      for (let i = 0; i < bivalues.length && !progress; i++) {
+        const c1 = bivalues[i];
+        const m = cands[c1];
+        for (let j = i + 1; j < bivalues.length && !progress; j++) {
+          const c2 = bivalues[j];
+          if (cands[c2] !== m || isPeerMatrix[c1 * totalCells + c2]) continue;
+          const b1 = m & -m;
+          const b2 = m ^ b1;
+          const pairBits = [[b1, b2], [b2, b1]];
+          for (let pb = 0; pb < 2 && !progress; pb++) {
+            const linkBit = pairBits[pb][0];
+            const elimBit = pairBits[pb][1];
+            const clearElim = ~elimBit;
+            for (let uIdx = 0; uIdx < units.length && !progress; uIdx++) {
+              const uCells = units[uIdx].cells;
+              let u1 = -1, u2 = -1, cnt = 0;
+              for (let k = 0; k < uCells.length; k++) {
+                if (cands[uCells[k]] & linkBit) {
+                  if (cnt === 0) u1 = uCells[k];
+                  else if (cnt === 1) u2 = uCells[k];
+                  cnt++;
+                }
+              }
+              if (cnt !== 2 || u1 === c1 || u1 === c2 || u2 === c1 || u2 === c2) continue;
+              const linked = (isPeerMatrix[c1 * totalCells + u1] && isPeerMatrix[c2 * totalCells + u2]) ||
+                             (isPeerMatrix[c1 * totalCells + u2] && isPeerMatrix[c2 * totalCells + u1]);
+              if (!linked) continue;
+              const c1Peers = peersFlat[c1];
+              for (let k = 0; k < c1Peers.length; k++) {
+                const t = c1Peers[k];
+                if (t !== c2 && (cands[t] & elimBit) && isPeerMatrix[c2 * totalCells + t]) {
+                  const res = elimMask(t, clearElim);
+                  if (res < 0) return { changed: false, tier: 4, weight: 0, contradiction: true };
+                  if (res > 0) progress = true;
+                }
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+
+      // Tier 4c: XY-Wing
+      for (let p = 0; p < bivalues.length && !progress; p++) {
+        const pivIdx = bivalues[p];
+        const pivMask = cands[pivIdx];
+        const pivPeers = peersFlat[pivIdx];
+        const wings = [];
+        for (let k = 0; k < pivPeers.length; k++) {
+          const wIdx = pivPeers[k];
+          const wm = cands[wIdx];
+          if (wm && popcount32(wm) === 2 && wm !== pivMask && (wm & pivMask) !== 0) wings.push(wIdx);
+        }
+        for (let i = 0; i < wings.length && !progress; i++) {
+          const w1 = wings[i];
+          const wm1 = cands[w1];
+          const zMask1 = wm1 & ~pivMask;
+          for (let j = i + 1; j < wings.length && !progress; j++) {
+            const w2 = wings[j];
+            const wm2 = cands[w2];
+            if ((wm1 & wm2) !== zMask1) continue;
+            const clearZ = ~zMask1;
+            const w1Peers = peersFlat[w1];
+            for (let a = 0; a < w1Peers.length; a++) {
+              const tIdx = w1Peers[a];
+              if (tIdx === pivIdx || tIdx === w2 || !(cands[tIdx] & zMask1)) continue;
+              if (isPeerMatrix[w2 * totalCells + tIdx]) {
+                const res = elimMask(tIdx, clearZ);
+                if (res < 0) return { changed: false, tier: 4, weight: 0, contradiction: true };
+                if (res > 0) progress = true;
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+
+      // Tier 4d: Swordfish
+      for (let d = 1; d <= symCount && !progress; d++) {
+        const dBit = 1 << d;
+        const clearBit = ~dBit;
+        for (let orient = 0; orient < 2 && !progress; orient++) {
+          const at = (i, j) => (orient === 0 ? i * N + j : j * N + i);
+          const lm = new Uint32Array(N);
+          const lines = [];
+          for (let i = 0; i < N; i++) {
+            let m = 0;
+            for (let j = 0; j < N; j++) if (cands[at(i, j)] & dBit) m |= (1 << j);
+            lm[i] = m;
+            const pc = popcount32(m);
+            if (pc >= 2 && pc <= 3) lines.push(i);
+          }
+          for (let a = 0; a < lines.length; a++) {
+            for (let b = a + 1; b < lines.length; b++) {
+              for (let c = b + 1; c < lines.length; c++) {
+                const la = lines[a], lb = lines[b], lc = lines[c];
+                const u = lm[la] | lm[lb] | lm[lc];
+                if (popcount32(u) !== 3) continue;
+                for (let j = 0; j < N; j++) {
+                  if (!(u & (1 << j))) continue;
+                  for (let i = 0; i < N; i++) {
+                    if (i === la || i === lb || i === lc) continue;
+                    const idx = at(i, j);
+                    if (cands[idx] & dBit) {
+                      const res = elimMask(idx, clearBit);
+                      if (res < 0) return { changed: false, tier: 4, weight: 0, contradiction: true };
+                      if (res > 0) progress = true;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+
+      // Tier 4e: XYZ-Wing
+      for (let pi = 0; pi < totalCells && !progress; pi++) {
+        if (board[pi] !== 0) continue;
+        const pm = cands[pi];
+        if (popcount32(pm) !== 3) continue;
+        const pp = peersFlat[pi];
+        const wingList = [];
+        for (let k = 0; k < pp.length; k++) {
+          const w = pp[k];
+          const wm = cands[w];
+          if (board[w] === 0 && wm !== 0 && popcount32(wm) === 2 && (wm & ~pm) === 0) wingList.push(w);
+        }
+        for (let i = 0; i < wingList.length && !progress; i++) {
+          for (let j = i + 1; j < wingList.length && !progress; j++) {
+            const w1 = wingList[i], w2 = wingList[j];
+            const m1 = cands[w1], m2 = cands[w2];
+            if (m1 === m2) continue;
+            const zMask = m1 & m2;
+            if (popcount32(zMask) !== 1 || (m1 | m2) !== pm) continue;
+            for (let k = 0; k < pp.length; k++) {
+              const t = pp[k];
+              if (t === w1 || t === w2 || !(cands[t] & zMask)) continue;
+              if (isPeerMatrix[w1 * totalCells + t] && isPeerMatrix[w2 * totalCells + t]) {
+                const res = elimMask(t, ~zMask);
+                if (res < 0) return { changed: false, tier: 4, weight: 0, contradiction: true };
+                if (res > 0) progress = true;
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+      if (maxTier < 5) return { changed: false, tier: 4, weight: 0, contradiction: false };
+
+      // Tier 5: Widerspruchs-Kette (Forcing Chain / Nishio)
+      const order5 = [];
+      for (let idx = 0; idx < totalCells; idx++) {
+        if (board[idx] !== 0) continue;
+        const pc = popcount32(cands[idx]);
+        if (pc >= 2 && pc <= 3) order5.push([pc, idx]);
+      }
+      order5.sort((x, y) => x[0] - y[0]);
+      for (let oi = 0; oi < order5.length && !progress; oi++) {
+        const idx = order5[oi][1];
+        let m = cands[idx];
+        while (m) {
+          const lsb = m & -m;
+          m ^= lsb;
+          const d = singleBitDigit(lsb);
+          const b2 = board.slice();
+          const c2 = cands.slice();
+          const bad = sudokuPlaceTrial(st, b2, c2, idx, d);
+          const contra = bad >= 0 || sudokuPropagateSingles(st, b2, c2);
+          if (contra) {
+            const res = elimMask(idx, ~lsb);
+            if (res < 0) return { changed: false, tier: 5, weight: 0, contradiction: true };
+            if (res > 0) progress = true;
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 5, weight: 4, contradiction: false };
+
+      return { changed: false, tier: 1, weight: 0, contradiction: false };
+    }
+
     function evaluateSudokuLogicalSolvability(startBoard, solution, n, maxTierAllowed) {
-      const { peers, allUnits, boxUnits, lineUnits } = getSudokuStructures(n);
-      const board = startBoard.map(row => row.slice());
+      const st = getSudokuStruct(n);
+      const { N, totalCells, fullMask, peersFlat, units } = st;
 
-      const cands = Array.from({ length: n }, (_, r) =>
-        Array.from({ length: n }, (_, c) => {
-          if (board[r][c] !== 0) return null;
-          const used = new Set();
-          for (const [pr, pc] of peers[r][c]) {
-            if (board[pr][pc] !== 0) used.add(board[pr][pc]);
-          }
-          const list = [];
-          for (let d = 1; d <= n; d++) {
-            if (!used.has(d)) list.push(d);
-          }
-          return list;
-        })
-      );
+      const board = new Uint8Array(totalCells);
+      const sol = new Uint8Array(totalCells);
+      const cands = new Uint32Array(totalCells);
 
-      function placeVal(r, c, val) {
-        board[r][c] = val;
-        cands[r][c] = null;
-        for (const [pr, pc] of peers[r][c]) {
-          if (cands[pr][pc]) {
-            const idx = cands[pr][pc].indexOf(val);
-            if (idx >= 0) cands[pr][pc].splice(idx, 1);
+      let remaining = 0;
+      for (let r = 0; r < N; r++) {
+        const rowB = startBoard[r];
+        const rowS = solution[r];
+        const base = r * N;
+        for (let c = 0; c < N; c++) {
+          const idx = base + c;
+          const v = rowB[c];
+          board[idx] = v;
+          sol[idx] = rowS[c];
+          if (v === 0) {
+            cands[idx] = fullMask;
+            remaining++;
           }
         }
       }
 
+      for (let idx = 0; idx < totalCells; idx++) {
+        const v = board[idx];
+        if (v !== 0) {
+          const bit = ~(1 << v);
+          const peers = peersFlat[idx];
+          for (let i = 0; i < peers.length; i++) {
+            const p = peers[i];
+            if (board[p] === 0) cands[p] &= bit;
+          }
+        }
+      }
+
+      function placeVal(idx, val) {
+        board[idx] = val;
+        cands[idx] = 0;
+        remaining--;
+        const clearBit = ~(1 << val);
+        const peers = peersFlat[idx];
+        for (let i = 0; i < peers.length; i++) {
+          const p = peers[i];
+          if (board[p] === 0) {
+            const m = cands[p] & clearBit;
+            if (m === 0) return false;
+            cands[p] = m;
+          }
+        }
+        return true;
+      }
+
       let highestTier = 1;
+      let hiddenSinglesUsed = 0;
+      let advancedSteps = 0;
       let progress = true;
 
-      while (progress) {
+      while (progress && remaining > 0) {
         progress = false;
 
-        // Stufe 1a: Naked Single
-        for (let r = 0; r < n; r++) {
-          for (let c = 0; c < n; c++) {
-            if (cands[r][c]) {
-              if (cands[r][c].length === 0) return { solvable: false, highestTier };
-              if (cands[r][c].length === 1) {
-                const v = cands[r][c][0];
-                if (v !== solution[r][c]) return { solvable: false, highestTier };
-                placeVal(r, c, v);
-                progress = true;
-              }
+        // Tier 1a: Naked Single
+        for (let idx = 0; idx < totalCells; idx++) {
+          if (board[idx] === 0) {
+            const m = cands[idx];
+            if (m === 0) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
+            if ((m & (m - 1)) === 0) {
+              const d = singleBitDigit(m);
+              if (d !== sol[idx] || !placeVal(idx, d)) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
+              progress = true;
             }
           }
         }
         if (progress) continue;
 
-        // Stufe 1b: Hidden Single
-        for (const u of allUnits) {
-          for (let d = 1; d <= n; d++) {
-            let hit = null;
-            let count = 0;
-            for (const [ur, uc] of u.cells) {
-              if (cands[ur][uc] && cands[ur][uc].includes(d)) {
-                hit = [ur, uc];
-                count++;
-                if (count > 1) break;
+        // Tier 1b: Hidden Single
+        for (let uIdx = 0; uIdx < units.length; uIdx++) {
+          const cells = units[uIdx].cells;
+          let once = 0;
+          let twice = 0;
+          for (let i = 0; i < cells.length; i++) {
+            const m = cands[cells[i]];
+            twice |= (once & m);
+            once |= m;
+          }
+          const uniqueMask = once & ~twice;
+          if (uniqueMask !== 0) {
+            for (let i = 0; i < cells.length; i++) {
+              const idx = cells[i];
+              const hit = cands[idx] & uniqueMask;
+              if (hit !== 0) {
+                if ((hit & (hit - 1)) !== 0) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
+                const d = singleBitDigit(hit);
+                if (d !== sol[idx] || !placeVal(idx, d)) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
+                hiddenSinglesUsed++;
+                progress = true;
               }
             }
-            if (count === 1 && hit) {
-              const [hr, hc] = hit;
-              if (d !== solution[hr][hc]) return { solvable: false, highestTier };
-              placeVal(hr, hc, d);
-              progress = true;
-              break;
-            }
+            if (progress) break;
           }
-          if (progress) break;
         }
         if (progress) continue;
         if (maxTierAllowed < 2) break;
 
-        // Stufe 2a: Locked Candidates (Pointing & Box-Line Reduction)
-        for (const box of boxUnits) {
-          for (let d = 1; d <= n; d++) {
-            const holders = box.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
-            if (holders.length < 2) continue;
-            const sameR = holders.every(([r]) => r === holders[0][0]);
-            const sameC = holders.every(([, c]) => c === holders[0][1]);
-            if (sameR || sameC) {
-              const line = lineUnits.find(lu =>
-                (sameR && lu.type === "row" && lu.idx === holders[0][0]) ||
-                (sameC && lu.type === "col" && lu.idx === holders[0][1])
-              );
-              if (!line) continue;
-              const boxSet = new Set(box.cells.map(([r, c]) => r * n + c));
-              for (const [lr, lc] of line.cells) {
-                if (!boxSet.has(lr * n + lc) && cands[lr][lc]) {
-                  const idx = cands[lr][lc].indexOf(d);
-                  if (idx >= 0) {
-                    cands[lr][lc].splice(idx, 1);
-                    progress = true;
-                  }
-                }
-              }
-            }
-          }
-        }
-        for (const line of lineUnits) {
-          for (let d = 1; d <= n; d++) {
-            const holders = line.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
-            if (holders.length < 2) continue;
-            for (const box of boxUnits) {
-              const boxSet = new Set(box.cells.map(([r, c]) => r * n + c));
-              if (!holders.every(([r, c]) => boxSet.has(r * n + c))) continue;
-              const lineSet = new Set(line.cells.map(([r, c]) => r * n + c));
-              for (const [br, bc] of box.cells) {
-                if (!lineSet.has(br * n + bc) && cands[br][bc]) {
-                  const idx = cands[br][bc].indexOf(d);
-                  if (idx >= 0) {
-                    cands[br][bc].splice(idx, 1);
-                    progress = true;
-                  }
-                }
-              }
-            }
-          }
-        }
-        if (progress) {
-          highestTier = Math.max(highestTier, 2);
-          continue;
-        }
-
-        // Stufe 2b: Naked Pair
-        for (const u of allUnits) {
-          const pairs = u.cells.filter(([r, c]) => cands[r][c] && cands[r][c].length === 2);
-          for (let i = 0; i < pairs.length; i++) {
-            for (let j = i + 1; j < pairs.length; j++) {
-              const [r1, c1] = pairs[i];
-              const [r2, c2] = pairs[j];
-              const a = cands[r1][c1];
-              const b = cands[r2][c2];
-              if (a[0] === b[0] && a[1] === b[1]) {
-                for (const [ur, uc] of u.cells) {
-                  if ((ur === r1 && uc === c1) || (ur === r2 && uc === c2)) continue;
-                  if (!cands[ur][uc]) continue;
-                  for (const d of a) {
-                    const idx = cands[ur][uc].indexOf(d);
-                    if (idx >= 0) {
-                      cands[ur][uc].splice(idx, 1);
-                      progress = true;
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        if (progress) {
-          highestTier = Math.max(highestTier, 2);
-          continue;
-        }
-        if (maxTierAllowed < 3) break;
-
-        // Stufe 3a: Hidden Pair
-        for (const u of allUnits) {
-          const posMap = new Map();
-          for (let d = 1; d <= n; d++) {
-            const cellsWithD = u.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
-            if (cellsWithD.length === 2) posMap.set(d, cellsWithD);
-          }
-          const digits = Array.from(posMap.keys());
-          for (let i = 0; i < digits.length; i++) {
-            for (let j = i + 1; j < digits.length; j++) {
-              const d1 = digits[i], d2 = digits[j];
-              const c1 = posMap.get(d1), c2 = posMap.get(d2);
-              if (c1[0][0] === c2[0][0] && c1[0][1] === c2[0][1] && c1[1][0] === c2[1][0] && c1[1][1] === c2[1][1]) {
-                for (const [hr, hc] of c1) {
-                  if (cands[hr][hc].length > 2) {
-                    cands[hr][hc] = [d1, d2];
-                    progress = true;
-                  }
-                }
-              }
-            }
-          }
-        }
-        if (progress) {
-          highestTier = Math.max(highestTier, 3);
-          continue;
-        }
-
-        // Stufe 3b: X-Wing (Zeilen & Spalten)
-        const rows = lineUnits.filter(u => u.type === "row");
-        const cols = lineUnits.filter(u => u.type === "col");
-        for (let d = 1; d <= n; d++) {
-          const rPairs = [];
-          for (const ru of rows) {
-            const hits = ru.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
-            if (hits.length === 2) rPairs.push({ r: hits[0][0], c1: hits[0][1], c2: hits[1][1] });
-          }
-          for (let i = 0; i < rPairs.length; i++) {
-            for (let j = i + 1; j < rPairs.length; j++) {
-              if (rPairs[i].c1 === rPairs[j].c1 && rPairs[i].c2 === rPairs[j].c2) {
-                const { r: r1, c1, c2 } = rPairs[i];
-                const r2 = rPairs[j].r;
-                for (let rr = 0; rr < n; rr++) {
-                  if (rr === r1 || rr === r2) continue;
-                  for (const cc of [c1, c2]) {
-                    if (cands[rr][cc]) {
-                      const idx = cands[rr][cc].indexOf(d);
-                      if (idx >= 0) {
-                        cands[rr][cc].splice(idx, 1);
-                        progress = true;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-
-          const cPairs = [];
-          for (const cu of cols) {
-            const hits = cu.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
-            if (hits.length === 2) cPairs.push({ c: hits[0][1], r1: hits[0][0], r2: hits[1][0] });
-          }
-          for (let i = 0; i < cPairs.length; i++) {
-            for (let j = i + 1; j < cPairs.length; j++) {
-              if (cPairs[i].r1 === cPairs[j].r1 && cPairs[i].r2 === cPairs[j].r2) {
-                const { c: c1, r1, r2 } = cPairs[i];
-                const c2 = cPairs[j].c;
-                for (let cc = 0; cc < n; cc++) {
-                  if (cc === c1 || cc === c2) continue;
-                  for (const rr of [r1, r2]) {
-                    if (cands[rr][cc]) {
-                      const idx = cands[rr][cc].indexOf(d);
-                      if (idx >= 0) {
-                        cands[rr][cc].splice(idx, 1);
-                        progress = true;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        if (progress) {
-          highestTier = Math.max(highestTier, 3);
-          continue;
-        }
-        if (maxTierAllowed < 4) break;
-
-        // Stufe 4: Widerspruchs-Kette (Forcing Chain auf Bivalue-Feldern)
-        for (let r = 0; r < n && !progress; r++) {
-          for (let c = 0; c < n && !progress; c++) {
-            if (!cands[r][c] || cands[r][c].length !== 2) continue;
-            for (const testD of cands[r][c]) {
-              const sim = board.map(row => row.slice());
-              sim[r][c] = testD;
-              let contra = false;
-              let changed = true;
-              let steps = 0;
-              while (changed && steps < 25 && !contra) {
-                changed = false;
-                steps++;
-                for (let sr = 0; sr < n; sr++) {
-                  for (let sc = 0; sc < n; sc++) {
-                    if (sim[sr][sc] !== 0) continue;
-                    const used = new Set();
-                    for (const [pr, pc] of peers[sr][sc]) {
-                      if (sim[pr][pc] !== 0) used.add(sim[pr][pc]);
-                    }
-                    let rem = 0, lastD = 0;
-                    for (let d = 1; d <= n; d++) {
-                      if (!used.has(d)) { rem++; lastD = d; }
-                    }
-                    if (rem === 0) { contra = true; break; }
-                    if (rem === 1) { sim[sr][sc] = lastD; changed = true; }
-                  }
-                  if (contra) break;
-                }
-              }
-              if (contra) {
-                const idx = cands[r][c].indexOf(testD);
-                if (idx >= 0) {
-                  cands[r][c].splice(idx, 1);
-                  highestTier = Math.max(highestTier, 4);
-                  progress = true;
-                  break;
-                }
-              }
-            }
-          }
+        // Tier 2..maxTierAllowed
+        const step = applyOneSudokuElimStep(st, board, cands, maxTierAllowed);
+        if (step.contradiction) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
+        if (step.changed) {
+          highestTier = Math.max(highestTier, step.tier);
+          advancedSteps += step.weight;
+          progress = true;
         }
       }
 
-      for (let r = 0; r < n; r++) {
-        for (let c = 0; c < n; c++) {
-          if (board[r][c] !== solution[r][c]) {
-            return { solvable: false, highestTier };
-          }
-        }
-      }
-      return { solvable: true, highestTier };
+      return {
+        solvable: remaining === 0,
+        highestTier,
+        hiddenSinglesUsed,
+        advancedSteps
+      };
     }
 
     function generateSudoku(n, difficulty) {
       const cfg = SUDOKU_LOGICAL_CONFIG[n][difficulty] || SUDOKU_LOGICAL_CONFIG[n].medium;
-      const solution = generateFullSudoku(n);
-      const puzzle = solution.map(r => [...r]);
-
       const totalCells = n * n;
-      let currentClues = totalCells;
-      const coords = shuffle(
-        Array.from({ length: totalCells }, (_, idx) => [Math.floor(idx / n), idx % n])
-      );
+      const allCoords = Array.from({ length: totalCells }, (_, idx) => [Math.floor(idx / n), idx % n]);
+      const isMini = n === 6;
+      const startTime = performance.now();
 
-      for (const [r, c] of coords) {
-        if (currentClues <= cfg.minClues) break;
-        const backup = puzzle[r][c];
-        puzzle[r][c] = 0;
+      function isBetter(a, b) {
+        if (!b) return true;
+        const aOk = a.tier >= cfg.floorTier;
+        const bOk = b.tier >= cfg.floorTier;
+        if (aOk !== bOk) return aOk;
+        if (a.tier !== b.tier) return a.tier > b.tier;
+        if (a.advancedSteps !== b.advancedSteps) return a.advancedSteps > b.advancedSteps;
+        if (isMini && difficulty === "medium" && a.hiddenSingles !== b.hiddenSingles) {
+          return a.hiddenSingles > b.hiddenSingles;
+        }
+        return a.clues < b.clues;
+      }
 
-        const check = evaluateSudokuLogicalSolvability(puzzle, solution, n, cfg.maxTier);
-        if (check.solvable) {
-          currentClues--;
-        } else {
-          puzzle[r][c] = backup;
+      let best = null;
+
+      for (let attempt = 0; attempt < cfg.maxAttempts; attempt++) {
+        if (best && performance.now() - startTime > cfg.budgetMs) break;
+
+        const solution = generateFullSudoku(n);
+        const puzzle = solution.map(r => r.slice());
+        const coords = shuffle(allCoords);
+        let currentClues = totalCells;
+        let evalState = { solvable: true, highestTier: 1, hiddenSinglesUsed: 0, advancedSteps: 0 };
+
+        for (let idx = 0; idx < coords.length; idx++) {
+          if (difficulty === "easy" && currentClues <= cfg.targetClues) break;
+          if (difficulty === "medium" && currentClues <= cfg.targetClues && evalState.highestTier >= cfg.floorTier) break;
+
+          const [r, c] = coords[idx];
+          const backup = puzzle[r][c];
+          puzzle[r][c] = 0;
+
+          const check = evaluateSudokuLogicalSolvability(puzzle, solution, n, cfg.maxTier);
+          if (check.solvable) {
+            currentClues--;
+            evalState = check;
+          } else {
+            puzzle[r][c] = backup;
+          }
+        }
+
+        const candidate = {
+          solution,
+          puzzle,
+          clues: currentClues,
+          tier: evalState.highestTier,
+          hiddenSingles: evalState.hiddenSinglesUsed,
+          advancedSteps: evalState.advancedSteps
+        };
+
+        if (isBetter(candidate, best)) best = candidate;
+
+        const enoughMinis = !isMini || difficulty !== "medium" || best.hiddenSingles >= 2;
+        if (best.tier >= cfg.floorTier && enoughMinis && (difficulty !== "expert" || best.tier >= (isMini ? 3 : 4))) {
+          break;
         }
       }
 
-      const finalCheck = evaluateSudokuLogicalSolvability(puzzle, solution, n, cfg.maxTier);
       return {
         type: "sudoku",
         n,
-        puzzle,
-        solution,
-        clues: currentClues,
-        techLabel: TIER_LABELS[finalCheck.highestTier] || ""
+        puzzle: best.puzzle,
+        solution: best.solution,
+        clues: best.clues,
+        techLabel: TIER_LABELS[best.tier] || ""
       };
     }
 
