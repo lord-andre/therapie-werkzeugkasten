@@ -963,9 +963,11 @@
     @media print {
       @page { size: A4 portrait; margin: 12mm; }
       html, body {
-        width: 100%;
-        height: 100%;
+        width: 100% !important;
+        height: auto !important;
         min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
@@ -977,14 +979,24 @@
       }
       header, .guide-wrap, .tech-wrap, main, .sidebar, .gen-overlay { display: none !important; }
       .print-only {
-        display: flex !important;
+        display: block !important;
+        width: 100%;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .print-page {
+        display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: space-between;
         width: 100%;
-        min-height: calc(297mm - 24mm);
+        height: 268mm;
         gap: 4mm;
-        page-break-inside: avoid;
+        overflow: visible;
+      }
+      .print-page:not(:last-child) {
+        page-break-after: always;
+        break-after: page;
       }
       .print-header {
         text-align: center;
@@ -1042,6 +1054,7 @@
         box-shadow: none !important;
       }
       .print-board .cell.user-val { color: #475569 !important; }
+      .print-board .cell.sol-val { color: #64748b !important; font-weight: 500; }
       .print-board .cell.diag-cell,
       .print-board .cell.hyper-cell { background: #f1f5f9 !important; }
       .print-footer-note {
@@ -1236,6 +1249,10 @@
           <label for="numbersOnlyChk" data-i18n="numbersOnlyLbl">Nur Zahlen (1–12 / 1–16 statt A–G)</label>
           <input type="checkbox" id="numbersOnlyChk" />
         </div>
+        <div class="toggle-row">
+          <label for="printSolutionChk" data-i18n="printSolutionLbl">Lösung auf 2. Seite mitdrucken</label>
+          <input type="checkbox" id="printSolutionChk" />
+        </div>
       </div>
 
       <div class="card">
@@ -1329,6 +1346,9 @@
         checkErrorsLbl: 'Fehler sofort markieren',
         highlightPeersLbl: 'Zeile, Spalte & Block hervorheben',
         numbersOnlyLbl: 'Nur Zahlen (1–12 / 1–16 statt A–G)',
+        printSolutionLbl: 'Lösung auf 2. Seite mitdrucken',
+        printSolutionHeading: 'Lösung',
+        printSolutionSub: 'Vollständige Lösung (Vorgaben fett, ergänzte Zahlen grau)',
         historyTitle: 'Gelöste Rätsel',
         clearBtn: 'Leeren',
         lockActive: 'Zahl eingerastet: {sym}',
@@ -1439,6 +1459,9 @@
         checkErrorsLbl: 'Highlight mistakes immediately',
         highlightPeersLbl: 'Highlight row, column & box',
         numbersOnlyLbl: 'Numbers only (1–12 / 1–16 instead of A–G)',
+        printSolutionLbl: 'Print solution on 2nd page',
+        printSolutionHeading: 'Solution',
+        printSolutionSub: 'Complete solution (given clues bold, solved digits gray)',
         historyTitle: 'Solved Puzzles',
         clearBtn: 'Clear',
         lockActive: 'Number locked: {sym}',
@@ -1870,7 +1893,8 @@
         autoClearNotes: true,
         checkErrors: true,
         highlightPeers: true,
-        numbersOnly: false
+        numbersOnly: false,
+        printSolution: false
       }
     };
 
@@ -5182,7 +5206,7 @@
       return { cellPx: px, fontPx: Math.floor(px * 0.54), notePx: Math.max(8, Math.floor(px * 0.25)) };
     }
 
-    function buildGridDOM(containerEl, variant, sizing, isPrint = false) {
+    function buildGridDOM(containerEl, variant, sizing, isPrint = false, isSolution = false) {
       const N = variant.size;
       containerEl.innerHTML = '';
       containerEl.className = 'sudoku-grid' + (variant.samurai ? ' samurai-grid' : '') + (isPrint ? ' print-board' : '');
@@ -5226,7 +5250,7 @@
             cell.classList.add('hyper-cell');
           }
 
-          const val = gameState.board[r][c];
+          const val = isSolution ? gameState.solution[r][c] : gameState.board[r][c];
           const isGiven = gameState.puzzle[r][c] !== 0;
           const key = `${r},${c}`;
 
@@ -5251,7 +5275,7 @@
 
           if (val !== 0) {
             cell.textContent = getSymbols(variant)[val - 1];
-            cell.classList.add(isGiven ? 'given' : 'user-val');
+            cell.classList.add(isGiven ? 'given' : (isSolution ? 'sol-val' : 'user-val'));
             if (!isPrint && !isGiven && gameState.settings.checkErrors && val !== gameState.solution[r][c]) {
               cell.classList.add('error');
             }
@@ -5663,25 +5687,58 @@
         notePx: Math.max(7, Math.floor(printCellPx * 0.24))
       };
 
-      container.innerHTML = `
-        <div class="print-header">
-          <h1>${variant.label[currentLang]} – ${diffName}</h1>
-          <p>${tr('appTitle')} · ${tr('printFooter', { date: dateStr })}</p>
-          <div class="print-tech-box">
-            <div class="print-tech-title">${tr('printTechTitle')}</div>
-            <div class="print-tech-grid ${techIds.length <= 2 ? 'single-col' : ''}">
-              ${techEntriesHtml}
+      const printSolEl = document.getElementById('printSolutionChk');
+      const includeSolution = Boolean(printSolEl ? printSolEl.checked : gameState.settings.printSolution);
+
+      let html = `
+        <section class="print-page">
+          <div class="print-header">
+            <h1>${variant.label[currentLang]} – ${diffName}</h1>
+            <p>${tr('appTitle')} · ${tr('printFooter', { date: dateStr })}</p>
+            <div class="print-tech-box">
+              <div class="print-tech-title">${tr('printTechTitle')}</div>
+              <div class="print-tech-grid ${techIds.length <= 2 ? 'single-col' : ''}">
+                ${techEntriesHtml}
+              </div>
             </div>
           </div>
-        </div>
-        <div class="print-board-stage">
-          <div id="printBoardMount"></div>
-        </div>
-        <div class="print-footer-note">${tr('printFooter', { date: dateStr })}</div>
+          <div class="print-board-stage">
+            <div id="printBoardMount"></div>
+          </div>
+          <div class="print-footer-note">${tr('printFooter', { date: dateStr })}</div>
+        </section>
       `;
 
+      if (includeSolution) {
+        html += `
+          <section class="print-page">
+            <div class="print-header">
+              <h1>${variant.label[currentLang]} – ${diffName} (${tr('printSolutionHeading')})</h1>
+              <p>${tr('printSolutionSub')}</p>
+            </div>
+            <div class="print-board-stage">
+              <div id="printSolutionMount"></div>
+            </div>
+            <div class="print-footer-note">${tr('printFooter', { date: dateStr })}</div>
+          </section>
+        `;
+      }
+
+      container.innerHTML = html;
+
       const mount = document.getElementById('printBoardMount');
-      buildGridDOM(mount, variant, sizing, true);
+      buildGridDOM(mount, variant, sizing, true, false);
+
+      if (includeSolution) {
+        const solCellPx = variant.samurai ? 24 : (variant.size === 16 ? 32 : (variant.size === 12 ? 42 : (variant.size === 6 ? 60 : 54)));
+        const solSizing = {
+          cellPx: solCellPx,
+          fontPx: Math.floor(solCellPx * 0.54),
+          notePx: Math.max(7, Math.floor(solCellPx * 0.24))
+        };
+        const solMount = document.getElementById('printSolutionMount');
+        buildGridDOM(solMount, variant, solSizing, true, true);
+      }
     }
 
     /* ==========================================================================
@@ -5827,6 +5884,7 @@
       document.getElementById('checkErrorsChk').checked = Boolean(gameState.settings.checkErrors);
       document.getElementById('highlightPeersChk').checked = Boolean(gameState.settings.highlightPeers);
       document.getElementById('numbersOnlyChk').checked = Boolean(gameState.settings.numbersOnly);
+      document.getElementById('printSolutionChk').checked = Boolean(gameState.settings.printSolution);
       renderBoard();
       renderNumpad();
       renderStats();
@@ -5923,6 +5981,11 @@
           clearActiveHint();
         }
       }
+    });
+
+    document.getElementById('printSolutionChk').addEventListener('change', (e) => {
+      gameState.settings.printSolution = e.target.checked;
+      saveState();
     });
 
     document.getElementById('clearHistoryBtn').addEventListener('click', () => {
