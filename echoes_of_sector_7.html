@@ -258,12 +258,25 @@
       const notes = [330, 440, 659.25];
       notes.forEach((n, i) => this.playTone(n, n, 0.18, 'sine', 0.12, i * 0.09));
     }
+    victoryChime() {
+      const melody = [
+        { f: 440.00, d: 0.22, t: 0.00, type: 'triangle', v: 0.15 }, // A4
+        { f: 554.37, d: 0.22, t: 0.14, type: 'triangle', v: 0.15 }, // C#5
+        { f: 659.25, d: 0.22, t: 0.28, type: 'triangle', v: 0.15 }, // E5
+        { f: 880.00, d: 0.55, t: 0.42, type: 'triangle', v: 0.18 }, // A5
+        { f: 659.25, d: 0.22, t: 0.72, type: 'triangle', v: 0.14 }, // E5
+        { f: 880.00, d: 1.40, t: 0.90, type: 'triangle', v: 0.20 }, // A5
+        { f: 220.00, d: 1.40, t: 0.90, type: 'sine',     v: 0.18 }, // A3 Bass
+        { f: 554.37, d: 1.40, t: 0.90, type: 'sine',     v: 0.14 }  // C#5 Harmonie
+      ];
+      melody.forEach(n => this.playTone(n.f, n.f, n.d, n.type, n.v, n.t));
+    }
     startBGM() {
       if (this.bgmTimer) return;
       const bassNotes = [55, 55, 65.41, 55, 49, 49, 65.41, 73.42];
       const arpNotes = [220, 261.63, 329.63, 392, 329.63, 261.63, 246.94, 293.66];
       this.bgmTimer = setInterval(() => {
-        if (this.muted || !this.ctx || overlay.classList.contains('hidden') === false) return;
+        if (this.muted || !this.ctx || overlay.classList.contains('hidden') === false || state.victory) return;
         const b = bassNotes[this.step % bassNotes.length];
         this.playTone(b, b * 0.98, 0.22, 'sawtooth', 0.035);
         if (this.step % 2 === 0) {
@@ -279,20 +292,6 @@
   // =========================================================================
   // 2. WELT-DESIGN: 12 ZUSAMMENHÄNGENDE RÄUME (4x3 GRID, GEPRÜFTE PROGRESSION)
   // =========================================================================
-  // Zeichen-Legende (30x17):
-  // '#' = Wand/Boden
-  // '=' = Einweg-Plattform (von unten durchspringbar, mit S/Pfeil-Unten durchfallbar)
-  // '^' = Stacheln / Plasma-Gefahr
-  // 'B' = Blaue Energietür (benötigt U1: Plasma-Blaster)
-  // 'R' = Rote Reaktortür (benötigt U5: Super-Plasma-Kern)
-  // 'L' = Laser-Barriere (benötigt U3: Phase-Dash)
-  // 'S' = Speicher- & Heilterminal
-  // 'U' = Upgrade-Podest
-  // 'E' = Patrouillen-Drohne
-  // 'T' = Geschützturm
-  // 'H' = Schwerer Wachroboter
-  // 'X' = Sektor-KI Boss
-
   const ROOMS = {
     "0,0": {
       name: "ANDOCKSCHLEUSE 01",
@@ -308,14 +307,14 @@
         "#......................E.....#",
         "#.....................E......#",
         "#....................E.......#",
-        "#...................E........#",
-        "#..................E.........#",
-        "#............................#",
-        "#....S.......................#",
+        "#..............#.............#",
+        "#............#.#.#...........#",
+        "#.............###............#",
+        "#....S.........#.............#",
         "#..#####.....................#",
-        "##.................E..........",
-        "#................######.......",
-        "#...........#.........E.......",
+        "##.................E.........B",
+        "#................######......B",
+        "#...........#.........E......B",
         "#############.........########",
         "#############........#########"
       ]
@@ -438,9 +437,9 @@
         "#...................E........#",
         "#..................====......#",
         "#........E...................#",
-        "#.......====.................#",
+        "#.......=====................#",
         "#...................E........#",
-        "#..................====......#",
+        "#.................=====......#",
         "#............................#",
         "#.........E..................#",
         "#.......######...............B",
@@ -539,12 +538,12 @@
         "#.............===............#",
         "#............................#",
         "#........====................#",
-        "#............................#",
+        "#.............==.............#",
         "#............................#",
         "#..................=====.....#",
         "#............................#",
         "#........T...................#",
-        "#......#####.................#",
+        "#......#####........===......#",
         "#........T...................#",
         "#.....................S......#",
         "#...................#####.....",
@@ -618,6 +617,9 @@
     collectedUpgrades: new Set(),
     bossDefeated: false,
     victory: false,
+    victoryTimer: 0,
+    creditsY: 0,
+    playTime: 0,
     shake: 0,
     hitstop: 0,
     banner: { text: "", sub: "", timer: 0 },
@@ -684,6 +686,8 @@
       state.collectedUpgrades = new Set(data.collectedUpgrades);
       state.bossDefeated = !!data.bossDefeated;
       state.victory = false;
+      state.victoryTimer = 0;
+      state.creditsY = H + 40;
       player.x = data.px;
       player.y = data.py;
       player.vx = 0;
@@ -704,6 +708,9 @@
     state.collectedUpgrades = new Set();
     state.bossDefeated = false;
     state.victory = false;
+    state.victoryTimer = 0;
+    state.creditsY = H + 40;
+    state.playTime = 0;
     player.x = 160; player.y = 380;
     player.vx = 0; player.vy = 0;
     player.hp = 100; player.maxHp = 100;
@@ -757,7 +764,7 @@
           });
         } else if (ch === 'H') {
           state.enemies.push({
-            // type: 'heavy', x: wx + 2, y: wy - 4, w: 28, h: 36,
+            type: 'heavy', x: wx + 2, y: wy - 4, w: 28, h: 36,
             vx: 1.1, vy: 0, hp: 90, maxHp: 90, timer: 40
           });
         } else if (ch === 'X' && !state.bossDefeated) {
@@ -815,6 +822,14 @@
     }
     if (!overlay.classList.contains('hidden')) return;
 
+    if (state.victory && state.victoryTimer > 60) {
+      if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape') {
+        state.victory = false;
+        overlay.classList.remove('hidden');
+      }
+      return;
+    }
+
     if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
       player.jumpBuffer = 8;
     }
@@ -852,6 +867,11 @@
 
   canvas.addEventListener('mousedown', e => {
     if (!overlay.classList.contains('hidden')) return;
+    if (state.victory && state.victoryTimer > 60) {
+      state.victory = false;
+      overlay.classList.remove('hidden');
+      return;
+    }
     if (e.button === 0) mouse.down = true;
     if (e.button === 2) tryDash();
   });
@@ -1139,7 +1159,6 @@
         state.openedDoors.add(`${rx},${ry}:${col},${r}`);
       }
     }
-    // Gegenüberliegende Tür im Nachbarraum direkt mitöffnen
     if (col === COLS - 1 && rx < 3) {
       const adj = ROOMS[`${rx + 1},${ry}`];
       for (let dr = -3; dr <= 3; dr++) {
@@ -1225,7 +1244,12 @@
             if (e.type === 'boss') {
               state.bossDefeated = true;
               state.victory = true;
-              showBanner("SEKTOR-KI NEUTRALISIERT!", "Station Aurora gesichert — Mission erfüllt!", 9999);
+              state.victoryTimer = 0;
+              state.creditsY = H + 30;
+              state.enemyBullets = [];
+              state.bullets = [];
+              state.banner.timer = 0;
+              sfx.victoryChime();
             } else {
               player.hp = Math.min(player.maxHp, player.hp + 8);
             }
@@ -1337,7 +1361,7 @@
   }
 
   // =========================================================================
-  // 7. RENDERING (SCI-FI ATMOSPHÄRE, LICHT, SPRITES, MINIMAP)
+  // 7. RENDERING (SCI-FI ATMOSPHÄRE, LICHT, SPRITES, MINIMAP, CREDITS)
   // =========================================================================
   function render() {
     const room = getCurrentRoom();
@@ -1554,7 +1578,68 @@
 
     ctx.restore();
 
-    renderHUD();
+    if (state.victory) {
+      renderCredits();
+    } else {
+      renderHUD();
+    }
+  }
+
+  function renderCredits() {
+    const fade = Math.min(0.88, state.victoryTimer * 0.015);
+    ctx.fillStyle = `rgba(5, 8, 16, ${fade})`;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(0, 240, 255, 0.25)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 24, W - 48, H - 48);
+
+    const mins = Math.floor(state.playTime / 3600);
+    const secs = Math.floor((state.playTime % 3600) / 60).toString().padStart(2, '0');
+    const exploredPct = Math.round((state.visited.size / Object.keys(ROOMS).length) * 100);
+
+    const creditLines = [
+      { text: "MISSION ERFÜLLT", size: 32, color: "#00f0ff", bold: true, gap: 42 },
+      { text: "SEKTOR-7 KERN-WÄCHTER NEUTRALISIERT", size: 15, color: "#00ffaa", bold: true, gap: 56 },
+
+      { text: "ECHOES OF SECTOR 7", size: 24, color: "#ffffff", bold: true, gap: 34 },
+      { text: "SINGLE-FILE HTML5 METROIDVANIA", size: 13, color: "#8aa2bd", bold: false, gap: 54 },
+
+      { text: "LEVEL DESIGN & RAUM-FEINTUNING", size: 13, color: "#38bdf8", bold: true, gap: 24 },
+      { text: "ANDRE", size: 18, color: "#e2e8f0", bold: true, gap: 46 },
+
+      { text: "ENGINE, WEB AUDIO SYNTH & CODE", size: 13, color: "#38bdf8", bold: true, gap: 24 },
+      { text: "HTML5 CANVAS + JAVASCRIPT (KI)", size: 16, color: "#e2e8f0", bold: false, gap: 46 },
+
+      { text: "MISSIONS-STATISTIK", size: 14, color: "#fb923c", bold: true, gap: 28 },
+      { text: `ERKUNDETE RÄUME: ${state.visited.size} / ${Object.keys(ROOMS).length} (${exploredPct}%)`, size: 15, color: "#cbd5e1", bold: false, gap: 24 },
+      { text: `UPGRADES GEFUNDEN: ${state.collectedUpgrades.size} / 5`, size: 15, color: "#cbd5e1", bold: false, gap: 24 },
+      { text: `SPIELZEIT: ${mins}:${secs} MIN`, size: 15, color: "#cbd5e1", bold: false, gap: 58 },
+
+      { text: "VIELEN DANK FÜRS SPIELEN!", size: 20, color: "#00ffcc", bold: true, gap: 40 },
+      { text: "[ ENTER / LEERTASTE / KLICK FÜR HAUPTMENÜ ]", size: 13, color: "#94a3b8", bold: true, gap: 30 }
+    ];
+
+    const totalHeight = creditLines.reduce((acc, l) => acc + l.gap, 0);
+    const targetStopY = (H - totalHeight) / 2 + 24;
+    if (state.victoryTimer > 35 && state.creditsY > targetStopY) {
+      state.creditsY -= 1.05;
+    }
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(28, 28, W - 56, H - 56);
+    ctx.clip();
+
+    let y = state.creditsY;
+    ctx.textAlign = "center";
+    for (const line of creditLines) {
+      ctx.font = `${line.bold ? "bold " : ""}${line.size}px monospace`;
+      ctx.fillStyle = line.color;
+      ctx.fillText(line.text, W / 2, y);
+      y += line.gap;
+    }
+    ctx.restore();
   }
 
   function renderHUD() {
@@ -1650,19 +1735,46 @@
   }
 
   // =========================================================================
-  // 8. HAUPTSCHLEIFE
+  // 8. HAUPTSCHLEIFE (60-Hz-FIXED-TIMESTEP-ACCUMULATOR)
   // =========================================================================
-  function loop() {
+  const FIXED_STEP = 1000 / 60;
+  const MAX_FRAME_DELTA = 100;
+  let lastFrameTime = null;
+  let accumulator = 0;
+
+  function fixedUpdate() {
     if (overlay.classList.contains('hidden')) {
-      if (state.hitstop > 0) {
+      if (state.victory) {
+        state.victoryTimer++;
+        updateParticles();
+      } else if (state.hitstop > 0) {
         state.hitstop--;
       } else {
+        state.playTime++;
         updatePlayer();
         updateBullets();
         updateEnemies();
         updateParticles();
       }
     }
+  }
+
+  function loop(now) {
+    if (lastFrameTime === null) {
+      lastFrameTime = now;
+    }
+    let delta = now - lastFrameTime;
+    lastFrameTime = now;
+
+    if (delta < 0) delta = 0;
+    if (delta > MAX_FRAME_DELTA) delta = MAX_FRAME_DELTA;
+
+    accumulator += delta;
+    while (accumulator >= FIXED_STEP) {
+      fixedUpdate();
+      accumulator -= FIXED_STEP;
+    }
+
     render();
     requestAnimationFrame(loop);
   }

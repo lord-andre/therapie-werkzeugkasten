@@ -4455,8 +4455,8 @@
       { text: "OMEGA-REAKTOR WÄCHTER NEUTRALISIERT", size: 15, color: "#00ffaa", bold: true, gap: 56 },
       { text: "ECHOES OF SECTOR 7 — EPISODE 2", size: 22, color: "#ffffff", bold: true, gap: 34 },
       { text: "5x5 SEKTOR & 2x2 MULTIRAUM-EDITION", size: 13, color: "#94a3b8", bold: false, gap: 54 },
-      { text: "LEVEL DESIGN & TEST", size: 13, color: "#38bdf8", bold: true, gap: 24 },
-      { text: "ANDRE", size: 18, color: "#e2e8f0", bold: true, gap: 46 },
+      { text: "Ein Spiel von:", size: 13, color: "#38bdf8", bold: true, gap: 24 },
+      { text: "'lord' andre", size: 18, color: "#e2e8f0", bold: true, gap: 46 },
       { text: "MISSIONS-STATISTIK", size: 14, color: "#fb923c", bold: true, gap: 28 },
       { text: `ERKUNDETE RÄUME: ${state.visited.size} / ${Object.keys(ROOMS).length} (${exploredPct}%)`, size: 15, color: "#cbd5e1", bold: false, gap: 24 },
       { text: `POWER-UPS FREIGESCHALTET: ${state.unlockedSlots.size} / 10`, size: 15, color: "#cbd5e1", bold: false, gap: 24 },
@@ -4488,9 +4488,13 @@
   }
 
   // =========================================================================
-  // 13. HAUPTSCHLEIFE
+  // 13. HAUPTSCHLEIFE (60-HZ FIXED-TIMESTEP-ACCUMULATOR)
   // =========================================================================
-  function loop() {
+  const FIXED_STEP = 1000 / 60;
+  let lastFrameTime = null;
+  let accumulator = 0;
+
+  function fixedUpdate() {
     if (overlay.classList.contains('hidden') && !state.paused) {
       if (state.victory) {
         state.victoryTimer++;
@@ -4516,6 +4520,21 @@
         }
       }
     }
+  }
+
+  function loop(now) {
+    if (lastFrameTime === null) {
+      lastFrameTime = now;
+    }
+    const elapsed = Math.min(100, Math.max(0, now - lastFrameTime));
+    lastFrameTime = now;
+    accumulator += elapsed;
+
+    while (accumulator >= FIXED_STEP) {
+      fixedUpdate();
+      accumulator -= FIXED_STEP;
+    }
+
     updateTopHUD();
     render();
     requestAnimationFrame(loop);
