@@ -574,6 +574,14 @@
       transform: scale(1.1);
     }
 
+    .note-item.hint-elim-candidate {
+      background: var(--error-text);
+      color: #ffffff;
+      font-weight: 800;
+      text-decoration: line-through;
+      transform: scale(1.08);
+    }
+
     .numpad-container {
       width: 100%;
       max-width: 680px;
@@ -1043,6 +1051,14 @@
             <span>💡</span>
             <span id="hintBtnLabel" data-i18n="hintBtn">Tipp</span>
           </button>
+          <button class="tool-btn" id="fillBasicNotesBtn">
+            <span>📝</span>
+            <span data-i18n="fillBasicNotesBtn">Basis-Notizen</span>
+          </button>
+          <button class="tool-btn" id="fillLogicNotesBtn">
+            <span>🧠</span>
+            <span data-i18n="fillLogicNotesBtn">Logik-Notizen</span>
+          </button>
         </div>
 
         <div class="toggle-row">
@@ -1122,15 +1138,15 @@
         guideSummary: '📖 Anleitung & Steuerung',
         guideInputTitle: 'Zahlen & Dauer-Eingabe (Lock)',
         guideInputText: 'Wähle eine Zelle und klicke unten auf ein Symbol. Hältst du eine Zahl unten kurz gedrückt, rastet sie ein – jeder Klick ins Feld trägt sie direkt ein, bis du sie erneut antippst oder oben das Lock-Banner schließt.',
-        guideNotesTitle: 'Notizen & zweistufiger Tipp',
-        guideNotesText: 'Im Notiz-Modus (Taste N oder Shift+Zeichen) setzt du Kandidaten, die bei richtigen Zahlen automatisch bereinigt werden. Der 1. Klick auf „Tipp“ erklärt das Lösungsmuster samt Begründung – der 2. Klick setzt die Zahl ein.',
+        guideNotesTitle: 'Notizen, Auto-Notizen & zweistufiger Tipp',
+        guideNotesText: 'Im Notiz-Modus (Taste N oder Shift+Zeichen) setzt du Kandidaten. Mit „Basis-Notizen“ füllst du alle leeren Zellen rein nach direkten Nachbarn; „Logik-Notizen“ wendet zusätzlich alle Ausschlussverfahren an, ohne Zahlen einzutragen. Der 1. Klick auf „Tipp“ erklärt das Muster – der 2. Klick führt es aus.',
         guideModesTitle: 'Varianten, Zahlen-Modus, Zoom & Tastatur',
         guideModesText: 'Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 und Samurai – optional rein mit Zahlen (1–12 / 1–16) statt Buchstaben. Mit zwei Fingern oder Doppeltipp zoomst du nur das Spielfeld (Doppeltipp setzt zurück). Mit Pfeiltasten, 1–9/A–G (oder zweistelligen Zahlen), N, Entf und Strg+Z steuerst du per Tastatur.',
         newGame: '🎲 Neues Spiel',
         genTitle: 'Rätsel wird generiert …',
         genSubBase: 'Lösungsgitter wird erstellt …',
         genSubThin: 'Vorgaben ausdünnen & Logikstufe prüfen …',
-        genSubRefine: 'Feinschliff für fortgeschrittene Muster …',
+        genSubRefine: 'Passendes Muster für Schwierigkeitsgrad suchen …',
         genStep: 'Fortschritt',
         printBtn: '🖨️ Drucken',
         variantLabel: 'Variante:',
@@ -1146,9 +1162,12 @@
         undoBtn: 'Rückgängig',
         eraseBtn: 'Löschen',
         hintBtn: 'Tipp',
+        fillBasicNotesBtn: 'Basis-Notizen',
+        fillLogicNotesBtn: 'Logik-Notizen',
         hintSolveBtn: 'Tipp ausführen',
         hintApplyBtn: '✓ Zahl eintragen',
         hintElimApplyBtn: '✓ Kandidaten streichen',
+        hintFixErrBtn: '✓ Fehler löschen',
         soundEffectsLbl: 'Dezente Soundeffekte',
         animationsLbl: 'Visuelle Animationen',
         clearSelectionLbl: 'Zellenwahl nach Eingabe aufheben',
@@ -1166,12 +1185,15 @@
         diff_medium: 'Mittel',
         diff_hard: 'Schwer',
         diff_expert: 'Experte',
+        hintErrorTitle: '⚠️ Fehlerhafte Eingabe in Z{r}/S{c}',
+        hintErrorDesc: 'In Z{r}/S{c} steht derzeit {wrongSym}, was nicht zur eindeutigen Lösung passt und weitere Logik blockiert. 2. Klick entfernt die falsche Zahl.',
         hintNakedTitle: '💡 Muster 1: Einziger Kandidat (Naked Single)',
         hintNakedDesc: 'In Z{r}/S{c} sind alle anderen Zeichen bereits durch sichtbare Nachbarn blockiert ({blockers}). Es bleibt nur {sym}. 2. Klick auf „Tipp“ trägt {sym} ein.',
+        hintNakedNotesDesc: 'Durch deine bisherigen Ausschlüsse/Notizen bleibt in Z{r}/S{c} nur noch {sym} als möglicher Kandidat übrig. 2. Klick trägt {sym} ein.',
         hintHiddenTitle: '💡 Muster 2: Einziger Platz in {region} (Hidden Single)',
         hintHiddenDesc: 'In {region} passt {sym} nur noch in Z{r}/S{c}. Begründung: {reasons}. 2. Klick auf „Tipp“ trägt {sym} ein.',
         hintPointingTitle: '💡 Muster 3: Richtungs-Ausschluss ({subtype}) → {sym} in Z{r}/S{c}',
-        hintPointingDesc: 'In {sourceRegion} liegt {sym} nur in {targetLine} ({sourceCells}) und blockiert dadurch die restliche {targetLine} – in Z{r}/S{c} bleibt so nur {sym}! 2. Klick trägt {sym} ein.',
+        hintPointingDesc: 'In {sourceRegion} liegt {elimSym} nur in {targetLine} ({sourceCells}) und fällt im Rest von {targetLine} weg – dadurch bleibt in Z{r}/S{c} nur {sym}! 2. Klick trägt {sym} ein.',
         hintPointingElimTitle: '💡 Muster 3: Richtungs-Ausschluss ({subtype}) → {elimSym} streichen',
         hintPointingElimDesc: 'In {sourceRegion} beschränkt sich {elimSym} auf {targetLine} ({sourceCells}). Dadurch fällt {elimSym} in {targetCells} weg! 2. Klick bereinigt diese Notizen.',
         hintNakedSubsetTitle: '💡 Muster 4: Nacktes {subsetType} ({pairSyms}) → {sym} in Z{r}/S{c}',
@@ -1182,25 +1204,33 @@
         hintHiddenSubsetDesc: 'In {region} kommen [{pairSyms}] nur noch in {pairCells} vor, sodass alle anderen Kandidaten dort entfallen – in Z{r}/S{c} bleibt {sym}! 2. Klick trägt {sym} ein.',
         hintHiddenSubsetElimTitle: '💡 Muster 5: Verstecktes {subsetType} ({pairSyms}) → Begleit-Kandidaten streichen',
         hintHiddenSubsetElimDesc: 'In {region} kommen [{pairSyms}] nur noch in {pairCells} vor. Alle anderen Kandidaten in diesen Feldern entfallen! 2. Klick bereinigt die Notizen.',
-        hintXWingTitle: '💡 Muster 6: X-Wing ({sym}) → {sym} in Z{r}/S{c}',
-        hintXWingDesc: 'Die Zahl {sym} bildet ein Rechteck auf {wingCells} und blockiert damit die Querlinien für andere Felder – in Z{r}/S{c} bleibt so nur {sym}! 2. Klick trägt {sym} ein.',
+        hintXWingTitle: '💡 Muster 6: X-Wing ({elimSym}) → {sym} in Z{r}/S{c}',
+        hintXWingDesc: 'Die Zahl {elimSym} bildet ein Rechteck auf {wingCells} und blockiert damit die Querlinien – dadurch bleibt in Z{r}/S{c} nur {sym}! 2. Klick trägt {sym} ein.',
         hintXWingElimTitle: '💡 Muster 6: X-Wing ({elimSym}) → Querlinien bereinigen',
         hintXWingElimDesc: '{elimSym} bildet ein Rechteck auf {wingCells} und blockiert damit die Querlinien – in {targetCells} entfällt {elimSym}! 2. Klick streicht den Kandidaten.',
-        hintXYWingTitle: '💡 Muster 7: XY-Wing (Zange) → {sym} in Z{r}/S{c}',
-        hintXYWingDesc: 'Drehpunkt {pivotCell} [{pivotSyms}] mit den Flügeln {wing1} und {wing2} erzwingt {elimSym} in mindestens einem Flügel und schließt es in Z{r}/S{c} aus – übrig bleibt {sym}! 2. Klick trägt {sym} ein.',
-        hintXYWingElimTitle: '💡 Muster 7: XY-Wing (Zange) → {elimSym} streichen',
-        hintXYWingElimDesc: 'Drehpunkt {pivotCell} [{pivotSyms}] mit den Flügeln {wing1} und {wing2} erzwingt {elimSym} in mindestens einem Flügel. Dadurch entfällt {elimSym} in {targetCells}! 2. Klick bereinigt die Notizen.',
-        hintChainTitle: '💡 Muster 8: Widerspruchs-Kette (Forcing Chain) → {sym} in Z{r}/S{c}',
-        hintChainDesc: 'Testet man die Alternativen in Z{r}/S{c} [{cands}], führen alle falschen Kandidaten ({wrongDesc}) zu einem direkten Regelkonflikt. Es bleibt nur {sym}! 2. Klick trägt {sym} ein.',
-        hintSwordfishTitle: '💡 Muster 6b: Swordfish ({sym}) → {sym} in Z{r}/S{c}',
-        hintSwordfishDesc: 'In {baseLines} liegt {sym} nur auf {fishCells}. Diese Felder verteilen sich auf genau drei Kreuzlinien ({coverLines}) – dort muss {sym} also in den markierten Feldern stehen und fällt überall sonst weg. In Z{r}/S{c} bleibt so nur {sym}! 2. Klick trägt {sym} ein.',
+        hintSwordfishTitle: '💡 Muster 6b: Swordfish ({elimSym}) → {sym} in Z{r}/S{c}',
+        hintSwordfishDesc: 'In {baseLines} liegt {elimSym} nur auf {fishCells} (verteilt auf {coverLines}) und fällt dort überall sonst weg. In Z{r}/S{c} bleibt so nur {sym}! 2. Klick trägt {sym} ein.',
         hintSwordfishElimTitle: '💡 Muster 6b: Swordfish ({elimSym}) → Kandidaten streichen',
-        hintSwordfishElimDesc: 'In {baseLines} liegt {elimSym} nur auf {fishCells}. Diese Felder verteilen sich auf genau drei Kreuzlinien ({coverLines}). Dort ist {elimSym} damit vergeben und entfällt in {targetCells}. 2. Klick streicht die Kandidaten.',
-        hintXYZWingTitle: '💡 Muster 7b: XYZ-Wing → {sym} in Z{r}/S{c}',
-        hintXYZWingDesc: 'Drehpunkt {pivotCell} [{pivotSyms}] mit den Flügeln {wing1} und {wing2}: In jedem der drei Fälle landet {elimSym} im Drehpunkt oder in einem Flügel. Felder, die alle drei sehen, verlieren {elimSym} – in Z{r}/S{c} bleibt so nur {sym}! 2. Klick trägt {sym} ein.',
-        hintXYZWingElimTitle: '💡 Muster 7b: XYZ-Wing → {elimSym} streichen',
+        hintSwordfishElimDesc: 'In {baseLines} liegt {elimSym} nur auf {fishCells} (verteilt auf {coverLines}). Dort ist {elimSym} vergeben und entfällt in {targetCells}. 2. Klick streicht die Kandidaten.',
+        hintSkyscraperTitle: '💡 Experten-Muster: Skyscraper ({elimSym}) → {sym} in Z{r}/S{c}',
+        hintSkyscraperDesc: 'In {baseLines} bildet {elimSym} einen Skyscraper auf {roofCells} (Basis: {baseCells}). Mindestens ein Dachfeld enthält {elimSym}, daher entfällt es in gemeinsamen Nachbarn – in Z{r}/S{c} bleibt {sym}! 2. Klick trägt {sym} ein.',
+        hintSkyscraperElimTitle: '💡 Experten-Muster: Skyscraper ({elimSym}) → {elimSym} streichen',
+        hintSkyscraperElimDesc: 'In {baseLines} bildet {elimSym} einen Skyscraper (Basis {baseCells}, Dächer {roofCells}). Mindestens ein Dach enthält {elimSym}, sodass es in {targetCells} entfällt! 2. Klick bereinigt die Notizen.',
+        hintWWingTitle: '💡 Experten-Muster: W-Wing ([{pairSyms}]) → {sym} in Z{r}/S{c}',
+        hintWWingDesc: 'Die beiden Paare {cell1} und {cell2} [{pairSyms}] sind über das starke Paar von {linkSym} ({linkCells}) verbunden: Mindestens eines der beiden enthält {elimSym}. In Z{r}/S{c} bleibt dadurch {sym}! 2. Klick trägt {sym} ein.',
+        hintWWingElimTitle: '💡 Experten-Muster: W-Wing ([{pairSyms}]) → {elimSym} streichen',
+        hintWWingElimDesc: 'Die beiden Paare {cell1} und {cell2} [{pairSyms}] sind über das starke Paar von {linkSym} ({linkCells}) verknüpft. Mindestens eines muss {elimSym} sein – daher entfällt {elimSym} in {targetCells}! 2. Klick streicht den Kandidaten.',
+        hintXYWingTitle: '💡 Experten-Muster: XY-Wing (Zange) → {sym} in Z{r}/S{c}',
+        hintXYWingDesc: 'Drehpunkt {pivotCell} [{pivotSyms}] mit den Flügeln {wing1} und {wing2} erzwingt {elimSym} in mindestens einem Flügel und schließt es in gemeinsamen Nachbarn aus – in Z{r}/S{c} bleibt {sym}! 2. Klick trägt {sym} ein.',
+        hintXYWingElimTitle: '💡 Experten-Muster: XY-Wing (Zange) → {elimSym} streichen',
+        hintXYWingElimDesc: 'Drehpunkt {pivotCell} [{pivotSyms}] mit den Flügeln {wing1} und {wing2} erzwingt {elimSym} in mindestens einem Flügel. Dadurch entfällt {elimSym} in {targetCells}! 2. Klick bereinigt die Notizen.',
+        hintXYZWingTitle: '💡 Experten-Muster: XYZ-Wing → {sym} in Z{r}/S{c}',
+        hintXYZWingDesc: 'Drehpunkt {pivotCell} [{pivotSyms}] mit den Flügeln {wing1} und {wing2}: In jedem Fall landet {elimSym} im Drehpunkt oder in einem Flügel. Gemeinsame Nachbarn verlieren {elimSym} – in Z{r}/S{c} bleibt {sym}! 2. Klick trägt {sym} ein.',
+        hintXYZWingElimTitle: '💡 Experten-Muster: XYZ-Wing → {elimSym} streichen',
         hintXYZWingElimDesc: 'Drehpunkt {pivotCell} [{pivotSyms}] mit den Flügeln {wing1} und {wing2}: {elimSym} muss im Drehpunkt oder in einem Flügel stehen. In {targetCells} (sehen alle drei) entfällt {elimSym}! 2. Klick bereinigt die Notizen.',
-        hintChainElimTitle: '💡 Muster 8: Widerspruchs-Kette → {elimSym} in Z{r}/S{c} streichen',
+        hintChainTitle: '💡 Experten-Muster: Widerspruchs-Kette → {sym} in Z{r}/S{c}',
+        hintChainDesc: 'Testet man die Alternativen in Z{r}/S{c} [{cands}], führen alle falschen Kandidaten ({wrongDesc}) zu einem direkten Regelkonflikt. Es bleibt nur {sym}! 2. Klick trägt {sym} ein.',
+        hintChainElimTitle: '💡 Experten-Muster: Widerspruchs-Kette → {elimSym} in Z{r}/S{c} streichen',
         hintChainElimDesc: 'Probe: Setzt man {elimSym} in Z{r}/S{c}, folgt zwingend: {trace}. Das ist unmöglich – dort kann {elimSym} also nicht stehen. 2. Klick streicht den Kandidaten.',
         hintAdvancedTitle: '💡 Verzweigung in Z{r}/S{c} ({cands})',
         hintAdvancedDesc: 'An dieser Stelle greift keine 1-Schritt-Regel mehr: Mögliche Kandidaten in Z{r}/S{c} sind [{cands}]. 2. Klick auf „Tipp“ trägt {sym} ein.'
@@ -1211,15 +1241,15 @@
         guideSummary: '📖 Guide & Controls',
         guideInputTitle: 'Numbers & Lock Mode',
         guideInputText: 'Select a cell and tap a symbol below. Press and hold a number button briefly to lock it in – every tap on a cell enters it until you tap it again or close the lock banner.',
-        guideNotesTitle: 'Notes & Two-Step Hint',
-        guideNotesText: 'Use Notes mode (key N or Shift+symbol) for candidate marks, which auto-clear when solved. The 1st click on "Hint" explains the solving pattern and reasoning – the 2nd click fills the number.',
+        guideNotesTitle: 'Notes, Auto-Notes & Two-Step Hint',
+        guideNotesText: 'Use Notes mode (key N or Shift+symbol) for candidate marks. "Basic Notes" fills all empty cells using direct peers only; "Logic Notes" applies all elimination techniques without placing digits. 1st click on "Hint" explains the pattern – 2nd click applies it.',
         guideModesTitle: 'Variants, Numbers-Only Mode, Zoom & Keyboard',
         guideModesText: 'Switch between 6×6, 9×9 (Classic, Diagonal, Hyper), 12×12, 16×16, and Samurai at the top – optionally with numbers only (1–12 / 1–16) instead of letters. Pinch with two fingers or double-tap to zoom only the board (double-tap resets). Arrow keys, 1–9/A–G (or two-digit numbers), N, Delete, and Ctrl+Z work too.',
         newGame: '🎲 New Game',
         genTitle: 'Generating puzzle …',
         genSubBase: 'Building solution grid …',
         genSubThin: 'Pruning clues & checking logic tier …',
-        genSubRefine: 'Refining for advanced patterns …',
+        genSubRefine: 'Searching matching pattern for difficulty …',
         genStep: 'Progress',
         printBtn: '🖨️ Print',
         variantLabel: 'Variant:',
@@ -1235,9 +1265,12 @@
         undoBtn: 'Undo',
         eraseBtn: 'Erase',
         hintBtn: 'Hint',
+        fillBasicNotesBtn: 'Basic Notes',
+        fillLogicNotesBtn: 'Logic Notes',
         hintSolveBtn: 'Apply Hint',
         hintApplyBtn: '✓ Enter Number',
         hintElimApplyBtn: '✓ Eliminate Candidates',
+        hintFixErrBtn: '✓ Remove Mistake',
         soundEffectsLbl: 'Subtle sound effects',
         animationsLbl: 'Visual animations',
         clearSelectionLbl: 'Clear cell selection after input',
@@ -1255,42 +1288,53 @@
         diff_medium: 'Medium',
         diff_hard: 'Hard',
         diff_expert: 'Expert',
+        hintErrorTitle: '⚠️ Incorrect entry at R{r}/C{c}',
+        hintErrorDesc: 'R{r}/C{c} currently holds {wrongSym}, which conflicts with the unique solution and blocks logic. Click again to clear it.',
         hintNakedTitle: '💡 Pattern 1: Naked Single',
         hintNakedDesc: 'In R{r}/C{c}, all other symbols are already blocked by visible peers ({blockers}), leaving only {sym}. Click "Hint" again to place {sym}.',
+        hintNakedNotesDesc: 'Based on your current eliminations/notes, only {sym} remains possible in R{r}/C{c}. Click again to place {sym}.',
         hintHiddenTitle: '💡 Pattern 2: Hidden Single in {region}',
         hintHiddenDesc: 'Within {region}, {sym} only fits in R{r}/C{c}. Why: {reasons}. Click "Hint" again to place {sym}.',
         hintPointingTitle: '💡 Pattern 3: Intersection ({subtype}) → {sym} in R{r}/C{c}',
-        hintPointingDesc: 'In {sourceRegion}, {sym} is confined to {targetLine} ({sourceCells}), eliminating {sym} along {targetLine} and leaving only {sym} in R{r}/C{c}! Click "Hint" again to place {sym}.',
+        hintPointingDesc: 'In {sourceRegion}, {elimSym} is confined to {targetLine} ({sourceCells}), eliminating {elimSym} along {targetLine} and leaving only {sym} in R{r}/C{c}! Click again to place {sym}.',
         hintPointingElimTitle: '💡 Pattern 3: Intersection ({subtype}) → Eliminate {elimSym}',
-        hintPointingElimDesc: 'In {sourceRegion}, {elimSym} is confined to {targetLine} ({sourceCells}), eliminating {elimSym} from {targetCells}! Click "Hint" again to prune these notes.',
+        hintPointingElimDesc: 'In {sourceRegion}, {elimSym} is confined to {targetLine} ({sourceCells}), eliminating {elimSym} from {targetCells}! Click again to prune these notes.',
         hintNakedSubsetTitle: '💡 Pattern 4: Naked {subsetType} ({pairSyms}) → {sym} in R{r}/C{c}',
-        hintNakedSubsetDesc: 'In {region}, {pairCells} lock [{pairSyms}]. Eliminating them from other cells leaves only {sym} in R{r}/C{c}! Click "Hint" again to place {sym}.',
+        hintNakedSubsetDesc: 'In {region}, {pairCells} lock [{pairSyms}]. Eliminating them from other cells leaves only {sym} in R{r}/C{c}! Click again to place {sym}.',
         hintNakedSubsetElimTitle: '💡 Pattern 4: Naked {subsetType} ({pairSyms}) → Eliminate Candidates',
-        hintNakedSubsetElimDesc: 'In {region}, {pairCells} lock [{pairSyms}], eliminating them from {targetCells}. Click "Hint" again to prune these notes.',
+        hintNakedSubsetElimDesc: 'In {region}, {pairCells} lock [{pairSyms}], eliminating them from {targetCells}. Click again to prune these notes.',
         hintHiddenSubsetTitle: '💡 Pattern 5: Hidden {subsetType} ({pairSyms}) → {sym} in R{r}/C{c}',
-        hintHiddenSubsetDesc: 'In {region}, [{pairSyms}] only appear in {pairCells}, stripping extra candidates and leaving {sym} in R{r}/C{c}! Click "Hint" again to place {sym}.',
+        hintHiddenSubsetDesc: 'In {region}, [{pairSyms}] only appear in {pairCells}, stripping extra candidates and leaving {sym} in R{r}/C{c}! Click again to place {sym}.',
         hintHiddenSubsetElimTitle: '💡 Pattern 5: Hidden {subsetType} ({pairSyms}) → Prune Extra Candidates',
-        hintHiddenSubsetElimDesc: 'In {region}, [{pairSyms}] only appear in {pairCells}, stripping all other candidates there! Click "Hint" again to prune these notes.',
-        hintXWingTitle: '💡 Pattern 6: X-Wing ({sym}) → {sym} in R{r}/C{c}',
-        hintXWingDesc: '{sym} forms a rectangle on {wingCells}, eliminating {sym} from the cross-lines and leaving only {sym} in R{r}/C{c}! Click "Hint" again to place {sym}.',
+        hintHiddenSubsetElimDesc: 'In {region}, [{pairSyms}] only appear in {pairCells}, stripping all other candidates there! Click again to prune these notes.',
+        hintXWingTitle: '💡 Pattern 6: X-Wing ({elimSym}) → {sym} in R{r}/C{c}',
+        hintXWingDesc: '{elimSym} forms a rectangle on {wingCells}, eliminating {elimSym} from the cross-lines and leaving only {sym} in R{r}/C{c}! Click again to place {sym}.',
         hintXWingElimTitle: '💡 Pattern 6: X-Wing ({elimSym}) → Eliminate Along Cross-Lines',
-        hintXWingElimDesc: '{elimSym} forms a rectangle on {wingCells}, eliminating {elimSym} from {targetCells}! Click "Hint" again to prune the candidate.',
-        hintXYWingTitle: '💡 Pattern 7: XY-Wing → {sym} in R{r}/C{c}',
-        hintXYWingDesc: 'Pivot {pivotCell} [{pivotSyms}] with pincers {wing1} and {wing2} forces {elimSym} in at least one wing, eliminating it from R{r}/C{c} and leaving {sym}! Click "Hint" again to place {sym}.',
-        hintXYWingElimTitle: '💡 Pattern 7: XY-Wing → Eliminate {elimSym}',
-        hintXYWingElimDesc: 'Pivot {pivotCell} [{pivotSyms}] with pincers {wing1} and {wing2} forces {elimSym} in at least one wing, eliminating {elimSym} from {targetCells}! Click "Hint" again to prune the notes.',
-        hintChainTitle: '💡 Pattern 8: Forcing Chain / Contradiction → {sym} in R{r}/C{c}',
-        hintChainDesc: 'Testing the candidates in R{r}/C{c} [{cands}], every wrong choice ({wrongDesc}) leads to a rule contradiction, proving {sym}! Click "Hint" again to place {sym}.',
-        hintSwordfishTitle: '💡 Pattern 6b: Swordfish ({sym}) → {sym} in R{r}/C{c}',
-        hintSwordfishDesc: 'In {baseLines}, {sym} only appears on {fishCells}. These cells span exactly three cross-lines ({coverLines}), so {sym} must sit on the marked cells there and is eliminated everywhere else. That leaves only {sym} in R{r}/C{c}! Click "Hint" again to place {sym}.',
+        hintXWingElimDesc: '{elimSym} forms a rectangle on {wingCells}, eliminating {elimSym} from {targetCells}! Click again to prune the candidate.',
+        hintSwordfishTitle: '💡 Pattern 6b: Swordfish ({elimSym}) → {sym} in R{r}/C{c}',
+        hintSwordfishDesc: 'In {baseLines}, {elimSym} only appears on {fishCells} (spanning {coverLines}), eliminating it elsewhere on those lines and leaving {sym} in R{r}/C{c}! Click again to place {sym}.',
         hintSwordfishElimTitle: '💡 Pattern 6b: Swordfish ({elimSym}) → Eliminate Candidates',
-        hintSwordfishElimDesc: 'In {baseLines}, {elimSym} only appears on {fishCells}. These cells span exactly three cross-lines ({coverLines}), so {elimSym} is used up there and removed from {targetCells}. Click "Hint" again to prune these notes.',
-        hintXYZWingTitle: '💡 Pattern 7b: XYZ-Wing → {sym} in R{r}/C{c}',
-        hintXYZWingDesc: 'Pivot {pivotCell} [{pivotSyms}] with wings {wing1} and {wing2}: in every case {elimSym} ends up in the pivot or a wing. Cells seeing all three lose {elimSym} – leaving {sym} in R{r}/C{c}! Click "Hint" again to place {sym}.',
-        hintXYZWingElimTitle: '💡 Pattern 7b: XYZ-Wing → Eliminate {elimSym}',
-        hintXYZWingElimDesc: 'Pivot {pivotCell} [{pivotSyms}] with wings {wing1} and {wing2}: {elimSym} must be in the pivot or a wing. {targetCells} see all three, so {elimSym} is eliminated there! Click "Hint" again to prune the notes.',
-        hintChainElimTitle: '💡 Pattern 8: Contradiction Chain → Eliminate {elimSym} in R{r}/C{c}',
-        hintChainElimDesc: 'Test: placing {elimSym} in R{r}/C{c} forces: {trace}. That is impossible – so {elimSym} cannot go there. Click "Hint" again to remove the candidate.',
+        hintSwordfishElimDesc: 'In {baseLines}, {elimSym} only appears on {fishCells} (spanning {coverLines}), eliminating {elimSym} from {targetCells}. Click again to prune these notes.',
+        hintSkyscraperTitle: '💡 Expert Pattern: Skyscraper ({elimSym}) → {sym} in R{r}/C{c}',
+        hintSkyscraperDesc: 'In {baseLines}, {elimSym} forms a Skyscraper with roofs {roofCells} (base: {baseCells}). At least one roof holds {elimSym}, eliminating it from common peers and leaving {sym} in R{r}/C{c}! Click again to place {sym}.',
+        hintSkyscraperElimTitle: '💡 Expert Pattern: Skyscraper ({elimSym}) → Eliminate {elimSym}',
+        hintSkyscraperElimDesc: 'In {baseLines}, {elimSym} forms a Skyscraper (base {baseCells}, roofs {roofCells}). At least one roof must be {elimSym}, eliminating it from {targetCells}! Click again to prune these notes.',
+        hintWWingTitle: '💡 Expert Pattern: W-Wing ([{pairSyms}]) → {sym} in R{r}/C{c}',
+        hintWWingDesc: 'Bivalue cells {cell1} and {cell2} [{pairSyms}] are linked via a strong pair of {linkSym} ({linkCells}): at least one must be {elimSym}, leaving {sym} in R{r}/C{c}! Click again to place {sym}.',
+        hintWWingElimTitle: '💡 Expert Pattern: W-Wing ([{pairSyms}]) → Eliminate {elimSym}',
+        hintWWingElimDesc: 'Bivalue cells {cell1} and {cell2} [{pairSyms}] are linked via a strong pair of {linkSym} ({linkCells}). At least one must be {elimSym}, eliminating {elimSym} from {targetCells}! Click again to prune.',
+        hintXYWingTitle: '💡 Expert Pattern: XY-Wing → {sym} in R{r}/C{c}',
+        hintXYWingDesc: 'Pivot {pivotCell} [{pivotSyms}] with pincers {wing1} and {wing2} forces {elimSym} in at least one wing, eliminating it from common peers and leaving {sym} in R{r}/C{c}! Click again to place {sym}.',
+        hintXYWingElimTitle: '💡 Expert Pattern: XY-Wing → Eliminate {elimSym}',
+        hintXYWingElimDesc: 'Pivot {pivotCell} [{pivotSyms}] with pincers {wing1} and {wing2} forces {elimSym} in at least one wing, eliminating {elimSym} from {targetCells}! Click again to prune the notes.',
+        hintXYZWingTitle: '💡 Expert Pattern: XYZ-Wing → {sym} in R{r}/C{c}',
+        hintXYZWingDesc: 'Pivot {pivotCell} [{pivotSyms}] with wings {wing1} and {wing2}: in every case {elimSym} sits in the pivot or a wing. Cells seeing all three lose {elimSym} – leaving {sym} in R{r}/C{c}! Click again to place {sym}.',
+        hintXYZWingElimTitle: '💡 Expert Pattern: XYZ-Wing → Eliminate {elimSym}',
+        hintXYZWingElimDesc: 'Pivot {pivotCell} [{pivotSyms}] with wings {wing1} and {wing2}: {elimSym} must be in the pivot or a wing. {targetCells} see all three, so {elimSym} is eliminated there! Click again to prune the notes.',
+        hintChainTitle: '💡 Expert Pattern: Contradiction Chain → {sym} in R{r}/C{c}',
+        hintChainDesc: 'Testing the candidates in R{r}/C{c} [{cands}], every wrong choice ({wrongDesc}) leads to a rule contradiction, proving {sym}! Click again to place {sym}.',
+        hintChainElimTitle: '💡 Expert Pattern: Contradiction Chain → Eliminate {elimSym} in R{r}/C{c}',
+        hintChainElimDesc: 'Test: placing {elimSym} in R{r}/C{c} forces: {trace}. That is impossible – so {elimSym} cannot go there. Click again to remove the candidate.',
         hintAdvancedTitle: '💡 Bifurcation / Branching at R{r}/C{c} ({cands})',
         hintAdvancedDesc: 'No single-step rule applies here: possible candidates at R{r}/C{c} are [{cands}]. Click "Hint" again to place {sym}.'
       }
@@ -1305,7 +1349,7 @@
         boxR: 2,
         boxC: 3,
         symbols: ['1', '2', '3', '4', '5', '6'],
-        clueRatio: { easy: 0.64, medium: 0.50, hard: 0.39, expert: 0.30 }
+        clueRatio: { easy: 0.62, medium: 0.48, hard: 0.38, expert: 0.28 }
       },
       classic9: {
         id: 'classic9',
@@ -1315,7 +1359,7 @@
         boxR: 3,
         boxC: 3,
         symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
-        clueRatio: { easy: 0.56, medium: 0.43, hard: 0.33, expert: 0.25 }
+        clueRatio: { easy: 0.56, medium: 0.43, hard: 0.34, expert: 0.27 }
       },
       diagonal9: {
         id: 'diagonal9',
@@ -1326,7 +1370,7 @@
         boxC: 3,
         diagonal: true,
         symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
-        clueRatio: { easy: 0.52, medium: 0.39, hard: 0.30, expert: 0.22 }
+        clueRatio: { easy: 0.52, medium: 0.39, hard: 0.31, expert: 0.24 }
       },
       hyper9: {
         id: 'hyper9',
@@ -1337,7 +1381,7 @@
         boxC: 3,
         hyper: true,
         symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
-        clueRatio: { easy: 0.50, medium: 0.37, hard: 0.28, expert: 0.20 }
+        clueRatio: { easy: 0.50, medium: 0.37, hard: 0.29, expert: 0.22 }
       },
       grid12: {
         id: 'grid12',
@@ -1348,7 +1392,7 @@
         boxC: 4,
         symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C'],
         numericSymbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-        clueRatio: { easy: 0.58, medium: 0.44, hard: 0.33, expert: 0.24 }
+        clueRatio: { easy: 0.58, medium: 0.45, hard: 0.35, expert: 0.26 }
       },
       grid16: {
         id: 'grid16',
@@ -1359,7 +1403,7 @@
         boxC: 4,
         symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'G'],
         numericSymbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16'],
-        clueRatio: { easy: 0.58, medium: 0.44, hard: 0.33, expert: 0.23 }
+        clueRatio: { easy: 0.58, medium: 0.45, hard: 0.35, expert: 0.26 }
       },
       samurai: {
         id: 'samurai',
@@ -1370,7 +1414,7 @@
         boxC: 3,
         samurai: true,
         symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
-        clueRatio: { easy: 0.56, medium: 0.43, hard: 0.34, expert: 0.26 }
+        clueRatio: { easy: 0.56, medium: 0.44, hard: 0.35, expert: 0.27 }
       }
     };
 
@@ -1493,6 +1537,7 @@
     };
 
     let activeHint = null;
+    let hintPreviewUndoSnap = null;
     let timerInterval = null;
     let longPressTimer = null;
     let longPressTriggered = false;
@@ -1552,7 +1597,13 @@
       applyBoardTransform();
     }
 
-    function clearActiveHint() {
+    function clearActiveHint(restorePreview = false) {
+      if (restorePreview && hintPreviewUndoSnap) {
+        gameState.board = hintPreviewUndoSnap.board;
+        gameState.notes = hintPreviewUndoSnap.notes;
+        gameState.mistakes = hintPreviewUndoSnap.mistakes;
+      }
+      hintPreviewUndoSnap = null;
       activeHint = null;
       document.getElementById('hintBox').classList.remove('visible');
       updateHintButtonLabel();
@@ -1571,7 +1622,7 @@
     }
 
     /* ==========================================================================
-       4. GENERATOR & SCHNELLER BITMASKEN-SOLVER (< 1.5s GARANTIERT)
+       4. GENERATOR & BITMASKEN-LOGIK-ENGINE (TIER 1–5)
        ========================================================================== */
     function shuffle(arr) {
       const a = arr.slice();
@@ -1663,7 +1714,7 @@
       let nodes = 0;
       function solve(pos) {
         if (pos === 81) return true;
-        if (++nodes > 30000) return false; // Budget: bei Sackgasse neu starten statt ewig zu suchen
+        if (++nodes > 30000) return false;
         const r = Math.floor(pos / 9);
         const c = pos % 9;
         const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
@@ -1796,6 +1847,7 @@
       }
 
       const peersFlat = new Array(totalCells);
+      const isPeerMatrix = totalCells <= 441 ? new Uint8Array(totalCells * totalCells) : null;
       for (let idx = 0; idx < totalCells; idx++) {
         if (!active[idx]) {
           peersFlat[idx] = new Int32Array(0);
@@ -1808,7 +1860,9 @@
         let k = 0;
         pSet.forEach(key => {
           const [pr, pc] = key.split(',').map(Number);
-          arr[k++] = pr * N + pc;
+          const pIdx = pr * N + pc;
+          arr[k++] = pIdx;
+          if (isPeerMatrix) isPeerMatrix[idx * totalCells + pIdx] = 1;
         });
         peersFlat[idx] = arr;
       }
@@ -1859,6 +1913,7 @@
         fullMask,
         active,
         peersFlat,
+        isPeerMatrix,
         units,
         boxUnits,
         lineUnits,
@@ -1870,10 +1925,568 @@
       return struct;
     }
 
-    // Reiner, deterministischer Logik-Prüfer (OHNE Backtracking-Fallbacks, dadurch < 0.3ms pro Aufruf!)
+    function fastIsPeer(st, a, b) {
+      if (st.isPeerMatrix) return st.isPeerMatrix[a * st.totalCells + b] === 1;
+      const pr = st.peersFlat[a];
+      for (let i = 0; i < pr.length; i++) if (pr[i] === b) return true;
+      return false;
+    }
+
+    // Führt EINEN Eliminierungs-Schritt der kleinsten verfügbaren Logikstufe (Tier 2..maxTier) auf cands[] aus.
+    // Gibt { changed, tier, weight, contradiction } zurück.
+    function applyOneLogicEliminationStep(st, board, cands, maxTier, protectNonEmpty = false) {
+      const { N, totalCells, symCount, active, peersFlat, units, boxUnits, lineUnits, cellBoxes, inBoxMatrix, isSamurai, lineCount, inLineMatrix, boxLines } = st;
+      const boxCount = boxUnits.length;
+
+      function elimMask(idx, clearMask) {
+        const next = cands[idx] & clearMask;
+        if (next === cands[idx]) return 0;
+        if (next === 0) {
+          if (protectNonEmpty) return 0;
+          cands[idx] = 0;
+          return -1;
+        }
+        cands[idx] = next;
+        return 1;
+      }
+
+      if (maxTier < 2) return { changed: false, tier: 1, weight: 0, contradiction: false };
+
+      // Tier 2a: Pointing Pair / Triple
+      let progress = false;
+      const holderBuf = new Int32Array(64);
+      for (let bIdx = 0; bIdx < boxCount; bIdx++) {
+        const bCells = boxUnits[bIdx].cells;
+        const bl = boxLines[bIdx];
+        for (let d = 1; d <= symCount; d++) {
+          const dBit = 1 << d;
+          let hc = 0;
+          for (let i = 0; i < bCells.length; i++) {
+            if (cands[bCells[i]] & dBit) holderBuf[hc++] = bCells[i];
+          }
+          if (hc < 2) continue;
+          const clearBit = ~dBit;
+          for (let li = 0; li < bl.length; li++) {
+            const lIdx = bl[li];
+            let allIn = true;
+            for (let h = 0; h < hc; h++) {
+              if (!inLineMatrix[holderBuf[h] * lineCount + lIdx]) { allIn = false; break; }
+            }
+            if (!allIn) continue;
+            const lc = lineUnits[lIdx].cells;
+            for (let k = 0; k < lc.length; k++) {
+              const idx = lc[k];
+              if (!(cands[idx] & dBit) || inBoxMatrix[idx * boxCount + bIdx]) continue;
+              const r = elimMask(idx, clearBit);
+              if (r < 0) return { changed: false, tier: 2, weight: 0, contradiction: true };
+              if (r > 0) progress = true;
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 2, weight: 1, contradiction: false };
+
+      // Tier 2b: Box-Line Reduction
+      for (let lIdx = 0; lIdx < lineUnits.length; lIdx++) {
+        const lCells = lineUnits[lIdx].cells;
+        for (let d = 1; d <= symCount; d++) {
+          const dBit = 1 << d;
+          let count = 0;
+          const candidateBoxes = [];
+          for (let i = 0; i < lCells.length; i++) {
+            const idx = lCells[i];
+            if (cands[idx] & dBit) {
+              count++;
+              const boxes = cellBoxes[idx];
+              for (let b = 0; b < boxes.length; b++) {
+                if (!candidateBoxes.includes(boxes[b])) candidateBoxes.push(boxes[b]);
+              }
+            }
+          }
+          if (count >= 2) {
+            for (let cb = 0; cb < candidateBoxes.length; cb++) {
+              const candB = candidateBoxes[cb];
+              let allInThisBox = true;
+              for (let i = 0; i < lCells.length; i++) {
+                const idx = lCells[i];
+                if ((cands[idx] & dBit) && !inBoxMatrix[idx * boxCount + candB]) {
+                  allInThisBox = false;
+                  break;
+                }
+              }
+              if (allInThisBox) {
+                const bCells = boxUnits[candB].cells;
+                const clearBit = ~dBit;
+                for (let i = 0; i < bCells.length; i++) {
+                  const idx = bCells[i];
+                  if (!(cands[idx] & dBit) || inLineMatrix[idx * lineCount + lIdx]) continue;
+                  const r = elimMask(idx, clearBit);
+                  if (r < 0) return { changed: false, tier: 2, weight: 0, contradiction: true };
+                  if (r > 0) progress = true;
+                }
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 2, weight: 1, contradiction: false };
+
+      // Tier 2c: Naked Pair
+      for (let uIdx = 0; uIdx < units.length; uIdx++) {
+        const cells = units[uIdx].cells;
+        for (let i = 0; i < cells.length; i++) {
+          const idx1 = cells[i];
+          const m1 = cands[idx1];
+          if (m1 === 0 || popcount32(m1) !== 2) continue;
+          for (let j = i + 1; j < cells.length; j++) {
+            const idx2 = cells[j];
+            if (cands[idx2] === m1) {
+              const clearMask = ~m1;
+              for (let k = 0; k < cells.length; k++) {
+                if (k === i || k === j) continue;
+                const idx3 = cells[k];
+                if (cands[idx3] & m1) {
+                  const r = elimMask(idx3, clearMask);
+                  if (r < 0) return { changed: false, tier: 2, weight: 0, contradiction: true };
+                  if (r > 0) progress = true;
+                }
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 2, weight: 1, contradiction: false };
+      if (maxTier < 3) return { changed: false, tier: 2, weight: 0, contradiction: false };
+
+      // Tier 3a: Hidden Pair
+      for (let uIdx = 0; uIdx < units.length; uIdx++) {
+        const cells = units[uIdx].cells;
+        const posBits = new Uint32Array(symCount + 1);
+        for (let i = 0; i < cells.length; i++) {
+          let m = cands[cells[i]];
+          while (m) {
+            const lsb = m & -m;
+            posBits[singleBitDigit(lsb)] |= (1 << i);
+            m ^= lsb;
+          }
+        }
+        for (let d1 = 1; d1 <= symCount; d1++) {
+          const p1 = posBits[d1];
+          if (popcount32(p1) !== 2) continue;
+          for (let d2 = d1 + 1; d2 <= symCount; d2++) {
+            if (posBits[d2] === p1) {
+              const keepMask = (1 << d1) | (1 << d2);
+              let tmp = p1;
+              while (tmp) {
+                const lsb = tmp & -tmp;
+                const idx = cells[singleBitDigit(lsb)];
+                if ((cands[idx] & ~keepMask) !== 0) {
+                  const r = elimMask(idx, keepMask);
+                  if (r < 0) return { changed: false, tier: 3, weight: 0, contradiction: true };
+                  if (r > 0) progress = true;
+                }
+                tmp ^= lsb;
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false };
+
+      // Tier 3b: Naked Triple
+      for (let uIdx = 0; uIdx < units.length; uIdx++) {
+        const cells = units[uIdx].cells;
+        const sub = [];
+        for (let i = 0; i < cells.length; i++) {
+          const pc = popcount32(cands[cells[i]]);
+          if (pc >= 2 && pc <= 3) sub.push(i);
+        }
+        if (sub.length < 3) continue;
+        for (let a = 0; a < sub.length; a++) {
+          const ma = cands[cells[sub[a]]];
+          for (let b = a + 1; b < sub.length; b++) {
+            const mab = ma | cands[cells[sub[b]]];
+            if (popcount32(mab) > 3) continue;
+            for (let c = b + 1; c < sub.length; c++) {
+              const mabc = mab | cands[cells[sub[c]]];
+              if (popcount32(mabc) !== 3) continue;
+              const clearMask = ~mabc;
+              for (let k = 0; k < cells.length; k++) {
+                if (k === sub[a] || k === sub[b] || k === sub[c]) continue;
+                const idx = cells[k];
+                if (cands[idx] & mabc) {
+                  const r = elimMask(idx, clearMask);
+                  if (r < 0) return { changed: false, tier: 3, weight: 0, contradiction: true };
+                  if (r > 0) progress = true;
+                }
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false };
+
+      // Tier 3c: Hidden Triple
+      for (let uIdx = 0; uIdx < units.length; uIdx++) {
+        const cells = units[uIdx].cells;
+        const posBits = new Uint32Array(symCount + 1);
+        const candDigits = [];
+        for (let i = 0; i < cells.length; i++) {
+          let m = cands[cells[i]];
+          while (m) {
+            const lsb = m & -m;
+            posBits[singleBitDigit(lsb)] |= (1 << i);
+            m ^= lsb;
+          }
+        }
+        for (let d = 1; d <= symCount; d++) {
+          const pc = popcount32(posBits[d]);
+          if (pc >= 2 && pc <= 3) candDigits.push(d);
+        }
+        if (candDigits.length < 3) continue;
+        for (let a = 0; a < candDigits.length; a++) {
+          const da = candDigits[a], pa = posBits[da];
+          for (let b = a + 1; b < candDigits.length; b++) {
+            const db = candDigits[b], pab = pa | posBits[db];
+            if (popcount32(pab) > 3) continue;
+            for (let c = b + 1; c < candDigits.length; c++) {
+              const dc = candDigits[c], pabc = pab | posBits[dc];
+              if (popcount32(pabc) !== 3) continue;
+              const keepMask = (1 << da) | (1 << db) | (1 << dc);
+              let tmp = pabc;
+              while (tmp) {
+                const lsb = tmp & -tmp;
+                const idx = cells[singleBitDigit(lsb)];
+                if ((cands[idx] & ~keepMask) !== 0) {
+                  const r = elimMask(idx, keepMask);
+                  if (r < 0) return { changed: false, tier: 3, weight: 0, contradiction: true };
+                  if (r > 0) progress = true;
+                }
+                tmp ^= lsb;
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false };
+
+      // Tier 3d: X-Wing
+      if (!isSamurai) {
+        for (let d = 1; d <= symCount; d++) {
+          const dBit = 1 << d;
+          const clearBit = ~dBit;
+          const rowMask = new Uint32Array(N);
+          for (let r = 0; r < N; r++) {
+            let rm = 0;
+            const base = r * N;
+            for (let c = 0; c < N; c++) {
+              if (cands[base + c] & dBit) rm |= (1 << c);
+            }
+            if (popcount32(rm) === 2) rowMask[r] = rm;
+          }
+          for (let r1 = 0; r1 < N; r1++) {
+            const rm1 = rowMask[r1];
+            if (!rm1) continue;
+            for (let r2 = r1 + 1; r2 < N; r2++) {
+              if (rowMask[r2] === rm1) {
+                let tmp = rm1;
+                while (tmp) {
+                  const lsb = tmp & -tmp;
+                  const c = singleBitDigit(lsb);
+                  for (let rr = 0; rr < N; rr++) {
+                    if (rr === r1 || rr === r2) continue;
+                    const idx = rr * N + c;
+                    if (cands[idx] & dBit) {
+                      const res = elimMask(idx, clearBit);
+                      if (res < 0) return { changed: false, tier: 3, weight: 0, contradiction: true };
+                      if (res > 0) progress = true;
+                    }
+                  }
+                  tmp ^= lsb;
+                }
+              }
+            }
+          }
+
+          const colMask = new Uint32Array(N);
+          for (let c = 0; c < N; c++) {
+            let cm = 0;
+            for (let r = 0; r < N; r++) {
+              if (cands[r * N + c] & dBit) cm |= (1 << r);
+            }
+            if (popcount32(cm) === 2) colMask[c] = cm;
+          }
+          for (let c1 = 0; c1 < N; c1++) {
+            const cm1 = colMask[c1];
+            if (!cm1) continue;
+            for (let c2 = c1 + 1; c2 < N; c2++) {
+              if (colMask[c2] === cm1) {
+                let tmp = cm1;
+                while (tmp) {
+                  const lsb = tmp & -tmp;
+                  const r = singleBitDigit(lsb);
+                  const base = r * N;
+                  for (let cc = 0; cc < N; cc++) {
+                    if (cc === c1 || cc === c2) continue;
+                    const idx = base + cc;
+                    if (cands[idx] & dBit) {
+                      const res = elimMask(idx, clearBit);
+                      if (res < 0) return { changed: false, tier: 3, weight: 0, contradiction: true };
+                      if (res > 0) progress = true;
+                    }
+                  }
+                  tmp ^= lsb;
+                }
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false };
+      if (maxTier < 4) return { changed: false, tier: 3, weight: 0, contradiction: false };
+
+      // Tier 4a: Skyscraper
+      if (!isSamurai) {
+        for (let d = 1; d <= symCount && !progress; d++) {
+          const dBit = 1 << d;
+          const clearBit = ~dBit;
+          for (let orient = 0; orient < 2 && !progress; orient++) {
+            const at = (i, j) => (orient === 0 ? i * N + j : j * N + i);
+            const pairs = [];
+            for (let i = 0; i < N; i++) {
+              let p1 = -1, p2 = -1, cnt = 0;
+              for (let j = 0; j < N; j++) {
+                if (cands[at(i, j)] & dBit) {
+                  if (cnt === 0) p1 = j;
+                  else if (cnt === 1) p2 = j;
+                  cnt++;
+                }
+              }
+              if (cnt === 2) pairs.push([i, p1, p2]);
+            }
+            for (let a = 0; a < pairs.length && !progress; a++) {
+              for (let b = a + 1; b < pairs.length && !progress; b++) {
+                const [i1, a1, a2] = pairs[a];
+                const [i2, b1, b2] = pairs[b];
+                let roof1 = -1, roof2 = -1;
+                if (a1 === b1 && a2 !== b2) { roof1 = at(i1, a2); roof2 = at(i2, b2); }
+                else if (a1 === b2 && a2 !== b1) { roof1 = at(i1, a2); roof2 = at(i2, b1); }
+                else if (a2 === b1 && a1 !== b2) { roof1 = at(i1, a1); roof2 = at(i2, b2); }
+                else if (a2 === b2 && a1 !== b1) { roof1 = at(i1, a1); roof2 = at(i2, b1); }
+                if (roof1 < 0) continue;
+                const r1Peers = peersFlat[roof1];
+                for (let k = 0; k < r1Peers.length; k++) {
+                  const t = r1Peers[k];
+                  if (t !== roof2 && (cands[t] & dBit) && fastIsPeer(st, roof2, t)) {
+                    const res = elimMask(t, clearBit);
+                    if (res < 0) return { changed: false, tier: 4, weight: 0, contradiction: true };
+                    if (res > 0) progress = true;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+
+      // Tier 4b: W-Wing
+      const bivalues = [];
+      for (let idx = 0; idx < totalCells; idx++) {
+        if (active[idx] && board[idx] === 0 && popcount32(cands[idx]) === 2) {
+          bivalues.push(idx);
+        }
+      }
+      for (let i = 0; i < bivalues.length && !progress; i++) {
+        const c1 = bivalues[i];
+        const m = cands[c1];
+        for (let j = i + 1; j < bivalues.length && !progress; j++) {
+          const c2 = bivalues[j];
+          if (cands[c2] !== m || fastIsPeer(st, c1, c2)) continue;
+          const b1 = m & -m;
+          const b2 = m ^ b1;
+          const pairBits = [[b1, b2], [b2, b1]];
+          for (let pb = 0; pb < 2 && !progress; pb++) {
+            const linkBit = pairBits[pb][0];
+            const elimBit = pairBits[pb][1];
+            const clearElim = ~elimBit;
+            for (let uIdx = 0; uIdx < units.length && !progress; uIdx++) {
+              const uCells = units[uIdx].cells;
+              let u1 = -1, u2 = -1, cnt = 0;
+              for (let k = 0; k < uCells.length; k++) {
+                if (cands[uCells[k]] & linkBit) {
+                  if (cnt === 0) u1 = uCells[k];
+                  else if (cnt === 1) u2 = uCells[k];
+                  cnt++;
+                }
+              }
+              if (cnt !== 2 || u1 === c1 || u1 === c2 || u2 === c1 || u2 === c2) continue;
+              const linked = (fastIsPeer(st, c1, u1) && fastIsPeer(st, c2, u2)) ||
+                             (fastIsPeer(st, c1, u2) && fastIsPeer(st, c2, u1));
+              if (!linked) continue;
+              const c1Peers = peersFlat[c1];
+              for (let k = 0; k < c1Peers.length; k++) {
+                const t = c1Peers[k];
+                if (t !== c2 && (cands[t] & elimBit) && fastIsPeer(st, c2, t)) {
+                  const res = elimMask(t, clearElim);
+                  if (res < 0) return { changed: false, tier: 4, weight: 0, contradiction: true };
+                  if (res > 0) progress = true;
+                }
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+
+      // Tier 4c: XY-Wing
+      for (let p = 0; p < bivalues.length && !progress; p++) {
+        const pivIdx = bivalues[p];
+        const pivMask = cands[pivIdx];
+        const pivPeers = peersFlat[pivIdx];
+        const wings = [];
+        for (let k = 0; k < pivPeers.length; k++) {
+          const wIdx = pivPeers[k];
+          const wm = cands[wIdx];
+          if (wm && popcount32(wm) === 2 && wm !== pivMask && (wm & pivMask) !== 0) {
+            wings.push(wIdx);
+          }
+        }
+        for (let i = 0; i < wings.length && !progress; i++) {
+          const w1 = wings[i];
+          const wm1 = cands[w1];
+          const zMask1 = wm1 & ~pivMask;
+          for (let j = i + 1; j < wings.length && !progress; j++) {
+            const w2 = wings[j];
+            const wm2 = cands[w2];
+            if ((wm1 & wm2) !== zMask1) continue;
+            const clearZ = ~zMask1;
+            const w1Peers = peersFlat[w1];
+            for (let a = 0; a < w1Peers.length; a++) {
+              const tIdx = w1Peers[a];
+              if (tIdx === pivIdx || tIdx === w2 || !(cands[tIdx] & zMask1)) continue;
+              if (fastIsPeer(st, w2, tIdx)) {
+                const res = elimMask(tIdx, clearZ);
+                if (res < 0) return { changed: false, tier: 4, weight: 0, contradiction: true };
+                if (res > 0) progress = true;
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+
+      // Tier 4d: Swordfish
+      if (!isSamurai) {
+        for (let d = 1; d <= symCount && !progress; d++) {
+          const dBit = 1 << d;
+          const clearBit = ~dBit;
+          for (let orient = 0; orient < 2 && !progress; orient++) {
+            const at = (i, j) => (orient === 0 ? i * N + j : j * N + i);
+            const lm = new Uint32Array(N);
+            const lines = [];
+            for (let i = 0; i < N; i++) {
+              let m = 0;
+              for (let j = 0; j < N; j++) if (cands[at(i, j)] & dBit) m |= (1 << j);
+              lm[i] = m;
+              const pc = popcount32(m);
+              if (pc >= 2 && pc <= 3) lines.push(i);
+            }
+            for (let a = 0; a < lines.length; a++) {
+              for (let b = a + 1; b < lines.length; b++) {
+                for (let c = b + 1; c < lines.length; c++) {
+                  const la = lines[a], lb = lines[b], lc = lines[c];
+                  const u = lm[la] | lm[lb] | lm[lc];
+                  if (popcount32(u) !== 3) continue;
+                  for (let j = 0; j < N; j++) {
+                    if (!(u & (1 << j))) continue;
+                    for (let i = 0; i < N; i++) {
+                      if (i === la || i === lb || i === lc) continue;
+                      const idx = at(i, j);
+                      if (cands[idx] & dBit) {
+                        const res = elimMask(idx, clearBit);
+                        if (res < 0) return { changed: false, tier: 4, weight: 0, contradiction: true };
+                        if (res > 0) progress = true;
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+
+      // Tier 4e: XYZ-Wing
+      for (let pi = 0; pi < totalCells && !progress; pi++) {
+        if (!active[pi] || board[pi] !== 0) continue;
+        const pm = cands[pi];
+        if (popcount32(pm) !== 3) continue;
+        const pp = peersFlat[pi];
+        const wingList = [];
+        for (let k = 0; k < pp.length; k++) {
+          const w = pp[k];
+          const wm = cands[w];
+          if (board[w] === 0 && wm !== 0 && popcount32(wm) === 2 && (wm & ~pm) === 0) wingList.push(w);
+        }
+        for (let i = 0; i < wingList.length && !progress; i++) {
+          for (let j = i + 1; j < wingList.length && !progress; j++) {
+            const w1 = wingList[i], w2 = wingList[j];
+            const m1 = cands[w1], m2 = cands[w2];
+            if (m1 === m2) continue;
+            const zMask = m1 & m2;
+            if (popcount32(zMask) !== 1 || (m1 | m2) !== pm) continue;
+            for (let k = 0; k < pp.length; k++) {
+              const t = pp[k];
+              if (t === w1 || t === w2 || !(cands[t] & zMask)) continue;
+              if (fastIsPeer(st, w1, t) && fastIsPeer(st, w2, t)) {
+                const res = elimMask(t, ~zMask);
+                if (res < 0) return { changed: false, tier: 4, weight: 0, contradiction: true };
+                if (res > 0) progress = true;
+              }
+            }
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false };
+      if (maxTier < 5) return { changed: false, tier: 4, weight: 0, contradiction: false };
+
+      // Tier 5: Widerspruchs-Kette (Forcing Chain / Nishio)
+      const order5 = [];
+      for (let idx = 0; idx < totalCells; idx++) {
+        if (!active[idx] || board[idx] !== 0) continue;
+        const pc = popcount32(cands[idx]);
+        if (pc >= 2 && pc <= 3) order5.push([pc, idx]);
+      }
+      order5.sort((x, y) => x[0] - y[0]);
+      for (let oi = 0; oi < order5.length && !progress; oi++) {
+        const idx = order5[oi][1];
+        let m = cands[idx];
+        while (m) {
+          const lsb = m & -m;
+          m ^= lsb;
+          const d = singleBitDigit(lsb);
+          const b2 = board.slice();
+          const c2 = cands.slice();
+          const bad = placeTrial(st, b2, c2, idx, d);
+          const contradiction = bad >= 0 || propagateSingles(st, b2, c2, null) !== null;
+          if (contradiction) {
+            const res = elimMask(idx, ~lsb);
+            if (res < 0) return { changed: false, tier: 5, weight: 0, contradiction: true };
+            if (res > 0) progress = true;
+          }
+        }
+      }
+      if (progress) return { changed: true, tier: 5, weight: 4, contradiction: false };
+
+      return { changed: false, tier: 1, weight: 0, contradiction: false };
+    }
+
+    // Reiner, deterministischer Logik-Prüfer (garantiert Eindeutigkeit & stuft Schwierigkeit exakt ein)
     function evaluatePureLogic(startBoard, solution, variant, maxTierAllowed) {
       const st = getSolverStruct(variant);
-      const { N, totalCells, symCount, fullMask, active, peersFlat, units, boxUnits, lineUnits, cellBoxes, inBoxMatrix, isSamurai, lineCount, inLineMatrix, boxLines } = st;
+      const { N, totalCells, fullMask, active, peersFlat, units } = st;
 
       const board = new Uint8Array(totalCells);
       const sol = new Uint8Array(totalCells);
@@ -1927,20 +2540,21 @@
       }
 
       let highestTier = 1;
+      let hiddenSinglesUsed = 0;
       let advancedSteps = 0;
       let progress = true;
 
       while (progress && remaining > 0) {
         progress = false;
 
-        // Tier 1a: Naked Single (nicht existierende Samurai-Zellen überspringen!)
+        // Tier 1a: Naked Single
         for (let idx = 0; idx < totalCells; idx++) {
           if (board[idx] === 0 && active[idx]) {
             const m = cands[idx];
-            if (m === 0) return { solvable: false, highestTier, advancedSteps };
+            if (m === 0) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
             if ((m & (m - 1)) === 0) {
               const d = singleBitDigit(m);
-              if (d !== sol[idx] || !placeVal(idx, d)) return { solvable: false, highestTier, advancedSteps };
+              if (d !== sol[idx] || !placeVal(idx, d)) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
               progress = true;
             }
           }
@@ -1963,9 +2577,10 @@
               const idx = cells[i];
               const hit = cands[idx] & uniqueMask;
               if (hit !== 0) {
-                if ((hit & (hit - 1)) !== 0) return { solvable: false, highestTier, advancedSteps };
+                if ((hit & (hit - 1)) !== 0) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
                 const d = singleBitDigit(hit);
-                if (d !== sol[idx] || !placeVal(idx, d)) return { solvable: false, highestTier, advancedSteps };
+                if (d !== sol[idx] || !placeVal(idx, d)) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
+                hiddenSinglesUsed++;
                 progress = true;
               }
             }
@@ -1975,431 +2590,24 @@
         if (progress) continue;
         if (maxTierAllowed < 2) break;
 
-        // Tier 2a: Pointing Pair / Triple (über echte Zeilen-/Spalten-Units, korrekt auch für Samurai)
-        const boxCount = boxUnits.length;
-        const holderBuf = new Int32Array(64);
-        for (let bIdx = 0; bIdx < boxCount; bIdx++) {
-          const bCells = boxUnits[bIdx].cells;
-          const bl = boxLines[bIdx];
-          for (let d = 1; d <= symCount; d++) {
-            const dBit = 1 << d;
-            let hc = 0;
-            for (let i = 0; i < bCells.length; i++) {
-              if (cands[bCells[i]] & dBit) holderBuf[hc++] = bCells[i];
-            }
-            if (hc < 2) continue;
-            const clearBit = ~dBit;
-            for (let li = 0; li < bl.length; li++) {
-              const lIdx = bl[li];
-              let allIn = true;
-              for (let h = 0; h < hc; h++) {
-                if (!inLineMatrix[holderBuf[h] * lineCount + lIdx]) { allIn = false; break; }
-              }
-              if (!allIn) continue;
-              const lc = lineUnits[lIdx].cells;
-              for (let k = 0; k < lc.length; k++) {
-                const idx = lc[k];
-                if (!(cands[idx] & dBit) || inBoxMatrix[idx * boxCount + bIdx]) continue;
-                cands[idx] &= clearBit;
-                if (cands[idx] === 0) return { solvable: false, highestTier, advancedSteps };
-                progress = true;
-              }
-            }
-          }
-        }
-        if (progress) {
-          highestTier = Math.max(highestTier, 2);
-          advancedSteps++;
-          continue;
-        }
-
-        // Tier 2b: Box-Line Reduction
-        for (let lIdx = 0; lIdx < lineUnits.length; lIdx++) {
-          const lCells = lineUnits[lIdx].cells;
-          for (let d = 1; d <= symCount; d++) {
-            const dBit = 1 << d;
-            let count = 0;
-            const candidateBoxes = [];
-            for (let i = 0; i < lCells.length; i++) {
-              const idx = lCells[i];
-              if (cands[idx] & dBit) {
-                count++;
-                const boxes = cellBoxes[idx];
-                for (let b = 0; b < boxes.length; b++) {
-                  if (!candidateBoxes.includes(boxes[b])) candidateBoxes.push(boxes[b]);
-                }
-              }
-            }
-            if (count >= 2) {
-              for (let cb = 0; cb < candidateBoxes.length; cb++) {
-                const candB = candidateBoxes[cb];
-                let allInThisBox = true;
-                for (let i = 0; i < lCells.length; i++) {
-                  const idx = lCells[i];
-                  if ((cands[idx] & dBit) && !inBoxMatrix[idx * boxCount + candB]) {
-                    allInThisBox = false;
-                    break;
-                  }
-                }
-                if (allInThisBox) {
-                  const bCells = boxUnits[candB].cells;
-                  const clearBit = ~dBit;
-                  for (let i = 0; i < bCells.length; i++) {
-                    const idx = bCells[i];
-                    if (!(cands[idx] & dBit)) continue;
-                    let inLine = false;
-                    for (let k = 0; k < lCells.length; k++) {
-                      if (lCells[k] === idx) { inLine = true; break; }
-                    }
-                    if (!inLine) {
-                      cands[idx] &= clearBit;
-                      if (cands[idx] === 0) return { solvable: false, highestTier, advancedSteps };
-                      progress = true;
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        if (progress) {
-          highestTier = Math.max(highestTier, 2);
-          advancedSteps++;
-          continue;
-        }
-
-        // Tier 2c: Naked Pair
-        for (let uIdx = 0; uIdx < units.length; uIdx++) {
-          const cells = units[uIdx].cells;
-          for (let i = 0; i < cells.length; i++) {
-            const idx1 = cells[i];
-            const m1 = cands[idx1];
-            if (m1 === 0 || popcount32(m1) !== 2) continue;
-            for (let j = i + 1; j < cells.length; j++) {
-              const idx2 = cells[j];
-              if (cands[idx2] === m1) {
-                const clearMask = ~m1;
-                for (let k = 0; k < cells.length; k++) {
-                  if (k === i || k === j) continue;
-                  const idx3 = cells[k];
-                  if (cands[idx3] & m1) {
-                    cands[idx3] &= clearMask;
-                    if (cands[idx3] === 0) return { solvable: false, highestTier, advancedSteps };
-                    progress = true;
-                  }
-                }
-              }
-            }
-          }
-        }
-        if (progress) {
-          highestTier = Math.max(highestTier, 2);
-          advancedSteps++;
-          continue;
-        }
-        if (maxTierAllowed < 3) break;
-
-        // Tier 3a: Hidden Pair
-        for (let uIdx = 0; uIdx < units.length; uIdx++) {
-          const cells = units[uIdx].cells;
-          const posBits = new Uint32Array(symCount + 1);
-          for (let i = 0; i < cells.length; i++) {
-            let m = cands[cells[i]];
-            while (m) {
-              const lsb = m & -m;
-              const d = singleBitDigit(lsb);
-              posBits[d] |= (1 << i);
-              m ^= lsb;
-            }
-          }
-          for (let d1 = 1; d1 <= symCount; d1++) {
-            const p1 = posBits[d1];
-            if (popcount32(p1) !== 2) continue;
-            for (let d2 = d1 + 1; d2 <= symCount; d2++) {
-              if (posBits[d2] === p1) {
-                const keepMask = (1 << d1) | (1 << d2);
-                let tmp = p1;
-                while (tmp) {
-                  const lsb = tmp & -tmp;
-                  const cellOffset = singleBitDigit(lsb);
-                  const idx = cells[cellOffset];
-                  if ((cands[idx] & ~keepMask) !== 0) {
-                    cands[idx] = keepMask;
-                    progress = true;
-                  }
-                  tmp ^= lsb;
-                }
-              }
-            }
-          }
-        }
-        if (progress) {
-          highestTier = Math.max(highestTier, 3);
-          advancedSteps += 2;
-          continue;
-        }
-
-        // Tier 3b: X-Wing
-        if (!isSamurai) {
-          for (let d = 1; d <= symCount; d++) {
-            const dBit = 1 << d;
-            const clearBit = ~dBit;
-            const rowMask = new Uint32Array(N);
-            for (let r = 0; r < N; r++) {
-              let rm = 0;
-              const base = r * N;
-              for (let c = 0; c < N; c++) {
-                if (cands[base + c] & dBit) rm |= (1 << c);
-              }
-              if (popcount32(rm) === 2) rowMask[r] = rm;
-            }
-            for (let r1 = 0; r1 < N; r1++) {
-              const rm1 = rowMask[r1];
-              if (!rm1) continue;
-              for (let r2 = r1 + 1; r2 < N; r2++) {
-                if (rowMask[r2] === rm1) {
-                  let tmp = rm1;
-                  while (tmp) {
-                    const lsb = tmp & -tmp;
-                    const c = singleBitDigit(lsb);
-                    for (let rr = 0; rr < N; rr++) {
-                      if (rr === r1 || rr === r2) continue;
-                      const idx = rr * N + c;
-                      if (cands[idx] & dBit) {
-                        cands[idx] &= clearBit;
-                        if (cands[idx] === 0) return { solvable: false, highestTier, advancedSteps };
-                        progress = true;
-                      }
-                    }
-                    tmp ^= lsb;
-                  }
-                }
-              }
-            }
-
-            const colMask = new Uint32Array(N);
-            for (let c = 0; c < N; c++) {
-              let cm = 0;
-              for (let r = 0; r < N; r++) {
-                if (cands[r * N + c] & dBit) cm |= (1 << r);
-              }
-              if (popcount32(cm) === 2) colMask[c] = cm;
-            }
-            for (let c1 = 0; c1 < N; c1++) {
-              const cm1 = colMask[c1];
-              if (!cm1) continue;
-              for (let c2 = c1 + 1; c2 < N; c2++) {
-                if (colMask[c2] === cm1) {
-                  let tmp = cm1;
-                  while (tmp) {
-                    const lsb = tmp & -tmp;
-                    const r = singleBitDigit(lsb);
-                    const base = r * N;
-                    for (let cc = 0; cc < N; cc++) {
-                      if (cc === c1 || cc === c2) continue;
-                      const idx = base + cc;
-                      if (cands[idx] & dBit) {
-                        cands[idx] &= clearBit;
-                        if (cands[idx] === 0) return { solvable: false, highestTier, advancedSteps };
-                        progress = true;
-                      }
-                    }
-                    tmp ^= lsb;
-                  }
-                }
-              }
-            }
-          }
-        }
-        if (progress) {
-          highestTier = Math.max(highestTier, 3);
-          advancedSteps += 2;
-          continue;
-        }
-        if (maxTierAllowed < 4) break;
-
-        // Tier 4: XY-Wing
-        const bivalues = [];
-        for (let idx = 0; idx < totalCells; idx++) {
-          if (board[idx] === 0 && popcount32(cands[idx]) === 2) {
-            bivalues.push(idx);
-          }
-        }
-        for (let p = 0; p < bivalues.length && !progress; p++) {
-          const pivIdx = bivalues[p];
-          const pivMask = cands[pivIdx];
-          const pivPeers = peersFlat[pivIdx];
-          const wings = [];
-          for (let k = 0; k < pivPeers.length; k++) {
-            const wIdx = pivPeers[k];
-            const wm = cands[wIdx];
-            if (wm && popcount32(wm) === 2 && wm !== pivMask && (wm & pivMask) !== 0) {
-              wings.push(wIdx);
-            }
-          }
-          for (let i = 0; i < wings.length && !progress; i++) {
-            const w1 = wings[i];
-            const wm1 = cands[w1];
-            const zMask1 = wm1 & ~pivMask;
-            for (let j = i + 1; j < wings.length && !progress; j++) {
-              const w2 = wings[j];
-              const wm2 = cands[w2];
-              if ((wm1 & wm2) !== zMask1) continue;
-              const clearZ = ~zMask1;
-              const w1Peers = peersFlat[w1];
-              const w2Peers = peersFlat[w2];
-              for (let a = 0; a < w1Peers.length; a++) {
-                const tIdx = w1Peers[a];
-                if (tIdx === pivIdx || tIdx === w2 || !(cands[tIdx] & zMask1)) continue;
-                for (let b = 0; b < w2Peers.length; b++) {
-                  if (w2Peers[b] === tIdx) {
-                    cands[tIdx] &= clearZ;
-                    if (cands[tIdx] === 0) return { solvable: false, highestTier, advancedSteps };
-                    progress = true;
-                    break;
-                  }
-                }
-              }
-            }
-          }
-        }
-        if (progress) {
-          highestTier = Math.max(highestTier, 4);
-          advancedSteps += 3;
-          continue;
-        }
-
-        // Tier 4b: Swordfish (Zeilen- und Spaltenvariante)
-        if (!isSamurai) {
-          for (let d = 1; d <= symCount && !progress; d++) {
-            const dBit = 1 << d;
-            const clearBit = ~dBit;
-            for (let orient = 0; orient < 2 && !progress; orient++) {
-              const at = (i, j) => (orient === 0 ? i * N + j : j * N + i);
-              const lm = new Uint32Array(N);
-              const lines = [];
-              for (let i = 0; i < N; i++) {
-                let m = 0;
-                for (let j = 0; j < N; j++) if (cands[at(i, j)] & dBit) m |= (1 << j);
-                lm[i] = m;
-                const pc = popcount32(m);
-                if (pc >= 2 && pc <= 3) lines.push(i);
-              }
-              for (let a = 0; a < lines.length; a++) {
-                for (let b = a + 1; b < lines.length; b++) {
-                  for (let c = b + 1; c < lines.length; c++) {
-                    const la = lines[a], lb = lines[b], lc = lines[c];
-                    const u = lm[la] | lm[lb] | lm[lc];
-                    if (popcount32(u) !== 3) continue;
-                    for (let j = 0; j < N; j++) {
-                      if (!(u & (1 << j))) continue;
-                      for (let i = 0; i < N; i++) {
-                        if (i === la || i === lb || i === lc) continue;
-                        const idx = at(i, j);
-                        if (cands[idx] & dBit) {
-                          cands[idx] &= clearBit;
-                          if (cands[idx] === 0) return { solvable: false, highestTier, advancedSteps };
-                          progress = true;
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        if (progress) {
-          highestTier = Math.max(highestTier, 4);
-          advancedSteps += 3;
-          continue;
-        }
-
-        // Tier 4c: XYZ-Wing
-        const isPeerOf = (x, y) => {
-          const pr = peersFlat[x];
-          for (let i = 0; i < pr.length; i++) if (pr[i] === y) return true;
-          return false;
-        };
-        for (let pi = 0; pi < totalCells && !progress; pi++) {
-          if (!active[pi] || board[pi] !== 0) continue;
-          const pm = cands[pi];
-          if (popcount32(pm) !== 3) continue;
-          const pp = peersFlat[pi];
-          const wingList = [];
-          for (let k = 0; k < pp.length; k++) {
-            const w = pp[k];
-            const wm = cands[w];
-            if (board[w] === 0 && wm !== 0 && popcount32(wm) === 2 && (wm & ~pm) === 0) wingList.push(w);
-          }
-          for (let i = 0; i < wingList.length && !progress; i++) {
-            for (let j = i + 1; j < wingList.length && !progress; j++) {
-              const w1 = wingList[i], w2 = wingList[j];
-              const m1 = cands[w1], m2 = cands[w2];
-              if (m1 === m2) continue;
-              const zMask = m1 & m2;
-              if (popcount32(zMask) !== 1 || (m1 | m2) !== pm) continue;
-              for (let k = 0; k < pp.length; k++) {
-                const t = pp[k];
-                if (t === w1 || t === w2 || !(cands[t] & zMask)) continue;
-                if (isPeerOf(w1, t) && isPeerOf(w2, t)) {
-                  cands[t] &= ~zMask;
-                  if (cands[t] === 0) return { solvable: false, highestTier, advancedSteps };
-                  progress = true;
-                }
-              }
-            }
-          }
-        }
-        if (progress) {
-          highestTier = Math.max(highestTier, 4);
-          advancedSteps += 3;
-          continue;
-        }
-        if (maxTierAllowed < 5) break;
-
-        // Tier 5: Widerspruchs-Kette – Annahme treffen, Einzel-Kandidaten folgen, Regelkonflikt => Annahme streichen
-        const order5 = [];
-        for (let idx = 0; idx < totalCells; idx++) {
-          if (!active[idx] || board[idx] !== 0) continue;
-          const pc = popcount32(cands[idx]);
-          if (pc >= 2 && pc <= 3) order5.push([pc, idx]);
-        }
-        order5.sort((x, y) => x[0] - y[0]);
-        for (let oi = 0; oi < order5.length && !progress; oi++) {
-          const idx = order5[oi][1];
-          let m = cands[idx];
-          while (m) {
-            const lsb = m & -m;
-            m ^= lsb;
-            const d = singleBitDigit(lsb);
-            const b2 = board.slice();
-            const c2 = cands.slice();
-            const bad = placeTrial(st, b2, c2, idx, d);
-            const contradiction = bad >= 0 || propagateSingles(st, b2, c2, null) !== null;
-            if (contradiction) {
-              cands[idx] &= ~lsb;
-              if (cands[idx] === 0) return { solvable: false, highestTier, advancedSteps };
-              progress = true;
-            }
-          }
-        }
-        if (progress) {
-          highestTier = Math.max(highestTier, 5);
-          advancedSteps += 4;
-          continue;
+        // Tier 2..maxTierAllowed: Logik-Eliminierungen
+        const step = applyOneLogicEliminationStep(st, board, cands, maxTierAllowed, false);
+        if (step.contradiction) return { solvable: false, highestTier, hiddenSinglesUsed, advancedSteps };
+        if (step.changed) {
+          highestTier = Math.max(highestTier, step.tier);
+          advancedSteps += step.weight;
+          progress = true;
         }
       }
 
-      // Nur rein logisch vollständig lösbare Gitter sind gültig (garantiert 100% Eindeutigkeit & sofortige Geschwindigkeit!)
       return {
         solvable: remaining === 0,
         highestTier,
+        hiddenSinglesUsed,
         advancedSteps
       };
     }
 
-    // Setzt eine Annahme in Kopien von board/cands. Liefert -1 oder die Zelle, die dadurch ihre Kandidaten verliert.
     function placeTrial(st, board, cands, idx, d) {
       board[idx] = d;
       cands[idx] = 0;
@@ -2418,8 +2626,6 @@
       return -1;
     }
 
-    // Folgt nur Einzel-Kandidaten (Naked/Hidden Single). Gibt null zurück, wenn kein Widerspruch entsteht,
-    // sonst den Grund: leere Zelle, Ziffer ohne Platz in einer Einheit oder doppelte Belegung.
     function propagateSingles(st, board, cands, trace) {
       const { totalCells, units, fullMask, active } = st;
       for (;;) {
@@ -2517,14 +2723,28 @@
       const variant = VARIANTS[variantId];
       const N = variant.size;
       const ratio = variant.clueRatio[difficulty] || 0.45;
-      // Obergrenze: schwierigste erlaubte Technik. Untergrenze: Rätsel MUSS mindestens diese Stufe brauchen.
-      const bigGrid = N >= 16 || Boolean(variant.samurai);
-      // Experte nutzt auf kleinen Gittern zusätzlich Widerspruchs-Ketten (Stufe 5)
-      const allowedTier = { easy: 1, medium: 2, hard: 3, expert: bigGrid ? 4 : 5 }[difficulty] || 2;
-      const floorTier = { easy: 1, medium: 2, hard: 3, expert: bigGrid ? 3 : 4 }[difficulty] || 1;
+      const bigGrid = N >= 12 || Boolean(variant.samurai);
+      const isMini = N === 6;
 
-      const hardTimeLimitMs = bigGrid ? 9000 : 6000; // danach wird das bisher beste (immer gültige) Rätsel genommen
-      const maxAttempts = 10;
+      // Schwierigkeits-Stufen:
+      // Leicht  : Tier 1 (Naked/Hidden Singles), großzügige Vorgaben
+      // Mittel  : Tier 1..2 (Pointing, Box-Line, Naked Pair) – mind. Tier 2 (bei 6x6 mind. Hidden Singles)
+      // Schwer  : Tier 1..3 (Hidden Pair, Naked/Hidden Triple, X-Wing) – mind. Tier 3 (bei 6x6/groß mind. Tier 2)
+      // Experte : Tier 1..5 (Skyscraper, W-Wing, XY/XYZ-Wing, Swordfish, Forcing Chain) – mind. Tier 4 (bei 6x6/groß mind. Tier 3)
+      const allowedTier = isMini
+        ? { easy: 1, medium: 2, hard: 3, expert: 4 }[difficulty]
+        : (bigGrid
+            ? { easy: 1, medium: 2, hard: 3, expert: 4 }[difficulty]
+            : { easy: 1, medium: 2, hard: 3, expert: 5 }[difficulty]);
+
+      const floorTier = isMini
+        ? { easy: 1, medium: 1, hard: 2, expert: 3 }[difficulty]
+        : (bigGrid
+            ? { easy: 1, medium: 2, hard: 2, expert: 3 }[difficulty]
+            : { easy: 1, medium: 2, hard: 3, expert: 4 }[difficulty]);
+
+      const searchBudgetMs = bigGrid ? 8500 : (difficulty === 'expert' ? 6500 : 4000);
+      const maxAttempts = bigGrid ? 12 : (difficulty === 'expert' ? 80 : 45);
 
       updateGenOverlay(true, 6, tr('genStep'), tr('genSubBase'));
       await yieldToUI();
@@ -2536,7 +2756,7 @@
             if (!variant.samurai || isSamuraiActiveCell(r, c)) coords.push([r, c]);
           }
         }
-        const targetClues = Math.max(Math.floor(coords.length * ratio), variant.samurai ? 120 : N + 3);
+        const targetClues = Math.max(Math.floor(coords.length * ratio), variant.samurai ? 125 : N + 3);
         const totalToRemove = Math.max(1, coords.length - targetClues);
 
         const makeSolution = () => {
@@ -2545,30 +2765,33 @@
           return generateStandardGrid(variant.size, variant.boxR, variant.boxC);
         };
 
-        // Dünnt ein Lösungsgitter aus. Jeder Zwischenstand ist rein logisch (ohne Raten) eindeutig lösbar.
-        // Es wird weiter entfernt, solange der Zielwert an Hinweisen nicht erreicht ODER die Mindest-Schwierigkeit noch nicht nötig ist.
-        const thinPuzzle = async (solution, attempt) => {
+        const thinPuzzle = async (solution, searchStart) => {
           const puzzle = solution.map(row => row.slice());
           const shuffled = shuffle(coords);
           let currentClues = coords.length;
-          let currentTier = 1;
+          let evalState = { solvable: true, highestTier: 1, hiddenSinglesUsed: 0, advancedSteps: 0 };
           let idx = 0;
           let lastYield = performance.now();
-          const attemptStart = lastYield;
 
           while (idx < shuffled.length) {
-            if (performance.now() - attemptStart > hardTimeLimitMs) break;
-            if (currentClues <= targetClues && currentTier >= floorTier) break;
+            if (performance.now() - searchStart > searchBudgetMs) break;
+            // Für Leicht & Mittel stoppen wir, sobald Ziel-Vorgaben UND Mindest-Stufe erreicht sind.
+            // Für Schwer & Experte dünnen wir weiter aus, falls die Mindest-Stufe noch nicht erreicht wurde.
+            if (difficulty === 'easy' && currentClues <= targetClues) break;
+            if (difficulty === 'medium' && currentClues <= targetClues && evalState.highestTier >= floorTier) break;
 
             if (performance.now() - lastYield > 45) {
               const done = Math.min(1, (coords.length - currentClues) / totalToRemove);
-              updateGenOverlay(true, 10 + done * 85, tr('genStep'), tr('genSubThin'));
+              const subMsg = evalState.highestTier < floorTier && currentClues <= targetClues
+                ? tr('genSubRefine')
+                : tr('genSubThin');
+              updateGenOverlay(true, 10 + done * 85, tr('genStep'), subMsg);
               await yieldToUI();
               lastYield = performance.now();
             }
 
             const fillRatio = currentClues / coords.length;
-            const batchSize = fillRatio > 0.62 ? (bigGrid ? 10 : 3) : (bigGrid ? 4 : 1);
+            const batchSize = fillRatio > 0.64 ? (bigGrid ? 12 : 4) : (bigGrid ? 4 : 1);
             const room = currentClues - targetClues;
             const take = room > 0 ? Math.min(batchSize, shuffled.length - idx, room) : 1;
 
@@ -2583,7 +2806,7 @@
               if (res.solvable) {
                 currentClues -= take;
                 idx += take;
-                currentTier = res.highestTier;
+                evalState = res;
                 continue;
               }
               for (const [r, c, val] of batch) puzzle[r][c] = val;
@@ -2596,13 +2819,20 @@
             const res = evaluatePureLogic(puzzle, solution, variant, allowedTier);
             if (res.solvable) {
               currentClues--;
-              currentTier = res.highestTier;
+              evalState = res;
             } else {
               puzzle[r][c] = backup;
             }
           }
 
-          return { solution, puzzle, clues: currentClues, tier: currentTier };
+          return {
+            solution,
+            puzzle,
+            clues: currentClues,
+            tier: evalState.highestTier,
+            hiddenSingles: evalState.hiddenSinglesUsed,
+            advancedSteps: evalState.advancedSteps
+          };
         };
 
         const isBetter = (a, b) => {
@@ -2611,16 +2841,21 @@
           const bOk = b.tier >= floorTier;
           if (aOk !== bOk) return aOk;
           if (a.tier !== b.tier) return a.tier > b.tier;
+          if (a.advancedSteps !== b.advancedSteps) return a.advancedSteps > b.advancedSteps;
+          if (isMini && difficulty === 'medium' && a.hiddenSingles !== b.hiddenSingles) {
+            return a.hiddenSingles > b.hiddenSingles;
+          }
           return a.clues < b.clues;
         };
 
         let best = null;
         const searchStart = performance.now();
         for (let attempt = 0; attempt < maxAttempts; attempt++) {
-          if (best && performance.now() - searchStart > hardTimeLimitMs) break;
-          const result = await thinPuzzle(makeSolution(), attempt);
+          if (best && performance.now() - searchStart > searchBudgetMs) break;
+          const result = await thinPuzzle(makeSolution(), searchStart);
           if (isBetter(result, best)) best = result;
-          if (best.tier >= floorTier) break;
+          const enoughMinis = !isMini || difficulty !== 'medium' || best.hiddenSingles >= 2;
+          if (best.tier >= floorTier && enoughMinis && (difficulty !== 'expert' || best.tier >= 4)) break;
           await yieldToUI();
         }
 
@@ -2676,7 +2911,7 @@
     }
 
     /* ==========================================================================
-       5. PEER-LOGIK & ZWEISTUFIGER LOGIK-TIPP
+       5. PEER-LOGIK, AUTO-NOTIZEN & ZWEISTUFIGER LOGIK-TIPP
        ========================================================================== */
     function getPeers(r, c, variant) {
       const peers = new Set();
@@ -2890,6 +3125,115 @@
       return list;
     }
 
+    /* --------------------------------------------------------------------------
+       AUTO-NOTIZEN:
+       1) Modus 'basic': Berechnet für jede leere Zelle ausschließlich die Zeichen,
+          die durch direkt sichtbare Nachbarn (Zeile, Spalte, Block, Diagonale/Hyper)
+          noch nicht belegt sind. Kein Ausschlussverfahren!
+       2) Modus 'logic': Startet mit Basis-Notizen (bzw. gültigen vorhandenen Notizen)
+          und wendet iterativ alle strukturellen Ausschlussverfahren an
+          (Pointing, Box-Line, Naked/Hidden Pair & Triple, X-Wing, Skyscraper,
+          W-Wing, XY-Wing, XYZ-Wing, Swordfish + Widerspruchs-Kette), ohne jedoch
+          Zahlen ins Brett einzutragen.
+       -------------------------------------------------------------------------- */
+    function fillAllNotes(mode = 'basic') {
+      if (gameState.solved) return;
+      const variant = VARIANTS[gameState.variantId];
+      const N = variant.size;
+
+      clearActiveHint();
+      pushUndoSnapshot();
+
+      if (mode === 'basic') {
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (variant.samurai && !isSamuraiActiveCell(r, c)) continue;
+            if (gameState.board[r][c] === 0) {
+              gameState.notes[r][c] = getLegalCandidates(r, c, variant);
+            } else {
+              gameState.notes[r][c] = [];
+            }
+          }
+        }
+        SoundFX.note();
+        saveState();
+        renderBoard();
+        return;
+      }
+
+      // Modus 'logic': Basis-Kandidaten bilden, bestehende gültige Notiz-Einschränkungen respektieren
+      // und alle verfügbaren Ausschlussverfahren bis zum Fixpunkt anwenden.
+      const st = getSolverStruct(variant);
+      const { totalCells, symCount, active } = st;
+      const boardFlat = new Uint8Array(totalCells);
+      const candsFlat = new Uint32Array(totalCells);
+
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (variant.samurai && !isSamuraiActiveCell(r, c)) continue;
+          const idx = r * N + c;
+          const val = gameState.board[r][c];
+          if (val !== 0) {
+            boardFlat[idx] = val;
+          } else {
+            const legal = getLegalCandidates(r, c, variant);
+            const existing = gameState.notes[r][c];
+            const correctVal = gameState.solution[r][c];
+            const useExisting = existing.length > 0 &&
+              existing.includes(correctVal) &&
+              existing.every(d => legal.includes(d));
+            const baseList = useExisting ? existing : legal;
+            let mask = 0;
+            for (const d of baseList) mask |= (1 << d);
+            candsFlat[idx] = mask;
+          }
+        }
+      }
+
+      // Alle strukturellen Eliminierungen (Tier 2..4) wiederholt anwenden, bis nichts mehr wegfällt
+      let guard = 0;
+      while (guard++ < 150) {
+        const step = applyOneLogicEliminationStep(st, boardFlat, candsFlat, 4, true);
+        if (!step.changed) break;
+      }
+
+      // Falls noch kein Single entstanden ist und das Gitter nicht riesig ist, auch Tier 5 (Widerspruchs-Kette) anwenden
+      let hasSingle = false;
+      for (let idx = 0; idx < totalCells; idx++) {
+        if (active[idx] && boardFlat[idx] === 0 && popcount32(candsFlat[idx]) === 1) {
+          hasSingle = true;
+          break;
+        }
+      }
+      if (!hasSingle && N <= 12 && !variant.samurai) {
+        while (guard++ < 220) {
+          const step = applyOneLogicEliminationStep(st, boardFlat, candsFlat, 5, true);
+          if (!step.changed) break;
+        }
+      }
+
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (variant.samurai && !isSamuraiActiveCell(r, c)) continue;
+          const idx = r * N + c;
+          if (gameState.board[r][c] !== 0) {
+            gameState.notes[r][c] = [];
+            continue;
+          }
+          const mask = candsFlat[idx];
+          const list = [];
+          for (let d = 1; d <= symCount; d++) {
+            if (mask & (1 << d)) list.push(d);
+          }
+          gameState.notes[r][c] = list.length > 0 ? list : getLegalCandidates(r, c, variant);
+        }
+      }
+
+      SoundFX.hint();
+      saveState();
+      renderBoard();
+    }
+
     function cellCoordLabel(r, c) {
       return currentLang === 'de' ? `Z${r + 1}/S${c + 1}` : `R${r + 1}/C${c + 1}`;
     }
@@ -3016,7 +3360,6 @@
       return candMap.map(row => row.map(cell => (cell ? cell.slice() : null)));
     }
 
-    // Sucht eine Annahme, die über Einzel-Kandidaten zu einem Regelkonflikt führt, und beschreibt die Kette.
     function findChainHint(variant, candMap, openCells) {
       const st = getSolverStruct(variant);
       const N = variant.size;
@@ -3074,7 +3417,7 @@
       });
 
       let trials = 0;
-      const maxTrials = 700;
+      const maxTrials = 800;
       for (const cell of ordered) {
         const idx = cell.r * N + cell.c;
         const correctVal = gameState.solution[cell.r][cell.c];
@@ -3142,13 +3485,38 @@
       const variant = VARIANTS[gameState.variantId];
       const N = variant.size;
 
+      // 0. Zuerst prüfen, ob bereits eine falsche Zahl auf dem Brett steht (sonst wären Peer-Berechnungen verfälscht!)
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (variant.samurai && !isSamuraiActiveCell(r, c)) continue;
+          const v = gameState.board[r][c];
+          if (v !== 0 && v !== gameState.solution[r][c]) {
+            return {
+              action: 'fix_error',
+              r,
+              c,
+              digitIdx: v,
+              candidates: [],
+              titleKey: 'hintErrorTitle',
+              descKey: 'hintErrorDesc',
+              params: {
+                r: r + 1,
+                c: c + 1,
+                wrongSym: getSymbols(variant)[v - 1]
+              },
+              blockerKeys: new Set()
+            };
+          }
+        }
+      }
+
       const candMap = Array.from({ length: N }, () => Array(N).fill(null));
       const openCells = [];
 
       for (let r = 0; r < N; r++) {
         for (let c = 0; c < N; c++) {
           if (variant.samurai && !isSamuraiActiveCell(r, c)) continue;
-          if (gameState.board[r][c] !== gameState.solution[r][c]) {
+          if (gameState.board[r][c] === 0) {
             const legal = getLegalCandidates(r, c, variant);
             const userNotes = gameState.notes[r][c];
             const correctVal = gameState.solution[r][c];
@@ -3170,10 +3538,11 @@
 
       const allUnits = getAllUnitsForVariant(variant);
 
-      // 1. Naked Single
+      // 1a. Naked Single (direkt durch Nachbarn oder durch bereits bereinigte Notizen)
       for (const cell of openCells) {
         const correctVal = gameState.solution[cell.r][cell.c];
-        if (cell.legal.length === 1 && cell.legal[0] === correctVal) {
+        if (cell.cands.length === 1 && cell.cands[0] === correctVal) {
+          const isDirectLegal = cell.legal.length === 1;
           const peers = getPeers(cell.r, cell.c, variant);
           const blockers = new Set();
           const blockerSyms = new Set();
@@ -3193,9 +3562,9 @@
             r: cell.r,
             c: cell.c,
             digitIdx: correctVal,
-            candidates: cell.legal,
+            candidates: cell.cands,
             titleKey: 'hintNakedTitle',
-            descKey: 'hintNakedDesc',
+            descKey: isDirectLegal ? 'hintNakedDesc' : 'hintNakedNotesDesc',
             params: {
               r: cell.r + 1,
               c: cell.c + 1,
@@ -3210,7 +3579,7 @@
       // 2. Hidden Single
       for (const cell of openCells) {
         const correctVal = gameState.solution[cell.r][cell.c];
-        if (!cell.legal.includes(correctVal)) continue;
+        if (!cell.cands.includes(correctVal)) continue;
 
         const units = getDetailedUnitsForCell(cell.r, cell.c, variant);
         for (const u of units) {
@@ -3291,6 +3660,7 @@
                   r: follow.r + 1,
                   c: follow.c + 1,
                   sym: getSymbols(variant)[follow.val - 1],
+                  elimSym: getSymbols(variant)[d - 1],
                   sourceRegion: getRegionLabel(box, variant),
                   targetLine: getRegionLabel(lineUnit, variant),
                   sourceCells: holderCells.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
@@ -3358,6 +3728,7 @@
                   r: follow.r + 1,
                   c: follow.c + 1,
                   sym: getSymbols(variant)[follow.val - 1],
+                  elimSym: getSymbols(variant)[d - 1],
                   sourceRegion: getRegionLabel(line, variant),
                   targetLine: getRegionLabel(box, variant),
                   sourceCells: holderCells.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
@@ -3599,7 +3970,8 @@
                     titleKey: 'hintXWingTitle',
                     descKey: 'hintXWingDesc',
                     params: {
-                      sym: getSymbols(variant)[d - 1],
+                      sym: getSymbols(variant)[follow.val - 1],
+                      elimSym: getSymbols(variant)[d - 1],
                       r: follow.r + 1,
                       c: follow.c + 1,
                       wingCells: wingStr
@@ -3665,7 +4037,8 @@
                     titleKey: 'hintXWingTitle',
                     descKey: 'hintXWingDesc',
                     params: {
-                      sym: getSymbols(variant)[d - 1],
+                      sym: getSymbols(variant)[follow.val - 1],
+                      elimSym: getSymbols(variant)[d - 1],
                       r: follow.r + 1,
                       c: follow.c + 1,
                       wingCells: wingStr
@@ -3697,94 +4070,194 @@
         }
       }
 
-      // 6b. Swordfish
+      // 6b. Skyscraper (Experten-Muster)
       if (!variant.samurai) {
+        const lineWord = (isRow, k) => currentLang === 'de'
+          ? (isRow ? `Zeile ${k + 1}` : `Spalte ${k + 1}`)
+          : (isRow ? `Row ${k + 1}` : `Column ${k + 1}`);
+
         for (let d = 1; d <= getSymbols(variant).length; d++) {
           for (const orient of ['row', 'col']) {
             const at = (i, j) => (orient === 'row' ? [i, j] : [j, i]);
-            const lines = [];
+            const pairs = [];
             for (let i = 0; i < N; i++) {
               const pos = [];
               for (let j = 0; j < N; j++) {
                 const [rr, cc] = at(i, j);
                 if (candMap[rr][cc] && candMap[rr][cc].includes(d)) pos.push(j);
               }
-              if (pos.length >= 2 && pos.length <= 3) lines.push({ i, pos });
+              if (pos.length === 2) pairs.push({ i, j1: pos[0], j2: pos[1] });
             }
-            if (lines.length < 3) continue;
 
-            for (const trio of combinations(lines, 3)) {
-              const cover = new Set();
-              trio.forEach(l => l.pos.forEach(p => cover.add(p)));
-              if (cover.size !== 3) continue;
+            for (let a = 0; a < pairs.length; a++) {
+              for (let b = a + 1; b < pairs.length; b++) {
+                const p1 = pairs[a], p2 = pairs[b];
+                let baseJ = -1, r1J = -1, r2J = -1;
+                if (p1.j1 === p2.j1 && p1.j2 !== p2.j2) { baseJ = p1.j1; r1J = p1.j2; r2J = p2.j2; }
+                else if (p1.j1 === p2.j2 && p1.j2 !== p2.j1) { baseJ = p1.j1; r1J = p1.j2; r2J = p2.j1; }
+                else if (p1.j2 === p2.j1 && p1.j1 !== p2.j2) { baseJ = p1.j2; r1J = p1.j1; r2J = p2.j2; }
+                else if (p1.j2 === p2.j2 && p1.j1 !== p2.j1) { baseJ = p1.j2; r1J = p1.j1; r2J = p2.j1; }
+                if (baseJ < 0) continue;
 
-              const baseSet = new Set(trio.map(l => l.i));
-              const fishCells = [];
-              trio.forEach(l => l.pos.forEach(j => fishCells.push(at(l.i, j))));
-              const targets = [];
-              cover.forEach(j => {
-                for (let i = 0; i < N; i++) {
-                  if (baseSet.has(i)) continue;
-                  const [rr, cc] = at(i, j);
-                  if (candMap[rr][cc] && candMap[rr][cc].includes(d)) targets.push([rr, cc]);
+                const base1 = at(p1.i, baseJ);
+                const base2 = at(p2.i, baseJ);
+                const roof1 = at(p1.i, r1J);
+                const roof2 = at(p2.i, r2J);
+                const r1Peers = getPeers(roof1[0], roof1[1], variant);
+                const r2Peers = getPeers(roof2[0], roof2[1], variant);
+
+                const targets = openCells.filter(t => {
+                  const key = `${t.r},${t.c}`;
+                  if (key === `${roof1[0]},${roof1[1]}` || key === `${roof2[0]},${roof2[1]}` ||
+                      key === `${base1[0]},${base1[1]}` || key === `${base2[0]},${base2[1]}`) return false;
+                  return r1Peers.has(key) && r2Peers.has(key) && t.cands.includes(d);
+                });
+                if (targets.length === 0) continue;
+
+                const nextMap = cloneCandMap(candMap);
+                targets.forEach(t => {
+                  nextMap[t.r][t.c] = nextMap[t.r][t.c].filter(x => x !== d);
+                });
+
+                const skyKeys = new Set([
+                  `${base1[0]},${base1[1]}`, `${base2[0]},${base2[1]}`,
+                  `${roof1[0]},${roof1[1]}`, `${roof2[0]},${roof2[1]}`
+                ]);
+                const baseLines = `${lineWord(orient === 'row', p1.i)} & ${lineWord(orient === 'row', p2.i)}`;
+                const baseCells = `${cellCoordLabel(base1[0], base1[1])}, ${cellCoordLabel(base2[0], base2[1])}`;
+                const roofCells = `${cellCoordLabel(roof1[0], roof1[1])} & ${cellCoordLabel(roof2[0], roof2[1])}`;
+
+                const follow = findSingleInCandMap(nextMap, openCells, variant);
+                if (follow) {
+                  return {
+                    action: 'place',
+                    r: follow.r,
+                    c: follow.c,
+                    digitIdx: follow.val,
+                    candidates: nextMap[follow.r][follow.c],
+                    titleKey: 'hintSkyscraperTitle',
+                    descKey: 'hintSkyscraperDesc',
+                    params: {
+                      sym: getSymbols(variant)[follow.val - 1],
+                      elimSym: getSymbols(variant)[d - 1],
+                      r: follow.r + 1,
+                      c: follow.c + 1,
+                      baseLines,
+                      baseCells,
+                      roofCells
+                    },
+                    blockerKeys: new Set([...skyKeys, ...targets.map(t => `${t.r},${t.c}`)])
+                  };
                 }
+
+                const firstT = targets[0];
+                return {
+                  action: 'eliminate',
+                  r: firstT.r,
+                  c: firstT.c,
+                  digitIdx: d,
+                  candidates: nextMap[firstT.r][firstT.c],
+                  eliminations: targets.map(t => ({ r: t.r, c: t.c, digits: [d], nextCands: nextMap[t.r][t.c] })),
+                  titleKey: 'hintSkyscraperElimTitle',
+                  descKey: 'hintSkyscraperElimDesc',
+                  params: {
+                    elimSym: getSymbols(variant)[d - 1],
+                    baseLines,
+                    baseCells,
+                    roofCells,
+                    targetCells: targets.map(t => cellCoordLabel(t.r, t.c)).join(', ')
+                  },
+                  blockerKeys: skyKeys
+                };
+              }
+            }
+          }
+        }
+      }
+
+      // 6c. W-Wing (Experten-Muster)
+      const bivalueCells = openCells.filter(cell => cell.cands.length === 2);
+      for (let i = 0; i < bivalueCells.length; i++) {
+        const c1 = bivalueCells[i];
+        const c1Peers = getPeers(c1.r, c1.c, variant);
+        for (let j = i + 1; j < bivalueCells.length; j++) {
+          const c2 = bivalueCells[j];
+          if (c1.cands[0] !== c2.cands[0] || c1.cands[1] !== c2.cands[1]) continue;
+          if (c1Peers.has(`${c2.r},${c2.c}`)) continue;
+          const c2Peers = getPeers(c2.r, c2.c, variant);
+
+          for (const [linkD, elimD] of [[c1.cands[0], c1.cands[1]], [c1.cands[1], c1.cands[0]]]) {
+            for (const u of allUnits) {
+              const holders = u.cells.filter(([r, c]) => candMap[r][c] && candMap[r][c].includes(linkD));
+              if (holders.length !== 2) continue;
+              const [[u1r, u1c], [u2r, u2c]] = holders;
+              const k1 = `${u1r},${u1c}`, k2 = `${u2r},${u2c}`;
+              const ck1 = `${c1.r},${c1.c}`, ck2 = `${c2.r},${c2.c}`;
+              if (k1 === ck1 || k1 === ck2 || k2 === ck1 || k2 === ck2) continue;
+
+              const linked = (c1Peers.has(k1) && c2Peers.has(k2)) || (c1Peers.has(k2) && c2Peers.has(k1));
+              if (!linked) continue;
+
+              const targets = openCells.filter(t => {
+                const tk = `${t.r},${t.c}`;
+                if (tk === ck1 || tk === ck2) return false;
+                return c1Peers.has(tk) && c2Peers.has(tk) && t.cands.includes(elimD);
               });
               if (targets.length === 0) continue;
 
               const nextMap = cloneCandMap(candMap);
-              targets.forEach(([tr, tc]) => {
-                nextMap[tr][tc] = nextMap[tr][tc].filter(x => x !== d);
+              targets.forEach(t => {
+                nextMap[t.r][t.c] = nextMap[t.r][t.c].filter(x => x !== elimD);
               });
 
-              const lineWord = (isRow, k) => currentLang === 'de'
-                ? (isRow ? `Zeile ${k + 1}` : `Spalte ${k + 1}`)
-                : (isRow ? `Row ${k + 1}` : `Column ${k + 1}`);
-              const baseLines = trio.map(l => lineWord(orient === 'row', l.i)).join(', ');
-              const coverLines = Array.from(cover).sort((a, b) => a - b).map(j => lineWord(orient !== 'row', j)).join(', ');
-              const fishStr = fishCells.map(([r, c]) => cellCoordLabel(r, c)).join(', ');
-              const fishKeys = new Set(fishCells.map(([r, c]) => `${r},${c}`));
-
+              const syms = getSymbols(variant);
+              const pairSyms = `${syms[c1.cands[0] - 1]}, ${syms[c1.cands[1] - 1]}`;
+              const baseBlockers = new Set([ck1, ck2, k1, k2]);
               const follow = findSingleInCandMap(nextMap, openCells, variant);
               if (follow) {
-                const blockers = new Set([...fishKeys, ...targets.map(([r, c]) => `${r},${c}`)]);
                 return {
                   action: 'place',
                   r: follow.r,
                   c: follow.c,
                   digitIdx: follow.val,
                   candidates: nextMap[follow.r][follow.c],
-                  titleKey: 'hintSwordfishTitle',
-                  descKey: 'hintSwordfishDesc',
+                  titleKey: 'hintWWingTitle',
+                  descKey: 'hintWWingDesc',
                   params: {
-                    sym: getSymbols(variant)[d - 1],
+                    sym: syms[follow.val - 1],
+                    elimSym: syms[elimD - 1],
+                    linkSym: syms[linkD - 1],
+                    pairSyms,
                     r: follow.r + 1,
                     c: follow.c + 1,
-                    baseLines,
-                    coverLines,
-                    fishCells: fishStr
+                    cell1: cellCoordLabel(c1.r, c1.c),
+                    cell2: cellCoordLabel(c2.r, c2.c),
+                    linkCells: `${cellCoordLabel(u1r, u1c)}–${cellCoordLabel(u2r, u2c)}`
                   },
-                  blockerKeys: blockers
+                  blockerKeys: new Set([...baseBlockers, ...targets.map(t => `${t.r},${t.c}`)])
                 };
               }
 
-              const [firstTr, firstTc] = targets[0];
+              const firstT = targets[0];
               return {
                 action: 'eliminate',
-                r: firstTr,
-                c: firstTc,
-                digitIdx: d,
-                candidates: nextMap[firstTr][firstTc],
-                eliminations: targets.map(([tr, tc]) => ({ r: tr, c: tc, digits: [d], nextCands: nextMap[tr][tc] })),
-                titleKey: 'hintSwordfishElimTitle',
-                descKey: 'hintSwordfishElimDesc',
+                r: firstT.r,
+                c: firstT.c,
+                digitIdx: elimD,
+                candidates: nextMap[firstT.r][firstT.c],
+                eliminations: targets.map(t => ({ r: t.r, c: t.c, digits: [elimD], nextCands: nextMap[t.r][t.c] })),
+                titleKey: 'hintWWingElimTitle',
+                descKey: 'hintWWingElimDesc',
                 params: {
-                  elimSym: getSymbols(variant)[d - 1],
-                  baseLines,
-                  coverLines,
-                  fishCells: fishStr,
-                  targetCells: targets.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
+                  elimSym: syms[elimD - 1],
+                  linkSym: syms[linkD - 1],
+                  pairSyms,
+                  cell1: cellCoordLabel(c1.r, c1.c),
+                  cell2: cellCoordLabel(c2.r, c2.c),
+                  linkCells: `${cellCoordLabel(u1r, u1c)}–${cellCoordLabel(u2r, u2c)}`,
+                  targetCells: targets.map(t => cellCoordLabel(t.r, t.c)).join(', ')
                 },
-                blockerKeys: fishKeys
+                blockerKeys: baseBlockers
               };
             }
           }
@@ -3792,7 +4265,6 @@
       }
 
       // 7. XY-Wing
-      const bivalueCells = openCells.filter(cell => cell.cands.length === 2);
       for (const pivot of bivalueCells) {
         const [x, y] = pivot.cands;
         const pivotPeers = getPeers(pivot.r, pivot.c, variant);
@@ -3963,11 +4435,106 @@
         }
       }
 
-      // 8. Widerspruchs-Kette (Forcing Chain / Nishio) – erklärt auch Stellen, an denen alle Muster davor nicht greifen
+      // 8. Swordfish
+      if (!variant.samurai) {
+        for (let d = 1; d <= getSymbols(variant).length; d++) {
+          for (const orient of ['row', 'col']) {
+            const at = (i, j) => (orient === 'row' ? [i, j] : [j, i]);
+            const lines = [];
+            for (let i = 0; i < N; i++) {
+              const pos = [];
+              for (let j = 0; j < N; j++) {
+                const [rr, cc] = at(i, j);
+                if (candMap[rr][cc] && candMap[rr][cc].includes(d)) pos.push(j);
+              }
+              if (pos.length >= 2 && pos.length <= 3) lines.push({ i, pos });
+            }
+            if (lines.length < 3) continue;
+
+            for (const trio of combinations(lines, 3)) {
+              const cover = new Set();
+              trio.forEach(l => l.pos.forEach(p => cover.add(p)));
+              if (cover.size !== 3) continue;
+
+              const baseSet = new Set(trio.map(l => l.i));
+              const fishCells = [];
+              trio.forEach(l => l.pos.forEach(j => fishCells.push(at(l.i, j))));
+              const targets = [];
+              cover.forEach(j => {
+                for (let i = 0; i < N; i++) {
+                  if (baseSet.has(i)) continue;
+                  const [rr, cc] = at(i, j);
+                  if (candMap[rr][cc] && candMap[rr][cc].includes(d)) targets.push([rr, cc]);
+                }
+              });
+              if (targets.length === 0) continue;
+
+              const nextMap = cloneCandMap(candMap);
+              targets.forEach(([tr, tc]) => {
+                nextMap[tr][tc] = nextMap[tr][tc].filter(x => x !== d);
+              });
+
+              const lineWord = (isRow, k) => currentLang === 'de'
+                ? (isRow ? `Zeile ${k + 1}` : `Spalte ${k + 1}`)
+                : (isRow ? `Row ${k + 1}` : `Column ${k + 1}`);
+              const baseLines = trio.map(l => lineWord(orient === 'row', l.i)).join(', ');
+              const coverLines = Array.from(cover).sort((a, b) => a - b).map(j => lineWord(orient !== 'row', j)).join(', ');
+              const fishStr = fishCells.map(([r, c]) => cellCoordLabel(r, c)).join(', ');
+              const fishKeys = new Set(fishCells.map(([r, c]) => `${r},${c}`));
+
+              const follow = findSingleInCandMap(nextMap, openCells, variant);
+              if (follow) {
+                const blockers = new Set([...fishKeys, ...targets.map(([r, c]) => `${r},${c}`)]);
+                return {
+                  action: 'place',
+                  r: follow.r,
+                  c: follow.c,
+                  digitIdx: follow.val,
+                  candidates: nextMap[follow.r][follow.c],
+                  titleKey: 'hintSwordfishTitle',
+                  descKey: 'hintSwordfishDesc',
+                  params: {
+                    sym: getSymbols(variant)[follow.val - 1],
+                    elimSym: getSymbols(variant)[d - 1],
+                    r: follow.r + 1,
+                    c: follow.c + 1,
+                    baseLines,
+                    coverLines,
+                    fishCells: fishStr
+                  },
+                  blockerKeys: blockers
+                };
+              }
+
+              const [firstTr, firstTc] = targets[0];
+              return {
+                action: 'eliminate',
+                r: firstTr,
+                c: firstTc,
+                digitIdx: d,
+                candidates: nextMap[firstTr][firstTc],
+                eliminations: targets.map(([tr, tc]) => ({ r: tr, c: tc, digits: [d], nextCands: nextMap[tr][tc] })),
+                titleKey: 'hintSwordfishElimTitle',
+                descKey: 'hintSwordfishElimDesc',
+                params: {
+                  elimSym: getSymbols(variant)[d - 1],
+                  baseLines,
+                  coverLines,
+                  fishCells: fishStr,
+                  targetCells: targets.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
+                },
+                blockerKeys: fishKeys
+              };
+            }
+          }
+        }
+      }
+
+      // 9. Widerspruchs-Kette (Forcing Chain / Nishio)
       const chainHint = findChainHint(variant, candMap, openCells);
       if (chainHint) return chainHint;
 
-      // 9. Letzter Ausweg (sollte praktisch nie nötig sein)
+      // 10. Letzter Ausweg
       const targetCell = gameState.selected && (!variant.samurai || isSamuraiActiveCell(gameState.selected.r, gameState.selected.c)) &&
         gameState.board[gameState.selected.r][gameState.selected.c] !== gameState.solution[gameState.selected.r][gameState.selected.c]
         ? gameState.selected
@@ -4001,8 +4568,20 @@
 
       if (activeHint) {
         const hintToApply = activeHint;
-        clearActiveHint();
+        clearActiveHint(false);
         gameState.hintsUsed += 1;
+
+        if (hintToApply.action === 'fix_error') {
+          pushUndoSnapshot();
+          gameState.board[hintToApply.r][hintToApply.c] = 0;
+          gameState.notes[hintToApply.r][hintToApply.c] = [];
+          SoundFX.erase();
+          saveState();
+          renderBoard();
+          renderNumpad();
+          renderStats();
+          return;
+        }
 
         if (hintToApply.action === 'eliminate' && Array.isArray(hintToApply.eliminations)) {
           pushUndoSnapshot();
@@ -4026,14 +4605,19 @@
       const hint = computeLogicalHint();
       if (!hint) return;
 
-      pushUndoSnapshot();
+      hintPreviewUndoSnap = {
+        board: gameState.board.map(row => row.slice()),
+        notes: gameState.notes.map(row => row.map(cell => cell.slice())),
+        mistakes: gameState.mistakes
+      };
+
       if (hint.action === 'eliminate' && Array.isArray(hint.eliminations)) {
         for (const el of hint.eliminations) {
           if (gameState.board[el.r][el.c] === 0 && gameState.notes[el.r][el.c].length === 0) {
             gameState.notes[el.r][el.c] = getLegalCandidates(el.r, el.c, VARIANTS[gameState.variantId]);
           }
         }
-      } else {
+      } else if (hint.action === 'place') {
         gameState.board[hint.r][hint.c] = 0;
         gameState.notes[hint.r][hint.c] = hint.candidates.slice();
       }
@@ -4052,9 +4636,13 @@
       const box = document.getElementById('hintBox');
       document.getElementById('hintBoxTitle').textContent = tr(activeHint.titleKey, activeHint.params);
       document.getElementById('hintBoxDesc').textContent = tr(activeHint.descKey, activeHint.params);
-      document.getElementById('hintApplyBtn').textContent = activeHint.action === 'eliminate'
-        ? tr('hintElimApplyBtn')
-        : tr('hintApplyBtn');
+      if (activeHint.action === 'fix_error') {
+        document.getElementById('hintApplyBtn').textContent = tr('hintFixErrBtn');
+      } else if (activeHint.action === 'eliminate') {
+        document.getElementById('hintApplyBtn').textContent = tr('hintElimApplyBtn');
+      } else {
+        document.getElementById('hintApplyBtn').textContent = tr('hintApplyBtn');
+      }
       box.classList.add('visible');
       updateHintButtonLabel();
     }
@@ -4305,7 +4893,9 @@
             }
 
             if (activeHint) {
-              if (activeHint.r === r && activeHint.c === c) {
+              const isTargetCell = (activeHint.r === r && activeHint.c === c) ||
+                (Array.isArray(activeHint.eliminations) && activeHint.eliminations.some(el => el.r === r && el.c === c));
+              if (isTargetCell) {
                 cell.classList.add('hint-target');
               } else if (activeHint.blockerKeys.has(key)) {
                 cell.classList.add('hint-blocker');
@@ -4327,14 +4917,19 @@
             const useTwoDigitNotes = Boolean(gameState.settings.numbersOnly && variant.numericSymbols);
             notesDiv.style.fontSize = `${useTwoDigitNotes ? Math.max(5, Math.floor(sizing.notePx * 0.82)) : sizing.notePx}px`;
 
-            const isHintCell = !isPrint && activeHint && activeHint.r === r && activeHint.c === c;
+            const elimEntry = (!isPrint && activeHint && activeHint.action === 'eliminate' && Array.isArray(activeHint.eliminations))
+              ? activeHint.eliminations.find(el => el.r === r && el.c === c)
+              : null;
+            const isPlaceHintCell = !isPrint && activeHint && activeHint.action === 'place' && activeHint.r === r && activeHint.c === c;
 
             for (let s = 1; s <= getSymbols(variant).length; s++) {
               const span = document.createElement('span');
               span.className = 'note-item';
               if (gameState.notes[r][c].includes(s)) {
                 span.textContent = getSymbols(variant)[s - 1];
-                if (isHintCell && s === activeHint.digitIdx) {
+                if (elimEntry && elimEntry.digits.includes(s)) {
+                  span.classList.add('hint-elim-candidate');
+                } else if (isPlaceHintCell && s === activeHint.digitIdx) {
                   span.classList.add('hint-candidate');
                 } else if (!isPrint && activeHighlightVal === s) {
                   span.classList.add('highlight-note');
@@ -4848,9 +5443,11 @@
     document.getElementById('hintBtn').addEventListener('click', handleHintClick);
     document.getElementById('hintApplyBtn').addEventListener('click', handleHintClick);
     document.getElementById('hintDismissBtn').addEventListener('click', () => {
-      clearActiveHint();
+      clearActiveHint(true);
       renderBoard();
     });
+    document.getElementById('fillBasicNotesBtn').addEventListener('click', () => fillAllNotes('basic'));
+    document.getElementById('fillLogicNotesBtn').addEventListener('click', () => fillAllNotes('logic'));
 
     document.getElementById('lockBanner').addEventListener('click', () => {
       gameState.lockedDigit = null;
