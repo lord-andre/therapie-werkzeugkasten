@@ -322,9 +322,10 @@
 
     .anagram-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.45rem 0.75rem;
       padding: 0.45rem 0.6rem;
       border: 1px solid #e5e7eb;
       border-radius: 8px;
@@ -340,7 +341,7 @@
       display: flex;
       flex-direction: column;
       gap: 0.15rem;
-      min-width: 130px;
+      flex: 1 1 auto;
     }
 
     .anagram-scrambled {
@@ -357,10 +358,11 @@
     }
 
     .anagram-boxes {
-      display: flex;
+      display: inline-flex;
+      flex-wrap: nowrap;
       gap: 3px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
+      margin-left: auto;
+      flex-shrink: 0;
     }
 
     .letter-box {
@@ -375,6 +377,7 @@
       font-size: 0.95rem;
       background: #fff;
       color: var(--text);
+      flex-shrink: 0;
     }
 
     .letter-box.given {
@@ -593,18 +596,36 @@
         gap: 1.5mm 3mm;
       }
 
+      .anagram-list {
+        gap: 1.6mm;
+      }
+
       .anagram-row {
-        padding: 1.8mm 2.5mm;
+        padding: 1.6mm 2.2mm;
+        gap: 1.2mm 2mm;
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
 
       .anagram-scrambled {
-        font-size: 9pt;
+        font-size: 8.8pt;
+        letter-spacing: 0.1em;
+      }
+
+      .anagram-hint {
+        font-size: 7.2pt;
+      }
+
+      .anagram-boxes {
+        display: inline-flex;
+        flex-wrap: nowrap;
+        gap: 1.5px;
       }
 
       .letter-box {
-        width: 5.5mm;
-        height: 6.2mm;
-        font-size: 8.5pt;
+        width: 5.2mm;
+        height: 5.8mm;
+        font-size: 8.2pt;
       }
 
       .mm-clue-row {
@@ -737,7 +758,8 @@
         sizes: [
           { value: "5", label: "5 Schüttelwörter" },
           { value: "6", label: "6 Schüttelwörter", default: true },
-          { value: "8", label: "8 Schüttelwörter" }
+          { value: "8", label: "8 Schüttelwörter" },
+          { value: "10", label: "10 Schüttelwörter" }
         ],
         rules: [
           "1. Bringe die durcheinandergewürfelten Buchstaben jedes Wortes wieder in die richtige Reihenfolge.",

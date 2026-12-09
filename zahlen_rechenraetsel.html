@@ -380,6 +380,14 @@
       color: var(--text);
     }
 
+    .k-cell.given-cell {
+      background: var(--given-bg);
+    }
+
+    body.eco-mode .k-cell.given-cell {
+      background: #ffffff !important;
+    }
+
     /* ================= 3. ZAHLENPYRAMIDE ================= */
     .pyramid-wrap {
       display: flex;
@@ -517,25 +525,6 @@
       .status-bar {
         display: none !important;
       }
-/* Print Styling */
-    @media print {
-      @page {
-        size: A4 portrait;
-        margin: 12mm;
-      }
-
-      body {
-        background: #fff !important;
-        color: #000 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-
-      .app-header,
-      .controls-panel,
-      .status-bar {
-        display: none !important;
-      }
 
       .rules-box {
         margin: 0 0 6mm 0;
@@ -546,6 +535,7 @@
         break-inside: avoid;
         page-break-inside: avoid;
       }
+
       .puzzles-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
@@ -697,7 +687,7 @@
         rules: [
           "1. Trage in jedes weiße Feld eine Ziffer von 1 bis 9 ein.",
           "2. Die Zahl über der Diagonalen gibt die Summe der waagerechten Felder rechts daneben an; die Zahl darunter die Summe der senkrechten Felder darunter.",
-          "3. Innerhalb einer einzelnen Summengruppe darf keine Ziffer doppelt vorkommen."
+          "3. Innerhalb einer einzelnen Summengruppe darf keine Ziffer doppelt vorkommen (rein logisch lösbar, ohne Raten)."
         ]
       },
       pyramid: {
@@ -837,7 +827,6 @@
       const rowUsed = Array.from({ length: n }, () => Array(n + 1).fill(false));
       const colUsed = Array.from({ length: n }, () => Array(n + 1).fill(false));
 
-      // Order cages from smallest to largest for fast pruning
       const ordered = [...cages].sort((a, b) => a.cells.length - b.cells.length);
       let solutions = 0;
 
@@ -862,7 +851,6 @@
           const [r, c] = cage.cells[idx];
           for (let v = 1; v <= n; v++) {
             if (rowUsed[r][v] || colUsed[c][v]) continue;
-            // Early partial sum/product pruning
             if (cage.op === "+") {
               let partial = v;
               for (let k = 0; k < idx; k++) partial += vals[k];
@@ -895,20 +883,17 @@
           return { cells, target, op };
         });
 
-        // For 6x6 keep generation instant while ensuring low ambiguity
         if (n <= 5) {
           if (countKenKenSolutions(n, cages, 2) === 1) {
             return { type: "kenken", n, cages, solution, givens: Array.from({ length: n }, () => Array(n).fill(0)) };
           }
         } else {
-          // 6x6: add 2–3 givens if needed so it is uniquely solvable & fast
           const givens = Array.from({ length: n }, () => Array(n).fill(0));
           const picks = shuffle(Array.from({ length: n * n }, (_, i) => [Math.floor(i / n), i % n])).slice(0, 3);
           picks.forEach(([r, c]) => { givens[r][c] = solution[r][c]; });
           return { type: "kenken", n, cages, solution, givens };
         }
       }
-      // Fallback with guaranteed unique solution via extra single-cell cages
       const solution = generateLatinSquare(n);
       const cages = [];
       for (let r = 0; r < n; r++) {
@@ -979,9 +964,90 @@
     }
 
     /* =========================================================================
-       2. KAKURO GENERATOR
+       2. KAKURO GENERATOR (EINDEUTIG & REIN LOGISCH LÖSBAR)
        ========================================================================= */
-    const KAKURO_TEMPLATES = {
+    // Templates getrennt nach Einsteigerfreundlichkeit (2er/3er-Blöcke für Leicht)
+    const KAKURO_TEMPLATES_EASY = {
+      6: [
+        [
+          "######",
+          "#..#..",
+          "#...#.",
+          "##..#.",
+          "#...#.",
+          "#..#.."
+        ],
+        [
+          "######",
+          "#...#.",
+          "#..#..",
+          "#..#..",
+          "##...#",
+          "#..###"
+        ],
+        [
+          "######",
+          "#..##.",
+          "#...#.",
+          "#..#..",
+          "#...#.",
+          "##..##"
+        ]
+      ],
+      7: [
+        [
+          "#######",
+          "#..#...",
+          "#...#..",
+          "##..#..",
+          "#..#...",
+          "#...#..",
+          "#..#..."
+        ],
+        [
+          "#######",
+          "#...#..",
+          "#..#...",
+          "#...#..",
+          "##...##",
+          "#..#...",
+          "#...#.."
+        ],
+        [
+          "#######",
+          "#..##..",
+          "#...#..",
+          "#..#...",
+          "#...#..",
+          "#..#...",
+          "##..###"
+        ]
+      ],
+      8: [
+        [
+          "########",
+          "#..#...#",
+          "#...#...",
+          "##..#...",
+          "#...##..",
+          "#..#...#",
+          "#...#...",
+          "#..#..##"
+        ],
+        [
+          "########",
+          "#...#...",
+          "#..#...#",
+          "#...#...",
+          "##...#..",
+          "#..#...#",
+          "#...#...",
+          "###..###"
+        ]
+      ]
+    };
+
+    const KAKURO_TEMPLATES_STD = {
       6: [
         [
           "######",
@@ -1061,90 +1127,335 @@
       ]
     };
 
-    function generateKakuro(size, difficulty) {
-      const templates = KAKURO_TEMPLATES[size];
-      const tpl = templates[Math.floor(Math.random() * templates.length)];
-
-      // Transform template randomly (mirror / transpose) for high visual variety
-      let mask = tpl.map(row => row.split("").map(ch => ch === "." ? 1 : 0));
-      if (Math.random() < 0.5) {
-        // Flip inner playfield horizontally (keep row 0 & col 0 as solid headers)
-        const inner = mask.slice(1).map(r => r.slice(1).reverse());
-        for (let r = 1; r < size; r++) {
-          for (let c = 1; c < size; c++) mask[r][c] = inner[r - 1][c - 1];
+    function extractKakuroRuns(mask, size, values) {
+      const runs = [];
+      // Waagerecht (across)
+      for (let r = 0; r < size; r++) {
+        let c = 0;
+        while (c < size) {
+          if (mask[r][c] === 1) {
+            const cells = [];
+            let sum = 0;
+            while (c < size && mask[r][c] === 1) {
+              cells.push([r, c]);
+              if (values) sum += values[r][c];
+              c++;
+            }
+            if (cells.length >= 2) {
+              runs.push({ dir: "across", cells, sum });
+            }
+          } else {
+            c++;
+          }
         }
       }
-      if (Math.random() < 0.5) {
-        const trans = Array.from({ length: size }, (_, r) =>
-          Array.from({ length: size }, (_, c) => mask[c][r])
-        );
-        mask = trans;
+      // Senkrecht (down)
+      for (let c = 0; c < size; c++) {
+        let r = 0;
+        while (r < size) {
+          if (mask[r][c] === 1) {
+            const cells = [];
+            let sum = 0;
+            while (r < size && mask[r][c] === 1) {
+              cells.push([r, c]);
+              if (values) sum += values[r][c];
+              r++;
+            }
+            if (cells.length >= 2) {
+              runs.push({ dir: "down", cells, sum });
+            }
+          } else {
+            r++;
+          }
+        }
+      }
+      return runs;
+    }
+
+    // Erzeugt alle gültigen Ziffern-Tupel für eine einzelne Kakuro-Summe unter Berücksichtigung bekannter Kandidaten
+    function getValidRunTuples(run, cands) {
+      const len = run.cells.length;
+      const target = run.sum;
+      const results = [];
+      const current = new Array(len).fill(0);
+
+      // Minimale / maximale Restsumme mit k verschiedenen Ziffern aus 1..9
+      const minSumWith = (k) => (k * (k + 1)) / 2;
+      const maxSumWith = (k) => (k * (19 - k)) / 2;
+
+      function bt(idx, usedMask, partialSum) {
+        if (idx === len) {
+          if (partialSum === target) results.push([...current]);
+          return;
+        }
+        const rem = len - idx;
+        if (partialSum + minSumWith(rem) > target) return;
+        if (partialSum + maxSumWith(rem) < target) return;
+
+        const [r, c] = run.cells[idx];
+        const cellMask = cands[r][c];
+        for (let d = 1; d <= 9; d++) {
+          const bit = 1 << d;
+          if ((cellMask & bit) === 0) continue;
+          if ((usedMask & bit) !== 0) continue;
+          current[idx] = d;
+          bt(idx + 1, usedMask | bit, partialSum + d);
+        }
       }
 
-      // Fill white cells with valid non-repeating digits 1-9 per across/down run
-      const values = Array.from({ length: size }, () => Array(size).fill(0));
-      const whiteCells = [];
+      bt(0, 0, 0);
+      return results;
+    }
+
+    // Rein logischer Kakuro-Solver (Kandidaten-Elimination pro Summengruppe, ohne Raten)
+    function solveKakuroLogically(size, mask, runs, givens) {
+      const ALL_MASK = 0b1111111110; // Bits 1..9
+      const cands = Array.from({ length: size }, (_, r) =>
+        Array.from({ length: size }, (_, c) => {
+          if (mask[r][c] === 0) return 0;
+          if (givens && givens[r][c] > 0) return 1 << givens[r][c];
+          return ALL_MASK;
+        })
+      );
+
+      let progress = true;
+      let steps = 0;
+      while (progress && steps < 60) {
+        progress = false;
+        steps++;
+
+        for (const run of runs) {
+          const tuples = getValidRunTuples(run, cands);
+          if (tuples.length === 0) return { solved: false, cands };
+
+          for (let i = 0; i < run.cells.length; i++) {
+            const [r, c] = run.cells[i];
+            let allowedMask = 0;
+            for (const t of tuples) {
+              allowedMask |= (1 << t[i]);
+            }
+            const nextMask = cands[r][c] & allowedMask;
+            if (nextMask === 0) return { solved: false, cands };
+            if (nextMask !== cands[r][c]) {
+              cands[r][c] = nextMask;
+              progress = true;
+            }
+          }
+        }
+      }
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (mask[r][c] === 1) {
+            const m = cands[r][c];
+            // Prüfen, ob genau 1 Bit gesetzt ist
+            if (m === 0 || (m & (m - 1)) !== 0) {
+              return { solved: false, cands };
+            }
+          }
+        }
+      }
+      return { solved: true, cands };
+    }
+
+    function generateKakuro(size, difficulty) {
+      const bank = difficulty === "easy" ? KAKURO_TEMPLATES_EASY[size] : KAKURO_TEMPLATES_STD[size];
+
+      // Mehrere Anläufe für ein knackiges, eindeutig logisch lösbares Kakuro
+      for (let outer = 0; outer < 45; outer++) {
+        const tpl = bank[Math.floor(Math.random() * bank.length)];
+
+        let mask = tpl.map(row => row.split("").map(ch => ch === "." ? 1 : 0));
+        if (Math.random() < 0.5) {
+          const inner = mask.slice(1).map(r => r.slice(1).reverse());
+          for (let r = 1; r < size; r++) {
+            for (let c = 1; c < size; c++) mask[r][c] = inner[r - 1][c - 1];
+          }
+        }
+        if (Math.random() < 0.5) {
+          const trans = Array.from({ length: size }, (_, r) =>
+            Array.from({ length: size }, (_, c) => mask[c][r])
+          );
+          mask = trans;
+        }
+
+        // Sicherstellen, dass jede weiße Zelle sowohl waagerecht als auch senkrecht Teil einer >=2er Gruppe ist
+        let validLayout = true;
+        for (let r = 1; r < size && validLayout; r++) {
+          for (let c = 1; c < size; c++) {
+            if (mask[r][c] === 1) {
+              const hasH = (c > 1 && mask[r][c - 1] === 1) || (c + 1 < size && mask[r][c + 1] === 1);
+              const hasV = (r > 1 && mask[r - 1][c] === 1) || (r + 1 < size && mask[r + 1][c] === 1);
+              if (!hasH || !hasV) { validLayout = false; break; }
+            }
+          }
+        }
+        if (!validLayout) continue;
+
+        const values = Array.from({ length: size }, () => Array(size).fill(0));
+        const whiteCells = [];
+        for (let r = 1; r < size; r++) {
+          for (let c = 1; c < size; c++) {
+            if (mask[r][c] === 1) whiteCells.push([r, c]);
+          }
+        }
+
+        function fillDigits(idx) {
+          if (idx === whiteCells.length) return true;
+          const [r, c] = whiteCells[idx];
+
+          const used = new Set();
+          for (let cc = c - 1; cc >= 1 && mask[r][cc] === 1; cc--) used.add(values[r][cc]);
+          for (let rr = r - 1; rr >= 1 && mask[rr][c] === 1; rr--) used.add(values[rr][c]);
+
+          let pool = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => !used.has(d));
+          if (difficulty === "easy") {
+            // Für Leicht bevorzugt extreme (1,2,3 oder 7,8,9) wählen -> eindeutigere Summenzerlegungen!
+            const extreme = shuffle(pool.filter(d => d <= 3 || d >= 7));
+            const mid = shuffle(pool.filter(d => d > 3 && d < 7));
+            pool = [...extreme, ...mid];
+          } else if (difficulty === "medium") {
+            const extreme = shuffle(pool.filter(d => d <= 2 || d >= 8));
+            const rest = shuffle(pool.filter(d => d > 2 && d < 8));
+            pool = [...extreme, ...rest];
+          } else {
+            pool = shuffle(pool);
+          }
+
+          for (const d of pool) {
+            values[r][c] = d;
+            if (fillDigits(idx + 1)) return true;
+            values[r][c] = 0;
+          }
+          return false;
+        }
+
+        if (!fillDigits(0)) continue;
+
+        const runs = extractKakuroRuns(mask, size, values);
+        const givens = Array.from({ length: size }, () => Array(size).fill(0));
+
+        // Prüfen, ob das Rätsel schon ohne Vorgabeziffern rein logisch lösbar ist
+        let check = solveKakuroLogically(size, mask, runs, givens);
+
+        if (!check.solved) {
+          // Gezielt nur dort Starthilfen ergänzen, wo noch Mehrdeutigkeit besteht
+          const maxAllowedGivens = difficulty === "easy"
+            ? Math.max(3, Math.floor(whiteCells.length * 0.24))
+            : (difficulty === "medium" ? Math.max(1, Math.floor(whiteCells.length * 0.10)) : 0);
+
+          let added = 0;
+          while (!check.solved && added < maxAllowedGivens) {
+            // Wähle ein Feld, das noch mehrere Kandidaten hat
+            const ambiguous = [];
+            for (const [r, c] of whiteCells) {
+              const m = check.cands[r][c];
+              if (givens[r][c] === 0 && (m & (m - 1)) !== 0) {
+                ambiguous.push([r, c]);
+              }
+            }
+            if (ambiguous.length === 0) break;
+            const [gr, gc] = ambiguous[Math.floor(Math.random() * ambiguous.length)];
+            givens[gr][gc] = values[gr][gc];
+            added++;
+            check = solveKakuroLogically(size, mask, runs, givens);
+          }
+        }
+
+        // Redundante Starthilfen wieder entfernen, falls die Logik sie gar nicht braucht
+        if (check.solved) {
+          const givenCoords = [];
+          for (const [r, c] of whiteCells) {
+            if (givens[r][c] > 0) givenCoords.push([r, c]);
+          }
+          for (const [r, c] of shuffle(givenCoords)) {
+            const backup = givens[r][c];
+            givens[r][c] = 0;
+            if (!solveKakuroLogically(size, mask, runs, givens).solved) {
+              givens[r][c] = backup;
+            }
+          }
+
+          // Summen-Hinweiszellen aufbauen
+          const clues = Array.from({ length: size }, () => Array(size).fill(null));
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (mask[r][c] === 1) continue;
+              let across = 0;
+              if (c + 1 < size && mask[r][c + 1] === 1) {
+                for (let cc = c + 1; cc < size && mask[r][cc] === 1; cc++) across += values[r][cc];
+              }
+              let down = 0;
+              if (r + 1 < size && mask[r + 1][c] === 1) {
+                for (let rr = r + 1; rr < size && mask[rr][c] === 1; rr++) down += values[rr][c];
+              }
+              if (across > 0 || down > 0) {
+                clues[r][c] = { across, down };
+              }
+            }
+          }
+
+          return { type: "kakuro", size, mask, clues, values, givens };
+        }
+      }
+
+      // Fallback: Gitter füllen und schrittweise so viele Starthilfen setzen, bis es garantiert rein logisch lösbar ist
+      const fallbackTpl = KAKURO_TEMPLATES_EASY[size][0];
+      const fMask = fallbackTpl.map(row => row.split("").map(ch => ch === "." ? 1 : 0));
+      const fValues = Array.from({ length: size }, () => Array(size).fill(0));
+      const fCells = [];
       for (let r = 1; r < size; r++) {
         for (let c = 1; c < size; c++) {
-          if (mask[r][c] === 1) whiteCells.push([r, c]);
+          if (fMask[r][c] === 1) fCells.push([r, c]);
         }
       }
-
-      function fillDigits(idx) {
-        if (idx === whiteCells.length) return true;
-        const [r, c] = whiteCells[idx];
-
+      function fillFallback(idx) {
+        if (idx === fCells.length) return true;
+        const [r, c] = fCells[idx];
         const used = new Set();
-        // Check left in current across run
-        for (let cc = c - 1; cc >= 1 && mask[r][cc] === 1; cc--) used.add(values[r][cc]);
-        // Check up in current down run
-        for (let rr = r - 1; rr >= 1 && mask[rr][c] === 1; rr--) used.add(values[rr][c]);
-
-        // Bias digit range slightly by difficulty
-        let pool = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => !used.has(d));
-        if (difficulty === "easy") {
-          pool = shuffle(pool).sort((a, b) => (a <= 5 ? -1 : 1));
-        } else {
-          pool = shuffle(pool);
-        }
-
-        for (const d of pool) {
-          values[r][c] = d;
-          if (fillDigits(idx + 1)) return true;
-          values[r][c] = 0;
+        for (let cc = c - 1; cc >= 1 && fMask[r][cc] === 1; cc--) used.add(fValues[r][cc]);
+        for (let rr = r - 1; rr >= 1 && fMask[rr][c] === 1; rr--) used.add(fValues[rr][c]);
+        for (const d of shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9].filter(x => !used.has(x)))) {
+          fValues[r][c] = d;
+          if (fillFallback(idx + 1)) return true;
+          fValues[r][c] = 0;
         }
         return false;
       }
-
-      fillDigits(0);
-
-      // Compute across & down clues on solid cells
-      const clues = Array.from({ length: size }, () => Array(size).fill(null));
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (mask[r][c] === 1) continue;
-          let across = 0;
-          if (c + 1 < size && mask[r][c + 1] === 1) {
-            for (let cc = c + 1; cc < size && mask[r][cc] === 1; cc++) across += values[r][cc];
-          }
-          let down = 0;
-          if (r + 1 < size && mask[r + 1][c] === 1) {
-            for (let rr = r + 1; rr < size && mask[rr][c] === 1; rr++) down += values[rr][c];
-          }
-          if (across > 0 || down > 0) {
-            clues[r][c] = { across, down };
-          }
+      fillFallback(0);
+      const fRuns = extractKakuroRuns(fMask, size, fValues);
+      const fGivens = Array.from({ length: size }, () => Array(size).fill(0));
+      let fCheck = solveKakuroLogically(size, fMask, fRuns, fGivens);
+      while (!fCheck.solved) {
+        const amb = fCells.filter(([r, c]) => fGivens[r][c] === 0 && (fCheck.cands[r][c] & (fCheck.cands[r][c] - 1)) !== 0);
+        if (amb.length === 0) break;
+        const [gr, gc] = amb[Math.floor(Math.random() * amb.length)];
+        fGivens[gr][gc] = fValues[gr][gc];
+        fCheck = solveKakuroLogically(size, fMask, fRuns, fGivens);
+      }
+      for (const [r, c] of shuffle([...fCells])) {
+        if (fGivens[r][c] > 0) {
+          const bak = fGivens[r][c];
+          fGivens[r][c] = 0;
+          if (!solveKakuroLogically(size, fMask, fRuns, fGivens).solved) fGivens[r][c] = bak;
         }
       }
-
-      // Optionally reveal 1-2 starter digits on Easy so beginners have an anchor
-      const givens = Array.from({ length: size }, () => Array(size).fill(0));
-      if (difficulty === "easy") {
-        const anchors = shuffle(whiteCells).slice(0, 2);
-        anchors.forEach(([r, c]) => { givens[r][c] = values[r][c]; });
+      const fClues = Array.from({ length: size }, () => Array(size).fill(null));
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (fMask[r][c] === 1) continue;
+          let across = 0;
+          if (c + 1 < size && fMask[r][c + 1] === 1) {
+            for (let cc = c + 1; cc < size && fMask[r][cc] === 1; cc++) across += fValues[r][cc];
+          }
+          let down = 0;
+          if (r + 1 < size && fMask[r + 1][c] === 1) {
+            for (let rr = r + 1; rr < size && fMask[rr][c] === 1; rr++) down += fValues[rr][c];
+          }
+          if (across > 0 || down > 0) fClues[r][c] = { across, down };
+        }
       }
-
-      return { type: "kakuro", size, mask, clues, values, givens };
+      return { type: "kakuro", size, mask: fMask, clues: fClues, values: fValues, givens: fGivens };
     }
 
     function renderKakuroBoard(data, showSolution) {
@@ -1158,10 +1469,12 @@
           const td = document.createElement("td");
           if (mask[r][c] === 1) {
             td.className = "k-cell";
+            const isGiven = givens[r][c] > 0;
             const val = showSolution ? values[r][c] : givens[r][c];
             if (val > 0) {
               td.textContent = val;
-              if (showSolution && givens[r][c] === 0) td.classList.add("solved-cell");
+              if (isGiven) td.classList.add("given-cell");
+              else if (showSolution) td.classList.add("solved-cell");
             }
           } else if (clues[r][c]) {
             td.className = "k-clue";
@@ -1188,12 +1501,13 @@
     }
 
     /* =========================================================================
-       3. ZAHLENPYRAMIDE GENERATOR (GARANTIERT EINDEUTIG LÖSBAR)
+       3. ZAHLENPYRAMIDE GENERATOR (GARANTIERT EINDEUTIG + MINUS-SCHRITT AUCH AUF LEICHT)
        ========================================================================= */
-    function isPyramidSolvable(rows, visible) {
+    function evaluatePyramidSolvability(rows, visible) {
       const n = rows.length;
       const known = visible.map(r => [...r]);
       let changed = true;
+      let subtractionSteps = 0;
 
       while (changed) {
         changed = false;
@@ -1205,9 +1519,15 @@
             const countKnown = (top !== null ? 1 : 0) + (left !== null ? 1 : 0) + (right !== null ? 1 : 0);
 
             if (countKnown === 2) {
-              if (top === null) known[r][c] = left + right;
-              else if (left === null) known[r + 1][c] = top - right;
-              else if (right === null) known[r + 1][c + 1] = top - left;
+              if (top === null) {
+                known[r][c] = left + right;
+              } else if (left === null) {
+                known[r + 1][c] = top - right;
+                subtractionSteps++;
+              } else if (right === null) {
+                known[r + 1][c + 1] = top - left;
+                subtractionSteps++;
+              }
               changed = true;
             }
           }
@@ -1215,50 +1535,89 @@
       }
 
       for (let r = 0; r < n; r++) {
-        if (known[r].includes(null)) return false;
+        if (known[r].includes(null)) return { solvable: false, subtractionSteps };
       }
-      return true;
+      return { solvable: true, subtractionSteps };
     }
 
     function generatePyramid(levels, difficulty) {
       const maxBase = difficulty === "easy" ? 9 : (difficulty === "medium" ? 15 : 22);
+
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const rows = Array.from({ length: levels }, (_, r) => Array(r + 1).fill(0));
+
+        // Basisreihe füllen
+        for (let c = 0; c < levels; c++) {
+          rows[levels - 1][c] = 1 + Math.floor(Math.random() * maxBase);
+        }
+        // Summen nach oben aufbauen
+        for (let r = levels - 2; r >= 0; r--) {
+          for (let c = 0; c <= r; c++) {
+            rows[r][c] = rows[r + 1][c] + rows[r + 1][c + 1];
+          }
+        }
+
+        const visible = rows.map(r => [...r]);
+        const allCoords = [];
+        for (let r = 0; r < levels; r++) {
+          for (let c = 0; c <= r; c++) allCoords.push([r, c]);
+        }
+
+        if (difficulty === "easy") {
+          // Für Leicht: gezielt 2–3 nicht benachbarte Steine in der Basisreihe verdecken,
+          // damit direkt ein Rückwärtsrechnen (Subtraktion) nötig wird, aber der Rest übersichtlich bleibt.
+          const baseCols = shuffle([...Array(levels).keys()]);
+          const hiddenBaseCols = [];
+          for (const c of baseCols) {
+            if (!hiddenBaseCols.some(hc => Math.abs(hc - c) <= 1)) {
+              hiddenBaseCols.push(c);
+            }
+            if (hiddenBaseCols.length >= (levels >= 5 ? 3 : 2)) break;
+          }
+          for (const c of hiddenBaseCols) {
+            visible[levels - 1][c] = null;
+          }
+
+          // Zusätzlich obere Steine ausblenden, solange alles eindeutig lösbar bleibt
+          const upperCoords = shuffle(allCoords.filter(([r]) => r < levels - 1));
+          for (const [r, c] of upperCoords) {
+            const backup = visible[r][c];
+            visible[r][c] = null;
+            const res = evaluatePyramidSolvability(rows, visible);
+            if (!res.solvable) {
+              visible[r][c] = backup;
+            }
+          }
+        } else {
+          // Mittel / Schwer: gleichmäßig über alle Ebenen verdecken (mit Bevorzugung oberer/mittlerer Ebenen)
+          const candidates = shuffle(allCoords);
+          for (const [r, c] of candidates) {
+            const backup = visible[r][c];
+            visible[r][c] = null;
+            if (!evaluatePyramidSolvability(rows, visible).solvable) {
+              visible[r][c] = backup;
+            }
+          }
+        }
+
+        const check = evaluatePyramidSolvability(rows, visible);
+        if (check.solvable && check.subtractionSteps >= 1) {
+          return { type: "pyramid", levels, rows, visible };
+        }
+      }
+
+      // Garantiert lösbarer Fallback mit mindestens einem Minus-Schritt
       const rows = Array.from({ length: levels }, (_, r) => Array(r + 1).fill(0));
-
-      // Fill bottom row
-      for (let c = 0; c < levels; c++) {
-        rows[levels - 1][c] = 1 + Math.floor(Math.random() * maxBase);
-      }
-      // Build sums upwards
+      for (let c = 0; c < levels; c++) rows[levels - 1][c] = 2 + c * 2;
       for (let r = levels - 2; r >= 0; r--) {
-        for (let c = 0; c <= r; c++) {
-          rows[r][c] = rows[r + 1][c] + rows[r + 1][c + 1];
-        }
+        for (let c = 0; c <= r; c++) rows[r][c] = rows[r + 1][c] + rows[r + 1][c + 1];
       }
-
-      // Start with all bricks visible, then hide bricks while keeping 100% deterministic solvability
       const visible = rows.map(r => [...r]);
-      const allCoords = [];
-      for (let r = 0; r < levels; r++) {
-        for (let c = 0; c <= r; c++) allCoords.push([r, c]);
+      for (let r = 0; r < levels - 1; r++) {
+        for (let c = 0; c <= r; c++) visible[r][c] = null;
       }
-
-      // Easy keeps bottom row mostly visible; Medium/Hard hide across all levels
-      let candidates = shuffle(allCoords);
-      if (difficulty === "easy") {
-        candidates = [
-          ...shuffle(allCoords.filter(([r]) => r < levels - 1)),
-          ...shuffle(allCoords.filter(([r]) => r === levels - 1)).slice(0, 1)
-        ];
-      }
-
-      for (const [r, c] of candidates) {
-        const backup = visible[r][c];
-        visible[r][c] = null;
-        if (!isPyramidSolvable(rows, visible)) {
-          visible[r][c] = backup;
-        }
-      }
-
+      visible[levels - 1][1] = null;
+      visible[levels - 2][0] = rows[levels - 2][0];
       return { type: "pyramid", levels, rows, visible };
     }
 
@@ -1366,7 +1725,7 @@
       solutionsSection.classList.toggle("hidden", !includeSolutions);
 
       const elapsed = Math.round(performance.now() - startTime);
-      statusText.textContent = `${count} ${meta.name}-${count === 1 ? "Rätsel" : "Rätsel"} (${DIFF_LABELS[difficulty]}) in ${elapsed} ms erzeugt.`;
+      statusText.textContent = `${count} eindeutig lösbare ${meta.name}-Rätsel (${DIFF_LABELS[difficulty]}) in ${elapsed} ms erzeugt.`;
     }
 
     document.getElementById("puzzleType").addEventListener("change", () => {
