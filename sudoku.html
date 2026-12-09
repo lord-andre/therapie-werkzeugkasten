@@ -862,6 +862,93 @@
       display: flex;
     }
 
+    /* Lade-Overlay / Toast mit Fortschrittsbalken während der Generierung */
+    .gen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .gen-overlay.visible {
+      display: flex;
+      animation: fadeSlideIn 0.16s ease-out;
+    }
+
+    .gen-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.1rem 1.2rem;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      text-align: center;
+    }
+
+    .gen-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .gen-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid var(--accent-soft);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: genSpin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes genSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .gen-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .gen-progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .gen-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+      transition: width 0.12s ease-out;
+    }
+
+    .gen-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
     /* A4-Druckmodus nach Leitfaden */
     .print-only {
       display: none;
@@ -969,8 +1056,8 @@
           <span data-i18n="guideNotesText">Im Notiz-Modus (Taste N oder Shift+Zeichen) setzt du Kandidaten, die bei richtigen Zahlen automatisch bereinigt werden. Der 1. Klick auf „Tipp“ erklärt das Lösungsmuster samt Begründung – der 2. Klick setzt die Zahl ein.</span>
         </div>
         <div>
-          <strong data-i18n="guideModesTitle">Varianten, Zoom & Tastatur</strong>
-          <span data-i18n="guideModesText">Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G) und Samurai. Mit zwei Fingern oder Doppeltipp zoomst du nur das Spielfeld (Doppeltipp setzt zurück). Mit Pfeiltasten, 1–9/A–G, N, Entf und Strg+Z steuerst du per Tastatur.</span>
+          <strong data-i18n="guideModesTitle">Varianten, Zahlen-Modus, Zoom & Tastatur</strong>
+          <span data-i18n="guideModesText">Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 und Samurai – optional rein mit Zahlen (1–12 / 1–16) statt Buchstaben. Mit zwei Fingern oder Doppeltipp zoomst du nur das Spielfeld (Doppeltipp setzt zurück). Mit Pfeiltasten, 1–9/A–G (oder zweistelligen Zahlen), N, Entf und Strg+Z steuerst du per Tastatur.</span>
         </div>
       </div>
     </details>
@@ -1090,6 +1177,10 @@
           <label for="highlightPeersChk" data-i18n="highlightPeersLbl">Zeile, Spalte & Block hervorheben</label>
           <input type="checkbox" id="highlightPeersChk" checked />
         </div>
+        <div class="toggle-row">
+          <label for="numbersOnlyChk" data-i18n="numbersOnlyLbl">Nur Zahlen (1–12 / 1–16 statt A–G)</label>
+          <input type="checkbox" id="numbersOnlyChk" />
+        </div>
       </div>
 
       <div class="card">
@@ -1101,6 +1192,23 @@
       </div>
     </aside>
   </main>
+
+  <div class="gen-overlay" id="genOverlay" role="status" aria-live="polite">
+    <div class="gen-card">
+      <div class="gen-title">
+        <span class="gen-spinner"></span>
+        <span id="genTitleText">Rätsel wird generiert …</span>
+      </div>
+      <div class="gen-sub" id="genSubText">Logikmuster & Vorgaben werden geprüft …</div>
+      <div class="gen-progress-track">
+        <div class="gen-progress-fill" id="genProgressFill"></div>
+      </div>
+      <div class="gen-meta">
+        <span id="genStepText">Kandidat 1 / 1</span>
+        <span id="genPercentText">0 %</span>
+      </div>
+    </div>
+  </div>
 
   <div class="print-only" id="printContainer"></div>
 
@@ -1124,9 +1232,14 @@
         guideInputText: 'Wähle eine Zelle und klicke unten auf ein Symbol. Hältst du eine Zahl unten kurz gedrückt, rastet sie ein – jeder Klick ins Feld trägt sie direkt ein, bis du sie erneut antippst oder oben das Lock-Banner schließt.',
         guideNotesTitle: 'Notizen & zweistufiger Tipp',
         guideNotesText: 'Im Notiz-Modus (Taste N oder Shift+Zeichen) setzt du Kandidaten, die bei richtigen Zahlen automatisch bereinigt werden. Der 1. Klick auf „Tipp“ erklärt das Lösungsmuster samt Begründung – der 2. Klick setzt die Zahl ein.',
-        guideModesTitle: 'Varianten, Zoom & Tastatur',
-        guideModesText: 'Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G) und Samurai. Mit zwei Fingern oder Doppeltipp zoomst du nur das Spielfeld (Doppeltipp setzt zurück). Mit Pfeiltasten, 1–9/A–G, N, Entf und Strg+Z steuerst du per Tastatur.',
+        guideModesTitle: 'Varianten, Zahlen-Modus, Zoom & Tastatur',
+        guideModesText: 'Wechsle oben zwischen 6×6, 9×9 (Klassik, Diagonal, Hyper), 12×12, 16×16 und Samurai – optional rein mit Zahlen (1–12 / 1–16) statt Buchstaben. Mit zwei Fingern oder Doppeltipp zoomst du nur das Spielfeld (Doppeltipp setzt zurück). Mit Pfeiltasten, 1–9/A–G (oder zweistelligen Zahlen), N, Entf und Strg+Z steuerst du per Tastatur.',
         newGame: '🎲 Neues Spiel',
+        genTitle: 'Rätsel wird generiert …',
+        genSubBase: 'Basisgitter wird aufgebaut …',
+        genSubThin: 'Vorgaben ausdünnen & Logik prüfen …',
+        genSubRefine: 'Feinschliff für fortgeschrittene Muster …',
+        genStep: 'Durchlauf {cur} / {max}',
         printBtn: '🖨️ Drucken',
         variantLabel: 'Variante:',
         progressLabel: 'Fortschritt:',
@@ -1150,6 +1263,7 @@
         autoClearLbl: 'Notizen automatisch bereinigen',
         checkErrorsLbl: 'Fehler sofort markieren',
         highlightPeersLbl: 'Zeile, Spalte & Block hervorheben',
+        numbersOnlyLbl: 'Nur Zahlen (1–12 / 1–16 statt A–G)',
         historyTitle: 'Gelöste Rätsel',
         clearBtn: 'Leeren',
         lockActive: 'Zahl eingerastet: {sym}',
@@ -1197,9 +1311,14 @@
         guideInputText: 'Select a cell and tap a symbol below. Press and hold a number button briefly to lock it in – every tap on a cell enters it until you tap it again or close the lock banner.',
         guideNotesTitle: 'Notes & Two-Step Hint',
         guideNotesText: 'Use Notes mode (key N or Shift+symbol) for candidate marks, which auto-clear when solved. The 1st click on "Hint" explains the solving pattern and reasoning – the 2nd click fills the number.',
-        guideModesTitle: 'Variants, Zoom & Keyboard',
-        guideModesText: 'Switch between 6×6, 9×9 (Classic, Diagonal, Hyper), 12×12, 16×16 (1–9, A–G), and Samurai at the top. Pinch with two fingers or double-tap to zoom only the board (double-tap resets). Arrow keys, 1–9/A–G, N, Delete, and Ctrl+Z work too.',
+        guideModesTitle: 'Variants, Numbers-Only Mode, Zoom & Keyboard',
+        guideModesText: 'Switch between 6×6, 9×9 (Classic, Diagonal, Hyper), 12×12, 16×16, and Samurai at the top – optionally with numbers only (1–12 / 1–16) instead of letters. Pinch with two fingers or double-tap to zoom only the board (double-tap resets). Arrow keys, 1–9/A–G (or two-digit numbers), N, Delete, and Ctrl+Z work too.',
         newGame: '🎲 New Game',
+        genTitle: 'Generating puzzle …',
+        genSubBase: 'Building base solution grid …',
+        genSubThin: 'Pruning clues & verifying logic …',
+        genSubRefine: 'Refining for advanced patterns …',
+        genStep: 'Pass {cur} / {max}',
         printBtn: '🖨️ Print',
         variantLabel: 'Variant:',
         progressLabel: 'Progress:',
@@ -1223,6 +1342,7 @@
         autoClearLbl: 'Auto-clear candidate notes',
         checkErrorsLbl: 'Highlight mistakes immediately',
         highlightPeersLbl: 'Highlight row, column & box',
+        numbersOnlyLbl: 'Numbers only (1–12 / 1–16 instead of A–G)',
         historyTitle: 'Solved Puzzles',
         clearBtn: 'Clear',
         lockActive: 'Number locked: {sym}',
@@ -1273,7 +1393,7 @@
         boxR: 2,
         boxC: 3,
         symbols: ['1', '2', '3', '4', '5', '6'],
-        clueRatio: { easy: 0.62, medium: 0.50, hard: 0.42, expert: 0.35 }
+        clueRatio: { easy: 0.64, medium: 0.50, hard: 0.39, expert: 0.30 }
       },
       classic9: {
         id: 'classic9',
@@ -1283,7 +1403,7 @@
         boxR: 3,
         boxC: 3,
         symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
-        clueRatio: { easy: 0.54, medium: 0.44, hard: 0.36, expert: 0.30 }
+        clueRatio: { easy: 0.56, medium: 0.43, hard: 0.33, expert: 0.25 }
       },
       diagonal9: {
         id: 'diagonal9',
@@ -1294,7 +1414,7 @@
         boxC: 3,
         diagonal: true,
         symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
-        clueRatio: { easy: 0.50, medium: 0.40, hard: 0.33, expert: 0.27 }
+        clueRatio: { easy: 0.52, medium: 0.39, hard: 0.30, expert: 0.22 }
       },
       hyper9: {
         id: 'hyper9',
@@ -1305,7 +1425,7 @@
         boxC: 3,
         hyper: true,
         symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
-        clueRatio: { easy: 0.48, medium: 0.38, hard: 0.31, expert: 0.25 }
+        clueRatio: { easy: 0.50, medium: 0.37, hard: 0.28, expert: 0.20 }
       },
       grid12: {
         id: 'grid12',
@@ -1315,7 +1435,8 @@
         boxR: 3,
         boxC: 4,
         symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C'],
-        clueRatio: { easy: 0.58, medium: 0.48, hard: 0.40, expert: 0.34 }
+        numericSymbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
+        clueRatio: { easy: 0.58, medium: 0.44, hard: 0.33, expert: 0.24 }
       },
       grid16: {
         id: 'grid16',
@@ -1325,7 +1446,8 @@
         boxR: 4,
         boxC: 4,
         symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'G'],
-        clueRatio: { easy: 0.60, medium: 0.50, hard: 0.42, expert: 0.36 }
+        numericSymbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16'],
+        clueRatio: { easy: 0.58, medium: 0.44, hard: 0.33, expert: 0.23 }
       },
       samurai: {
         id: 'samurai',
@@ -1336,11 +1458,18 @@
         boxC: 3,
         samurai: true,
         symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
-        clueRatio: { easy: 0.54, medium: 0.44, hard: 0.37, expert: 0.31 }
+        clueRatio: { easy: 0.56, medium: 0.43, hard: 0.34, expert: 0.26 }
       }
     };
 
     const DIFFICULTIES = ['easy', 'medium', 'hard', 'expert'];
+
+    function getSymbols(variant) {
+      if (gameState && gameState.settings && gameState.settings.numbersOnly && variant.numericSymbols) {
+        return variant.numericSymbols;
+      }
+      return variant.symbols;
+    }
 
     function tr(key, params = {}) {
       let str = (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.de[key] || key;
@@ -1446,7 +1575,8 @@
         clearSelectionAfterInput: false,
         autoClearNotes: true,
         checkErrors: true,
-        highlightPeers: true
+        highlightPeers: true,
+        numbersOnly: false
       }
     };
 
@@ -1709,107 +1839,264 @@
       return full;
     }
 
-    function evaluateLogicalSolvability(startBoard, solution, variant, maxTierAllowed) {
+    /* ==========================================================================
+       4b. SCHNELLER BITMASKEN-SOLVER & GENERATOR (Uint32Array + Flat Units)
+       ========================================================================== */
+    const solverStructCache = new Map();
+
+    function getSolverStruct(variant) {
+      if (solverStructCache.has(variant.id)) {
+        return solverStructCache.get(variant.id);
+      }
+
       const N = variant.size;
-      const board = startBoard.map(row => row.slice());
-      const allUnits = getAllUnitsForVariant(variant);
-      const boxUnits = allUnits.filter(u => u.type === 'box');
-      const lineUnits = allUnits.filter(u => u.type === 'row' || u.type === 'col');
+      const totalCells = N * N;
+      const symCount = variant.symbols.length;
+      const fullMask = ((1 << symCount) - 1) << 1;
 
-      const cands = Array.from({ length: N }, (_, r) =>
-        Array.from({ length: N }, (_, c) => {
-          if (variant.samurai && !isSamuraiActiveCell(r, c)) return null;
-          if (board[r][c] !== 0) return null;
-          const peers = getPeers(r, c, variant);
-          const used = new Set();
-          peers.forEach(key => {
-            const [pr, pc] = key.split(',').map(Number);
-            if (board[pr][pc] !== 0) used.add(board[pr][pc]);
-          });
-          const list = [];
-          for (let d = 1; d <= variant.symbols.length; d++) {
-            if (!used.has(d)) list.push(d);
+      const active = new Uint8Array(totalCells);
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (!variant.samurai || isSamuraiActiveCell(r, c)) {
+            active[r * N + c] = 1;
           }
-          return list;
-        })
-      );
+        }
+      }
 
-      function placeVal(r, c, val) {
-        board[r][c] = val;
-        cands[r][c] = null;
-        const peers = getPeers(r, c, variant);
-        peers.forEach(key => {
+      // Flache Peer-Indizes pro Zelle
+      const peersFlat = new Array(totalCells);
+      for (let idx = 0; idx < totalCells; idx++) {
+        if (!active[idx]) {
+          peersFlat[idx] = new Int32Array(0);
+          continue;
+        }
+        const r = (idx / N) | 0;
+        const c = idx % N;
+        const pSet = getPeers(r, c, variant);
+        const arr = new Int32Array(pSet.size);
+        let k = 0;
+        pSet.forEach(key => {
           const [pr, pc] = key.split(',').map(Number);
-          if (cands[pr][pc]) {
-            const idx = cands[pr][pc].indexOf(val);
-            if (idx >= 0) cands[pr][pc].splice(idx, 1);
-          }
+          arr[k++] = pr * N + pc;
         });
+        peersFlat[idx] = arr;
+      }
+
+      // Alle Einheiten als flache Int32Arrays + Box/Line-Zuordnungen
+      const rawUnits = getAllUnitsForVariant(variant);
+      const units = rawUnits.map(u => {
+        const arr = new Int32Array(u.cells.length);
+        let maskBitSet = 0;
+        for (let i = 0; i < u.cells.length; i++) {
+          arr[i] = u.cells[i][0] * N + u.cells[i][1];
+        }
+        return { type: u.type, cells: arr };
+      });
+
+      const boxUnits = units.filter(u => u.type === 'box');
+      const lineUnits = units.filter(u => u.type === 'row' || u.type === 'col');
+
+      // Lookup: für jede Zelle die zugehörige Box-Indexliste (bei Samurai bis zu 2)
+      const cellBoxes = Array.from({ length: totalCells }, () => []);
+      boxUnits.forEach((b, bIdx) => {
+        for (let i = 0; i < b.cells.length; i++) {
+          cellBoxes[b.cells[i]].push(bIdx);
+        }
+      });
+
+      // Row- & Col-Units für 9x9/12x12/16x16 X-Wing
+      const rowUnits = units.filter(u => u.type === 'row');
+      const colUnits = units.filter(u => u.type === 'col');
+
+      const struct = {
+        N,
+        totalCells,
+        symCount,
+        fullMask,
+        active,
+        peersFlat,
+        units,
+        boxUnits,
+        lineUnits,
+        rowUnits,
+        colUnits,
+        cellBoxes,
+        isSamurai: Boolean(variant.samurai)
+      };
+      solverStructCache.set(variant.id, struct);
+      return struct;
+    }
+
+    function popcount32(x) {
+      x = x - ((x >>> 1) & 0x55555555);
+      x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+      return (((x + (x >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
+    }
+
+    function singleBitDigit(mask) {
+      return 31 - Math.clz32(mask);
+    }
+
+    function evaluateLogicalSolvability(startBoard, solution, variant, maxTierAllowed) {
+      const st = getSolverStruct(variant);
+      const { N, totalCells, symCount, fullMask, active, peersFlat, units, boxUnits, lineUnits, rowUnits, colUnits, isSamurai } = st;
+
+      const board = new Uint8Array(totalCells);
+      const sol = new Uint8Array(totalCells);
+      const cands = new Uint32Array(totalCells);
+
+      let remaining = 0;
+      for (let r = 0; r < N; r++) {
+        const rowB = startBoard[r];
+        const rowS = solution[r];
+        const base = r * N;
+        for (let c = 0; c < N; c++) {
+          const idx = base + c;
+          if (!active[idx]) continue;
+          const v = rowB[c];
+          board[idx] = v;
+          sol[idx] = rowS[c];
+          if (v === 0) {
+            cands[idx] = fullMask;
+            remaining++;
+          }
+        }
+      }
+
+      // Initiale Kandidaten-Bitmasken per Peer-Elimination
+      for (let idx = 0; idx < totalCells; idx++) {
+        const v = board[idx];
+        if (v !== 0) {
+          const bit = ~(1 << v);
+          const peers = peersFlat[idx];
+          for (let i = 0; i < peers.length; i++) {
+            const p = peers[i];
+            if (board[p] === 0) cands[p] &= bit;
+          }
+        }
+      }
+
+      function placeVal(idx, val) {
+        board[idx] = val;
+        cands[idx] = 0;
+        remaining--;
+        const clearBit = ~(1 << val);
+        const peers = peersFlat[idx];
+        for (let i = 0; i < peers.length; i++) {
+          const p = peers[i];
+          if (board[p] === 0) {
+            const m = cands[p] & clearBit;
+            if (m === 0) return false;
+            cands[p] = m;
+          }
+        }
+        return true;
       }
 
       let highestTier = 1;
+      let advancedSteps = 0;
       let progress = true;
 
-      while (progress) {
+      while (progress && remaining > 0) {
         progress = false;
 
-        for (let r = 0; r < N; r++) {
-          for (let c = 0; c < N; c++) {
-            if (cands[r][c]) {
-              if (cands[r][c].length === 0) return { solvable: false, highestTier };
-              if (cands[r][c].length === 1) {
-                const v = cands[r][c][0];
-                if (v !== solution[r][c]) return { solvable: false, highestTier };
-                placeVal(r, c, v);
-                progress = true;
+        // Tier 1a: Naked Single (in einem Sweep alle offensichtlichen Singles setzen)
+        for (let idx = 0; idx < totalCells; idx++) {
+          if (board[idx] === 0) {
+            const m = cands[idx];
+            if (m === 0) return { solvable: false, highestTier, advancedSteps };
+            if ((m & (m - 1)) === 0) {
+              const d = singleBitDigit(m);
+              if (d !== sol[idx] || !placeVal(idx, d)) {
+                return { solvable: false, highestTier, advancedSteps };
               }
+              progress = true;
             }
           }
         }
         if (progress) continue;
 
-        for (const u of allUnits) {
-          for (let d = 1; d <= variant.symbols.length; d++) {
-            let hit = null;
-            let count = 0;
-            for (const [ur, uc] of u.cells) {
-              if (cands[ur][uc] && cands[ur][uc].includes(d)) {
-                hit = [ur, uc];
-                count++;
-                if (count > 1) break;
+        // Tier 1b: Hidden Single (Bitwise Union über alle Einheiten)
+        for (let uIdx = 0; uIdx < units.length; uIdx++) {
+          const cells = units[uIdx].cells;
+          let once = 0;
+          let twice = 0;
+          for (let i = 0; i < cells.length; i++) {
+            const m = cands[cells[i]];
+            twice |= (once & m);
+            once |= m;
+          }
+          const uniqueMask = once & ~twice;
+          if (uniqueMask !== 0) {
+            for (let i = 0; i < cells.length; i++) {
+              const idx = cells[i];
+              const hit = cands[idx] & uniqueMask;
+              if (hit !== 0) {
+                if ((hit & (hit - 1)) !== 0) return { solvable: false, highestTier, advancedSteps };
+                const d = singleBitDigit(hit);
+                if (d !== sol[idx] || !placeVal(idx, d)) {
+                  return { solvable: false, highestTier, advancedSteps };
+                }
+                progress = true;
               }
             }
-            if (count === 1 && hit) {
-              const [hr, hc] = hit;
-              if (d !== solution[hr][hc]) return { solvable: false, highestTier };
-              placeVal(hr, hc, d);
-              progress = true;
-              break;
-            }
+            if (progress) break;
           }
-          if (progress) break;
         }
         if (progress) continue;
         if (maxTierAllowed < 2) break;
 
-        for (const box of boxUnits) {
-          for (let d = 1; d <= variant.symbols.length; d++) {
-            const holders = box.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
-            if (holders.length < 2) continue;
-            const sameR = holders.every(([r]) => r === holders[0][0]);
-            const sameC = holders.every(([, c]) => c === holders[0][1]);
-            if (sameR || sameC) {
-              const line = lineUnits.find(lu =>
-                (sameR && lu.type === 'row' && lu.cells[0][0] === holders[0][0]) ||
-                (sameC && lu.type === 'col' && lu.cells[0][1] === holders[0][1])
-              );
-              if (!line) continue;
-              const boxSet = new Set(box.cells.map(([r, c]) => `${r},${c}`));
-              for (const [lr, lc] of line.cells) {
-                if (!boxSet.has(`${lr},${lc}`) && cands[lr][lc]) {
-                  const idx = cands[lr][lc].indexOf(d);
-                  if (idx >= 0) {
-                    cands[lr][lc].splice(idx, 1);
+        // Tier 2a: Pointing Pair / Triple (Box -> Line)
+        for (let bIdx = 0; bIdx < boxUnits.length; bIdx++) {
+          const bCells = boxUnits[bIdx].cells;
+          for (let d = 1; d <= symCount; d++) {
+            const dBit = 1 << d;
+            let firstR = -1, firstC = -1;
+            let sameR = true, sameC = true, count = 0;
+            for (let i = 0; i < bCells.length; i++) {
+              const idx = bCells[i];
+              if (cands[idx] & dBit) {
+                const r = (idx / N) | 0;
+                const c = idx % N;
+                if (count === 0) {
+                  firstR = r;
+                  firstC = c;
+                } else {
+                  if (r !== firstR) sameR = false;
+                  if (c !== firstC) sameC = false;
+                }
+                count++;
+              }
+            }
+            if (count >= 2 && (sameR || sameC)) {
+              const clearBit = ~dBit;
+              if (sameR) {
+                const rowStart = firstR * N;
+                for (let c = 0; c < N; c++) {
+                  const idx = rowStart + c;
+                  if (!active[idx] || !(cands[idx] & dBit)) continue;
+                  // Prüfen ob idx in dieser Box liegt
+                  let inBox = false;
+                  for (let k = 0; k < bCells.length; k++) {
+                    if (bCells[k] === idx) { inBox = true; break; }
+                  }
+                  if (!inBox) {
+                    cands[idx] &= clearBit;
+                    if (cands[idx] === 0) return { solvable: false, highestTier, advancedSteps };
+                    progress = true;
+                  }
+                }
+              } else if (sameC) {
+                for (let r = 0; r < N; r++) {
+                  const idx = r * N + firstC;
+                  if (!active[idx] || !(cands[idx] & dBit)) continue;
+                  let inBox = false;
+                  for (let k = 0; k < bCells.length; k++) {
+                    if (bCells[k] === idx) { inBox = true; break; }
+                  }
+                  if (!inBox) {
+                    cands[idx] &= clearBit;
+                    if (cands[idx] === 0) return { solvable: false, highestTier, advancedSteps };
                     progress = true;
                   }
                 }
@@ -1819,27 +2106,70 @@
         }
         if (progress) {
           highestTier = Math.max(highestTier, 2);
+          advancedSteps++;
           continue;
         }
 
-        for (const u of allUnits) {
-          const pairs = u.cells.filter(([r, c]) => cands[r][c] && cands[r][c].length === 2);
-          for (let i = 0; i < pairs.length; i++) {
-            for (let j = i + 1; j < pairs.length; j++) {
-              const [r1, c1] = pairs[i];
-              const [r2, c2] = pairs[j];
-              const a = cands[r1][c1];
-              const b = cands[r2][c2];
-              if (a[0] === b[0] && a[1] === b[1]) {
-                for (const [ur, uc] of u.cells) {
-                  if ((ur === r1 && uc === c1) || (ur === r2 && uc === c2)) continue;
-                  if (!cands[ur][uc]) continue;
-                  for (const d of a) {
-                    const idx = cands[ur][uc].indexOf(d);
-                    if (idx >= 0) {
-                      cands[ur][uc].splice(idx, 1);
-                      progress = true;
-                    }
+        // Tier 2b: Box-Line Reduction (Line -> Box)
+        for (let lIdx = 0; lIdx < lineUnits.length; lIdx++) {
+          const lCells = lineUnits[lIdx].cells;
+          for (let d = 1; d <= symCount; d++) {
+            const dBit = 1 << d;
+            let commonBox = -2;
+            let count = 0;
+            for (let i = 0; i < lCells.length; i++) {
+              const idx = lCells[i];
+              if (cands[idx] & dBit) {
+                count++;
+                const boxes = st.cellBoxes[idx];
+                const b0 = boxes[0];
+                if (commonBox === -2) commonBox = b0;
+                else if (commonBox !== b0) { commonBox = -1; break; }
+              }
+            }
+            if (count >= 2 && commonBox >= 0) {
+              const bCells = boxUnits[commonBox].cells;
+              const clearBit = ~dBit;
+              for (let i = 0; i < bCells.length; i++) {
+                const idx = bCells[i];
+                if (!(cands[idx] & dBit)) continue;
+                let inLine = false;
+                for (let k = 0; k < lCells.length; k++) {
+                  if (lCells[k] === idx) { inLine = true; break; }
+                }
+                if (!inLine) {
+                  cands[idx] &= clearBit;
+                  if (cands[idx] === 0) return { solvable: false, highestTier, advancedSteps };
+                  progress = true;
+                }
+              }
+            }
+          }
+        }
+        if (progress) {
+          highestTier = Math.max(highestTier, 2);
+          advancedSteps++;
+          continue;
+        }
+
+        // Tier 2c: Naked Pair (Bitmask-Vergleich in O(N²))
+        for (let uIdx = 0; uIdx < units.length; uIdx++) {
+          const cells = units[uIdx].cells;
+          for (let i = 0; i < cells.length; i++) {
+            const idx1 = cells[i];
+            const m1 = cands[idx1];
+            if (m1 === 0 || popcount32(m1) !== 2) continue;
+            for (let j = i + 1; j < cells.length; j++) {
+              const idx2 = cells[j];
+              if (cands[idx2] === m1) {
+                const clearMask = ~m1;
+                for (let k = 0; k < cells.length; k++) {
+                  if (k === i || k === j) continue;
+                  const idx3 = cells[k];
+                  if (cands[idx3] & m1) {
+                    cands[idx3] &= clearMask;
+                    if (cands[idx3] === 0) return { solvable: false, highestTier, advancedSteps };
+                    progress = true;
                   }
                 }
               }
@@ -1848,27 +2178,40 @@
         }
         if (progress) {
           highestTier = Math.max(highestTier, 2);
+          advancedSteps++;
           continue;
         }
         if (maxTierAllowed < 3) break;
 
-        for (const u of allUnits) {
-          const posMap = new Map();
-          for (let d = 1; d <= variant.symbols.length; d++) {
-            const cellsWithD = u.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
-            if (cellsWithD.length === 2) posMap.set(d, cellsWithD);
+        // Tier 3a: Hidden Pair
+        for (let uIdx = 0; uIdx < units.length; uIdx++) {
+          const cells = units[uIdx].cells;
+          const posBits = new Uint32Array(symCount + 1);
+          for (let i = 0; i < cells.length; i++) {
+            let m = cands[cells[i]];
+            while (m) {
+              const lsb = m & -m;
+              const d = singleBitDigit(lsb);
+              posBits[d] |= (1 << i);
+              m ^= lsb;
+            }
           }
-          const digits = Array.from(posMap.keys());
-          for (let i = 0; i < digits.length; i++) {
-            for (let j = i + 1; j < digits.length; j++) {
-              const d1 = digits[i], d2 = digits[j];
-              const c1 = posMap.get(d1), c2 = posMap.get(d2);
-              if (c1[0][0] === c2[0][0] && c1[0][1] === c2[0][1] && c1[1][0] === c2[1][0] && c1[1][1] === c2[1][1]) {
-                for (const [hr, hc] of c1) {
-                  if (cands[hr][hc].length > 2) {
-                    cands[hr][hc] = [d1, d2];
+          for (let d1 = 1; d1 <= symCount; d1++) {
+            const p1 = posBits[d1];
+            if (popcount32(p1) !== 2) continue;
+            for (let d2 = d1 + 1; d2 <= symCount; d2++) {
+              if (posBits[d2] === p1) {
+                const keepMask = (1 << d1) | (1 << d2);
+                let tmp = p1;
+                while (tmp) {
+                  const lsb = tmp & -tmp;
+                  const cellOffset = singleBitDigit(lsb);
+                  const idx = cells[cellOffset];
+                  if ((cands[idx] & ~keepMask) !== 0) {
+                    cands[idx] = keepMask;
                     progress = true;
                   }
+                  tmp ^= lsb;
                 }
               }
             }
@@ -1876,33 +2219,76 @@
         }
         if (progress) {
           highestTier = Math.max(highestTier, 3);
+          advancedSteps += 2;
           continue;
         }
 
-        if (!variant.samurai) {
-          const rows = allUnits.filter(u => u.type === 'row');
-          for (let d = 1; d <= variant.symbols.length; d++) {
-            const rPairs = [];
-            for (const ru of rows) {
-              const hits = ru.cells.filter(([r, c]) => cands[r][c] && cands[r][c].includes(d));
-              if (hits.length === 2) rPairs.push({ r: hits[0][0], c1: hits[0][1], c2: hits[1][1] });
+        // Tier 3b: X-Wing (Rows & Columns)
+        if (!isSamurai) {
+          for (let d = 1; d <= symCount; d++) {
+            const dBit = 1 << d;
+            const clearBit = ~dBit;
+            const rowMask = new Uint32Array(N);
+            for (let r = 0; r < N; r++) {
+              let rm = 0;
+              const base = r * N;
+              for (let c = 0; c < N; c++) {
+                if (cands[base + c] & dBit) rm |= (1 << c);
+              }
+              if (popcount32(rm) === 2) rowMask[r] = rm;
             }
-            for (let i = 0; i < rPairs.length; i++) {
-              for (let j = i + 1; j < rPairs.length; j++) {
-                if (rPairs[i].c1 === rPairs[j].c1 && rPairs[i].c2 === rPairs[j].c2) {
-                  const { r: r1, c1, c2 } = rPairs[i];
-                  const r2 = rPairs[j].r;
-                  for (let rr = 0; rr < N; rr++) {
-                    if (rr === r1 || rr === r2) continue;
-                    for (const cc of [c1, c2]) {
-                      if (cands[rr][cc]) {
-                        const idx = cands[rr][cc].indexOf(d);
-                        if (idx >= 0) {
-                          cands[rr][cc].splice(idx, 1);
-                          progress = true;
-                        }
+            for (let r1 = 0; r1 < N; r1++) {
+              const rm1 = rowMask[r1];
+              if (!rm1) continue;
+              for (let r2 = r1 + 1; r2 < N; r2++) {
+                if (rowMask[r2] === rm1) {
+                  let tmp = rm1;
+                  while (tmp) {
+                    const lsb = tmp & -tmp;
+                    const c = singleBitDigit(lsb);
+                    for (let rr = 0; rr < N; rr++) {
+                      if (rr === r1 || rr === r2) continue;
+                      const idx = rr * N + c;
+                      if (cands[idx] & dBit) {
+                        cands[idx] &= clearBit;
+                        if (cands[idx] === 0) return { solvable: false, highestTier, advancedSteps };
+                        progress = true;
                       }
                     }
+                    tmp ^= lsb;
+                  }
+                }
+              }
+            }
+
+            const colMask = new Uint32Array(N);
+            for (let c = 0; c < N; c++) {
+              let cm = 0;
+              for (let r = 0; r < N; r++) {
+                if (cands[r * N + c] & dBit) cm |= (1 << r);
+              }
+              if (popcount32(cm) === 2) colMask[c] = cm;
+            }
+            for (let c1 = 0; c1 < N; c1++) {
+              const cm1 = colMask[c1];
+              if (!cm1) continue;
+              for (let c2 = c1 + 1; c2 < N; c2++) {
+                if (colMask[c2] === cm1) {
+                  let tmp = cm1;
+                  while (tmp) {
+                    const lsb = tmp & -tmp;
+                    const r = singleBitDigit(lsb);
+                    const base = r * N;
+                    for (let cc = 0; cc < N; cc++) {
+                      if (cc === c1 || cc === c2) continue;
+                      const idx = base + cc;
+                      if (cands[idx] & dBit) {
+                        cands[idx] &= clearBit;
+                        if (cands[idx] === 0) return { solvable: false, highestTier, advancedSteps };
+                        progress = true;
+                      }
+                    }
+                    tmp ^= lsb;
                   }
                 }
               }
@@ -1911,151 +2297,364 @@
         }
         if (progress) {
           highestTier = Math.max(highestTier, 3);
+          advancedSteps += 2;
           continue;
         }
         if (maxTierAllowed < 4) break;
 
-        for (let r = 0; r < N && !progress; r++) {
-          for (let c = 0; c < N && !progress; c++) {
-            if (!cands[r][c] || cands[r][c].length !== 2) continue;
-            for (const testD of cands[r][c]) {
-              const sim = board.map(row => row.slice());
-              sim[r][c] = testD;
-              let contra = false;
-              let changed = true;
-              let steps = 0;
-              while (changed && steps < 12 && !contra) {
-                changed = false;
-                steps++;
-                for (let sr = 0; sr < N; sr++) {
-                  for (let sc = 0; sc < N; sc++) {
-                    if ((variant.samurai && !isSamuraiActiveCell(sr, sc)) || sim[sr][sc] !== 0) continue;
-                    const peers = getPeers(sr, sc, variant);
-                    const used = new Set();
-                    peers.forEach(k => {
-                      const [pr, pc] = k.split(',').map(Number);
-                      if (sim[pr][pc] !== 0) used.add(sim[pr][pc]);
-                    });
-                    let rem = 0, lastD = 0;
-                    for (let d = 1; d <= variant.symbols.length; d++) {
-                      if (!used.has(d)) { rem++; lastD = d; }
-                    }
-                    if (rem === 0) { contra = true; break; }
-                    if (rem === 1) { sim[sr][sc] = lastD; changed = true; }
+        // Tier 4a: XY-Wing (schnell über Bitmasken)
+        const bivalues = [];
+        for (let idx = 0; idx < totalCells; idx++) {
+          if (board[idx] === 0 && popcount32(cands[idx]) === 2) {
+            bivalues.push(idx);
+          }
+        }
+        for (let p = 0; p < bivalues.length && !progress; p++) {
+          const pivIdx = bivalues[p];
+          const pivMask = cands[pivIdx];
+          const pivPeers = peersFlat[pivIdx];
+          const wings = [];
+          for (let k = 0; k < pivPeers.length; k++) {
+            const wIdx = pivPeers[k];
+            const wm = cands[wIdx];
+            if (wm && popcount32(wm) === 2 && wm !== pivMask && (wm & pivMask) !== 0) {
+              wings.push(wIdx);
+            }
+          }
+          for (let i = 0; i < wings.length && !progress; i++) {
+            const w1 = wings[i];
+            const wm1 = cands[w1];
+            const zMask1 = wm1 & ~pivMask;
+            for (let j = i + 1; j < wings.length && !progress; j++) {
+              const w2 = wings[j];
+              const wm2 = cands[w2];
+              if ((wm1 & wm2) !== zMask1) continue;
+              const clearZ = ~zMask1;
+              const w1Peers = peersFlat[w1];
+              const w2Peers = peersFlat[w2];
+              for (let a = 0; a < w1Peers.length; a++) {
+                const tIdx = w1Peers[a];
+                if (tIdx === pivIdx || tIdx === w2 || !(cands[tIdx] & zMask1)) continue;
+                // Prüfen ob tIdx auch Peer von w2 ist
+                for (let b = 0; b < w2Peers.length; b++) {
+                  if (w2Peers[b] === tIdx) {
+                    cands[tIdx] &= clearZ;
+                    if (cands[tIdx] === 0) return { solvable: false, highestTier, advancedSteps };
+                    progress = true;
+                    break;
                   }
-                  if (contra) break;
-                }
-              }
-              if (contra) {
-                const idx = cands[r][c].indexOf(testD);
-                if (idx >= 0) {
-                  cands[r][c].splice(idx, 1);
-                  highestTier = Math.max(highestTier, 4);
-                  progress = true;
-                  break;
                 }
               }
             }
           }
         }
-      }
-
-      for (let r = 0; r < N; r++) {
-        for (let c = 0; c < N; c++) {
-          if (variant.samurai && !isSamuraiActiveCell(r, c)) continue;
-          if (board[r][c] !== solution[r][c]) {
-            return { solvable: false, highestTier };
-          }
+        if (progress) {
+          highestTier = Math.max(highestTier, 4);
+          advancedSteps += 3;
+          continue;
         }
-      }
-      return { solvable: true, highestTier };
-    }
 
-    function createNewPuzzle(variantId, difficulty) {
-      clearActiveHint();
-      resetBoardZoom();
-      const variant = VARIANTS[variantId];
-      let solution;
-
-      if (variant.samurai) {
-        solution = generateSamuraiSolution();
-      } else if (variant.diagonal || variant.hyper) {
-        solution = generateConstrained9x9(variant);
-      } else {
-        solution = generateStandardGrid(variant.size, variant.boxR, variant.boxC);
-      }
-
-      const N = variant.size;
-      const ratio = variant.clueRatio[difficulty] || 0.45;
-      const coords = [];
-
-      for (let r = 0; r < N; r++) {
-        for (let c = 0; c < N; c++) {
-          if (!variant.samurai || isSamuraiActiveCell(r, c)) {
-            coords.push([r, c]);
-          }
-        }
-      }
-
-      const minClues = Math.max(Math.floor(coords.length * ratio), variant.samurai ? 115 : N + 2);
-      const maxTierByDiff = { easy: 1, medium: 2, hard: 3, expert: 4 };
-      const allowedTier = maxTierByDiff[difficulty] || 2;
-
-      const puzzle = solution.map(row => row.slice());
-      const shuffled = shuffle(coords);
-      let currentClues = coords.length;
-      const startTime = performance.now();
-      const timeBudgetMs = variant.samurai || N >= 16 ? 260 : 180;
-
-      for (const [r, c] of shuffled) {
-        if (currentClues <= minClues) break;
-        if (performance.now() - startTime > timeBudgetMs) break;
-
-        const backup = puzzle[r][c];
-        puzzle[r][c] = 0;
-
-        const check = evaluateLogicalSolvability(puzzle, solution, variant, allowedTier);
-        if (check.solvable) {
-          currentClues--;
-        } else {
-          puzzle[r][c] = backup;
-        }
-      }
-
-      const board = puzzle.map(row => row.slice());
-      const notes = Array.from({ length: N }, () => Array.from({ length: N }, () => []));
-
-      let firstEmpty = null;
-      if (!gameState.settings.clearSelectionAfterInput) {
-        for (let r = 0; r < N && !firstEmpty; r++) {
-          for (let c = 0; c < N; c++) {
-            if ((!variant.samurai || isSamuraiActiveCell(r, c)) && puzzle[r][c] === 0) {
-              firstEmpty = { r, c };
+        // Tier 4b: Schnelle Forcing-Chain-Widerspruchsprüfung (max. 16 Bivalue-Zellen, TypedArrays)
+        const maxChainChecks = Math.min(bivalues.length, N >= 16 ? 10 : 18);
+        const simCands = new Uint32Array(totalCells);
+        for (let b = 0; b < maxChainChecks && !progress; b++) {
+          const idx = bivalues[b];
+          const m = cands[idx];
+          const lsb1 = m & -m;
+          const lsb2 = m ^ lsb1;
+          for (const testBit of [lsb1, lsb2]) {
+            simCands.set(cands);
+            simCands[idx] = testBit;
+            let contra = false;
+            let changed = true;
+            let steps = 0;
+            while (changed && steps < 10 && !contra) {
+              changed = false;
+              steps++;
+              for (let sIdx = 0; sIdx < totalCells; sIdx++) {
+                const sm = simCands[sIdx];
+                if (sm === 0) continue;
+                if ((sm & (sm - 1)) === 0) {
+                  simCands[sIdx] = 0;
+                  const clearBit = ~sm;
+                  const peers = peersFlat[sIdx];
+                  for (let k = 0; k < peers.length; k++) {
+                    const p = peers[k];
+                    const pm = simCands[p];
+                    if (pm !== 0) {
+                      const nextPm = pm & clearBit;
+                      if (nextPm === 0) { contra = true; break; }
+                      if (nextPm !== pm) { simCands[p] = nextPm; changed = true; }
+                    }
+                  }
+                  if (contra) break;
+                }
+              }
+            }
+            if (contra) {
+              cands[idx] &= ~testBit;
+              if (cands[idx] === 0) return { solvable: false, highestTier, advancedSteps };
+              highestTier = Math.max(highestTier, 4);
+              advancedSteps += 3;
+              progress = true;
               break;
             }
           }
         }
       }
 
-      gameState = {
-        ...gameState,
-        variantId,
-        difficulty,
-        solution,
-        puzzle,
-        board,
-        notes,
-        undoStack: [],
-        selected: firstEmpty,
-        lockedDigit: null,
-        mistakes: 0,
-        hintsUsed: 0,
-        elapsedSeconds: 0,
-        solved: false
-      };
+      return { solvable: remaining === 0, highestTier, advancedSteps };
+    }
 
-      saveState();
-      renderAll();
+    let isGeneratingPuzzle = false;
+
+    function yieldToUI() {
+      return new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+    }
+
+    function updateGenOverlay(visible, percent = 0, stepText = '', subText = '') {
+      const overlay = document.getElementById('genOverlay');
+      if (!overlay) return;
+      if (!visible) {
+        overlay.classList.remove('visible');
+        return;
+      }
+      document.getElementById('genTitleText').textContent = tr('genTitle');
+      if (subText) document.getElementById('genSubText').textContent = subText;
+      if (stepText) document.getElementById('genStepText').textContent = stepText;
+      const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+      document.getElementById('genProgressFill').style.width = `${clamped}%`;
+      document.getElementById('genPercentText').textContent = `${clamped} %`;
+      overlay.classList.add('visible');
+    }
+
+    async function createNewPuzzle(variantId, difficulty) {
+      if (isGeneratingPuzzle) return;
+      isGeneratingPuzzle = true;
+
+      clearActiveHint();
+      resetBoardZoom();
+      const variant = VARIANTS[variantId];
+      const N = variant.size;
+      const ratio = variant.clueRatio[difficulty] || 0.45;
+      const maxTierByDiff = { easy: 1, medium: 2, hard: 3, expert: 4 };
+      const minRequiredTierByDiff = { easy: 1, medium: 2, hard: 3, expert: 4 };
+      const allowedTier = maxTierByDiff[difficulty] || 2;
+      const minRequiredTier = minRequiredTierByDiff[difficulty] || 1;
+
+      const isLarge = N >= 16 || variant.samurai;
+      const maxAttempts = difficulty === 'easy' ? 1 : (isLarge ? 2 : (difficulty === 'medium' ? 2 : 3));
+      const softTimeBudgetMs = 12000;
+      const startTime = performance.now();
+      let lastYieldTime = startTime;
+
+      updateGenOverlay(
+        true,
+        4,
+        tr('genStep', { cur: 1, max: maxAttempts }),
+        tr('genSubBase')
+      );
+      await yieldToUI();
+
+      let bestPuzzle = null;
+      let bestSolution = null;
+      let bestScore = -Infinity;
+
+      try {
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          if (attempt > 0 && performance.now() - startTime > softTimeBudgetMs) break;
+
+          const attemptBasePct = (attempt / maxAttempts) * 100;
+          const attemptSpanPct = 100 / maxAttempts;
+
+          updateGenOverlay(
+            true,
+            attemptBasePct + attemptSpanPct * 0.08,
+            tr('genStep', { cur: attempt + 1, max: maxAttempts }),
+            tr('genSubBase')
+          );
+          if (performance.now() - lastYieldTime > 45) {
+            await yieldToUI();
+            lastYieldTime = performance.now();
+          }
+
+          let solution;
+          if (variant.samurai) {
+            solution = generateSamuraiSolution();
+          } else if (variant.diagonal || variant.hyper) {
+            solution = generateConstrained9x9(variant);
+          } else {
+            solution = generateStandardGrid(variant.size, variant.boxR, variant.boxC);
+          }
+
+          const coords = [];
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (!variant.samurai || isSamuraiActiveCell(r, c)) {
+                coords.push([r, c]);
+              }
+            }
+          }
+
+          const minClues = Math.max(Math.floor(coords.length * ratio), variant.samurai ? 115 : N + 2);
+          const totalToRemove = Math.max(1, coords.length - minClues);
+          const puzzle = solution.map(row => row.slice());
+          const shuffled = shuffle(coords);
+          let currentClues = coords.length;
+          let idx = 0;
+
+          // Phase 1: Adaptive Batch-Größe (große Blöcke am Anfang, danach feine 1er-Schritte ohne Fehlschlag-Overhead)
+          while (idx < shuffled.length && currentClues > minClues) {
+            if (performance.now() - lastYieldTime > 55) {
+              const phase1Ratio = Math.min(1, (coords.length - currentClues) / totalToRemove);
+              const pct = attemptBasePct + attemptSpanPct * (0.12 + phase1Ratio * 0.65);
+              updateGenOverlay(
+                true,
+                pct,
+                tr('genStep', { cur: attempt + 1, max: maxAttempts }),
+                tr('genSubThin')
+              );
+              await yieldToUI();
+              lastYieldTime = performance.now();
+            }
+
+            const fillRatio = currentClues / coords.length;
+            const adaptiveBatch = fillRatio > 0.62
+              ? (N >= 16 ? 12 : (N >= 12 || variant.samurai ? 6 : 2))
+              : 1;
+            const take = Math.min(adaptiveBatch, shuffled.length - idx, currentClues - minClues);
+
+            if (take > 1) {
+              const batch = [];
+              for (let k = 0; k < take; k++) {
+                const [r, c] = shuffled[idx + k];
+                batch.push([r, c, puzzle[r][c]]);
+                puzzle[r][c] = 0;
+              }
+              const check = evaluateLogicalSolvability(puzzle, solution, variant, allowedTier);
+              if (check.solvable) {
+                currentClues -= take;
+                idx += take;
+                continue;
+              } else {
+                for (const [r, c, val] of batch) {
+                  puzzle[r][c] = val;
+                }
+              }
+            }
+
+            const [r, c] = shuffled[idx];
+            idx++;
+            const backup = puzzle[r][c];
+            puzzle[r][c] = 0;
+
+            const check = evaluateLogicalSolvability(puzzle, solution, variant, allowedTier);
+            if (check.solvable) {
+              currentClues--;
+            } else {
+              puzzle[r][c] = backup;
+            }
+          }
+
+          // Phase 2: Auf Schwer & Experte gezielt nachschärfen für fortgeschrittene Logikmuster
+          if (difficulty === 'hard' || difficulty === 'expert') {
+            const extraPass = shuffle(coords);
+            const hardFloor = Math.max(Math.floor(coords.length * (ratio - 0.04)), variant.samurai ? 105 : N + 2);
+            const maxExtraChecks = N >= 16 ? 40 : 72;
+            let checked = 0;
+
+            for (const [r, c] of extraPass) {
+              if (checked >= maxExtraChecks) break;
+              if (currentClues <= hardFloor) break;
+              if (puzzle[r][c] === 0) continue;
+              checked++;
+
+              if (performance.now() - lastYieldTime > 55) {
+                const phase2Ratio = checked / maxExtraChecks;
+                const pct = attemptBasePct + attemptSpanPct * (0.78 + phase2Ratio * 0.2);
+                updateGenOverlay(
+                  true,
+                  pct,
+                  tr('genStep', { cur: attempt + 1, max: maxAttempts }),
+                  tr('genSubRefine')
+                );
+                await yieldToUI();
+                lastYieldTime = performance.now();
+              }
+
+              const backup = puzzle[r][c];
+              puzzle[r][c] = 0;
+              const check = evaluateLogicalSolvability(puzzle, solution, variant, allowedTier);
+              if (check.solvable && (check.highestTier >= minRequiredTier || currentClues > minClues)) {
+                currentClues--;
+              } else {
+                puzzle[r][c] = backup;
+              }
+            }
+          }
+
+          const finalEval = evaluateLogicalSolvability(puzzle, solution, variant, allowedTier);
+          const tierMatchBonus = finalEval.highestTier >= minRequiredTier ? 10000 : (finalEval.highestTier * 1500);
+          const score = tierMatchBonus + (finalEval.advancedSteps * 40) - currentClues;
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestPuzzle = puzzle;
+            bestSolution = solution;
+          }
+
+          if (finalEval.highestTier >= minRequiredTier && currentClues <= minClues) {
+            updateGenOverlay(
+              true,
+              100,
+              tr('genStep', { cur: attempt + 1, max: maxAttempts }),
+              tr('genSubRefine')
+            );
+            break;
+          }
+        }
+
+        const puzzle = bestPuzzle;
+        const solution = bestSolution;
+
+        const board = puzzle.map(row => row.slice());
+        const notes = Array.from({ length: N }, () => Array.from({ length: N }, () => []));
+
+        let firstEmpty = null;
+        if (!gameState.settings.clearSelectionAfterInput) {
+          for (let r = 0; r < N && !firstEmpty; r++) {
+            for (let c = 0; c < N; c++) {
+              if ((!variant.samurai || isSamuraiActiveCell(r, c)) && puzzle[r][c] === 0) {
+                firstEmpty = { r, c };
+                break;
+              }
+            }
+          }
+        }
+
+        gameState = {
+          ...gameState,
+          variantId,
+          difficulty,
+          solution,
+          puzzle,
+          board,
+          notes,
+          undoStack: [],
+          selected: firstEmpty,
+          lockedDigit: null,
+          mistakes: 0,
+          hintsUsed: 0,
+          elapsedSeconds: 0,
+          solved: false
+        };
+
+        saveState();
+        renderAll();
+      } finally {
+        updateGenOverlay(false);
+        isGeneratingPuzzle = false;
+      }
     }
 
     /* ==========================================================================
@@ -2254,7 +2853,7 @@
         if (blockingPeer) {
           blockers.add(blockingPeer.key);
           reasons.push(
-            `${rowPrefix}${ur + 1}/${colPrefix}${uc + 1} ← ${variant.symbols[digitIdx - 1]} @ ${rowPrefix}${blockingPeer.pr + 1}/${colPrefix}${blockingPeer.pc + 1}`
+            `${rowPrefix}${ur + 1}/${colPrefix}${uc + 1} ← ${getSymbols(variant)[digitIdx - 1]} @ ${rowPrefix}${blockingPeer.pr + 1}/${colPrefix}${blockingPeer.pc + 1}`
           );
         }
       }
@@ -2271,7 +2870,7 @@
         if (v !== 0) used.add(v);
       });
       const list = [];
-      for (let d = 1; d <= variant.symbols.length; d++) {
+      for (let d = 1; d <= getSymbols(variant).length; d++) {
         if (!used.has(d)) list.push(d);
       }
       return list;
@@ -2447,7 +3046,7 @@
             const v = gameState.board[pr][pc];
             if (v !== 0 && v !== correctVal) {
               blockers.add(key);
-              blockerSyms.add(variant.symbols[v - 1]);
+              blockerSyms.add(getSymbols(variant)[v - 1]);
             }
           });
 
@@ -2463,7 +3062,7 @@
             params: {
               r: cell.r + 1,
               c: cell.c + 1,
-              sym: variant.symbols[correctVal - 1],
+              sym: getSymbols(variant)[correctVal - 1],
               blockers: givenList
             },
             blockerKeys: blockers
@@ -2499,7 +3098,7 @@
               params: {
                 r: cell.r + 1,
                 c: cell.c + 1,
-                sym: variant.symbols[correctVal - 1],
+                sym: getSymbols(variant)[correctVal - 1],
                 region: regionName,
                 reasons: reasonSummary
               },
@@ -2513,7 +3112,7 @@
       const lineUnits = allUnits.filter(u => u.type === 'row' || u.type === 'col');
 
       for (const box of boxUnits) {
-        for (let d = 1; d <= variant.symbols.length; d++) {
+        for (let d = 1; d <= getSymbols(variant).length; d++) {
           const holderCells = box.cells.filter(([r, c]) => candMap[r][c] && candMap[r][c].includes(d));
           if (holderCells.length < 2) continue;
 
@@ -2552,7 +3151,7 @@
                   subtype: 'Pointing',
                   r: follow.r + 1,
                   c: follow.c + 1,
-                  sym: variant.symbols[follow.val - 1],
+                  sym: getSymbols(variant)[follow.val - 1],
                   sourceRegion: getRegionLabel(box, variant),
                   targetLine: getRegionLabel(lineUnit, variant),
                   sourceCells: holderCells.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
@@ -2573,7 +3172,7 @@
               descKey: 'hintPointingElimDesc',
               params: {
                 subtype: 'Pointing',
-                elimSym: variant.symbols[d - 1],
+                elimSym: getSymbols(variant)[d - 1],
                 sourceRegion: getRegionLabel(box, variant),
                 targetLine: getRegionLabel(lineUnit, variant),
                 sourceCells: holderCells.map(([r, c]) => cellCoordLabel(r, c)).join(', '),
@@ -2586,7 +3185,7 @@
       }
 
       for (const line of lineUnits) {
-        for (let d = 1; d <= variant.symbols.length; d++) {
+        for (let d = 1; d <= getSymbols(variant).length; d++) {
           const holderCells = line.cells.filter(([r, c]) => candMap[r][c] && candMap[r][c].includes(d));
           if (holderCells.length < 2) continue;
 
@@ -2619,7 +3218,7 @@
                   subtype: 'Box-Line',
                   r: follow.r + 1,
                   c: follow.c + 1,
-                  sym: variant.symbols[follow.val - 1],
+                  sym: getSymbols(variant)[follow.val - 1],
                   sourceRegion: getRegionLabel(line, variant),
                   targetLine: getRegionLabel(box, variant),
                   sourceCells: holderCells.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
@@ -2640,7 +3239,7 @@
               descKey: 'hintPointingElimDesc',
               params: {
                 subtype: 'Box-Line',
-                elimSym: variant.symbols[d - 1],
+                elimSym: getSymbols(variant)[d - 1],
                 sourceRegion: getRegionLabel(line, variant),
                 targetLine: getRegionLabel(box, variant),
                 sourceCells: holderCells.map(([r, c]) => cellCoordLabel(r, c)).join(', '),
@@ -2679,7 +3278,7 @@
               nextMap[tr][tc] = nextMap[tr][tc].filter(x => !unionSet.has(x));
             });
 
-            const pairSyms = Array.from(unionSet).sort((a, b) => a - b).map(d => variant.symbols[d - 1]).join(', ');
+            const pairSyms = Array.from(unionSet).sort((a, b) => a - b).map(d => getSymbols(variant)[d - 1]).join(', ');
             const follow = findSingleInCandMap(nextMap, openCells, variant);
             if (follow) {
               const blockers = new Set([...comboKeys, ...targets.map(([r, c]) => `${r},${c}`)]);
@@ -2696,7 +3295,7 @@
                   pairSyms,
                   r: follow.r + 1,
                   c: follow.c + 1,
-                  sym: variant.symbols[follow.val - 1],
+                  sym: getSymbols(variant)[follow.val - 1],
                   region: getRegionLabel(u, variant),
                   pairCells: combo.map(([r, c]) => cellCoordLabel(r, c)).join(' & ')
                 },
@@ -2739,7 +3338,7 @@
 
         for (const u of allUnits) {
           const digitPositions = new Map();
-          for (let d = 1; d <= variant.symbols.length; d++) {
+          for (let d = 1; d <= getSymbols(variant).length; d++) {
             const cellsWithD = u.cells.filter(([r, c]) => candMap[r][c] && candMap[r][c].includes(d));
             if (cellsWithD.length >= 2 && cellsWithD.length <= size) {
               digitPositions.set(d, cellsWithD);
@@ -2765,7 +3364,7 @@
               nextMap[r][c] = nextMap[r][c].filter(x => dSet.has(x));
             });
 
-            const pairSyms = dCombo.sort((a, b) => a - b).map(d => variant.symbols[d - 1]).join(', ');
+            const pairSyms = dCombo.sort((a, b) => a - b).map(d => getSymbols(variant)[d - 1]).join(', ');
             const blockers = new Set(comboCells.map(([r, c]) => `${r},${c}`));
             const follow = findSingleInCandMap(nextMap, openCells, variant);
             if (follow) {
@@ -2782,7 +3381,7 @@
                   pairSyms,
                   r: follow.r + 1,
                   c: follow.c + 1,
-                  sym: variant.symbols[follow.val - 1],
+                  sym: getSymbols(variant)[follow.val - 1],
                   region: getRegionLabel(u, variant),
                   pairCells: comboCells.map(([r, c]) => cellCoordLabel(r, c)).join(' & ')
                 },
@@ -2821,7 +3420,7 @@
         const rows = allUnits.filter(u => u.type === 'row');
         const cols = allUnits.filter(u => u.type === 'col');
 
-        for (let d = 1; d <= variant.symbols.length; d++) {
+        for (let d = 1; d <= getSymbols(variant).length; d++) {
           const rowPairs = [];
           for (const rUnit of rows) {
             const hits = rUnit.cells.filter(([r, c]) => candMap[r][c] && candMap[r][c].includes(d));
@@ -2858,7 +3457,7 @@
                     titleKey: 'hintXWingTitle',
                     descKey: 'hintXWingDesc',
                     params: {
-                      sym: variant.symbols[d - 1],
+                      sym: getSymbols(variant)[d - 1],
                       r: follow.r + 1,
                       c: follow.c + 1,
                       wingCells: wingStr
@@ -2878,7 +3477,7 @@
                   titleKey: 'hintXWingElimTitle',
                   descKey: 'hintXWingElimDesc',
                   params: {
-                    elimSym: variant.symbols[d - 1],
+                    elimSym: getSymbols(variant)[d - 1],
                     wingCells: wingStr,
                     targetCells: targets.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
                   },
@@ -2924,7 +3523,7 @@
                     titleKey: 'hintXWingTitle',
                     descKey: 'hintXWingDesc',
                     params: {
-                      sym: variant.symbols[d - 1],
+                      sym: getSymbols(variant)[d - 1],
                       r: follow.r + 1,
                       c: follow.c + 1,
                       wingCells: wingStr
@@ -2944,7 +3543,7 @@
                   titleKey: 'hintXWingElimTitle',
                   descKey: 'hintXWingElimDesc',
                   params: {
-                    elimSym: variant.symbols[d - 1],
+                    elimSym: getSymbols(variant)[d - 1],
                     wingCells: wingStr,
                     targetCells: targets.map(([r, c]) => cellCoordLabel(r, c)).join(', ')
                   },
@@ -3004,14 +3603,14 @@
                 titleKey: 'hintXYWingTitle',
                 descKey: 'hintXYWingDesc',
                 params: {
-                  sym: variant.symbols[follow.val - 1],
+                  sym: getSymbols(variant)[follow.val - 1],
                   r: follow.r + 1,
                   c: follow.c + 1,
                   pivotCell: cellCoordLabel(pivot.r, pivot.c),
-                  pivotSyms: `${variant.symbols[x - 1]}, ${variant.symbols[y - 1]}`,
-                  wing1: `${cellCoordLabel(w1.r, w1.c)} [${variant.symbols[x - 1]},${variant.symbols[z - 1]}]`,
-                  wing2: `${cellCoordLabel(w2.r, w2.c)} [${variant.symbols[y - 1]},${variant.symbols[z - 1]}]`,
-                  elimSym: variant.symbols[z - 1]
+                  pivotSyms: `${getSymbols(variant)[x - 1]}, ${getSymbols(variant)[y - 1]}`,
+                  wing1: `${cellCoordLabel(w1.r, w1.c)} [${getSymbols(variant)[x - 1]},${getSymbols(variant)[z - 1]}]`,
+                  wing2: `${cellCoordLabel(w2.r, w2.c)} [${getSymbols(variant)[y - 1]},${getSymbols(variant)[z - 1]}]`,
+                  elimSym: getSymbols(variant)[z - 1]
                 },
                 blockerKeys: blockers
               };
@@ -3029,10 +3628,10 @@
               descKey: 'hintXYWingElimDesc',
               params: {
                 pivotCell: cellCoordLabel(pivot.r, pivot.c),
-                pivotSyms: `${variant.symbols[x - 1]}, ${variant.symbols[y - 1]}`,
-                wing1: `${cellCoordLabel(w1.r, w1.c)} [${variant.symbols[x - 1]},${variant.symbols[z - 1]}]`,
-                wing2: `${cellCoordLabel(w2.r, w2.c)} [${variant.symbols[y - 1]},${variant.symbols[z - 1]}]`,
-                elimSym: variant.symbols[z - 1],
+                pivotSyms: `${getSymbols(variant)[x - 1]}, ${getSymbols(variant)[y - 1]}`,
+                wing1: `${cellCoordLabel(w1.r, w1.c)} [${getSymbols(variant)[x - 1]},${getSymbols(variant)[z - 1]}]`,
+                wing2: `${cellCoordLabel(w2.r, w2.c)} [${getSymbols(variant)[y - 1]},${getSymbols(variant)[z - 1]}]`,
+                elimSym: getSymbols(variant)[z - 1],
                 targetCells: targets.map(t => cellCoordLabel(t.r, t.c)).join(', ')
               },
               blockerKeys: baseBlockers
@@ -3066,7 +3665,7 @@
               });
 
               const legal = [];
-              for (let d = 1; d <= variant.symbols.length; d++) {
+              for (let d = 1; d <= getSymbols(variant).length; d++) {
                 if (!used.has(d)) legal.push(d);
               }
 
@@ -3083,7 +3682,7 @@
           if (placedAny) continue;
 
           for (const u of allUnits) {
-            for (let d = 1; d <= variant.symbols.length; d++) {
+            for (let d = 1; d <= getSymbols(variant).length; d++) {
               if (u.cells.some(([ur, uc]) => simBoard[ur][uc] === d)) continue;
               const spots = [];
               for (const [ur, uc] of u.cells) {
@@ -3132,8 +3731,8 @@
           res.trail.slice(0, 4).forEach(([tr, tc]) => blockers.add(`${tr},${tc}`));
           proofs.push(
             currentLang === 'de'
-              ? `${variant.symbols[wd - 1]} → Konflikt in ${cellCoordLabel(cr, cc)}`
-              : `${variant.symbols[wd - 1]} → conflict at ${cellCoordLabel(cr, cc)}`
+              ? `${getSymbols(variant)[wd - 1]} → Konflikt in ${cellCoordLabel(cr, cc)}`
+              : `${getSymbols(variant)[wd - 1]} → conflict at ${cellCoordLabel(cr, cc)}`
           );
         }
 
@@ -3149,8 +3748,8 @@
             params: {
               r: cell.r + 1,
               c: cell.c + 1,
-              sym: variant.symbols[correctVal - 1],
-              cands: cell.cands.map(d => variant.symbols[d - 1]).join(', '),
+              sym: getSymbols(variant)[correctVal - 1],
+              cands: cell.cands.map(d => getSymbols(variant)[d - 1]).join(', '),
               wrongDesc: proofs.join('; ')
             },
             blockerKeys: blockers
@@ -3166,7 +3765,7 @@
       const correctVal = gameState.solution[targetCell.r][targetCell.c];
       const legalHere = getLegalCandidates(targetCell.r, targetCell.c, variant);
       const displayCands = legalHere.length > 0 ? legalHere : [correctVal];
-      const candText = displayCands.map(d => variant.symbols[d - 1]).join(', ');
+      const candText = displayCands.map(d => getSymbols(variant)[d - 1]).join(', ');
 
       return {
         action: 'place',
@@ -3179,7 +3778,7 @@
         params: {
           r: targetCell.r + 1,
           c: targetCell.c + 1,
-          sym: variant.symbols[correctVal - 1],
+          sym: getSymbols(variant)[correctVal - 1],
           cands: candText
         },
         blockerKeys: getPeers(targetCell.r, targetCell.c, variant)
@@ -3461,7 +4060,8 @@
           cell.className = 'cell';
           cell.style.width = `${sizing.cellPx}px`;
           cell.style.height = `${sizing.cellPx}px`;
-          cell.style.fontSize = `${sizing.fontPx}px`;
+          const useTwoDigitScale = Boolean(gameState.settings.numbersOnly && variant.numericSymbols);
+          cell.style.fontSize = `${useTwoDigitScale ? Math.max(9, Math.floor(sizing.fontPx * 0.84)) : sizing.fontPx}px`;
 
           if (variant.samurai && !isSamuraiActiveCell(r, c)) {
             cell.classList.add('void-cell');
@@ -3509,7 +4109,7 @@
           }
 
           if (val !== 0) {
-            cell.textContent = variant.symbols[val - 1];
+            cell.textContent = getSymbols(variant)[val - 1];
             cell.classList.add(isGiven ? 'given' : 'user-val');
             if (!isPrint && !isGiven && gameState.settings.checkErrors && val !== gameState.solution[r][c]) {
               cell.classList.add('error');
@@ -3517,17 +4117,18 @@
           } else if (gameState.notes[r][c].length > 0) {
             const notesDiv = document.createElement('div');
             notesDiv.className = 'notes-grid';
-            const noteCols = variant.symbols.length <= 6 ? 3 : (variant.symbols.length <= 9 ? 3 : 4);
+            const noteCols = getSymbols(variant).length <= 6 ? 3 : (getSymbols(variant).length <= 9 ? 3 : 4);
             notesDiv.style.gridTemplateColumns = `repeat(${noteCols}, 1fr)`;
-            notesDiv.style.fontSize = `${sizing.notePx}px`;
+            const useTwoDigitNotes = Boolean(gameState.settings.numbersOnly && variant.numericSymbols);
+            notesDiv.style.fontSize = `${useTwoDigitNotes ? Math.max(5, Math.floor(sizing.notePx * 0.82)) : sizing.notePx}px`;
 
             const isHintCell = !isPrint && activeHint && activeHint.r === r && activeHint.c === c;
 
-            for (let s = 1; s <= variant.symbols.length; s++) {
+            for (let s = 1; s <= getSymbols(variant).length; s++) {
               const span = document.createElement('span');
               span.className = 'note-item';
               if (gameState.notes[r][c].includes(s)) {
-                span.textContent = variant.symbols[s - 1];
+                span.textContent = getSymbols(variant)[s - 1];
                 if (isHintCell && s === activeHint.digitIdx) {
                   span.classList.add('hint-candidate');
                 } else if (!isPrint && activeHighlightVal === s) {
@@ -3608,7 +4209,7 @@
       const numpad = document.getElementById('numpad');
       numpad.innerHTML = '';
 
-      const count = variant.symbols.length;
+      const count = getSymbols(variant).length;
       const cols = count <= 9 ? count : Math.ceil(count / 2);
       numpad.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
 
@@ -3623,7 +4224,7 @@
         }
       }
 
-      variant.symbols.forEach((sym, idx) => {
+      getSymbols(variant).forEach((sym, idx) => {
         const digitIdx = idx + 1;
         const rem = Math.max(0, targetTotal - counts[digitIdx]);
         const btn = document.createElement('button');
@@ -3699,7 +4300,7 @@
       const banner = document.getElementById('lockBanner');
       const variant = VARIANTS[gameState.variantId];
       if (gameState.lockedDigit !== null) {
-        const sym = variant.symbols[gameState.lockedDigit - 1];
+        const sym = getSymbols(variant)[gameState.lockedDigit - 1];
         document.getElementById('lockBannerText').textContent = tr('lockActive', { sym });
         banner.classList.add('active');
       } else {
@@ -4010,6 +4611,7 @@
       document.getElementById('autoClearNotesChk').checked = Boolean(gameState.settings.autoClearNotes);
       document.getElementById('checkErrorsChk').checked = Boolean(gameState.settings.checkErrors);
       document.getElementById('highlightPeersChk').checked = Boolean(gameState.settings.highlightPeers);
+      document.getElementById('numbersOnlyChk').checked = Boolean(gameState.settings.numbersOnly);
       renderBoard();
       renderNumpad();
       renderStats();
@@ -4086,6 +4688,23 @@
       gameState.settings.highlightPeers = e.target.checked;
       saveState();
       renderBoard();
+    });
+
+    document.getElementById('numbersOnlyChk').addEventListener('change', (e) => {
+      gameState.settings.numbersOnly = e.target.checked;
+      saveState();
+      renderBoard();
+      renderNumpad();
+      renderStats();
+      if (activeHint) {
+        const refreshed = computeLogicalHint();
+        if (refreshed) {
+          activeHint = refreshed;
+          showHintBanner();
+        } else {
+          clearActiveHint();
+        }
+      }
     });
 
     document.getElementById('clearHistoryBtn').addEventListener('click', () => {
@@ -4171,7 +4790,31 @@
       }
 
       const upper = e.key.toUpperCase();
-      const symIndex = variant.symbols.indexOf(upper);
+      const syms = getSymbols(variant);
+      if (gameState.settings.numbersOnly && variant.numericSymbols && /^[0-9]$/.test(e.key) && gameState.selected) {
+        const now = Date.now();
+        const prev = window.__sudokuNumKeyBuf || { str: '', time: 0, r: -1, c: -1 };
+        const isSameCell = prev.r === gameState.selected.r && prev.c === gameState.selected.c;
+        if (isSameCell && (now - prev.time) < 650 && prev.str === '1') {
+          const combined = '1' + e.key;
+          const twoDigitIdx = syms.indexOf(combined);
+          if (twoDigitIdx >= 0) {
+            window.__sudokuNumKeyBuf = { str: '', time: 0, r: -1, c: -1 };
+            // Undo the temporary '1' entry before placing 10..16
+            if (gameState.undoStack.length > 0) {
+              const snap = gameState.undoStack.pop();
+              gameState.board = snap.board;
+              gameState.notes = snap.notes;
+              gameState.mistakes = snap.mistakes;
+            }
+            applyDigitToCell(gameState.selected.r, gameState.selected.c, twoDigitIdx + 1, e.shiftKey ? true : null);
+            return;
+          }
+        }
+        window.__sudokuNumKeyBuf = { str: e.key, time: now, r: gameState.selected.r, c: gameState.selected.c };
+      }
+
+      const symIndex = syms.indexOf(upper);
       if (symIndex >= 0 && gameState.selected) {
         applyDigitToCell(gameState.selected.r, gameState.selected.c, symIndex + 1, e.shiftKey ? true : null);
       }
