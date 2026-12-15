@@ -3035,6 +3035,25 @@
       overlay.classList.add('visible');
     }
 
+    // Central policy for generator, hints, notes and analysis.
+    const DIFFICULTY_ENGINE_CONFIG = {
+      version: 4.1,
+      variants: {mini6:4,classic9:5,diagonal9:5,hyper9:5,grid12:5,grid16:4,samurai:4},
+      generation: {
+        easy:{minAttempts:2,tolerance:2}, medium:{minAttempts:3,tolerance:2},
+        hard:{minAttempts:4,tolerance:1.5}, expert:{minAttempts:5,tolerance:1}
+      },
+      perfectTolerance:0.1
+    };
+    function getMaxLogicTier(variant) {
+      return DIFFICULTY_ENGINE_CONFIG.variants[variant.id] ?? (variant.samurai || variant.size>=16 || variant.size===6 ? 4 : 5);
+    }
+    function getActiveCoords(variant) {
+      const coords=[];
+      for(let r=0;r<variant.size;r++)for(let c=0;c<variant.size;c++)if(!variant.samurai||isSamuraiActiveCell(r,c))coords.push([r,c]);
+      return coords;
+    }
+    function getActiveCellCount(variant) { return getActiveCoords(variant).length; }
     // Difficulty Engine V4: calibrated against 532 successful V3 traces.
     const DIFFICULTY_WEIGHTS_V4 = {pointing:4,box_line:4,naked_pair:5,hidden_pair:7,naked_triple:8,hidden_triple:10,x_wing:12,skyscraper:14,xy_wing:16,w_wing:18,swordfish:20,xyz_wing:22,forcing_chain:30};
     function analyzeDifficultyV4(e, cells) {
@@ -3052,9 +3071,11 @@
     }
     function verifyGeneratedV3(best,variant,maxTier){const e=evaluatePureLogic(best.puzzle,null,variant,maxTier,true);if(!e.solvable)throw Error('Logic validation failed');const x=exactCoverCheck(best.puzzle,variant);if(x.timeout||x.count!==1)throw Error('Uniqueness not proven');for(let r=0;r<variant.size;r++)for(let c=0;c<variant.size;c++)if(x.first[r][c]!==best.solution[r][c]&&(!variant.samurai||isSamuraiActiveCell(r,c)))throw Error('Solution mismatch');return {...best,...e};}
     async function generateBalancedPuzzle(variant, difficulty, onProgress = () => {}, options = {}) {
-      const N=variant.size,big=N>=12,coords=[];
-      for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!variant.samurai||isSamuraiActiveCell(r,c))coords.push([r,c]);
-      const cells=coords.length, grade=DIFFICULTIES.indexOf(difficulty), maxTier=grade===0?1:big||N===6?4:5;
+      const N=variant.size,big=N>=12,coords=getActiveCoords(variant);
+      const cells=coords.length, grade=DIFFICULTIES.indexOf(difficulty), maxTier=grade===0?1:getMaxLogicTier(variant);
+      const policy=DIFFICULTY_ENGINE_CONFIG.generation[difficulty];
+      if(!policy)throw Error("Unknown difficulty");
+      const qualityReached=(attempt,rating)=>rating<=DIFFICULTY_ENGINE_CONFIG.perfectTolerance || (attempt+1>=policy.minAttempts && rating<=policy.tolerance);
       const target=Math.ceil(cells*variant.clueRatio[difficulty]);
       const center=(N===6?[0,34,51,67]:[0,37,63,88])[grade];
       const start=performance.now(),limit=options.ms??(big?18000:10000);
@@ -3078,9 +3099,9 @@
             for(const [r,c,v] of batch)puzzle[r][c]=v;
           }
           if(!accepted)i++;
-          if(candidates.length&&candidates[0].rating<=2&&attempt>=1)break;
+          if(candidates.length&&qualityReached(attempt,candidates[0].rating))break;
         }
-        if(candidates.length&&(candidates[0].rating<=2||attempt>=3))break;
+        if(candidates.length&&qualityReached(attempt,candidates[0].rating))break;
         await yieldToUI();
       }
       for(const best of candidates){try{const verified=verifyGeneratedV3(best,variant,maxTier);const profile=analyzeDifficultyV4(verified,cells);if(profile.difficulty===difficulty)return {...verified,profile};}catch(err){if(!String(err).includes('Uniqueness not proven'))throw err;}}
@@ -3142,7 +3163,7 @@
           hintsUsed: 0,
           elapsedSeconds: 0,
           solved: false,
-          difficultyProfile: { ...best.profile, version: 4 },
+          difficultyProfile: { ...best.profile, version: DIFFICULTY_ENGINE_CONFIG.version },
           techniques: Array.isArray(best.techniques) && best.techniques.length > 0 ? best.techniques : ['naked_single']
         };
 
@@ -3414,7 +3435,7 @@
       }
 
       const state=logicState(gameState.board,variant);if(!state){alert(currentLang==='de'?'Widersprüchliche Eingaben.':'Conflicting entries.');return;}
-      const {st,board,cands}=state;while(true){const step=applyOneLogicEliminationStep(st,board,cands,4);if(step.contradiction||!consistent(st,board,cands)){alert(currentLang==='de'?'Widerspruch in der Logik.':'Logic contradiction.');return;}if(!step.changed)break;}
+      const {st,board,cands}=state;while(true){const step=applyOneLogicEliminationStep(st,board,cands,getMaxLogicTier(variant));if(step.contradiction||!consistent(st,board,cands)){alert(currentLang==='de'?'Widerspruch in der Logik.':'Logic contradiction.');return;}if(!step.changed)break;}
       for(let i=0;i<st.totalCells;i++)if(st.active[i])gameState.notes[Math.floor(i/N)][i%N]=maskDigitsV3(cands[i],st.symCount);
       SoundFX.hint();
       saveState();
@@ -3672,7 +3693,7 @@
     function computeLogicalHint(){const variant=VARIANTS[gameState.variantId],N=variant.size,syms=getSymbols(variant);const state=logicState(gameState.board,variant);
       // Error feedback is explicitly separate from logical inference.
       for(let r=0;r<N;r++)for(let c=0;c<N;c++){const v=gameState.board[r][c];if(v&&v!==gameState.solution[r][c])return {action:'fix_error',r,c,digitIdx:v,candidates:[],titleKey:'hintErrorTitle',descKey:'hintErrorDesc',params:{r:r+1,c:c+1,wrongSym:syms[v-1]},blockerKeys:new Set()};}
-      if(!state)return null;const {st,board,cands}=state;const maxTier=N<=12&&!variant.samurai?5:4;
+      if(!state)return null;const {st,board,cands}=state;const maxTier=getMaxLogicTier(variant);
       while(true){const step=nextLogic(st,board,cands,maxTier);if(step.contradiction)return null;if(step.digit){const r=Math.floor(step.idx/N),c=step.idx%N;return {action:'place',r,c,digitIdx:step.digit,candidates:[step.digit],titleKey:'v3HintTitle',descKey:'v3HintPlace',params:{tech:TECHNIQUE_INFO[step.technique][currentLang].name,sym:syms[step.digit-1],cell:cellCoordLabel(r,c)},blockerKeys:new Set((step.unit||[]).filter(i=>i!==step.idx).map(i=>`${Math.floor(i/N)},${i%N}`))};}
         if(!step.changed)break;const eliminations=step.changes.map(x=>({r:Math.floor(x.idx/N),c:x.idx%N,nextCands:maskDigitsV3(x.after,st.symCount),removed:maskDigitsV3(x.before&~x.after,st.symCount)}));
         if(eliminations.every(x=>gameState.notes[x.r][x.c].length>0 && x.removed.every(d=>!gameState.notes[x.r][x.c].includes(d))))continue;
@@ -4226,14 +4247,9 @@
     function renderStats() {
       const variant = VARIANTS[gameState.variantId];
       let filled = 0;
-      let total = 0;
-      for (let r = 0; r < variant.size; r++) {
-        for (let c = 0; c < variant.size; c++) {
-          if (variant.samurai && !isSamuraiActiveCell(r, c)) continue;
-          total++;
-          if (gameState.board[r][c] !== 0) filled++;
-        }
-      }
+      const coords = getActiveCoords(variant);
+      const total = coords.length;
+      for (const [r,c] of coords) if (gameState.board[r][c] !== 0) filled++;
 
       const openCount = Math.max(0, total - filled);
       const diffName = tr(`diff_${gameState.difficulty}`);
@@ -4369,7 +4385,7 @@
       }
       const variant = VARIANTS[gameState.variantId];
       if (!variant) return [];
-      const evalRes = evaluatePureLogic(gameState.puzzle, gameState.solution, variant, 5);
+      const evalRes = evaluatePureLogic(gameState.puzzle, null, variant, getMaxLogicTier(variant));
       const list = (evalRes && Array.isArray(evalRes.techniques) && evalRes.techniques.length > 0)
         ? evalRes.techniques
         : ['naked_single'];
@@ -4381,15 +4397,16 @@
     let profileAttemptedPuzzle = null;
     function ensureDifficultyProfile() {
       const p = gameState.difficultyProfile;
-      if (p && p.version === 4 && Number.isFinite(p.logicScore) && Number.isFinite(p.workload)) return p;
+      if (p && p.version === DIFFICULTY_ENGINE_CONFIG.version && Number.isFinite(p.logicScore) && Number.isFinite(p.workload)) return p;
       const variant = VARIANTS[gameState.variantId];
       if (!variant || !gameState.puzzle.length || profileAttemptedPuzzle === gameState.puzzle) return null;
       profileAttemptedPuzzle = gameState.puzzle;
-      const cells = variant.samurai ? 369 : variant.size * variant.size;
+      const cells = getActiveCellCount(variant);
       try {
-        const e = evaluatePureLogic(gameState.puzzle, null, variant, variant.size >= 12 || variant.size === 6 ? 4 : 5, true);
+        const e = evaluatePureLogic(gameState.puzzle, null, variant, getMaxLogicTier(variant), true);
         if (!e.solvable) return null;
-        gameState.difficultyProfile = { ...analyzeDifficultyV4(e, cells), version: 4 };
+        gameState.difficultyProfile = { ...analyzeDifficultyV4(e, cells), version: DIFFICULTY_ENGINE_CONFIG.version };
+        gameState.techniques = e.techniques;
         saveState();
         return gameState.difficultyProfile;
       } catch (err) { console.warn('Difficulty profile unavailable', err); return null; }
