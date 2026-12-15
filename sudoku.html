@@ -1167,6 +1167,7 @@
           <small id="workMetricDesc"></small>
         </div>
       </div>
+      <small id="difficultyReclassification" hidden></small>
       </details>
       <div class="hint-box" id="hintBox">
         <div class="hint-box-text">
@@ -1286,6 +1287,7 @@
           <label for="printSolutionChk" data-i18n="printSolutionLbl">Lösung auf 2. Seite mitdrucken</label>
           <input type="checkbox" id="printSolutionChk" />
         </div>
+        <button id="resetTechniqueHistoryBtn" data-i18n="resetTechniqueHistoryLbl">Technik-Historie zurücksetzen</button>
       </div>
 
       <div class="card">
@@ -1381,6 +1383,7 @@
         highlightPeersLbl: 'Zeile, Spalte & Block hervorheben',
         numbersOnlyLbl: 'Nur Zahlen (1–12 / 1–16 statt A–G)',
         difficultyProfileTitle: 'Schwierigkeitsprofil',
+        resetTechniqueHistoryLbl: 'Technik-Historie zurücksetzen',
         printDifficultyLbl: 'Schwierigkeitsprofil mitdrucken',
         printSolutionLbl: 'Lösung auf 2. Seite mitdrucken',
         printSolutionHeading: 'Lösung',
@@ -1497,6 +1500,7 @@
         highlightPeersLbl: 'Highlight row, column & box',
         numbersOnlyLbl: 'Numbers only (1–12 / 1–16 instead of A–G)',
         difficultyProfileTitle: 'Difficulty profile',
+        resetTechniqueHistoryLbl: 'Reset technique history',
         printDifficultyLbl: 'Print difficulty profile',
         printSolutionLbl: 'Print solution on 2nd page',
         printSolutionHeading: 'Solution',
@@ -1643,13 +1647,28 @@
 
     const DIFFICULTIES = ['easy', 'medium', 'hard', 'expert'];
 
-    const TECHNIQUE_ORDER = [
-      'naked_single', 'hidden_single',
-      'pointing', 'box_line', 'naked_pair',
-      'hidden_pair', 'naked_triple', 'hidden_triple', 'x_wing',
-      'skyscraper', 'w_wing', 'xy_wing', 'swordfish', 'xyz_wing',
-      'forcing_chain'
-    ];
+    const LOGIC_TECHNIQUES = Object.freeze({
+      naked_single: Object.freeze({tier:1,grade:0,weight:0,samurai:true}),
+      hidden_single: Object.freeze({tier:1,grade:0,weight:0,samurai:true}),
+      pointing: Object.freeze({tier:2,grade:1,weight:4,samurai:true}),
+      box_line: Object.freeze({tier:2,grade:1,weight:4,samurai:true}),
+      naked_pair: Object.freeze({tier:2,grade:1,weight:5,samurai:true}),
+      hidden_pair: Object.freeze({tier:3,grade:1,weight:7,samurai:true}),
+      naked_triple: Object.freeze({tier:3,grade:2,weight:8,samurai:true}),
+      hidden_triple: Object.freeze({tier:3,grade:2,weight:10,samurai:true}),
+      x_wing: Object.freeze({tier:3,grade:2,weight:12,samurai:false}),
+      skyscraper: Object.freeze({tier:4,grade:2,weight:14,samurai:false}),
+      w_wing: Object.freeze({tier:4,grade:3,weight:18,samurai:true}),
+      xy_wing: Object.freeze({tier:4,grade:2,weight:16,samurai:true}),
+      swordfish: Object.freeze({tier:4,grade:3,weight:20,samurai:false}),
+      xyz_wing: Object.freeze({tier:4,grade:3,weight:22,samurai:true}),
+      forcing_chain: Object.freeze({tier:5,grade:3,weight:30,samurai:true}),
+    });
+    const TECHNIQUE_ORDER = Object.keys(LOGIC_TECHNIQUES);
+    function techniqueAllowed(id,maxTier,allowed=null,isSamurai=false) {
+      const t=LOGIC_TECHNIQUES[id], grade=allowed==null?3:DIFFICULTIES.indexOf(allowed);
+      return !!t && t.tier<=maxTier && t.grade<=grade && (!isSamurai||t.samurai);
+    }
 
     const TECHNIQUE_INFO = {
       naked_single: {
@@ -2337,7 +2356,7 @@
 
     // Führt EINEN Eliminierungs-Schritt der kleinsten verfügbaren Logikstufe (Tier 2..maxTier) auf cands[] aus.
     // Gibt { changed, tier, weight, contradiction } zurück.
-    function applyOneLogicEliminationStep(st, board, cands, maxTier, protectNonEmpty = false) {
+    function applyOneLogicEliminationStep(st, board, cands, maxTier, protectNonEmpty = false, allowed = null) {
       const { N, totalCells, symCount, active, peersFlat, units, boxUnits, lineUnits, cellBoxes, inBoxMatrix, isSamurai, lineCount, inLineMatrix, boxLines } = st;
       const boxCount = boxUnits.length;
 
@@ -2500,6 +2519,7 @@
       }
       if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false, technique: 'hidden_pair' };
 
+      if (!techniqueAllowed("naked_triple",maxTier,allowed,isSamurai)) return {changed:false,tier:3,weight:0,contradiction:false};
       // Tier 3b: Naked Triple
       for (let uIdx = 0; uIdx < units.length; uIdx++) {
         const cells = units[uIdx].cells;
@@ -2580,7 +2600,7 @@
       if (progress) return { changed: true, tier: 3, weight: 2, contradiction: false, technique: 'hidden_triple' };
 
       // Tier 3d: X-Wing
-      if (!isSamurai) {
+      if (techniqueAllowed("x_wing",maxTier,allowed,isSamurai)) {
         for (let d = 1; d <= symCount; d++) {
           const dBit = 1 << d;
           const clearBit = ~dBit;
@@ -2657,7 +2677,7 @@
       if (maxTier < 4) return { changed: false, tier: 3, weight: 0, contradiction: false };
 
       // Tier 4a: Skyscraper
-      if (!isSamurai) {
+      if (techniqueAllowed("skyscraper",maxTier,allowed,isSamurai)) {
         for (let d = 1; d <= symCount && !progress; d++) {
           const dBit = 1 << d;
           const clearBit = ~dBit;
@@ -2709,7 +2729,7 @@
           bivalues.push(idx);
         }
       }
-      for (let i = 0; i < bivalues.length && !progress; i++) {
+      if (techniqueAllowed("w_wing",maxTier,allowed,isSamurai)) for (let i = 0; i < bivalues.length && !progress; i++) {
         const c1 = bivalues[i];
         const m = cands[c1];
         for (let j = i + 1; j < bivalues.length && !progress; j++) {
@@ -2790,8 +2810,9 @@
       }
       if (progress) return { changed: true, tier: 4, weight: 3, contradiction: false, technique: 'xy_wing' };
 
+      if (!techniqueAllowed("xyz_wing",maxTier,allowed,isSamurai)) return {changed:false,tier:4,weight:0,contradiction:false};
       // Tier 4d: Swordfish
-      if (!isSamurai) {
+      if (techniqueAllowed("swordfish",maxTier,allowed,isSamurai)) {
         for (let d = 1; d <= symCount && !progress; d++) {
           const dBit = 1 << d;
           const clearBit = ~dBit;
@@ -2923,18 +2944,18 @@
       for(let i=0;i<st.totalCells;i++){if(!st.active[i])continue;if(board[i]){if(st.peersFlat[i].some(p=>board[p]===board[i]))return null;}else{let m=st.fullMask;for(const p of st.peersFlat[i])if(board[p])m&=~(1<<board[p]);if(!m)return null;cands[i]=m;}}
       return {st,board,cands};}
     function consistent(st,board,cands){for(let i=0;i<st.totalCells;i++)if(st.active[i]&&!board[i]&&!cands[i])return false;for(const u of st.units){let mask=0,placed=0;for(const i of u.cells){if(board[i]){const bit=1<<board[i];if(placed&bit)return false;placed|=bit;}else mask|=cands[i];}if((mask|placed)!==st.fullMask)return false;}return true;}
-    function nextLogic(st,board,cands,maxTier,record=true){if(!consistent(st,board,cands))return {contradiction:true};
+    function nextLogic(st,board,cands,maxTier,record=true,allowed=null){if(!consistent(st,board,cands))return {contradiction:true};
       for(let i=0;i<st.totalCells;i++)if(cands[i]&&popcount32(cands[i])===1)return {idx:i,digit:singleBitDigit(cands[i]),technique:'naked_single',tier:1};
       for(const u of st.units){let once=0,twice=0;for(const i of u.cells){twice|=once&cands[i];once|=cands[i];}for(const i of u.cells){const hit=cands[i]&once&~twice;if(hit){if(popcount32(hit)!==1)return {contradiction:true};return {idx:i,digit:singleBitDigit(hit),technique:'hidden_single',tier:1,unit:u.cells.slice()};}}}
-      const before=record?cands.slice():null;const step=applyOneLogicEliminationStep(st,board,cands,maxTier);if(step.changed&&record){step.changes=[];for(let i=0;i<cands.length;i++)if(before[i]!==cands[i])step.changes.push({idx:i,before:before[i],after:cands[i]});}return step;}
+      const before=record?cands.slice():null;const step=applyOneLogicEliminationStep(st,board,cands,maxTier,false,allowed);if(step.changed&&record){step.changes=[];for(let i=0;i<cands.length;i++)if(before[i]!==cands[i])step.changes.push({idx:i,before:before[i],after:cands[i]});}return step;}
     // Reiner, deterministischer Logik-Prüfer (garantiert Eindeutigkeit & stuft Schwierigkeit exakt ein)
-    function evaluatePureLogic(startBoard, _unused, variant, maxTierAllowed, record=false) {
+    function evaluatePureLogic(startBoard, _unused, variant, maxTierAllowed, record=false, allowed=null) {
       const state=logicState(startBoard,variant);if(!state)return {solvable:false,techniques:[]};const {st,board,cands}=state;
       let initialEmpty=0,candidateSum=0;const entries=new Set();for(let i=0;i<cands.length;i++)if(cands[i]){initialEmpty++;candidateSum+=popcount32(cands[i]);if(popcount32(cands[i])===1)entries.add(i);}
       for(const u of st.units){let once=0,twice=0;for(const i of u.cells){twice|=once&cands[i];once|=cands[i];}for(const i of u.cells)if(cands[i]&once&~twice)entries.add(i);}
-      let remaining=initialEmpty,highestTier=1,nakedSinglesUsed=0,hiddenSinglesUsed=0,advancedSteps=0,logicBottlenecks=0;const used=new Set(),trace=[];
-      while(remaining){const step=nextLogic(st,board,cands,maxTierAllowed,record);if(step.contradiction)return {solvable:false,techniques:[]};if(step.digit){if(placeTrial(st,board,cands,step.idx,step.digit)>=0)return {solvable:false,techniques:[]};remaining--;if(step.technique==='naked_single')nakedSinglesUsed++;else hiddenSinglesUsed++;}else if(step.changed){highestTier=Math.max(highestTier,step.tier);advancedSteps+=step.weight;logicBottlenecks++;}else break;used.add(step.technique);if(record)trace.push(step);}
-      return {solvable:remaining===0&&consistent(st,board,cands),highestTier,nakedSinglesUsed,hiddenSinglesUsed,advancedSteps,logicBottlenecks,initialEmpty,initialSingles:entries.size,averageCandidates:candidateSum/Math.max(1,initialEmpty),techniques:TECHNIQUE_ORDER.filter(t=>used.has(t)),...(record?{trace}: {})};
+      let remaining=initialEmpty,highestTier=1,nakedSinglesUsed=0,hiddenSinglesUsed=0,advancedSteps=0,logicBottlenecks=0;const used=new Set(),trace=[];let depth=0,run=0,episodes=0,weighted=0;
+      while(remaining){const step=nextLogic(st,board,cands,maxTierAllowed,record,allowed);if(step.contradiction)return {solvable:false,techniques:[]};if(step.digit){run=0;if(placeTrial(st,board,cands,step.idx,step.digit)>=0)return {solvable:false,techniques:[]};remaining--;if(step.technique==='naked_single')nakedSinglesUsed++;else hiddenSinglesUsed++;}else if(step.changed){highestTier=Math.max(highestTier,step.tier);advancedSteps+=step.weight;logicBottlenecks++;if(!run)episodes++;depth=Math.max(depth,++run);weighted+=DIFFICULTY_WEIGHTS_V4[step.technique]||0;}else break;used.add(step.technique);if(record)trace.push(step);}
+      return {solvable:remaining===0&&consistent(st,board,cands),highestTier,nakedSinglesUsed,hiddenSinglesUsed,advancedSteps,logicBottlenecks,depth,episodes,weighted,initialEmpty,initialSingles:entries.size,averageCandidates:candidateSum/Math.max(1,initialEmpty),techniques:TECHNIQUE_ORDER.filter(t=>used.has(t)),...(record?{trace}: {})};
     }
 
     function placeTrial(st, board, cands, idx, d) {
@@ -3037,16 +3058,15 @@
 
     // Central policy for generator, hints, notes and analysis.
     const DIFFICULTY_ENGINE_CONFIG = {
-      version: 4.1,
+      version: 4.3,
       variants: {mini6:4,classic9:5,diagonal9:5,hyper9:5,grid12:5,grid16:4,samurai:4},
-      generation: {
-        easy:{minAttempts:2,tolerance:2}, medium:{minAttempts:3,tolerance:2},
-        hard:{minAttempts:4,tolerance:1.5}, expert:{minAttempts:5,tolerance:1}
-      },
-      perfectTolerance:0.1
+      historyVersion: 1
     };
     function getMaxLogicTier(variant) {
       return DIFFICULTY_ENGINE_CONFIG.variants[variant.id] ?? (variant.samurai || variant.size>=16 || variant.size===6 ? 4 : 5);
+    }
+    function getDifficultyLogicTier(variant,difficulty) {
+      return Math.max(1,...TECHNIQUE_ORDER.filter(id=>techniqueAllowed(id,getMaxLogicTier(variant),difficulty,variant.samurai)).map(id=>LOGIC_TECHNIQUES[id].tier));
     }
     function getActiveCoords(variant) {
       const coords=[];
@@ -3055,57 +3075,113 @@
     }
     function getActiveCellCount(variant) { return getActiveCoords(variant).length; }
     // Difficulty Engine V4: calibrated against 532 successful V3 traces.
-    const DIFFICULTY_WEIGHTS_V4 = {pointing:4,box_line:4,naked_pair:5,hidden_pair:7,naked_triple:8,hidden_triple:10,x_wing:12,skyscraper:14,xy_wing:16,w_wing:18,swordfish:20,xyz_wing:22,forcing_chain:30};
+    const DIFFICULTY_WEIGHTS_V4 = Object.fromEntries(Object.entries(LOGIC_TECHNIQUES).map(([id,t])=>[id,t.weight]));
     function analyzeDifficultyV4(e, cells) {
-      let depth=0,run=0,episodes=0,weighted=0;
-      for(const step of e.trace||[]) {
-        if(step.digit) run=0;
-        else if(step.changed){if(!run)episodes++;depth=Math.max(depth,++run);weighted+=DIFFICULTY_WEIGHTS_V4[step.technique]||0;}
-      }
+      const {depth,episodes,weighted}=e;
       const scale=Math.sqrt(cells/81), steps=e.logicBottlenecks;
       const raw=steps ? 12+4*(e.highestTier-2)+13*Math.log1p(weighted/scale/8)+10*Math.log1p(depth)+5*Math.log1p(episodes/scale)+3*Math.log1p(Math.max(0,e.techniques.length-2)) : 0;
       const cuts=cells===36?[42,60]:[50,77];
-      const difficulty=!steps?'easy':raw<cuts[0]?'medium':raw<cuts[1]?'hard':'expert';
+      const advanced=e.techniques.filter(t=>DIFFICULTY_WEIGHTS_V4[t]);
+      const hard=advanced.some(t=>HARD_V42.has(t)), expert=advanced.some(t=>EXPERT_V42.has(t));
+      const difficulty=!steps?'easy':expert?'expert':hard?(raw>=cuts[1]&&advanced.filter(t=>HARD_V42.has(t)).length>=2?'expert':'hard'):'medium';
       const workload=Math.min(100,Math.round(100*(1-Math.exp(-(e.initialEmpty*(1+e.averageCandidates/4)+weighted)/300))));
       return {difficulty,raw,logicScore:Math.min(100,raw),workload,depth,episodes,weighted};
     }
-    function verifyGeneratedV3(best,variant,maxTier){const e=evaluatePureLogic(best.puzzle,null,variant,maxTier,true);if(!e.solvable)throw Error('Logic validation failed');const x=exactCoverCheck(best.puzzle,variant);if(x.timeout||x.count!==1)throw Error('Uniqueness not proven');for(let r=0;r<variant.size;r++)for(let c=0;c<variant.size;c++)if(x.first[r][c]!==best.solution[r][c]&&(!variant.samurai||isSamuraiActiveCell(r,c)))throw Error('Solution mismatch');return {...best,...e};}
-    async function generateBalancedPuzzle(variant, difficulty, onProgress = () => {}, options = {}) {
-      const N=variant.size,big=N>=12,coords=getActiveCoords(variant);
-      const cells=coords.length, grade=DIFFICULTIES.indexOf(difficulty), maxTier=grade===0?1:getMaxLogicTier(variant);
-      const policy=DIFFICULTY_ENGINE_CONFIG.generation[difficulty];
-      if(!policy)throw Error("Unknown difficulty");
-      const qualityReached=(attempt,rating)=>rating<=DIFFICULTY_ENGINE_CONFIG.perfectTolerance || (attempt+1>=policy.minAttempts && rating<=policy.tolerance);
-      const target=Math.ceil(cells*variant.clueRatio[difficulty]);
-      const center=(N===6?[0,34,51,67]:[0,37,63,88])[grade];
-      const start=performance.now(),limit=options.ms??(big?18000:10000);
+    const HARD_V42=new Set(TECHNIQUE_ORDER.filter(id=>LOGIC_TECHNIQUES[id].grade===2));
+    const EXPERT_V42=new Set(TECHNIQUE_ORDER.filter(id=>LOGIC_TECHNIQUES[id].grade===3));
+    const TECH_HISTORY_KEY='sudoku-tech-history-v1';
+    let techniqueHistoryCache=null;
+    function readTechniqueHistory(){
+      if(techniqueHistoryCache)return techniqueHistoryCache;
+      let data={};try{const stored=JSON.parse(localStorage.getItem(TECH_HISTORY_KEY)||'null');if(stored?.version===1&&stored.entries&&typeof stored.entries==='object')data=stored.entries;else for(const id of Object.keys(VARIANTS))for(const d of DIFFICULTIES){const k=id+'-'+d;try{data[k]=JSON.parse(localStorage.getItem('sudoku-v42-tech-'+k)||'[]');}catch{}}}catch{}
+      const clean={};for(const id of Object.keys(VARIANTS))for(const d of DIFFICULTIES){const k=id+'-'+d;if(Array.isArray(data[k]))clean[k]=data[k].filter(Array.isArray).slice(-8).map(a=>a.filter(t=>Object.hasOwn(LOGIC_TECHNIQUES,t)));}
+      techniqueHistoryCache=clean;persistTechniqueHistory();return clean;
+    }
+    function persistTechniqueHistory(){try{localStorage.setItem(TECH_HISTORY_KEY,JSON.stringify({version:1,entries:techniqueHistoryCache}));for(const id of Object.keys(VARIANTS))for(const d of DIFFICULTIES)localStorage.removeItem('sudoku-v42-tech-'+id+'-'+d);}catch{}}
+    function historyV42(key){return readTechniqueHistory()[key]||[];}
+    function rememberV42(key,techniques){const data=readTechniqueHistory();data[key]=[...(data[key]||[]),techniques].slice(-8);persistTechniqueHistory();}
+    function resetTechniqueHistory(){techniqueHistoryCache={};persistTechniqueHistory();}
+    function verifyGeneratedV3(best,variant,maxTier,allowed=null){const e=evaluatePureLogic(best.puzzle,null,variant,maxTier,true,allowed);if(!e.solvable)throw Error('Logic validation failed');const x=exactCoverCheck(best.puzzle,variant);if(x.timeout||x.count!==1)throw Error('Uniqueness not proven');for(let r=0;r<variant.size;r++)for(let c=0;c<variant.size;c++)if(x.first[r][c]!==best.solution[r][c]&&(!variant.samurai||isSamuraiActiveCell(r,c)))throw Error('Solution mismatch');return {...best,...e};}
+    async function generateBalancedPuzzle(variant,difficulty,onProgress=()=>{},options={}){
+      const N=variant.size,big=N>=12,coords=getActiveCoords(variant),cells=coords.length,grade=DIFFICULTIES.indexOf(difficulty);
+      if(grade<0)throw Error('Unknown difficulty');
+      const allowed=difficulty,maxTier=getDifficultyLogicTier(variant,allowed);
+      const target=Math.ceil(cells*variant.clueRatio[difficulty]),center=(N===6?[0,34,51,67]:[0,37,63,88])[grade];
+      const start=performance.now(),limit=options.ms>0?options.ms:(big?18000:10000),key=variant.id+'-'+difficulty,history=options.history??historyV42(key);
       const makeSolution=()=>variant.samurai?generateSamuraiSolution():variant.diagonal||variant.hyper?generateConstrained9x9(variant):generateStandardGrid(N,variant.boxR,variant.boxC);
       let candidates=[],lastYield=start;
+      async function maybeYield(force=false){if(force||performance.now()-lastYield>45){onProgress(Math.min(95,10+85*(performance.now()-start)/limit));await yieldToUI();lastYield=performance.now();}}
+      const finish=best=>{try{const verified=verifyGeneratedV3(best,variant,maxTier,allowed),profile=analyzeDifficultyV4(verified,cells);if(profile.difficulty!==difficulty)return null;if(!options.deferHistory)rememberV42(key,verified.techniques);return {...verified,profile};}catch(err){if(!String(err).includes('Uniqueness not proven'))throw err;return null;}};
       for(let attempt=0;attempt<(options.attempts??(N===6?2500:100))&&performance.now()-start<limit;attempt++){
-        const solution=makeSolution(),puzzle=solution.map(r=>r.slice()),order=shuffle(coords.slice());let clues=cells;
+        await maybeYield();
+        const solution=makeSolution(),puzzle=solution.map(r=>r.slice()),order=shuffle(coords.slice());let clues=cells,lastRaw=0;
         for(let i=0;i<order.length&&performance.now()-start<limit;){
-          if(performance.now()-lastYield>45){onProgress(Math.min(95,10+85*(performance.now()-start)/limit));await yieldToUI();lastYield=performance.now();}
-          const count=Math.min(order.length-i,clues>target+8?(big?8:3):1);let accepted=false;
+          await maybeYield();
+          const count=Math.min(order.length-i,clues>target+8&&(!grade||lastRaw<center*.65)?(big?8:3):1);let accepted=false;
           for(const n of count>1?[count,1]:[1]){
             const batch=order.slice(i,i+n).map(([r,c])=>[r,c,puzzle[r][c]]);for(const [r,c] of batch)puzzle[r][c]=0;
-            const e=evaluatePureLogic(puzzle,null,variant,maxTier,true);
-            if(e.solvable){clues-=n;i+=n;accepted=true;const profile=analyzeDifficultyV4(e,cells);
+            const e=evaluatePureLogic(puzzle,null,variant,maxTier,false,allowed);
+            if(e.solvable){clues-=n;i+=n;accepted=true;const profile=analyzeDifficultyV4(e,cells);lastRaw=profile.raw;
               if(profile.difficulty===difficulty){
-                const rating=grade===0?Math.abs(clues-target)/cells*100+(e.hiddenSinglesUsed?0:30):Math.abs(profile.raw-center)+Math.abs(clues-target)/cells*15;
-                if(!candidates.length||rating<=candidates[candidates.length-1].rating||candidates.length<8){candidates.push({solution,puzzle:puzzle.map(r=>r.slice()),clues,rating,profile});candidates.sort((a,b)=>a.rating-b.rating);candidates=candidates.slice(0,8);}
-              }
-              break;
-            }
-            for(const [r,c,v] of batch)puzzle[r][c]=v;
-          }
-          if(!accepted)i++;
-          if(candidates.length&&qualityReached(attempt,candidates[0].rating))break;
-        }
-        if(candidates.length&&qualityReached(attempt,candidates[0].rating))break;
-        await yieldToUI();
+                const adv=e.techniques.filter(t=>DIFFICULTY_WEIGHTS_V4[t]),rare=adv.reduce((sum,t)=>sum+1-history.filter(h=>h.includes(t)).length/Math.max(1,history.length),0);
+                const diversity=grade===1&&adv.length<2?8:0;
+                const rating=grade===0?Math.abs(clues-target)/cells*100+(e.hiddenSinglesUsed?0:30):Math.abs(profile.raw-center)+Math.abs(clues-target)/cells*15+diversity-Math.min(4,rare);
+                const best={solution,puzzle:puzzle.map(r=>r.slice()),clues,rating,profile};
+                if(candidates.length<8||rating<candidates[candidates.length-1].rating){candidates.push(best);candidates.sort((a,b)=>a.rating-b.rating);candidates=candidates.slice(0,8);}
+                const good=grade===0?rating<=3:grade===1?adv.length>=2&&rating<=15:rating<=15;
+                if(good){const result=finish(best);if(result)return result;candidates=candidates.filter(c=>c!==best);}
+              }break;
+            }for(const [r,c,v] of batch)puzzle[r][c]=v;
+          }if(!accepted)i++;
+        }await maybeYield(true);
       }
-      for(const best of candidates){try{const verified=verifyGeneratedV3(best,variant,maxTier);const profile=analyzeDifficultyV4(verified,cells);if(profile.difficulty===difficulty)return {...verified,profile};}catch(err){if(!String(err).includes('Uniqueness not proven'))throw err;}}
+      for(const best of candidates){await maybeYield();const result=finish(best);if(result)return result;}
       throw Error(candidates.length?'Uniqueness not proven':'No puzzle matching requested difficulty profile');
+    }
+
+    // WORKER_SOURCE_BOUNDARY
+    // V4.4: reuse the exact same solver and generator in an isolated worker.
+    // Capture the source once, while the inline script is executing.
+    const generationWorkerSource = typeof document !== 'undefined' && document.currentScript
+      ? document.currentScript.textContent.split('    // WORKER_SOURCE_BOUNDARY')[0] + '\n' + document.currentScript.textContent.slice(document.currentScript.textContent.indexOf('    function get' + 'Peers(r, c, variant)'), document.currentScript.textContent.indexOf("    document.addEventListener(" + "'touchmove'")) : null;
+    function generatePuzzleOffThread(variant, difficulty, onProgress) {
+      const fallback = () => generateBalancedPuzzle(variant, difficulty, onProgress);
+      if (!generationWorkerSource || typeof Worker === 'undefined' || typeof Blob === 'undefined') return fallback();
+      const key = variant.id + '-' + difficulty;
+      const history = historyV42(key);
+      return new Promise((resolve, reject) => {
+        let worker, url, timer, started = false, settled = false;
+        const cleanup = () => { clearTimeout(timer); if(worker) worker.terminate(); if(url) URL.revokeObjectURL(url); };
+        const fail = err => {
+          if(settled) return; settled=true; cleanup();
+          if(!started) { console.warn('Sudoku worker unavailable; using main thread',err); fallback().then(resolve,reject); }
+          else reject(err);
+        };
+        try {
+          const bootstrap = `const localStorage = {getItem:()=>null,setItem:()=>{},removeItem:()=>{}};\n`;
+          const handler = `\nself.onmessage = async ({data}) => {
+            try {
+              self.postMessage({type:'started'});
+              const result = await generateBalancedPuzzle(VARIANTS[data.variantId],data.difficulty,
+                progress=>self.postMessage({type:'progress',progress}),{history:data.history,deferHistory:true});
+              self.postMessage({type:'result',result});
+            } catch(error) { self.postMessage({type:'error',message:String(error.message||error)}); }
+          };\nself.postMessage({type:'ready'});`;
+          url=URL.createObjectURL(new Blob([bootstrap,generationWorkerSource,handler],{type:'text/javascript'}));
+          worker=new Worker(url);
+          worker.onmessage=({data})=>{
+            if(settled)return;
+            if(data.type==='ready'){worker.postMessage({variantId:variant.id,difficulty,history});}
+            else if(data.type==='started'){started=true;clearTimeout(timer);timer=setTimeout(()=>fail(Error('Generation worker timed out')),120000);}
+            else if(data.type==='progress'){onProgress(data.progress);}
+            else if(data.type==='error'){fail(Error(data.message));}
+            else if(data.type==='result'){settled=true;cleanup();rememberV42(key,data.result.techniques);resolve(data.result);}
+          };
+          worker.onerror=e=>{e.preventDefault();fail(Error(e.message||'Worker error'));};
+          worker.onmessageerror=()=>fail(Error('Worker message could not be decoded'));
+          timer=setTimeout(()=>fail(Error('Worker startup timed out')),5000);
+        } catch(error){fail(error);}
+      });
     }
 
     async function createNewPuzzle(variantId, difficulty) {
@@ -3127,7 +3203,7 @@
       updateGenOverlay(true, 6, tr('genStep'), tr('genSubBase'));
       await yieldToUI();
       try {
-        const best = await generateBalancedPuzzle(variant, difficulty, (p) =>
+        const best = await generatePuzzleOffThread(variant, difficulty, (p) =>
           updateGenOverlay(true, p, tr('genStep'), tr('genSubThin')));
         updateGenOverlay(true, 100, tr('genStep'), tr('genSubRefine'));
 
@@ -3163,7 +3239,7 @@
           hintsUsed: 0,
           elapsedSeconds: 0,
           solved: false,
-          difficultyProfile: { ...best.profile, version: DIFFICULTY_ENGINE_CONFIG.version },
+          difficultyProfile: { ...best.profile, originalDifficulty: difficulty, version: DIFFICULTY_ENGINE_CONFIG.version },
           techniques: Array.isArray(best.techniques) && best.techniques.length > 0 ? best.techniques : ['naked_single']
         };
 
@@ -4403,9 +4479,11 @@
       profileAttemptedPuzzle = gameState.puzzle;
       const cells = getActiveCellCount(variant);
       try {
-        const e = evaluatePureLogic(gameState.puzzle, null, variant, getMaxLogicTier(variant), true);
+        const allowed = gameState.difficulty;
+        let e = evaluatePureLogic(gameState.puzzle, null, variant, getDifficultyLogicTier(variant,allowed), false, allowed);
+        if (!e.solvable) e = evaluatePureLogic(gameState.puzzle, null, variant, getMaxLogicTier(variant), false);
         if (!e.solvable) return null;
-        gameState.difficultyProfile = { ...analyzeDifficultyV4(e, cells), version: DIFFICULTY_ENGINE_CONFIG.version };
+        gameState.difficultyProfile = { ...analyzeDifficultyV4(e, cells), originalDifficulty: gameState.difficulty, version: DIFFICULTY_ENGINE_CONFIG.version };
         gameState.techniques = e.techniques;
         saveState();
         return gameState.difficultyProfile;
@@ -4413,6 +4491,9 @@
     }
     function renderDifficultyProfile() {
       const de = currentLang === 'de', p = ensureDifficultyProfile();
+      const notice=document.getElementById('difficultyReclassification');
+      notice.hidden=!p||p.difficulty===gameState.difficulty;
+      notice.textContent=notice.hidden?'':(de?'Ursprüngliche Schwierigkeit: ':'Original difficulty: ')+tr('diff_'+gameState.difficulty)+(de?' · Neu bewertet: ':' · Reclassified: ')+tr('diff_'+p.difficulty);
       const metrics = [
         ['logic', de ? 'Logische Schwierigkeit' : 'Logical difficulty', p?.logicScore, de ? 'Techniken und logische Engpässe' : 'Techniques and logical bottlenecks'],
         ['work', de ? 'Arbeitsaufwand' : 'Workload', p?.workload, de ? 'Offene Felder, Kandidaten und Denkschritte' : 'Empty cells, candidates and reasoning steps']
@@ -4471,7 +4552,7 @@
       const profile = includeDifficulty ? ensureDifficultyProfile() : null;
       const de = currentLang === 'de';
       const metric = v => Number.isFinite(v) ? `${Math.round(Math.max(0, Math.min(100,v)))}/100` : '—';
-      const printDifficultyHtml = includeDifficulty ? `<p class="print-difficulty-profile"><strong>${de ? 'Logische Schwierigkeit' : 'Logical difficulty'}:</strong> ${metric(profile?.logicScore)}${profile ? ' · ' + tr('diff_'+profile.difficulty) : ''} &nbsp; | &nbsp; <strong>${de ? 'Arbeitsaufwand' : 'Workload'}:</strong> ${metric(profile?.workload)}</p>` : '';
+      const printDifficultyHtml = includeDifficulty ? `<p class="print-difficulty-profile"><strong>${de ? 'Logische Schwierigkeit' : 'Logical difficulty'}:</strong> ${metric(profile?.logicScore)}${profile ? ' · ' + tr('diff_'+profile.difficulty) + (profile.difficulty!==gameState.difficulty?' ('+(de?'ursprünglich: ':'original: ')+tr('diff_'+gameState.difficulty)+')':'') : ''} &nbsp; | &nbsp; <strong>${de ? 'Arbeitsaufwand' : 'Workload'}:</strong> ${metric(profile?.workload)}</p>` : '';
       const manyTechs = techIds.length >= 6 || (includeDifficulty && techIds.length >= 4);
       const printCellPx = variant.samurai
         ? (manyTechs ? 21 : 23)
@@ -4735,6 +4816,7 @@
       renderBoard();
     });
 
+    document.getElementById('resetTechniqueHistoryBtn').addEventListener('click',()=>{if(confirm(currentLang==='de'?'Technik-Historie zurücksetzen? Spielstände bleiben erhalten.':'Reset technique history? Saved games are kept.'))resetTechniqueHistory();});
     document.getElementById('soundEffectsChk').addEventListener('change', (e) => {
       gameState.settings.soundEffects = e.target.checked;
       if (e.target.checked) SoundFX.place();
